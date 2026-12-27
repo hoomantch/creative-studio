@@ -1,9 +1,9 @@
 # Dokumentasi Free Local AI Creative Studio
 
-Tanggal pembaruan: 2026-12-27
+Tanggal pembaruan: 2026-12-28
 Lokasi proyek: `C:\AI\Creative-Studio`
 
-Dokumentasi aktif hanya ada di folder ini (3 dokumen). Dokumen lama, arsip mockup, catatan per tahap, dan `image\bench-image.md` sudah dihapus setelah isinya digabung ke dokumen di bawah.
+Dokumentasi aktif hanya ada di folder ini (4 dokumen, termasuk README ini). Dokumen lama, arsip mockup, catatan per tahap, dan `image\bench-image.md` sudah dihapus setelah isinya digabung ke dokumen di bawah.
 
 ## Isi dokumentasi
 
@@ -11,6 +11,7 @@ Dokumentasi aktif hanya ada di folder ini (3 dokumen). Dokumen lama, arsip mocku
 |---|---|
 | `ARSITEKTUR-DAN-OPERASI.md` | Hardware, komponen, struktur folder, aturan, Resource Manager, mode model, alur kerja, Web UI + API, desain UI + fitur + i18n, versi/lock/lisensi, troubleshooting, privasi |
 | `HASIL-UJI-DAN-BENCHMARK.md` | Angka uji terukur (RM, video, HyperFrames, gambar, LoRA, E2E), verifikasi terakhir, batasan, riwayat singkat |
+| `RENCANA-PENGEMBANGAN.md` | Rencana pengembangan bertahap P1-P4 (rename chip "Deteksi scene", watermark, multi-reference edit gambar, benchmark 2048x2048, highlight reel), tabel GAP final, gerbang kualitas |
 
 ## Ringkasan proyek
 
