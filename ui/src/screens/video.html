@@ -337,6 +337,27 @@
               <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
               <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
             </div>
+
+            <!-- Watermark -->
+            <div class="panel p-3 space-y-2">
+              <span class="label" x-text="tr('inspWatermark')"></span>
+              <textarea x-model="opWm.text" rows="1" class="field px-3 py-2 resize-none" :placeholder="tr('wmTextPh')"></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opWm.fontsize" class="field px-3 py-2"></label>
+                <label class="f"><span class="label" x-text="tr('wmOpacity')"></span><input type="number" min="0.1" max="1" step="0.1" x-model.number="opWm.opacity" class="field px-3 py-2"></label>
+              </div>
+              <label class="f"><span class="label" x-text="tr('subPos')"></span>
+                <select x-model="opWm.position" class="field px-3 py-2">
+                  <option value="top-left" x-text="tr('posTopLeft')"></option>
+                  <option value="top-right" x-text="tr('posTopRight')"></option>
+                  <option value="bottom-left" x-text="tr('posBottomLeft')"></option>
+                  <option value="bottom-right" x-text="tr('posBottomRight')"></option>
+                  <option value="center" x-text="tr('posCenter')"></option>
+                </select>
+              </label>
+              <p class="text-xs muted" x-text="tr('wmHint')"></p>
+              <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+            </div>
           </div>
         </div>
       </section>

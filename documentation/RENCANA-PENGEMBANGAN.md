@@ -18,6 +18,7 @@ Dasar: kartu fakta kapabilitas engine yang diverifikasi langsung dari kode (base
 | Scope | `ui\src\ext\video.js:8` (`chipMomen:'Momen terbaik'`) dan `:34` (`'Best moments'`) -> "Deteksi scene" / "Scene detection" |
 | Engine | Tidak berubah. `POST /api/video` action=`scenes` sudah ada dan teruji (`core\studio_ui.py:1662-1667`, subprocess `core\select_highlights.py`) |
 | Verifikasi | `python scripts\build_ui.py`, `python scripts\build_ui.py --check`, `node scripts\audit_ui.mjs` (server hidup) |
+| Status | **SELESAI 2026-12-28** (commit `c383649`): label ID+EN diganti; build+check OK; audit 60/60 PASS |
 
 Alasan: chip saat ini hanya menjalankan deteksi scene + EDL; label "Momen terbaik" menjanjikan reel yang belum ada. Rename dulu = kejujuran UI sebelum P4.
 
@@ -31,6 +32,7 @@ Alasan: chip saat ini hanya menjalankan deteksi scene + EDL; label "Momen terbai
 | Pekerjaan | Op registry baru di `VIDEO_OPS` (`core\video_tools.py:363-475`) memakai ulang pola drawtext; parameter: teks, posisi, ukuran, opasitas |
 | UI | Panel baru di layar video; semua string lewat `tr()` ID+EN paralel |
 | Verifikasi | Perluas `scripts\verify_video_ops.py`; baseline 77/77 harus tetap hijau |
+| Status | **SELESAI 2026-12-28**: `_op_watermark` + entri registry `watermark` (teks/posisi/ukuran/opasitas), panel UI + i18n ID/EN; `verify_video_ops` 83/83 PASS (77 lama + 6 cek watermark baru), audit 60/60 PASS |
 
 **b) Multi-reference edit gambar**
 
@@ -72,7 +74,7 @@ Alasan: chip saat ini hanya menjalankan deteksi scene + EDL; label "Momen terbai
 ## 4. Gerbang kualitas tiap tahap
 
 1. UI: edit hanya lewat `ui\src\*` lalu `python scripts\build_ui.py`; `--check` PASS; `node scripts\audit_ui.mjs` PASS (60 state).
-2. Suite regresi tetap hijau: `verify_video_ops` 77/77, `verify_motion_backend` 55/55, `verify_image_adjust` 70/70 (total 202/202), `selftest` 13 PASS.
+2. Suite regresi tetap hijau: `verify_video_ops` 83/83, `verify_motion_backend` 55/55, `verify_image_adjust` 70/70 (total 208/208), `selftest` 13 PASS.
 3. Job berat (benchmark 2048, render 1080p) wajib lewat `python core\resource_manager.py run --profile heavy -- <perintah>`.
 4. Semua string UI ID+EN paralel lewat `tr(key)`.
 

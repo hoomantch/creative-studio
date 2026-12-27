@@ -360,6 +360,38 @@ def _op_concat(inputs, params, output_path, paths, work_dir):
     return cmd, [list_file]
 
 
+def _op_watermark(inputs, params, output_path, paths, work_dir):
+    """Static text watermark for the whole video via drawtext. Same
+    textfile + expansion=none pattern as _op_subtitle (so '%' and ':' in the
+    text need no escaping), but semi-transparent font and no box."""
+    work_dir.mkdir(parents=True, exist_ok=True)
+    txt_src = str(params.get("text", ""))
+    if not txt_src.strip():
+        raise ValueError("watermark: teks kosong")
+    txt_tmp = work_dir / f".vt-{uuid.uuid4().hex[:8]}.txt"
+    txt_tmp.write_text(txt_src, encoding="utf-8")
+    fontfile = params.get("fontfile") or DEFAULT_FONTFILE
+    fontsize = int(params.get("fontsize", 28))
+    opacity = float(params.get("opacity", 0.5))
+    pos = params.get("position", "bottom-right")
+    xy = {
+        "top-left": "x=20:y=20",
+        "top-right": "x=w-text_w-20:y=20",
+        "bottom-left": "x=20:y=h-th-20",
+        "bottom-right": "x=w-text_w-20:y=h-th-20",
+        "center": "x=(w-text_w)/2:y=(h-th)/2",
+    }.get(pos)
+    if xy is None:
+        raise ValueError(f"posisi watermark tidak dikenal: {pos}")
+    vf = (f"drawtext=fontfile={_path_escape(fontfile)}:textfile={txt_tmp.name}"
+          f":expansion=none:fontsize={fontsize}:fontcolor=white@{opacity:g}:{xy}")
+    cmd = [paths["ffmpeg"], "-y", "-i", str(inputs[0]),
+           "-map", "0:v:0", "-map", "0:a?",
+           "-vf", vf]
+    cmd += ENC_ARGS + [str(output_path)]
+    return cmd, [txt_tmp]
+
+
 VIDEO_OPS = {
     "concat": {
         "label": "Gabung klip",
@@ -471,6 +503,26 @@ VIDEO_OPS = {
              "label": "Campur dengan audio asli (true) atau ganti (false)"},
         ],
         "builder": _op_audio,
+    },
+    "watermark": {
+        "label": "Watermark",
+        "summary": ("Tempel teks watermark semi-transparan di seluruh video "
+                    "(drawtext tanpa kotak, video+audio di-encode ulang)."),
+        "min_inputs": 1,
+        "max_inputs": 1,
+        "params": [
+            {"name": "text", "type": "string", "required": True,
+             "label": "Teks watermark"},
+            {"name": "fontsize", "type": "number", "required": False, "default": 28,
+             "min": 12, "max": 96, "label": "Ukuran font"},
+            {"name": "opacity", "type": "number", "required": False, "default": 0.5,
+             "min": 0.1, "max": 1.0, "label": "Opasitas (0.1-1)"},
+            {"name": "position", "type": "string", "required": False,
+             "default": "bottom-right",
+             "choices": ["top-left", "top-right", "bottom-left", "bottom-right", "center"],
+             "label": "Posisi watermark"},
+        ],
+        "builder": _op_watermark,
     },
 }
 

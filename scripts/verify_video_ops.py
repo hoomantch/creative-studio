@@ -3,7 +3,7 @@
 
 Menjalankan:
 1. Uji unit run_video_op untuk SETIAP op registry (speed/speed ramp/transition/
-   color(+warmth)/volume/ratio/subtitle/audio/concat) pada klip sintetis
+   color(+warmth)/volume/ratio/subtitle/audio/watermark/concat) pada klip sintetis
    (ffmpeg testsrc2+sine); volume diukur dengan volumedetect, warmth dengan
    selisih kanal R-B frame pertama.
 2. Uji CLI generik `video_tools.py run <action>`.
@@ -277,6 +277,11 @@ def main():
     rejects("validasi: volume level=250 ditolak (>200)", "volume", {"level": 250})
     rejects("validasi: volume level=-5 ditolak (<0)", "volume", {"level": -5})
     rejects("validasi: color warmth=2 ditolak (>1)", "color", {"warmth": 2})
+    rejects("validasi: watermark teks kosong ditolak", "watermark", {"text": ""})
+    rejects("validasi: watermark posisi tak dikenal ditolak", "watermark",
+            {"text": "x", "position": "tengah"})
+    rejects("validasi: watermark opacity=2 ditolak (>1)", "watermark",
+            {"text": "x", "opacity": 2})
     cleaned = vt.validate_op_params("volume", {})
     check("validasi: volume default level=100", cleaned == {"level": 100}, str(cleaned))
     cleaned = vt.validate_op_params("speed",
@@ -348,6 +353,19 @@ def main():
            dur_expect=5.0, audio_expect=True)
     run_op("op subtitle teks '50% hari ini' (desain anti-%)", "subtitle", [clip_a],
            {"text": "Hemat 50% hari ini \\ 'x': y"}, dur_expect=5.0)
+    # --- watermark (P2a: drawtext semi-transparan, teks anti-%) ---
+    wm_out = tmp / "watermark-kuat.mp4"
+    res_wm = run_op("op watermark 'STUDIO 100%' 96px opasitas 1 (durasi 5s)",
+                    "watermark", [clip_a],
+                    {"text": "STUDIO 100%", "fontsize": 96, "opacity": 1.0,
+                     "position": "bottom-right"},
+                    out=wm_out, dur_expect=5.0, audio_expect=True)
+    if res_wm:
+        src_rgb = frame_mean_rgb(clip_a, tmp / "frame-src-wm.png")
+        wm_rgb = frame_mean_rgb(wm_out, tmp / "frame-wm.png")
+        delta = (sum(wm_rgb) - sum(src_rgb)) if (src_rgb and wm_rgb) else -99.0
+        check("op watermark: teks putih menaikkan mean RGB frame", delta > 2.0,
+              f"delta total RGB {delta:+.2f}")
     run_op("op audio replace (video 5s, audio 4s -> -shortest ~4s)", "audio",
            [clip_a], {"audio": str(audio_wav), "mix": False},
            dur_expect=4.0, dur_tol=0.35)
@@ -564,6 +582,9 @@ def main():
         post_op("POST /api/video subtitle teks",
                 {"action": "subtitle", "video": rel(clip_a), "text": "Uji 100%"},
                 dur_expect=5.0)
+        post_op("POST /api/video watermark (teks dengan = dan %)",
+                {"action": "watermark", "video": rel(clip_a),
+                 "text": "Uji 100% = oke", "opacity": "0.8"}, dur_expect=5.0)
         post_op("POST /api/video audio replace",
                 {"action": "audio", "video": rel(clip_a), "audio": rel(audio_wav)},
                 dur_expect=4.0, dur_tol=0.35)

@@ -23,6 +23,10 @@ function videoExt(I18N){
     subFont:'Ukuran font',subPos:'Posisi',posBottom:'Bawah',posTop:'Atas',posCenter:'Tengah',
     audioUpload:'Unggah audio',audioNone:'Belum ada file audio',audioMix:'Campur dengan audio asli',
     audioMixHint:'Audio baru dicampur dengan audio asli.',audioReplaceHint:'Audio asli diganti dengan audio baru.',
+    inspWatermark:'Watermark',wmTextPh:'Teks watermark…',wmOpacity:'Opasitas (0.1–1)',
+    wmHint:'Watermark tampil di sepanjang durasi video.',
+    posTopLeft:'Kiri atas',posTopRight:'Kanan atas',posBottomLeft:'Kiri bawah',posBottomRight:'Kanan bawah',
+    needWmText:'Isi teks watermark terlebih dahulu.',
     auxTooBig:'File terlalu besar (maks 100 MB)',needSubSource:'Isi teks subtitle atau unggah file .srt terlebih dahulu.',
     needAudioFile:'Unggah file audio terlebih dahulu.',applyOp:'Terapkan',
     exportTitle:'Ekspor',exportMp4:'Ekspor MP4',exportHint:'Hasil job video terakhir akan muncul di sini untuk diunduh.',
@@ -49,6 +53,10 @@ function videoExt(I18N){
     subFont:'Font size',subPos:'Position',posBottom:'Bottom',posTop:'Top',posCenter:'Center',
     audioUpload:'Upload audio',audioNone:'No audio file yet',audioMix:'Mix with original audio',
     audioMixHint:'New audio is mixed with the original.',audioReplaceHint:'Original audio is replaced.',
+    inspWatermark:'Watermark',wmTextPh:'Watermark text…',wmOpacity:'Opacity (0.1–1)',
+    wmHint:'The watermark stays visible for the whole video.',
+    posTopLeft:'Top left',posTopRight:'Top right',posBottomLeft:'Bottom left',posBottomRight:'Bottom right',
+    needWmText:'Type watermark text first.',
     auxTooBig:'File too large (max 100 MB)',needSubSource:'Type subtitle text or upload an .srt file first.',
     needAudioFile:'Upload an audio file first.',applyOp:'Apply',
     exportTitle:'Export',exportMp4:'Export MP4',exportHint:'The latest video job result will appear here for download.',
@@ -65,6 +73,7 @@ function videoExt(I18N){
     opRatio:'16:9',
     opSub:{text:'',srtPath:'',srtName:'',fontsize:28,position:'bottom'},
     opAudio:{path:'',name:'',mix:false},
+    opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
     auxBusy:'',auxErr:'',auxMsg:'',
 
     /* ===== getters ===== */
@@ -153,6 +162,12 @@ function videoExt(I18N){
       if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
       if(!this.opAudio.path){this.notify('ℹ️',this.tr('needInput'),this.tr('needAudioFile'));return;}
       this.runVideoOp('audio',{params:{audio:this.opAudio.path,mix:this.opAudio.mix?'true':'false'}});
+    },
+    runWatermark(){
+      if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
+      const t=String(this.opWm.text||'').trim();
+      if(!t){this.notify('ℹ️',this.tr('needInput'),this.tr('needWmText'));return;}
+      this.runVideoOp('watermark',{params:{text:t,fontsize:this.opWm.fontsize,opacity:this.opWm.opacity,position:this.opWm.position}});
     },
 
     /* ===== aux upload (.srt / audio) ===== */
