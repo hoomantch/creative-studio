@@ -1,0 +1,12 @@
+{
+  "id": "kutipan",
+  "name_id": "Kartu Kutipan",
+  "name_en": "Quote Card",
+  "category": "kutipan",
+  "desc_id": "Kutipan besar dengan tanda petik beraksen dan bingkai tipis.",
+  "desc_en": "Large quote with an accented quotation mark and a thin frame.",
+  "duration": 5,
+  "width": 1080,
+  "height": 1080,
+  "preview_hint": "1:1 · kutipan besar · tanda petik aksen"
+}

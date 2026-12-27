@@ -1,0 +1,22 @@
+{
+  "project_root": "C:\\AI\\Creative-Studio",
+  "ai_dir": "C:\\AI\\Creative-Studio\\ai",
+  "python_dir": "C:\\AI\\Creative-Studio\\ai\\python",
+  "uv_dir": "C:\\AI\\Creative-Studio\\ai\\uv",
+  "comfyui_dir": "C:\\AI\\Creative-Studio\\ai\\ComfyUI",
+  "core_dir": "C:\\AI\\Creative-Studio\\core",
+  "scripts_dir": "C:\\AI\\Creative-Studio\\scripts",
+  "skills_dir": "C:\\AI\\Creative-Studio\\skills",
+  "workflows_dir": "C:\\AI\\Creative-Studio\\workflows",
+  "output_dir": "C:\\AI\\Creative-Studio\\output",
+  "logs_dir": "C:\\AI\\Creative-Studio\\logs",
+  "documentation_dir": "C:\\AI\\Creative-Studio\\documentation",
+  "strata_dir": "C:\\AI\\Strata",
+  "strata_control_dir": "C:\\AI\\Strata\\control",
+  "strata_control_python": "C:\\AI\\Strata\\control\\python\\python.exe",
+  "strata_proxy_api": "http://127.0.0.1:47900",
+  "strata_control_api": "http://127.0.0.1:18500",
+  "strata_models_dir": "C:\\AI\\Models",
+  "python_version": "3.12.16",
+  "uv_version": "0.14.0"
+}

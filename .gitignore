@@ -1,0 +1,29 @@
+# Local AI stacks and binary assets (not versioned)
+/ai/ComfyUI/
+/ai/venv/
+/ai/python/
+/ai/uv/
+/core/ffmpeg/
+/core/hyperframes/
+/core/hf-home/
+/models/
+/output/
+/projects/
+/logs/
+
+# Runtime and cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.hyperframes/
+/workflows/queue/heavy.lock
+/workflows/queue/qwen4.hold
+/workflows/queue/qwen4.hold.tmp
+/core/hf-home/running/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store

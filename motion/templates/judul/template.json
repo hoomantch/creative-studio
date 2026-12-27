@@ -1,0 +1,12 @@
+{
+  "id": "judul",
+  "name_id": "Kartu Judul",
+  "name_en": "Title Card",
+  "category": "judul",
+  "desc_id": "Judul besar di tengah dengan latar gelap dan garis aksen warna studio.",
+  "desc_en": "Centered headline on a dark backdrop with a studio color accent bar.",
+  "duration": 5,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · judul besar tengah · garis aksen"
+}

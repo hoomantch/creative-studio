@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#12161d"/>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="none" stroke="#232a35" stroke-width="1.5"/>
+  <!-- primary AI sparkle -->
+  <path d="M32 14 C34.5 25 39 29.5 50 32 C39 34.5 34.5 39 32 50 C29.5 39 25 34.5 14 32 C25 29.5 29.5 25 32 14 Z" fill="#5f7cff"/>
+  <!-- secondary spark -->
+  <path d="M45 15 C45.8 19 47.5 20.7 51.5 21.5 C47.5 22.3 45.8 24 45 28 C44.2 24 42.5 22.3 38.5 21.5 C42.5 20.7 44.2 19 45 15 Z" fill="#8ba0ff"/>
+</svg>

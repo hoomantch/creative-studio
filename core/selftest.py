@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""Self-test ringan untuk Free Local AI Creative Studio.
+
+Menjalankan pemeriksaan integritas lokal dalam satu perintah tanpa
+menyentuh model/aset pengguna dan tanpa meninggalkan cache bytecode.
+
+Pemeriksaan bawaan:
+  - sintaks semua skrip Python proyek (core, scripts, image)
+  - JSON konfigurasi dan workflow
+  - semua path di core\\paths.json
+  - aset lokal via core\\check_local_assets.py
+  - 5 file model dan ukuran byte-nya
+  - logika lock Resource Manager (unit test di folder sementara)
+  - gate path HyperFrames (internal lolos, eksternal ditolak)
+  - HyperFrames CLI via scripts\\hf.cmd --help
+  - konfigurasi telemetry HyperFrames
+  - --help 6 tool Python proyek
+  - status runtime Qwen4 via resource_manager.py status
+  - job ringan Resource Manager
+
+Opsi:
+  --require-runtime  status runtime Qwen4 yang tidak siap dihitung FAIL
+  --heavy            jalankan siklus heavy Resource Manager
+                     (pause -> echo -> resume -> warmup). Qwen4 di-pause
+                     sesaat; hanya pakai bila tidak ada chat aktif.
+
+Exit 0 bila tidak ada FAIL, 1 bila ada FAIL.
+"""
+
+import argparse
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PYTHON_EXE = PROJECT_ROOT / "ai" / "python" / "cpython-3.12.16-windows-x86_64-none" / "python.exe"
+if not PYTHON_EXE.exists():
+    PYTHON_EXE = Path(sys.executable)
+
+EXPECTED_MODELS = {
+    "models/diffusion_models/qwen-image-edit-2511-Q3_K_S.gguf": 9274468960,
+    "models/text_encoders/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf": 4683072384,
+    "models/text_encoders/Qwen2.5-VL-7B-Instruct-mmproj-F16.gguf": 1354163040,
+    "models/vae/qwen_image_vae.safetensors": 253806246,
+    "models/loras/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors": 849608296,
+}
+
+PASSES = []
+WARNINGS = []
+FAILURES = []
+
+
+class CheckFailure(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise CheckFailure(message)
+
+
+def emit(status, name, detail=""):
+    line = f"[{status}] {name}"
+    if detail:
+        line += f": {detail}"
+    print(line)
+    if status == "PASS":
+        PASSES.append(name)
+    elif status == "WARN":
+        WARNINGS.append(name)
+    else:
+        FAILURES.append(name)
+
+
+def run_check(name, fn):
+    try:
+        result = fn()
+    except CheckFailure as e:
+        emit("FAIL", name, str(e))
+    except Exception as e:
+        emit("FAIL", name, f"{type(e).__name__}: {e}")
+    else:
+        if isinstance(result, tuple) and len(result) == 2 and result[0] in ("PASS", "WARN"):
+            emit(result[0], name, str(result[1]))
+        else:
+            emit("PASS", name, str(result or ""))
+
+
+def run_cmd(args, timeout=60, cwd=None):
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return subprocess.run(
+        args,
+        cwd=cwd or str(PROJECT_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+    )
+
+
+def rel(path):
+    try:
+        return str(path.relative_to(PROJECT_ROOT))
+    except ValueError:
+        return str(path)
+
+
+# --------------------------------------------------------------- checks ----
+
+def check_syntax():
+    files = []
+    for sub in ("core", "scripts", "image"):
+        directory = PROJECT_ROOT / sub
+        if directory.is_dir():
+            files.extend(sorted(p for p in directory.glob("*.py") if p.is_file()))
+    require(files, "tidak ada file .py ditemukan")
+    errors = []
+    for path in files:
+        try:
+            compile(path.read_bytes(), str(path), "exec")
+        except SyntaxError as e:
+            errors.append(f"{path.name}:{e.lineno} {e.msg}")
+    require(not errors, "; ".join(errors))
+    return f"{len(files)} file OK"
+
+
+def check_config_json():
+    files = []
+    for path in (
+        PROJECT_ROOT / "opencode.json",
+        PROJECT_ROOT / "core" / "paths.json",
+        PROJECT_ROOT / "core" / "resource_policy.json",
+    ):
+        require(path.exists(), f"hilang: {rel(path)}")
+        files.append(path)
+    for relative in ("core/mode.json", "core/hf-home/config.json"):
+        path = PROJECT_ROOT / relative
+        if path.exists():
+            files.append(path)
+    for directory in (PROJECT_ROOT / "image" / "workflows", PROJECT_ROOT / "workflows"):
+        if directory.is_dir():
+            files.extend(sorted(p for p in directory.rglob("*.json") if p.is_file()))
+    bad = []
+    for path in files:
+        try:
+            json.loads(path.read_text(encoding="utf-8-sig"))
+        except Exception as e:
+            bad.append(f"{rel(path)}: {e}")
+    require(not bad, "; ".join(bad))
+    return f"{len(files)} file valid"
+
+
+def check_paths_registry():
+    path = PROJECT_ROOT / "core" / "paths.json"
+    paths = json.loads(path.read_text(encoding="utf-8-sig"))
+    require(isinstance(paths, dict), "paths.json bukan object")
+    missing = []
+    checked = 0
+    non_path_keys = {"python_version", "uv_version"}
+    for key, value in paths.items():
+        if not isinstance(value, str) or key in non_path_keys:
+            continue
+        if value.startswith(("http://", "https://")):
+            continue
+        checked += 1
+        if not Path(value).exists():
+            missing.append(f"{key}={value}")
+    require(not missing, "tidak ada: " + "; ".join(missing))
+    declared_root = str(paths.get("project_root", ""))
+    require(
+        os.path.normcase(os.path.normpath(declared_root))
+        == os.path.normcase(os.path.normpath(str(PROJECT_ROOT))),
+        f"project_root tidak cocok: {declared_root}",
+    )
+    return f"{checked} path ada"
+
+
+def check_assets():
+    script = PROJECT_ROOT / "core" / "check_local_assets.py"
+    result = run_cmd([str(PYTHON_EXE), str(script), "--json"], timeout=60)
+    require(
+        result.returncode == 0,
+        f"check_local_assets exit {result.returncode}: {(result.stderr or result.stdout).strip()[-200:]}",
+    )
+    data = json.loads(result.stdout)
+    required = [
+        ("ffmpeg", "ffmpeg"),
+        ("ffmpeg", "ffprobe"),
+        ("hyperframes", "hyperframes"),
+        ("hyperframes", "cli"),
+        ("python", "python"),
+        ("uv", "uv"),
+    ]
+    missing = [f"{group}.{key}" for group, key in required if not data.get(group, {}).get(key)]
+    require(not missing, "komponen hilang: " + ", ".join(missing))
+    version = data.get("hyperframes", {}).get("version", "?")
+    return f"ffmpeg/ffprobe, HyperFrames {version}, Python, uv"
+
+
+def check_models():
+    problems = []
+    for relative, expected in EXPECTED_MODELS.items():
+        path = PROJECT_ROOT / relative
+        if not path.is_file():
+            problems.append(f"hilang: {relative}")
+            continue
+        actual = path.stat().st_size
+        if actual != expected:
+            problems.append(f"{path.name}: ukuran {actual} != {expected}")
+    require(not problems, "; ".join(problems))
+    total_gb = sum(EXPECTED_MODELS.values()) / 1e9
+    return f"5 file, total {total_gb:.2f} GB, ukuran sesuai"
+
+
+def load_resource_manager():
+    path = PROJECT_ROOT / "core" / "resource_manager.py"
+    spec = importlib.util.spec_from_file_location("rm_selftest", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def find_dead_pid(rm):
+    for candidate in (999999, 424242, 2147483646):
+        if not rm.pid_alive(candidate):
+            return candidate
+    raise CheckFailure("tidak menemukan PID mati untuk uji lock")
+
+
+def check_lock_logic():
+    rm = load_resource_manager()
+    old_root, old_log = rm.PROJECT_ROOT, rm.LOG_FILE
+    passed = 0
+    with tempfile.TemporaryDirectory(prefix="rm-lock-selftest-") as directory:
+        temp_root = Path(directory)
+        rm.PROJECT_ROOT = temp_root
+        rm.LOG_FILE = temp_root / "rm.log"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                lock_rel = "queue/test.lock"
+                lock_path = temp_root / lock_rel
+                stale_after = 60
+                dead_pid = find_dead_pid(rm)
+
+                # 1. Lock held by live PID is rejected.
+                require(rm.acquire_lock(lock_rel, stale_after), "acquire awal gagal")
+                require(lock_path.exists(), "file lock tidak dibuat")
+                info = json.loads(lock_path.read_text(encoding="utf-8"))
+                require(info.get("pid") == os.getpid(), "PID lock tidak tercatat")
+                require(not rm.acquire_lock(lock_rel, stale_after), "lock PID hidup seharusnya ditolak")
+                passed += 2
+
+                # 2. Release by owner removes the lock.
+                rm.release_lock(lock_rel)
+                require(not lock_path.exists(), "release lock sendiri gagal")
+                passed += 1
+
+                # 3. Orphan lock (dead PID) is removed automatically.
+                lock_path.write_text(json.dumps({"pid": dead_pid, "created": time.time()}), encoding="utf-8")
+                require(rm.acquire_lock(lock_rel, stale_after), "lock yatim PID mati tidak dibersihkan")
+                require(json.loads(lock_path.read_text(encoding="utf-8")).get("pid") == os.getpid(), "PID lock salah")
+                rm.release_lock(lock_rel)
+                passed += 2
+
+                # 4. Legacy plain-PID orphan file is removed automatically.
+                lock_path.write_text(str(dead_pid), encoding="utf-8")
+                require(rm.acquire_lock(lock_rel, stale_after), "lock format lama PID mati tidak dibersihkan")
+                rm.release_lock(lock_rel)
+                passed += 1
+
+                # 5. Live PID with age beyond stale limit is removed.
+                lock_path.write_text(json.dumps({"pid": os.getpid(), "created": time.time()}), encoding="utf-8")
+                old_time = time.time() - (stale_after + 60)
+                os.utime(lock_path, (old_time, old_time))
+                require(rm.acquire_lock(lock_rel, stale_after), "lock basi (umur) tidak dibersihkan")
+                rm.release_lock(lock_rel)
+                passed += 1
+
+                # 6. Release refuses to delete a lock owned by another PID.
+                lock_path.write_text(json.dumps({"pid": dead_pid}), encoding="utf-8")
+                rm.release_lock(lock_rel)
+                require(lock_path.exists(), "release menimpa lock milik proses lain")
+                lock_path.unlink()
+                passed += 1
+
+                # 7. Fresh empty lock is treated as creation-in-progress.
+                lock_path.write_text("", encoding="utf-8")
+                require(not rm.acquire_lock(lock_rel, stale_after), "lock kosong baru seharusnya ditolak")
+                lock_path.unlink()
+                passed += 1
+
+                # 8. pid_alive reports live owner and dead PID correctly.
+                require(rm.pid_alive(os.getpid()), "pid_alive gagal untuk PID sendiri")
+                require(not rm.pid_alive(dead_pid), "pid_alive salah untuk PID mati")
+                passed += 2
+
+                # 9. Heavy-job Qwen4 gate is written atomically and cleared idempotently.
+                gate_policy = {"heavy_profile": {"gate_file": "queue/test.hold"}}
+                rm.set_gate(gate_policy)
+                gate_file = temp_root / "queue" / "test.hold"
+                ginfo = json.loads(gate_file.read_text(encoding="utf-8"))
+                require(ginfo.get("pid") == os.getpid() and gate_file.exists(), "gate Qwen4 tidak dibuat dengan PID benar")
+                rm.clear_gate(gate_policy)
+                rm.clear_gate(gate_policy)
+                require(not gate_file.exists(), "gate Qwen4 tidak terhapus")
+                passed += 2
+
+                require(not lock_path.exists(), "file lock tersisa setelah uji")
+        finally:
+            rm.PROJECT_ROOT = old_root
+            rm.LOG_FILE = old_log
+    require("gate_file" in rm.load_policy().get("heavy_profile", {}), "resource_policy heavy_profile.gate_file hilang")
+    passed += 1
+    return f"{passed} kasus lulus"
+
+
+def check_video_tool_logic():
+    spec = importlib.util.spec_from_file_location("av_selftest", PROJECT_ROOT / "core" / "analyze_video.py")
+    av = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(av)
+    real_run = av.subprocess.run
+
+    def fake_timeout(*args, **kwargs):
+        raise subprocess.TimeoutExpired(args[0] if args else "cmd", 1)
+
+    def fake_fail(*args, **kwargs):
+        return subprocess.CompletedProcess(args[0] if args else "cmd", 1, "", "boom failure")
+
+    try:
+        av.subprocess.run = fake_timeout
+        for label, fn in (
+            ("ffprobe", lambda: av.probe_video("ffprobe", Path("dummy.mp4"))),
+            ("ffmpeg scene", lambda: av.detect_scenes("ffmpeg", Path("dummy.mp4"), 0.3)),
+        ):
+            try:
+                fn()
+                raise CheckFailure(f"timeout {label} tidak ditangani")
+            except RuntimeError as exc:
+                require("timeout" in str(exc).lower(), f"pesan timeout {label} tidak jelas: {exc}")
+        av.subprocess.run = fake_fail
+        try:
+            av.detect_scenes("ffmpeg", Path("dummy.mp4"), 0.3)
+            raise CheckFailure("exit ffmpeg non-nol tidak ditangani")
+        except RuntimeError as exc:
+            require("failed" in str(exc).lower(), f"pesan gagal tidak jelas: {exc}")
+    finally:
+        av.subprocess.run = real_run
+
+    spec = importlib.util.spec_from_file_location("sh_selftest", PROJECT_ROOT / "core" / "select_highlights.py")
+    sh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sh)
+
+    picked = [
+        {"start": 4.0, "end": 6.0, "score": 0.9},
+        {"start": 2.0, "end": 4.0, "score": 0.8},
+    ]
+    res, total = sh.extend_picked(picked, 4.2, 8.0)
+    require([c["start"] for c in res] == [2.0, 4.0], "urutan segmen tidak kronologis")
+    for first, second in zip(res, res[1:]):
+        require(first["end"] <= second["start"], f"segmen tumpang tindih: {first['end']} > {second['start']}")
+    require(all(c["end"] - c["start"] >= 2.0 for c in res), "segmen menyusut")
+    require(abs(total - 4.2) <= sh.TOLERANCE, f"total {total} di luar toleransi")
+
+    res2, total2 = sh.extend_picked([
+        {"start": 0.0, "end": 2.0, "score": 0.5},
+        {"start": 2.3, "end": 4.3, "score": 0.4},
+    ], 5.0, 6.0)
+    require(abs(res2[0]["end"] - 2.3) < 0.001, f"segmen 1 tidak diperpanjang ke batas: {res2[0]['end']}")
+    require(abs(res2[1]["end"] - 5.0) < 0.001, f"segmen 2 tidak diperpanjang: {res2[1]['end']}")
+    require(abs(total2 - 5.0) < 0.001, f"total gap-limited salah: {total2}")
+
+    uniform = sh.build_candidates(8.0, [], 2.0)
+    require(len(uniform) == 4, f"fallback seragam salah: {len(uniform)}")
+    return "timeout/error ffmpeg ditangani; ekstensi EDL non-overlap"
+
+
+def check_hf_gate():
+    script = PROJECT_ROOT / "scripts" / "hf_path_check.py"
+    internal = run_cmd(
+        [str(PYTHON_EXE), str(script), str(PROJECT_ROOT), "render", str(PROJECT_ROOT / "output")],
+        timeout=30,
+    )
+    require(internal.returncode == 0, f"path internal ditolak: {internal.stdout.strip()[-200:]}")
+    outside = str(Path(tempfile.gettempdir()) / "creative-studio-outside-selftest")
+    external = run_cmd(
+        [str(PYTHON_EXE), str(script), str(PROJECT_ROOT), "render", outside],
+        timeout=30,
+    )
+    require(external.returncode != 0, "path di luar proyek tidak ditolak")
+    return "internal lolos, eksternal ditolak"
+
+
+def check_hf_cli():
+    hf_cmd = PROJECT_ROOT / "scripts" / "hf.cmd"
+    result = run_cmd(["cmd.exe", "/c", str(hf_cmd), "--help"], timeout=120)
+    output = (result.stdout or "") + "\n" + (result.stderr or "")
+    require(result.returncode == 0, f"hf.cmd --help exit {result.returncode}: {output.strip()[-200:]}")
+    require("hyperframes" in output.lower(), "output --help tidak menyebut hyperframes")
+    version = "?"
+    package = PROJECT_ROOT / "core" / "hyperframes" / "node_modules" / "hyperframes" / "package.json"
+    if package.exists():
+        version = json.loads(package.read_text(encoding="utf-8-sig")).get("version", "?")
+    return f"HyperFrames {version} merespons"
+
+
+def check_telemetry():
+    config = PROJECT_ROOT / "core" / "hf-home" / "config.json"
+    if not config.exists():
+        return ("WARN", "core\\hf-home\\config.json belum ada (dibuat saat render pertama)")
+    data = json.loads(config.read_text(encoding="utf-8-sig"))
+    require(
+        data.get("telemetryEnabled") is False and data.get("telemetryConsent") == "no",
+        f"telemetry tidak mati: enabled={data.get('telemetryEnabled')} consent={data.get('telemetryConsent')}",
+    )
+    return "telemetryEnabled=false, telemetryConsent=no"
+
+
+def check_tool_help():
+    tools = [
+        "core/video_tools.py",
+        "core/analyze_video.py",
+        "core/select_highlights.py",
+        "core/download_models.py",
+        "image/run_workflow.py",
+        "image/bench_run.py",
+    ]
+    failed = []
+    for relative in tools:
+        try:
+            result = run_cmd([str(PYTHON_EXE), str(PROJECT_ROOT / relative), "--help"], timeout=60)
+        except subprocess.TimeoutExpired:
+            failed.append(f"{relative} (timeout)")
+            continue
+        if result.returncode != 0:
+            failed.append(f"{relative} (exit {result.returncode})")
+    require(not failed, "gagal: " + ", ".join(failed))
+    return f"{len(tools)} tool exit 0"
+
+
+def check_runtime_status(strict):
+    script = PROJECT_ROOT / "core" / "resource_manager.py"
+    try:
+        result = run_cmd([str(PYTHON_EXE), str(script), "status"], timeout=150)
+    except subprocess.TimeoutExpired:
+        detail = "resource_manager.py status timeout 150s"
+        if strict:
+            raise CheckFailure(detail)
+        return ("WARN", detail)
+    lines = [line.strip() for line in (result.stdout or "").splitlines() if line.strip()]
+    summary = lines[-1] if lines else (result.stderr or "").strip()[-200:]
+    if result.returncode == 0:
+        return summary
+    detail = f"exit {result.returncode}: {summary}"
+    if strict:
+        raise CheckFailure(detail)
+    return ("WARN", detail + " (jalankan: python core\\resource_manager.py resume)")
+
+
+def check_light_job():
+    script = PROJECT_ROOT / "core" / "resource_manager.py"
+    result = run_cmd(
+        [str(PYTHON_EXE), str(script), "run", "--profile", "light", "--",
+         "cmd", "/c", "echo", "SELFTEST_LIGHT_OK"],
+        timeout=120,
+    )
+    output = (result.stdout or "") + "\n" + (result.stderr or "")
+    require(result.returncode == 0, f"exit {result.returncode}: {output.strip()[-200:]}")
+    require("SELFTEST_LIGHT_OK" in output, "marker output tidak ditemukan")
+    return "echo light job exit 0"
+
+
+def check_heavy_cycle():
+    script = PROJECT_ROOT / "core" / "resource_manager.py"
+    command = [
+        str(PYTHON_EXE), str(script), "run", "--profile", "heavy", "--",
+        "cmd", "/c", "echo", "SELFTEST_HEAVY_OK",
+    ]
+    try:
+        result = run_cmd(command, timeout=600)
+    except subprocess.TimeoutExpired:
+        raise CheckFailure("heavy cycle timeout 600s")
+    output = (result.stdout or "") + "\n" + (result.stderr or "")
+    require(result.returncode == 0, f"exit {result.returncode}: {output.strip()[-300:]}")
+    require("SELFTEST_HEAVY_OK" in output, "marker output tidak ditemukan")
+    return "pause -> job -> resume -> warmup OK"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Self-test ringan Creative Studio")
+    parser.add_argument("--require-runtime", action="store_true",
+                        help="status runtime Qwen4 tidak siap dihitung FAIL")
+    parser.add_argument("--heavy", action="store_true",
+                        help="jalankan siklus heavy Resource Manager (Qwen4 di-pause sesaat)")
+    args = parser.parse_args()
+
+    print(f"Self-test Creative Studio - {PROJECT_ROOT}")
+    print("-" * 60)
+
+    run_check("Sintaks Python proyek", check_syntax)
+    run_check("JSON konfigurasi dan workflow", check_config_json)
+    run_check("Registry path core\\paths.json", check_paths_registry)
+    run_check("Aset lokal (check_local_assets)", check_assets)
+    run_check("File model dan ukuran", check_models)
+    run_check("Logika lock Resource Manager", check_lock_logic)
+    run_check("Logika tool video (timeout & EDL)", check_video_tool_logic)
+    run_check("Gate path HyperFrames", check_hf_gate)
+    run_check("HyperFrames CLI (hf.cmd --help)", check_hf_cli)
+    run_check("Konfigurasi telemetry HyperFrames", check_telemetry)
+    run_check("CLI 6 tool Python (--help)", check_tool_help)
+    run_check("Status runtime Qwen4", lambda: check_runtime_status(args.require_runtime))
+    run_check("Job ringan Resource Manager", check_light_job)
+    if args.heavy:
+        run_check("Siklus heavy Resource Manager", check_heavy_cycle)
+
+    print("-" * 60)
+    print(f"Hasil: {len(PASSES)} PASS, {len(WARNINGS)} WARN, {len(FAILURES)} FAIL")
+    if FAILURES:
+        print("Gagal: " + ", ".join(FAILURES))
+    return 1 if FAILURES else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

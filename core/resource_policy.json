@@ -1,0 +1,29 @@
+{
+  "runtime": "strata",
+  "strata_profile": "autoload",
+  "strata_control_dir": "C:\\AI\\Strata\\control",
+  "strata_control_python": "C:\\AI\\Strata\\control\\python\\python.exe",
+  "strata_bridge_module": "strata_control.management",
+  "strata_proxy_api": "http://127.0.0.1:47900",
+  "strata_control_api": "http://127.0.0.1:18500",
+  "qwen4_model_name": "qwen4-35b",
+  "stop_wait_seconds": 180,
+  "start_wait_seconds": 600,
+  "shutdown_timeout_seconds": 30,
+  "heavy_profile": {
+    "description": "Heavy GPU jobs that pause Qwen4 via Strata runtime.stop (drains in-flight requests, frees VRAM)",
+    "pause_qwen4": true,
+    "resume_after_job": true,
+    "timeout_seconds": 3600,
+    "lock_file": "workflows\\queue\\heavy.lock",
+    "gate_file": "workflows\\queue\\qwen4.hold",
+    "watchdog_min_free_gib": 2,
+    "watchdog_interval_seconds": 30
+  },
+  "light_profile": {
+    "description": "Light jobs that do not pause Qwen4",
+    "pause_qwen4": false,
+    "resume_after_job": false,
+    "timeout_seconds": 300
+  }
+}

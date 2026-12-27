@@ -1,0 +1,41 @@
+    </main>
+  </div>
+</div>
+
+<!-- ============ BOTTOM STATUS BAR (desktop, mockup §1) ============ -->
+<footer class="statusbar" role="status">
+  <span class="status-item">
+    <span class="status-dot" :style="serverStatus==='online'?'background:var(--ok)':(serverStatus==='checking'?'background:var(--warn)':'background:var(--err)')"></span>
+    <span x-text="serverStatus==='online'?tr('serverOnline'):(serverStatus==='checking'?tr('serverChecking'):tr('serverOffline'))"></span>
+  </span>
+  <span class="chip" :class="rmChipClass()" x-text="rmChipText()"></span>
+  <span class="status-item"><span x-text="tr('vramUsed')"></span> <strong x-text="rmSummary.vramText"></strong></span>
+  <span class="status-addr">127.0.0.1:8765</span>
+</footer>
+
+<!-- ============ MOBILE BOTTOM NAV (≤767px, mockup page-09) ============ -->
+<nav class="bottomnav" role="navigation" :aria-label="tr('navMainAria')">
+  <template x-for="t in tabs" :key="t.id">
+    <button class="bottomnav-item" :class="tab===t.id?'bottomnav-active':null" :aria-current="tab===t.id?'page':null" @click="tab=t.id;saveSettings()">
+      <span x-html="t.icon"></span>
+      <span x-text="tr(t.navKey)"></span>
+    </button>
+  </template>
+</nav>
+
+<!-- ============ TOASTS (dipindah in-flow ke atas main) ============ -->
+
+<template x-if="pendingConfirm">
+<div style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem" @click.self="confirmCancel()">
+  <div class="panel p-4 w-full" style="max-width:24rem" role="alertdialog" aria-modal="true" :aria-label="tr(pendingConfirm.titleKey)">
+    <h2 class="text-sm font-semibold" x-text="tr(pendingConfirm.titleKey)"></h2>
+    <p class="text-xs muted mt-2" x-text="tr(pendingConfirm.bodyKey)"></p>
+    <div class="flex justify-end gap-2 mt-4">
+      <button class="btn btn-soft text-xs px-3 py-1.5" @click="confirmCancel()" x-text="tr('btnCancel')"></button>
+      <button class="btn btn-primary text-xs px-3 py-1.5" @click="confirmOk()" x-text="tr('btnConfirm')"></button>
+    </div>
+  </div>
+</div>
+</template>
+
+<script>

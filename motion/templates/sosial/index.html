@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    --ground: #0d0d0f;
+    --ink: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: {{ACCENT}};
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); }
+  .stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 88px 76px 96px;
+    background:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.028) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg, #101013 0%, #0b0b0d 100%);
+  }
+  .band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 380px;
+    background: linear-gradient(180deg, transparent 0%, var(--accent) 100%);
+    opacity: 0.34;
+  }
+  .top { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: var(--accent);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .pill::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; }
+  .tag { font-size: 24px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+  .card {
+    position: relative;
+    padding: 76px 64px;
+    border: 2px solid rgba(244, 244, 245, 0.16);
+    border-radius: 44px;
+    background: rgba(13, 13, 15, 0.82);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.45);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 64px;
+    top: -2px;
+    width: 132px;
+    height: 8px;
+    border-radius: 0 0 4px 4px;
+    background: var(--accent);
+  }
+  h1 { font-size: 104px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+  .subtitle { margin-top: 44px; font-size: 44px; line-height: 1.32; color: var(--muted); }
+  .footer { position: relative; display: flex; align-items: center; justify-content: space-between; }
+  .who { display: flex; align-items: center; gap: 22px; font-size: 30px; font-weight: 600; letter-spacing: 0.02em; }
+  .dot { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); }
+  .dots { display: flex; gap: 12px; }
+  .dots span { width: 12px; height: 12px; border-radius: 50%; background: rgba(244, 244, 245, 0.32); }
+  .dots span.on { width: 36px; border-radius: 999px; background: var(--accent); }
+</style>
+</head>
+<body>
+<div class="stage" data-composition-id="{{COMP_ID}}" data-width="1080" data-height="1920" data-duration="6">
+  <div class="band"></div>
+  <div class="top">
+    <div class="pill">Baru</div>
+    <div class="tag">9:16 · Sosial</div>
+  </div>
+  <div class="card">
+    <h1>{{TITLE}}</h1>
+    <p class="subtitle">{{SUBTITLE}}</p>
+  </div>
+  <div class="footer">
+    <div class="who"><span class="dot"></span>Creative Studio</div>
+    <div class="dots"><span class="on"></span><span></span><span></span></div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  window.__timelines['{{COMP_ID}}'] = { duration: 6, fps: 30, tracks: [] };
+</script>
+</body>
+</html>

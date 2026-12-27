@@ -1,0 +1,86 @@
+      <!-- ===== DASHBOARD (mockup §2 hal. 1–2: judul layar, 4 kartu fitur besar ber-thumbnail,
+           bar prompt global + chips parameter, grid proyek terbaru ber-thumbnail) ===== -->
+      <section x-show="tab==='home'" x-cloak x-transition.opacity class="home-fill">
+        <!-- Header layar -->
+        <div class="img-head">
+          <h2 class="img-screen-title" x-text="tr('tabHome')"></h2>
+          <p class="img-screen-sub" x-text="tr('subHome')"></p>
+        </div>
+
+        <!-- 4 kartu fitur besar ber-thumbnail; kartu pertama = unggulan (aksen, mockup hal. 1) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 feat-row">
+          <button type="button" class="panel feat-card feat-card-featured" @click="tab='image';saveSettings()" :aria-label="tr('navImage')">
+            <span class="feat-img">
+              <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg></span>
+              <img x-show="featMedia('image').img&&!broken['f-image']" :src="featMedia('image').img" @error="broken['f-image']=true" alt="" loading="lazy" decoding="async">
+            </span>
+            <span class="feat-body">
+              <span class="feat-title truncate" x-text="tr('navImage')"></span>
+              <span class="feat-desc" x-text="tr('cardImage')"></span>
+            </span>
+          </button>
+          <button type="button" class="panel feat-card" @click="tab='video';saveSettings()" :aria-label="tr('navVideo')">
+            <span class="feat-img">
+              <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg></span>
+              <video x-show="featMedia('video').video&&!broken['f-video']" :src="featMedia('video').video||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['f-video']=true"></video>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title truncate" x-text="tr('navVideo')"></span>
+              <span class="feat-desc" x-text="tr('cardVideo')"></span>
+            </span>
+          </button>
+          <button type="button" class="panel feat-card" @click="tab='motion';saveSettings()" :aria-label="tr('navMotion')">
+            <span class="feat-img">
+              <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+              <video x-show="featMedia('motion').video&&!broken['f-motion']" :src="featMedia('motion').video||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['f-motion']=true"></video>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title truncate" x-text="tr('navMotion')"></span>
+              <span class="feat-desc" x-text="tr('cardMotion')"></span>
+            </span>
+          </button>
+          <button type="button" class="panel feat-card" @click="tab='system';saveSettings()" :aria-label="tr('navSystem')">
+            <span class="feat-img">
+              <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+            </span>
+            <span class="feat-body">
+              <span class="feat-title truncate" x-text="tr('navSystem')"></span>
+              <span class="feat-desc" x-text="tr('cardSystem')"></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Bar prompt global + chips parameter nyata (resolusi & mode cepat milik job gambar) -->
+        <form class="panel p-2 flex flex-wrap items-center gap-2" @submit.prevent="buatFromDash()">
+          <input type="text" class="dash-promptinput" x-model="prompt" x-ref="dashPrompt"
+                 :placeholder="tr('dashPromptPlaceholder')" :aria-label="tr('dashPromptPlaceholder')">
+          <button type="button" class="dash-chip" @click="dashUpload()" x-text="tr('chipUploadImg')"></button>
+          <button type="button" class="dash-chip" @click="resolution=resolution===768?1024:768;saveSettings()" :title="tr('dashResHint')" x-text="resolution===768?tr('res768'):tr('res1024')"></button>
+          <button type="button" class="dash-chip" :class="fastMode?'dash-chip-on':null" :aria-pressed="fastMode" @click="fastMode=!fastMode;saveSettings()" x-text="tr('fastChip')"></button>
+          <button type="submit" class="btn btn-primary shrink-0" x-text="tr('dashBuat')"></button>
+        </form>
+
+        <!-- Proyek terbaru: grid kartu thumbnail proyek + jumlah job -->
+        <div class="panel p-3 panel-recent">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="label" x-text="tr('recentProjects')"></span>
+            <button type="button" class="btn btn-ghost text-xs" x-show="dashProjectsFull.length>8" @click="dashShowAll=!dashShowAll" x-text="tr(dashShowAll?'showLess':'seeAll')"></button>
+          </div>
+          <div x-show="!dashProjects.length" class="empty-state py-4 text-xs" x-text="tr('noProjectsYet')"></div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 recent-grid-fill" x-show="dashProjects.length">
+            <template x-for="p in dashProjects" :key="p.name">
+              <button type="button" class="panel feat-card" @click="openDashProject(p)" :aria-label="tr('openProject',{name:p.name})">
+                <span class="feat-img">
+                  <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                  <img x-show="projThumb(p)&&!broken['p'+p.name]" :src="projThumb(p)" @error="broken['p'+p.name]=true" alt="" loading="lazy" decoding="async">
+                  <video x-show="projVideo(p)&&!broken['p'+p.name]" :src="projVideo(p)||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['p'+p.name]=true"></video>
+                </span>
+                <span class="feat-body">
+                  <span class="feat-title truncate" x-text="p.name"></span>
+                  <span class="feat-desc" x-text="tr('projCount',{n:p.count})"></span>
+                </span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </section>

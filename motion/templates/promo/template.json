@@ -1,0 +1,12 @@
+{
+  "id": "promo",
+  "name_id": "Promo Produk",
+  "name_en": "Product Promo",
+  "category": "promo",
+  "desc_id": "Panel promo berwarna di kiri dan detail penawaran di kanan.",
+  "desc_en": "Colored promo panel on the left with offer details on the right.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · panel aksen kiri · tombol ajakan"
+}

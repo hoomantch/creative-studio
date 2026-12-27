@@ -1,0 +1,77 @@
+      <!-- ===== SYSTEM (mockup hal. 6: kartu CPU/memori/GPU, kontrol Qwen4, benchmark bar) ===== -->
+      <section x-show="tab==='system'" x-cloak x-transition.opacity class="space-y-3 sys-screen">
+        <!-- Header layar -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="img-head">
+            <h2 class="img-screen-title" x-text="tr('tabSystem')"></h2>
+            <p class="img-screen-sub" x-text="tr('subSystem')"></p>
+          </div>
+          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshStatus()" x-text="'↻ '+tr('reload')"></button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 sys-cards">
+          <template x-for="s in sysStatCards" :key="s.key">
+            <div class="panel p-2.5 sys-card">
+              <div class="sys-card-top">
+                <span class="text-xs muted sys-lbl" x-text="s.label"></span>
+                <span class="sys-num" :style="s.warn?'color:var(--warn)':''" x-text="s.text"></span>
+              </div>
+              <div class="sys-bar" role="img" :aria-label="s.label+' '+s.text"><div :style="'width:'+s.pct+'%'+(s.warn?';background:var(--warn)':'')"></div></div>
+              <p class="sys-sub truncate" x-show="s.sub" x-text="s.sub"></p>
+            </div>
+          </template>
+        </div>
+
+        <div class="sys-cols">
+          <div class="panel p-3 sys-panel">
+            <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('qwenControl')"></span><span class="chip" :class="rmChipClass()" x-text="rmChipText()"></span></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="btn btn-soft py-2" @click="systemAction('pause')" :disabled="!rmSummary.runtimeOk" :title="tr('pauseTitle')" x-text="tr('pauseQwen')"></button>
+              <button type="button" class="btn py-2" :class="rmSummary.runtimeOk?'btn-soft':'btn-primary'" @click="systemAction('resume')" :disabled="rmSummary.runtimeOk" :title="tr('resumeTitle')" x-text="tr('resumeQwen')"></button>
+              <button type="button" class="btn btn-soft py-2" @click="systemAction('selftest')" :title="tr('lightTitle')" x-text="tr('selftestLight')"></button>
+              <button type="button" class="btn btn-soft py-2" @click="systemAction('selftest-heavy')" :title="tr('heavyTitle')" x-text="tr('selftestHeavy')"></button>
+            </div>
+            <div class="sys-rows">
+              <p class="sys-grp" x-text="tr('sysGrpAi')"></p>
+              <div class="sys-row"><span x-text="tr('conn')"></span><span :style="rmSummary.proxyOk?'color:var(--ok)':'color:var(--err)'" x-text="rmSummary.proxyText"></span></div>
+              <div class="sys-row"><span x-text="tr('aiEngine')"></span><span class="muted" x-text="rmSummary.engineText"></span></div>
+              <div class="sys-row"><span x-text="tr('localServices')"></span><span class="muted" x-text="rmSummary.runtimeText"></span></div>
+              <div class="sys-row"><span x-text="tr('vramUsed')"></span><span class="muted" x-text="rmSummary.vramText"></span></div>
+            </div>
+            <div class="sys-rows" x-show="sysHwRows.length">
+              <p class="sys-grp" x-text="tr('sysGrpHw')"></p>
+              <template x-for="r in sysHwRows" :key="r.k">
+                <div class="sys-row"><span x-text="r.label"></span><span class="truncate" :style="r.hot?'color:var(--warn)':'color:var(--muted)'" :title="r.val" x-text="r.val"></span></div>
+              </template>
+            </div>
+            <button type="button" class="btn btn-soft w-full py-2" @click="askClearCache()" :disabled="cacheBusy" x-text="cacheBusy?tr('processing'):tr('clearCacheBtn')"></button>
+            <button type="button" class="btn btn-soft w-full py-2" @click="toggleLog()" :aria-expanded="showLog" x-text="showLog?tr('logHide'):tr('logShow')"></button>
+            <pre x-show="showLog" x-cloak class="sys-log" x-text="logText"></pre>
+          </div>
+
+          <div class="panel p-3 sys-panel">
+            <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('benchTitle')"></span><button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadBenchmarks()" :title="tr('reload')" :aria-label="tr('reload')">↻</button></div>
+            <div class="sys-list">
+              <div x-show="!benchBarRows.length" class="empty-state py-3 text-xs" x-text="tr('noBenchResults')"></div>
+              <template x-for="(r,i) in benchBarRows" :key="r.tag||i">
+                <div class="sys-bench">
+                  <div class="flex justify-between gap-2 text-sm"><span class="truncate" :title="r.tag" x-text="r.label"></span><span class="muted shrink-0" x-text="r.time"></span></div>
+                  <div class="sys-bar"><div :style="'width:'+r.pct+'%'"></div></div>
+                </div>
+              </template>
+            </div>
+            <details>
+              <summary class="text-xs muted" style="cursor:pointer" x-text="tr('benchSettings')+' · '+benchWidth+'×'+benchHeight+' · '+benchSteps+' '+tr('stepsLbl').toLowerCase()+(benchLora?' · LoRA':'')"></summary>
+              <p class="text-xs muted" x-text="tr('benchHint')"></p>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="f"><span class="label" x-text="tr('widthPx')"></span><input type="number" x-model="benchWidth" class="field px-3 py-2"></label>
+                <label class="f"><span class="label" x-text="tr('heightPx')"></span><input type="number" x-model="benchHeight" class="field px-3 py-2"></label>
+                <label class="f"><span class="label" x-text="tr('stepsLbl')"></span><input type="number" x-model="benchSteps" class="field px-3 py-2"></label>
+                <label class="f"><span class="label">CFG</span><input type="number" step="0.5" x-model="benchCfg" class="field px-3 py-2"></label>
+              </div>
+              <label class="flex items-center gap-2 text-xs muted"><input type="checkbox" x-model="benchLora"> <span x-text="tr('loraLightning')"></span></label>
+            </details>
+            <button type="button" class="btn btn-primary w-full py-2" @click="startBenchmark()" :disabled="isProcessing" x-text="tr('runBenchmark')"></button>
+          </div>
+        </div>
+      </section>

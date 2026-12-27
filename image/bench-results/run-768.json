@@ -1,0 +1,65 @@
+{
+  "tag": "run-768",
+  "started_at": "2026-12-25T20:00:14.638806+00:00",
+  "config": {
+    "width": 768,
+    "height": 768,
+    "seed": 42,
+    "steps": 40,
+    "cfg": 4.0,
+    "prompt": "Change the background to a beach at sunset.",
+    "negative": "",
+    "image": null,
+    "port": 8188,
+    "resolved_image": "C:\\AI\\Creative-Studio\\image\\test-images\\photo-1024.jpg"
+  },
+  "comfy_pid": 19980,
+  "startup_seconds": 20.7,
+  "nodes_missing": [],
+  "nodes_total": 1179,
+  "idle": {
+    "vram_mb": null,
+    "gpu_util": null,
+    "power_w": null,
+    "temp_c": null,
+    "ram_mb": 8242.4453125,
+    "ram_pct": 25.3
+  },
+  "prompt_id": "a172ac25-b918-43d0-8cc6-3c8ca906172e",
+  "wall_seconds": 990.5,
+  "total_seconds": 1011.7,
+  "status": "success",
+  "completed": true,
+  "peaks": {
+    "n_samples": 922,
+    "vram_peak_mb": null,
+    "gpu_util_peak": null,
+    "power_peak_w": null,
+    "temp_peak_c": null,
+    "ram_peak_mb": 29054.4,
+    "ram_peak_pct": 89.1,
+    "cpu_peak_pct": 55.8,
+    "comfy_rss_peak_mb": 22219.7
+  },
+  "outputs": [
+    {
+      "path": "C:\\AI\\Creative-Studio\\output\\test-image\\run-768-bench-run-768_00001_.png",
+      "size_bytes": 628401,
+      "width": 768,
+      "height": 768
+    }
+  ],
+  "mmproj_lines": [
+    "\u001b[32m[INFO]\u001b[0m Attenpting to find mmproj file for text encoder...",
+    "\u001b[32m[INFO]\u001b[0m Using mmproj 'Qwen2.5-VL-7B-Instruct-mmproj-F16.gguf' for text encoder 'Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf'."
+  ],
+  "model_load_lines": [
+    "\u001b[32m[INFO]\u001b[0m loaded partially; 5652.80 MB usable, 5611.01 MB loaded, 463.98 MB offloaded, 41.79 MB buffer reserved, lowvram patches: 0",
+    "\u001b[32m[INFO]\u001b[0m Unloaded partially: 2844.51 MB freed, 2766.50 MB remains loaded, 268.55 MB buffer reserved, lowvram patches: 0",
+    "\u001b[32m[INFO]\u001b[0m loaded partially; 5636.68 MB usable, 5594.89 MB loaded, 479.73 MB offloaded, 41.79 MB buffer reserved, lowvram patches: 0",
+    "\u001b[32m[INFO]\u001b[0m loaded partially; 5534.27 MB usable, 5498.70 MB loaded, 3453.99 MB offloaded, 35.58 MB buffer reserved, lowvram patches: 0",
+    "\u001b[32m[INFO]\u001b[0m Unloaded partially: 1861.38 MB freed, 3637.31 MB remains loaded, 53.37 MB buffer reserved, lowvram patches: 0"
+  ],
+  "finished_at": "2026-12-25T20:17:10.082172+00:00",
+  "exit_code": 0
+}
