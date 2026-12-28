@@ -119,6 +119,7 @@ function videoExt(I18N){
     videoDur:{}, videoDragOver:false,
     videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
+    seqDragIdx:-1, seqDragOver:-1,
     vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
     vidRenameProj:false, vidRenameName:'',
     opSpeed:{factor:1,ramp:false,factorEnd:2},
@@ -262,6 +263,17 @@ function videoExt(I18N){
     },
     setVidPresetRatio(r){ this.vidPreset.ratio=r; },
     setSeqTrans(p,tr){ this.vidSeqTrans[p]=tr; },
+    seqDragStart(e,i){ this.seqDragIdx=i; if(e&&e.dataTransfer){ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(i)); } },
+    seqDragOverAt(i){ this.seqDragOver=i; },
+    seqDragEnd(){ this.seqDragIdx=-1; this.seqDragOver=-1; },
+    seqDrop(e,i){
+      e.preventDefault();
+      let from=this.seqDragIdx;
+      if(from<0&&e&&e.dataTransfer)from=Number(e.dataTransfer.getData('text/plain'));
+      if(!Number.isInteger(from)||from<0||from>=this.vidSequence.length||from===i){ this.seqDragEnd(); return; }
+      const a=[...this.vidSequence]; const [m]=a.splice(from,1); a.splice(i,0,m);
+      this.vidSequence=a; this.seqDragEnd();
+    },
     saveProjectPreset(){
       if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
       const pr=this.vidPreset;

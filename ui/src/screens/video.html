@@ -202,7 +202,7 @@
                 <span class="label" x-text="tr('tlSeqTrack')"></span>
                 <div class="vid-tl-lane vid-tl-seqlane">
                   <template x-for="(p,i) in vidSequence" :key="p+'-'+i">
-                    <div class="vid-tl-clip vid-tl-seqclip">
+                    <div class="vid-tl-clip vid-tl-seqclip" draggable="true" :class="seqDragOver===i?'vid-seq-dragover':''" @dragstart="seqDragStart($event,i)" @dragover.prevent="seqDragOverAt(i)" @dragleave="seqDragOver=-1" @drop="seqDrop($event,i)" @dragend="seqDragEnd()">
                       <button type="button" class="vid-tl-cliplbl truncate" @click="selectVideo(p)" x-text="(i+1)+'. '+baseName(p)"></button>
                       <span class="vid-tl-clipmeta" x-text="vidSeqDurText(p)"></span>
                       <select class="vid-seqtrans" :value="vidSeqTrans[p]||vidPreset.transition" @change="setSeqTrans(p,$event.target.value)" :aria-label="tr('tlSeqTrans')" :title="tr('tlSeqTrans')">

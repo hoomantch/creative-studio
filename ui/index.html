@@ -238,6 +238,8 @@ html.light .c-running{color:var(--accent)}
 .vid-story-lbl{font-size:var(--vid-fs-meta);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vid-story-meta{font-size:var(--vid-fs-meta);color:var(--muted)}
 .vid-seqtrans{width:auto;max-width:5.5rem;min-height:1.5rem;padding:.1rem .3rem;font-size:var(--vid-fs-meta);flex:none}
+.vid-tl-seqclip[draggable]{cursor:grab}
+.vid-seq-dragover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .vid-sec{display:flex;flex-direction:column;gap:.5rem;min-width:0;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
 .vid-sec:last-child{padding-bottom:0;border-bottom:0}
 /* Desktop & jendela setengah layar (>=640px): editor mengisi viewport,
@@ -993,7 +995,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <span class="label" x-text="tr('tlSeqTrack')"></span>
                 <div class="vid-tl-lane vid-tl-seqlane">
                   <template x-for="(p,i) in vidSequence" :key="p+'-'+i">
-                    <div class="vid-tl-clip vid-tl-seqclip">
+                    <div class="vid-tl-clip vid-tl-seqclip" draggable="true" :class="seqDragOver===i?'vid-seq-dragover':''" @dragstart="seqDragStart($event,i)" @dragover.prevent="seqDragOverAt(i)" @dragleave="seqDragOver=-1" @drop="seqDrop($event,i)" @dragend="seqDragEnd()">
                       <button type="button" class="vid-tl-cliplbl truncate" @click="selectVideo(p)" x-text="(i+1)+'. '+baseName(p)"></button>
                       <span class="vid-tl-clipmeta" x-text="vidSeqDurText(p)"></span>
                       <select class="vid-seqtrans" :value="vidSeqTrans[p]||vidPreset.transition" @change="setSeqTrans(p,$event.target.value)" :aria-label="tr('tlSeqTrans')" :title="tr('tlSeqTrans')">
@@ -2171,6 +2173,7 @@ function videoExt(I18N){
     videoDur:{}, videoDragOver:false,
     videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
+    seqDragIdx:-1, seqDragOver:-1,
     vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
     vidRenameProj:false, vidRenameName:'',
     opSpeed:{factor:1,ramp:false,factorEnd:2},
@@ -2314,6 +2317,17 @@ function videoExt(I18N){
     },
     setVidPresetRatio(r){ this.vidPreset.ratio=r; },
     setSeqTrans(p,tr){ this.vidSeqTrans[p]=tr; },
+    seqDragStart(e,i){ this.seqDragIdx=i; if(e&&e.dataTransfer){ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(i)); } },
+    seqDragOverAt(i){ this.seqDragOver=i; },
+    seqDragEnd(){ this.seqDragIdx=-1; this.seqDragOver=-1; },
+    seqDrop(e,i){
+      e.preventDefault();
+      let from=this.seqDragIdx;
+      if(from<0&&e&&e.dataTransfer)from=Number(e.dataTransfer.getData('text/plain'));
+      if(!Number.isInteger(from)||from<0||from>=this.vidSequence.length||from===i){ this.seqDragEnd(); return; }
+      const a=[...this.vidSequence]; const [m]=a.splice(from,1); a.splice(i,0,m);
+      this.vidSequence=a; this.seqDragEnd();
+    },
     saveProjectPreset(){
       if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
       const pr=this.vidPreset;
