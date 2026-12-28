@@ -205,6 +205,11 @@
                     <div class="vid-tl-clip vid-tl-seqclip">
                       <button type="button" class="vid-tl-cliplbl truncate" @click="selectVideo(p)" x-text="(i+1)+'. '+baseName(p)"></button>
                       <span class="vid-tl-clipmeta" x-text="vidSeqDurText(p)"></span>
+                      <select class="vid-seqtrans" :value="vidSeqTrans[p]||vidPreset.transition" @change="setSeqTrans(p,$event.target.value)" :aria-label="tr('tlSeqTrans')" :title="tr('tlSeqTrans')">
+                        <option value="fade" x-text="tr('trFade')"></option>
+                        <option value="slide" x-text="tr('trSlide')"></option>
+                        <option value="none" x-text="tr('trNone')"></option>
+                      </select>
                       <span class="vid-tl-seqbtns">
                         <button type="button" class="vid-seqbtn" @click="moveSequence(i,-1)" :disabled="i===0" :aria-label="tr('tlSeqMoveLeft')" :title="tr('tlSeqMoveLeft')">←</button>
                         <button type="button" class="vid-seqbtn" @click="moveSequence(i,1)" :disabled="i===vidSequence.length-1" :aria-label="tr('tlSeqMoveRight')" :title="tr('tlSeqMoveRight')">→</button>

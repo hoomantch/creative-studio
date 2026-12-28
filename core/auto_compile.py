@@ -589,7 +589,17 @@ def _run(cmd, what):
 def _build_join_command(ffmpeg, clips, clip_durs, output, transition, t,
                         fade_in, fade_out):
     n = len(clips)
-    total = sum(clip_durs) - (t * (n - 1) if transition != "none" and n > 1 else 0.0)
+    if isinstance(transition, (list, tuple)):
+        trans = [("slideleft" if x == "slide" else x) for x in transition]
+        trans = [(x if x in TRANSITIONS else "fade") for x in trans]
+        while len(trans) < n - 1:
+            trans.append("fade")
+        trans = trans[:max(0, n - 1)]
+        any_x = any(x != "none" for x in trans)
+    else:
+        trans = [transition] * max(0, n - 1)
+        any_x = transition != "none"
+    total = sum(clip_durs) - (t * (n - 1) if any_x and n > 1 else 0.0)
     out_start = max(0.0, total - fade_out)
     fade_v = (f"fade=t=in:st=0:d={fade_in:g},fade=t=out:st={out_start:.3f}:d={fade_out:g}"
               if fade_in > 0 or fade_out > 0 else None)
@@ -601,7 +611,7 @@ def _build_join_command(ffmpeg, clips, clip_durs, output, transition, t,
     for c in clips:
         cmd += ["-i", str(c)]
 
-    if transition != "none" and n > 1:
+    if any_x and n > 1:
         for i in range(n):
             fc.append(f"[{i}:v]settb=AVTB,format=yuv420p[v{i}]")
             fc.append(f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo[a{i}]")
@@ -616,7 +626,7 @@ def _build_join_command(ffmpeg, clips, clip_durs, output, transition, t,
             last = (k == n - 1)
             vout = "vx" if last else f"vx{k}"
             aout = "ax" if last else f"ax{k}"
-            fc.append(f"{vchain}[v{k}]xfade=transition={transition}"
+            fc.append(f"{vchain}[v{k}]xfade=transition={trans[k - 1]}"
                       f":duration={t:.3f}:offset={offsets[k - 1]:.3f}[{vout}]")
             fc.append(f"{achain}[a{k}]acrossfade=d={t:.3f}[{aout}]")
             vchain = f"[{vout}]"
@@ -659,10 +669,18 @@ def render_reel(sources, entries, output_path, transition="fade",
     """Normalize each entry, join with transitions/fades, return duration."""
     paths = analyze_video.load_paths()
     ffmpeg, ffprobe = analyze_video.find_binaries(paths)
-    if transition not in TRANSITIONS:
-        raise ValueError(f"transisi tidak dikenal: {transition} (pakai {TRANSITIONS})")
-    if transition == "slide":
-        transition = "slideleft"
+    trans_list = None
+    if isinstance(transition, (list, tuple)):
+        trans_list = [("slideleft" if x == "slide" else x) for x in transition]
+        for x in trans_list:
+            if x not in TRANSITIONS:
+                raise ValueError(f"transisi tidak dikenal: {x} (pakai {TRANSITIONS})")
+        transition = next((x for x in trans_list if x != "none"), "fade")
+    else:
+        if transition not in TRANSITIONS:
+            raise ValueError(f"transisi tidak dikenal: {transition} (pakai {TRANSITIONS})")
+        if transition == "slide":
+            transition = "slideleft"
     # 'slide'/'slideleft' etc. are kept as given; 'slide' alias handled above.
 
     w, h, fps = _canvas(sources, entries, ratio)
@@ -698,9 +716,13 @@ def render_reel(sources, entries, output_path, transition="fade",
         total = sum(clip_durs) - t * (n - 1)
         fade_in = min(0.3, total * 0.08) if fades else 0.0
         fade_out = min(0.4, total * 0.10) if fades else 0.0
+        if t > 0:
+            join_trans = trans_list if trans_list else transition
+        else:
+            join_trans = (["none"] * max(0, n - 1)) if trans_list else "none"
         join_cmd = _build_join_command(
             ffmpeg, clips, clip_durs, output_path,
-            transition if t > 0 else "none", t, fade_in, fade_out)
+            join_trans, t, fade_in, fade_out)
         _run(join_cmd, "penggabungan akhir")
         if not output_path.is_file() or output_path.stat().st_size < 1024:
             raise RuntimeError("output akhir kosong atau terlalu kecil")
@@ -737,8 +759,10 @@ def compile_reel(inputs, target=30.0, threshold=0.3, segment_size=10.0,
         raise ValueError("min-clip harus di antara 0.2 dan 60 detik")
     if not (0.05 <= max_share <= 1.0):
         raise ValueError("max-share harus di antara 0.05 dan 1")
-    if transition not in TRANSITIONS:
-        raise ValueError(f"transisi tidak dikenal: {transition}")
+    trans_check = transition if isinstance(transition, (list, tuple)) else [transition]
+    for _x in trans_check:
+        if _x not in TRANSITIONS:
+            raise ValueError(f"transisi tidak dikenal: {_x}")
     if transition != "none" and not (0.05 <= transition_duration <= 2.0):
         raise ValueError("transition-duration harus di antara 0.05 dan 2 detik")
     if ratio not in ("auto", "16:9", "9:16", "1:1"):
@@ -807,6 +831,8 @@ def main():
                         help="Rasio kanvas hasil; auto = ikut video pertama terpilih")
     parser.add_argument("--transition", choices=TRANSITIONS, default="fade",
                         help="Transisi antar potongan (default fade; none = potong langsung)")
+    parser.add_argument("--transitions", default="",
+                        help="Transisi per-join dipisah koma, mis. fade,slide,none")
     parser.add_argument("--transition-duration", type=float, default=0.4,
                         help="Durasi transisi dalam detik (default 0.4)")
     parser.add_argument("--no-fades", action="store_true",
@@ -822,7 +848,8 @@ def main():
             args.inputs, target=args.target, threshold=args.threshold,
             segment_size=args.segment, min_clip=args.min_clip,
             max_share=args.max_share, order=args.order, ratio=args.ratio,
-            transition=args.transition,
+            transition=([x.strip() for x in args.transitions.split(",") if x.strip()]
+                        if args.transitions else args.transition),
             transition_duration=args.transition_duration,
             fades=not args.no_fades, output=args.output, edl_path=args.edl,
             keep_work=args.keep_work)

@@ -1968,6 +1968,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "--transition", transition,
                 "--transition-duration", f"{tdur:g}", "--output", out,
             ]
+            trans_raw = str(params.get("transitions", "") or "").strip()
+            if trans_raw:
+                cmd += ["--transitions", trans_raw]
             meta_action = f"compile {target:g}s"
             meta_out = out
             meta_op = "compile"
@@ -1976,6 +1979,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                            "segment": segment, "max_share": max_share,
                            "transition": transition,
                            "transition_duration": tdur}
+            if trans_raw:
+                meta_params["transitions"] = trans_raw
             if not video:
                 video = inputs_rel[0]
         elif action == "analyze":
