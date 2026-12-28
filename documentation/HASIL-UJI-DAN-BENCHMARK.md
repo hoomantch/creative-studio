@@ -138,7 +138,21 @@ Lapisan data Sistem (`core\studio_ui.py` + `ui\src\ext\system.js`) diperbarui:
 - Dokumen lama yang sudah tidak dipakai dihapus/digabung: `DESAIN-FITUR.md`, `DESAIN-MOCKUP-UI.md`, `PRINSIP-DESAIN.md`, `DESAIN-UI.md`, `VERSI-DAN-LISENSI.md`, `HANDOFF-UI.md`, `MOCKUP-BRIEF.md`, folder `documentation\design\`, dan `image\bench-image.md`.
 - Riwayat git lama dihapus; repo diinisialisasi ulang dengan satu commit awal yang bersih (tanpa remote).
 
-## 7. Batasan yang diketahui
+## 7. Verifikasi Kompilasi Momen (2026-12-28)
+
+Dua peningkatan pada "Kompilasi momen": audio-aware scoring (`core\auto_compile.py`) dan eksposur parameter kompilasi ke Web UI (`segment`, `max_share`, `threshold` di `core\studio_ui.py` + `ui\src\*`).
+
+| Checks | Hasil |
+|---|---|
+| `scripts\verify_auto_compile.py` (suite diperluas: unit audio scoring + fallback tanpa audio, CLI video tanpa audio, POST `segment`/`max_share` + validasi 400) | **39/39 PASS, exit 0** |
+| Unit audio scoring | Jendela bising (sintetis -20 dB vs -45 dB) menang dengan skor 0,9 dan alasan "audio menonjol"; tanpa audio skor lama tetap 0 |
+| `python scripts\build_ui.py --check` | OK (`ui\index.html` sinkron dengan `ui\src`) |
+| `node scripts\audit_ui.mjs` | **PASS 60/60 state**, 0 overflow, 0 error konsol (chip mode tab System di-truncate agar lolos di 390×844 EN) |
+| Smoke test server live 8765 | `POST /api/video action=compile` + `segment=2 max_share=0.6` -> job `b44a55c0` `completed`, params tersimpan di meta, hasil 3,000000 dtk (`output\ui\compile-ae4ed6.mp4`) |
+
+Catatan: PySceneDetect belum terpasang di venv; deteksi scene tetap via FFmpeg `select`.
+
+## 8. Batasan yang diketahui
 
 1. Kecepatan gambar ±20-28 menit per MP, jauh di atas target ideal 1-5 menit. Batasan RAM 32 GB (offload paksa) dan GPU 8 GB.
 2. `power.draw` nvidia-smi mengembalikan `[N/A]` di GPU ini; parser metrik sudah diperbaiki per-field.
@@ -150,7 +164,7 @@ Lapisan data Sistem (`core\studio_ui.py` + `ui\src\ext\system.js`) diperbarui:
 8. Syarat pemakaian model gratis di mode OpenCode Free mengikuti kebijakan provider eksternal.
 9. Subtitle otomatis berbasis audio (Whisper) belum ada; subtitle manual teks/SRT sudah tersedia.
 
-## 8. Riwayat singkat
+## 9. Riwayat singkat
 
 - 2026-12-25: audit stack lama + backup; fondasi proyek + Resource Manager awal.
 - 2026-12-26: adaptasi Strata (menggantikan llama.cpp/llama-swap); FFmpeg + HyperFrames; ComfyUI + model + benchmark; integrasi OpenCode dan tiga mode model; E2E; LoRA Lightning; audit final dan hardening Resource Manager (abort pause gagal, kill process tree, lock atomik PID); self-test `scripts\selftest.cmd`.
@@ -158,3 +172,4 @@ Lapisan data Sistem (`core\studio_ui.py` + `ui\src\ext\system.js`) diperbarui:
 - 2026-12-26: Web UI lokal pertarna (Edit Gambar, Video, Motion, Sistem) + perbaikan quoting argumen RM, auto-start ComfyUI, penanganan state `stale`, glob output gambar.
 - 2026-12-27: `core\image_adjust.py` + `/api/image-adjust` (crop/rotasi/flip + 7 slider Pillow); UI 5 layar dengan palet lime, topbar dwibahasa/tema, galeri template + alur Buat video Motion, operasi video lanjutan, Sistem 4 kartu + detail perangkat + Lihat log; hapus shortcut keyboard; audit UI 60 state PASS; suite backend 202/202 PASS.
 - 2026-12-27: eksperimen sensor suhu CPU dibatalkan dan dibersihkan total; dokumentasi dikonsolidasikan menjadi 3 dokumen; repo git di-reset menjadi satu commit awal yang bersih.
+- 2026-12-28: Adaptive AI Orchestrator (`core\orchestrator.py`) + mode AI (Local AI/OpenCode Free/Manual) di panel Home/Sistem; sistem proyek video + filter Media/Hasil; audio-aware scoring + parameter kompilasi (`segment`, `max_share`, `threshold`) di Web UI; verify_auto_compile 39/39 PASS; audit UI 60/60 PASS.

@@ -66,10 +66,10 @@ Alasan: chip saat ini hanya menjalankan deteksi scene + EDL; label "Momen terbai
 
 | Item | Alasan |
 |---|---|
-| Subtitle otomatis Whisper | Belum ada (HASIL-UJI §7); op `subtitle` hanya srt/teks manual (`core\video_tools.py:445-460`) |
+| Subtitle otomatis Whisper | Belum ada (HASIL-UJI §8); op `subtitle` hanya srt/teks manual (`core\video_tools.py:445-460`) |
 | Katalog blok HF di scaffold motion | `/api/hf-catalog` browse-only; `/api/motion-scaffold` menolak template di luar 4 registry (400, `core\studio_ui.py:1956`). Butuh engine lebih besar; evaluasi ulang setelah P2 |
-| `cpu_temp` null di Windows | Kosmetik; perbaikan sumber sensor (HASIL-UJI §7) |
-| Janji kecepatan gambar instan | Batas fisik 20-28 menit/MP (RAM/GPU-bound, HASIL-UJI §7) |
+| `cpu_temp` null di Windows | Kosmetik; perbaikan sumber sensor (HASIL-UJI §8) |
+| Janji kecepatan gambar instan | Batas fisik 20-28 menit/MP (RAM/GPU-bound, HASIL-UJI §8) |
 
 ## 4. Gerbang kualitas tiap tahap
 
