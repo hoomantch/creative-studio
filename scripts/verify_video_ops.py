@@ -290,6 +290,55 @@ def main():
           cleaned.get("ramp") is True and cleaned.get("factor_end") == 2.0
           and cleaned.get("factor") == 1.0, str(cleaned))
 
+    # --- Tahap 6/7: registry shape + validasi op speech ---
+    tr_spec = vt.VIDEO_OPS.get("transcribe", {})
+    na_spec = vt.VIDEO_OPS.get("narrate", {})
+    check("registry: transcribe suffix=.srt min=1 max=1",
+          tr_spec.get("suffix") == ".srt" and tr_spec.get("min_inputs") == 1
+          and tr_spec.get("max_inputs") == 1, str({k: tr_spec.get(k) for k in
+          ("suffix", "min_inputs", "max_inputs")}))
+    check("registry: narrate suffix=.wav min=0 max=1",
+          na_spec.get("suffix") == ".wav" and na_spec.get("min_inputs") == 0
+          and na_spec.get("max_inputs") == 1, str({k: na_spec.get(k) for k in
+          ("suffix", "min_inputs", "max_inputs")}))
+    rejects("validasi: narrate tanpa text ditolak", "narrate", {})
+    rejects("validasi: narrate voice 'X9' ditolak", "narrate", {"text": "x", "voice": "X9"})
+    rejects("validasi: narrate speed=3 ditolak (>2)", "narrate", {"text": "x", "speed": 3})
+    rejects("validasi: narrate speed=0.5 ditolak (<0.7)", "narrate", {"text": "x", "speed": 0.5})
+    rejects("validasi: narrate steps=20 ditolak (>12)", "narrate", {"text": "x", "steps": 20})
+    rejects("validasi: narrate steps=1 ditolak (<5)", "narrate", {"text": "x", "steps": 1})
+    rejects("validasi: transcribe device 'tpu' ditolak", "transcribe", {"device": "tpu"})
+    rejects("validasi: transcribe beam=99 ditolak (>10)", "transcribe", {"beam": 99})
+    rejects("validasi: transcribe beam=0 ditolak (<1)", "transcribe", {"beam": 0})
+    cleaned = vt.validate_op_params("transcribe", {})
+    check("validasi: transcribe default language/device=auto beam=5",
+          cleaned == {"language": "auto", "device": "auto", "beam": 5.0}, str(cleaned))
+    cleaned = vt.validate_op_params("narrate", {"text": " halo "})
+    check("validasi: narrate default voice=M1 lang=id speed=1.0 steps=8",
+          cleaned.get("voice") == "M1" and cleaned.get("lang") == "id"
+          and cleaned.get("speed") == 1.0 and cleaned.get("steps") == 8.0
+          and cleaned.get("text") == " halo ", str(cleaned))
+
+    # builder command (tanpa eksekusi)
+    speech_py = str(PROJECT_ROOT / "core" / "speech.py")
+    cmd, _temps = vt._op_transcribe(
+        [clip_a], {"language": "id", "device": "cuda", "beam": 3},
+        tmp / "b.srt", paths, work)
+    check("builder transcribe: speech.py transcribe <video> --output --language id --device cuda --beam 3",
+          cmd[1] == speech_py and cmd[2] == "transcribe"
+          and str(clip_a) in cmd and "--language" in cmd and "id" in cmd
+          and "--device" in cmd and "cuda" in cmd and "--beam" in cmd and "3" in cmd,
+          " ".join(str(c) for c in cmd)[:200])
+    cmd, _temps = vt._op_narrate(
+        [], {"text": " halo ", "voice": "F2", "lang": "en", "speed": 1.1, "steps": 10},
+        tmp / "b.wav", paths, work)
+    check("builder narrate: speech.py narrate --text --voice F2 --lang en --speed 1.1 --steps 10",
+          cmd[1] == speech_py and cmd[2] == "narrate"
+          and "--text" in cmd and " halo " in cmd and "--voice" in cmd and "F2" in cmd
+          and "--lang" in cmd and "en" in cmd and "--speed" in cmd and "1.1" in cmd
+          and "--steps" in cmd and "10" in cmd,
+          " ".join(str(c) for c in cmd)[:200])
+
     # ------------------------------------------------- 2. uji op registry --
     def run_op(name, action, inputs, params=None, out=None,
                dur_expect=None, dur_tol=0.4, wh_expect=None, audio_expect=None):
@@ -460,6 +509,55 @@ def main():
            [clip_a], {"factor": 0.5, "ramp": True, "factor_end": 1.5},
            dur_expect=expect_slow, dur_tol=0.3)
 
+    # --- Tahap 6/7: eksekusi nyata op speech (butuh model terunduh) ---
+    whisper_ready = (PROJECT_ROOT / "models" / "whisper"
+                     / "faster-whisper-large-v3-turbo" / "model.bin").is_file()
+    tts_ready = (PROJECT_ROOT / "models" / "tts" / "supertonic-3"
+                 / "onnx" / "vector_estimator.onnx").is_file()
+    nar_wav = None
+    spoke = None
+    if tts_ready:
+        nar_wav = tmp / "narasi-uji.wav"
+        try:
+            vt.run_video_op("narrate", [],
+                            {"text": "Halo, ini uji narasi otomatis Creative Studio."},
+                            nar_wav)
+            d = probe_duration(nar_wav)
+            check("op narrate: WAV nyata (>0.5s, audio stream ada)",
+                  nar_wav.is_file() and nar_wav.stat().st_size > 16384
+                  and d > 0.5 and probe_has_audio(nar_wav), f"durasi={d:.2f}s")
+        except (ValueError, RuntimeError) as e:
+            nar_wav = None
+            check("op narrate: WAV nyata", False, str(e).splitlines()[-1][:160])
+    else:
+        print("[SKIP] eksekusi nyata op narrate (model supertonic-3 belum terunduh)")
+    if whisper_ready and nar_wav:
+        # narasi dicampur ke klip (op audio lama) -> transkripsi -> SRT (end-to-end)
+        spoke = work / "clip-narasi.mp4"   # di dalam proyek: dipakai juga uji endpoint
+        try:
+            vt.run_video_op("audio", [clip_a], {"audio": str(nar_wav), "mix": False}, spoke)
+        except (ValueError, RuntimeError) as e:
+            spoke = None
+            check("setup: mix narasi ke klip (op audio)", False,
+                  str(e).splitlines()[-1][:160])
+        if spoke and spoke.is_file():
+            srt_out = tmp / "narasi-uji.srt"
+            try:
+                vt.run_video_op("transcribe", [spoke], {"language": "id"}, srt_out)
+                txt = srt_out.read_text(encoding="utf-8") if srt_out.is_file() else ""
+                ok = (srt_out.is_file() and srt_out.stat().st_size > 16
+                      and bool(re.search(
+                          r"\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}", txt)))
+                check("op transcribe: SRT dengan timestamp valid", ok,
+                      txt[:120].replace("\n", " | "))
+            except (ValueError, RuntimeError) as e:
+                check("op transcribe: SRT dengan timestamp valid", False,
+                      str(e).splitlines()[-1][:160])
+    elif whisper_ready:
+        print("[SKIP] eksekusi nyata op transcribe (WAV narasi tidak tersedia)")
+    else:
+        print("[SKIP] eksekusi nyata op transcribe (model whisper belum terunduh)")
+
     # ------------------------------------------------------- 3. uji CLI ----
     cli_out = tmp / "cli-speed.mp4"
     r = subprocess.run(
@@ -592,6 +690,21 @@ def main():
                 {"action": "concat", "videos": f"{rel(clip_a)},{rel(clip_b)}"},
                 dur_expect=8.0)
 
+        # endpoint Tahap 6/7: narrate (min_inputs 0, tanpa video) dan
+        # transcribe (output .srt). Hanya bila model terunduh.
+        if tts_ready:
+            post_op("POST /api/video narrate tanpa video (min_inputs 0)",
+                    {"action": "narrate", "text": "Halo uji endpoint narasi.",
+                     "voice": "M1", "lang": "id"})
+        if whisper_ready and nar_wav and spoke is not None:
+            post_op("POST /api/video transcribe -> SRT",
+                    {"action": "transcribe", "video": rel(spoke), "language": "id"})
+
+        # narrate tanpa text -> 400 (validasi boundary)
+        status, body = http_post("/api/video", {"action": "narrate"})
+        check("POST /api/video narrate tanpa text -> 400",
+              status == 400 and "text" in str(body.get("error", "")),
+              f"status={status} body={str(body)[:120]}")
         # kasus 400
         status, body = http_post("/api/video", {"action": "aksi-ngawur", "video": rel(clip_a)})
         check("POST /api/video aksi tak dikenal -> 400",

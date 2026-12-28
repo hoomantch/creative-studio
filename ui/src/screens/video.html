@@ -508,6 +508,16 @@
                   <p class="text-xs muted" x-text="tr('wmHint')"></p>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
                 </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secTranscribe')"></span>
+                  <p class="text-xs muted" x-text="tr('trHint')"></p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('trLang')"></span><input type="text" x-model="opTr.language" class="field px-3 py-2" :placeholder="tr('trLangPh')"></label>
+                    <label class="f"><span class="label" x-text="tr('trBeam')"></span><input type="number" min="1" max="10" x-model.number="opTr.beam" class="field px-3 py-2"></label>
+                  </div>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runTranscribe()" :disabled="!selectedVideo||isProcessing" x-text="tr('trRun')"></button>
+                  <button type="button" x-show="lastTrJob" x-cloak class="btn btn-ghost w-full py-1.5 text-xs" @click="useTrSrt()" x-text="tr('trUseSrt')"></button>
+                </div>
               </div>
 
               <!-- ===== TAB AUDIO: volume + audio tambahan ===== -->
@@ -529,6 +539,35 @@
                   <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="opAudio.mix"><span x-text="tr('audioMix')"></span></label>
                   <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secNarrate')"></span>
+                  <p class="text-xs muted" x-text="tr('narrHint')"></p>
+                  <textarea x-model="opNar.text" rows="3" class="field px-3 py-2 resize-none" :placeholder="tr('narrTextPh')"></textarea>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('narrVoice')"></span>
+                      <select x-model="opNar.voice" class="field px-3 py-2">
+                        <option value="M1">M1</option>
+                        <option value="M2">M2</option>
+                        <option value="M3">M3</option>
+                        <option value="M4">M4</option>
+                        <option value="M5">M5</option>
+                        <option value="F1">F1</option>
+                        <option value="F2">F2</option>
+                        <option value="F3">F3</option>
+                        <option value="F4">F4</option>
+                        <option value="F5">F5</option>
+                      </select>
+                    </label>
+                    <label class="f"><span class="label" x-text="tr('narrLang')"></span><input type="text" x-model="opNar.lang" class="field px-3 py-2" placeholder="id"></label>
+                  </div>
+                  <p class="text-xs muted" x-text="tr('narrVoiceHint')"></p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('narrSpeed')"></span><input type="number" min="0.7" max="2" step="0.05" x-model.number="opNar.speed" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('narrSteps')"></span><input type="number" min="5" max="12" step="1" x-model.number="opNar.steps" class="field px-3 py-2"></label>
+                  </div>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runNarrate()" :disabled="isProcessing" x-text="tr('narrRun')"></button>
+                  <button type="button" x-show="lastNarJob" x-cloak class="btn btn-ghost w-full py-1.5 text-xs" @click="useNarAudio()" x-text="tr('narrUseAudio')"></button>
                 </div>
               </div>
             </div>

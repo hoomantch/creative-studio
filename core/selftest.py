@@ -9,12 +9,12 @@ Pemeriksaan bawaan:
   - JSON konfigurasi dan workflow
   - semua path di core\\paths.json
   - aset lokal via core\\check_local_assets.py
-  - 5 file model dan ukuran byte-nya
+  - 26 file model (termasuk bundle Whisper + Supertonic) dan ukuran byte-nya
   - logika lock Resource Manager (unit test di folder sementara)
   - gate path HyperFrames (internal lolos, eksternal ditolak)
   - HyperFrames CLI via scripts\\hf.cmd --help
   - konfigurasi telemetry HyperFrames
-  - --help 6 tool Python proyek
+  - --help 8 tool Python proyek
   - status runtime Qwen4 via resource_manager.py status
   - job ringan Resource Manager
 
@@ -52,6 +52,29 @@ EXPECTED_MODELS = {
     "models/text_encoders/Qwen2.5-VL-7B-Instruct-mmproj-F16.gguf": 1354163040,
     "models/vae/qwen_image_vae.safetensors": 253806246,
     "models/loras/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors": 849608296,
+    # Tahap 6: bundle CTranslate2 (mirror dropbox-dash, MIT).
+    "models/whisper/faster-whisper-large-v3-turbo/config.json": 2263,
+    "models/whisper/faster-whisper-large-v3-turbo/model.bin": 1617884929,
+    "models/whisper/faster-whisper-large-v3-turbo/preprocessor_config.json": 340,
+    "models/whisper/faster-whisper-large-v3-turbo/tokenizer.json": 2710337,
+    "models/whisper/faster-whisper-large-v3-turbo/vocabulary.json": 1068114,
+    # Tahap 7: bundle ONNX Supertonic 3 + 10 voice styles.
+    "models/tts/supertonic-3/onnx/duration_predictor.onnx": 3700147,
+    "models/tts/supertonic-3/onnx/text_encoder.onnx": 36416150,
+    "models/tts/supertonic-3/onnx/tts.json": 8253,
+    "models/tts/supertonic-3/onnx/unicode_indexer.json": 277676,
+    "models/tts/supertonic-3/onnx/vector_estimator.onnx": 256534781,
+    "models/tts/supertonic-3/onnx/vocoder.onnx": 101424195,
+    "models/tts/supertonic-3/voice_styles/F1.json": 292046,
+    "models/tts/supertonic-3/voice_styles/F2.json": 292423,
+    "models/tts/supertonic-3/voice_styles/F3.json": 290794,
+    "models/tts/supertonic-3/voice_styles/F4.json": 291808,
+    "models/tts/supertonic-3/voice_styles/F5.json": 291479,
+    "models/tts/supertonic-3/voice_styles/M1.json": 291748,
+    "models/tts/supertonic-3/voice_styles/M2.json": 292055,
+    "models/tts/supertonic-3/voice_styles/M3.json": 290198,
+    "models/tts/supertonic-3/voice_styles/M4.json": 291522,
+    "models/tts/supertonic-3/voice_styles/M5.json": 291469,
 }
 
 PASSES = []
@@ -221,7 +244,7 @@ def check_models():
             problems.append(f"{path.name}: ukuran {actual} != {expected}")
     require(not problems, "; ".join(problems))
     total_gb = sum(EXPECTED_MODELS.values()) / 1e9
-    return f"5 file, total {total_gb:.2f} GB, ukuran sesuai"
+    return f"{len(EXPECTED_MODELS)} file, total {total_gb:.2f} GB, ukuran sesuai"
 
 
 def load_resource_manager():
@@ -430,6 +453,7 @@ def check_telemetry():
 def check_tool_help():
     tools = [
         "core/video_tools.py",
+        "core/speech.py",
         "core/analyze_video.py",
         "core/select_highlights.py",
         "core/auto_compile.py",
@@ -519,7 +543,7 @@ def main():
     run_check("Gate path HyperFrames", check_hf_gate)
     run_check("HyperFrames CLI (hf.cmd --help)", check_hf_cli)
     run_check("Konfigurasi telemetry HyperFrames", check_telemetry)
-    run_check("CLI 6 tool Python (--help)", check_tool_help)
+    run_check("CLI 8 tool Python (--help)", check_tool_help)
     run_check("Status runtime Qwen4", lambda: check_runtime_status(args.require_runtime))
     run_check("Job ringan Resource Manager", check_light_job)
     if args.heavy:

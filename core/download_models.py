@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Download the four Tahap 5 model files, resumable, with verification.
+"""Download the studio model files, resumable, with verification.
 
 Each file is downloaded to <target>.part, resumed via HTTP Range when the
 part file already exists, renamed into place once complete, and verified
 against the expected byte size from the Hugging Face tree API. GGUF files
 get a magic-header check. SHA256 and sizes are recorded in
 logs\\model-downloads.json.
+
+Entries with a "files" list are bundles (multi-file repos, e.g. a
+CTranslate2 model directory or an ONNX TTS bundle): every file is fetched
+into the target directory with the same resume + verify rules.
 
 Usage:
   download_models.py [--only NAME] [--skip-sha256]
@@ -65,6 +69,50 @@ MODELS = [
         "size": 849608296,
         "kind": "safetensors",
     },
+    # Tahap 6: Whisper CTranslate2 untuk subtitle otomatis (GPU RTX 4060 8 GB).
+    # Mirror dropbox-dash (MIT) karena repo resmi Systran tidak lagi host
+    # varian turbo; isi file identik dengan konversi faster-whisper resmi.
+    {
+        "name": "faster-whisper-large-v3-turbo",
+        "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+        "target": PROJECT_ROOT / "models" / "whisper" / "faster-whisper-large-v3-turbo",
+        "size": 1621665983,
+        "kind": "ctranslate2",
+        "files": [
+            {"path": "config.json", "size": 2263},
+            {"path": "model.bin", "size": 1617884929},
+            {"path": "preprocessor_config.json", "size": 340},
+            {"path": "tokenizer.json", "size": 2710337},
+            {"path": "vocabulary.json", "size": 1068114},
+        ],
+    },
+    # Tahap 7: Supertonic 3 TTS lokal (ONNX Runtime, CPU). Hanya file model +
+    # voice styles (tanpa audio_samples/img dari repo).
+    {
+        "name": "supertonic-3",
+        "repo": "Supertone/supertonic-3",
+        "target": PROJECT_ROOT / "models" / "tts" / "supertonic-3",
+        "size": 401276744,
+        "kind": "onnx",
+        "files": [
+            {"path": "onnx/duration_predictor.onnx", "size": 3700147},
+            {"path": "onnx/text_encoder.onnx", "size": 36416150},
+            {"path": "onnx/tts.json", "size": 8253},
+            {"path": "onnx/unicode_indexer.json", "size": 277676},
+            {"path": "onnx/vector_estimator.onnx", "size": 256534781},
+            {"path": "onnx/vocoder.onnx", "size": 101424195},
+            {"path": "voice_styles/F1.json", "size": 292046},
+            {"path": "voice_styles/F2.json", "size": 292423},
+            {"path": "voice_styles/F3.json", "size": 290794},
+            {"path": "voice_styles/F4.json", "size": 291808},
+            {"path": "voice_styles/F5.json", "size": 291479},
+            {"path": "voice_styles/M1.json", "size": 291748},
+            {"path": "voice_styles/M2.json", "size": 292055},
+            {"path": "voice_styles/M3.json", "size": 290198},
+            {"path": "voice_styles/M4.json", "size": 291522},
+            {"path": "voice_styles/M5.json", "size": 291469},
+        ],
+    },
 ]
 
 
@@ -90,50 +138,90 @@ def check_guf_header(path):
     return magic == b"GGUF"
 
 
-def download(model, skip_sha256=False):
-    url = f"https://huggingface.co/{model['repo']}/resolve/main/{model['path']}"
-    target = Path(model["target"])
+def _download_one(name, url, target, size, quiet=False):
+    """Download one file to target (.part + resume + size check). Returns target."""
+    target = Path(target)
     part = target.with_suffix(target.suffix + ".part")
     target.parent.mkdir(parents=True, exist_ok=True)
 
-    if target.exists() and target.stat().st_size == model["size"]:
-        log(f"{model['name']}: already complete, skipping download")
-    else:
-        existing = part.stat().st_size if part.exists() else 0
-        headers = {}
-        if existing > 0:
-            headers["Range"] = f"bytes={existing}-"
-            log(f"{model['name']}: resuming from {existing / 1e9:.2f} GB")
-        req = urllib.request.Request(url, headers=headers)
-        try:
-            resp = urllib.request.urlopen(req, timeout=60)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 416 and existing > 0:
-                resp = None
-            else:
-                raise
-        mode = "ab" if existing > 0 and resp is not None else "wb"
-        done = existing
-        with open(part, mode) as f:
-            if resp is not None:
-                total = int(resp.headers.get("Content-Length", 0)) + done
-                last_report = 0.0
-                while True:
-                    block = resp.read(1 << 22)
-                    if not block:
-                        break
-                    f.write(block)
-                    done += len(block)
-                    now = time.time()
-                    if now - last_report >= 10:
-                        pct = done / total * 100 if total else 0
-                        log(f"{model['name']}: {done / 1e9:.2f}/{total / 1e9:.2f} GB ({pct:.1f}%)")
-                        last_report = now
-        size = part.stat().st_size
-        if size != model["size"]:
-            raise RuntimeError(f"{model['name']}: size {size} != expected {model['size']}")
-        part.rename(target)
-        log(f"{model['name']}: downloaded {size} bytes")
+    if target.exists() and target.stat().st_size == size:
+        if not quiet:
+            log(f"{name}: already complete, skipping download")
+        return target
+
+    existing = part.stat().st_size if part.exists() else 0
+    headers = {}
+    if existing > 0:
+        headers["Range"] = f"bytes={existing}-"
+        log(f"{name}: resuming from {existing / 1e9:.2f} GB")
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        resp = urllib.request.urlopen(req, timeout=60)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 416 and existing > 0:
+            resp = None
+        else:
+            raise
+    mode = "ab" if existing > 0 and resp is not None else "wb"
+    done = existing
+    with open(part, mode) as f:
+        if resp is not None:
+            total = int(resp.headers.get("Content-Length", 0)) + done
+            last_report = 0.0
+            while True:
+                block = resp.read(1 << 22)
+                if not block:
+                    break
+                f.write(block)
+                done += len(block)
+                now = time.time()
+                if now - last_report >= 10:
+                    pct = done / total * 100 if total else 0
+                    log(f"{name}: {done / 1e9:.2f}/{total / 1e9:.2f} GB ({pct:.1f}%)")
+                    last_report = now
+    got = part.stat().st_size
+    if got != size:
+        raise RuntimeError(f"{name}: size {got} != expected {size}")
+    part.rename(target)
+    log(f"{name}: downloaded {got} bytes")
+    return target
+
+
+def download(model, skip_sha256=False):
+    repo = model["repo"]
+    files = model.get("files")
+
+    if files:
+        # Bundle: every repo file lands inside the target directory.
+        target_dir = Path(model["target"])
+        records = []
+        total = 0
+        for spec in files:
+            rel = spec["path"]
+            url = f"https://huggingface.co/{repo}/resolve/main/{rel}"
+            tgt = _download_one(f"{model['name']}/{rel}", url,
+                                target_dir / rel, spec["size"])
+            digest = None if skip_sha256 else sha256_of(tgt)
+            records.append({
+                "path": rel,
+                "size_bytes": spec["size"],
+                "sha256": digest,
+                "verified_at": datetime.now().isoformat(),
+            })
+            total += spec["size"]
+        log(f"{model['name']}: bundle verified "
+            f"({len(files)} files, {total} bytes)")
+        return {
+            "name": model["name"],
+            "repo": repo,
+            "target": str(target_dir),
+            "size_bytes": total,
+            "files": records,
+            "verified_at": datetime.now().isoformat(),
+        }
+
+    url = f"https://huggingface.co/{repo}/resolve/main/{model['path']}"
+    target = _download_one(model["name"], url, model["target"], model["size"])
 
     # verification
     if model["kind"] == "gguf" and not check_guf_header(target):
@@ -142,7 +230,7 @@ def download(model, skip_sha256=False):
     log(f"{model['name']}: verified size={target.stat().st_size} sha256={digest}")
     return {
         "name": model["name"],
-        "repo": model["repo"],
+        "repo": repo,
         "repo_path": model["path"],
         "target": str(target),
         "size_bytes": model["size"],

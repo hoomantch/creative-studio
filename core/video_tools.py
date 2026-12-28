@@ -392,6 +392,33 @@ def _op_watermark(inputs, params, output_path, paths, work_dir):
     return cmd, [txt_tmp]
 
 
+def _op_transcribe(inputs, cleaned, output_path, paths, work_dir):
+    """Tahap 6: video -> SRT via faster-whisper (bukan ffmpeg)."""
+    lang = str(cleaned.get("language", "auto") or "auto").strip().lower()
+    cmd = [sys.executable, str(PROJECT_ROOT / "core" / "speech.py"),
+           "transcribe", str(inputs[0]), "--output", str(output_path)]
+    if lang and lang != "auto":
+        cmd += ["--language", lang]
+    device = str(cleaned.get("device", "auto") or "auto").strip().lower()
+    if device and device != "auto":
+        cmd += ["--device", device]
+    beam = int(float(cleaned.get("beam", 5) or 5))
+    cmd += ["--beam", str(beam)]
+    return cmd, []
+
+
+def _op_narrate(inputs, cleaned, output_path, paths, work_dir):
+    """Tahap 7: teks -> WAV narasi via Supertonic 3 (bukan ffmpeg)."""
+    cmd = [sys.executable, str(PROJECT_ROOT / "core" / "speech.py"),
+           "narrate", "--text", str(cleaned.get("text", "")),
+           "--output", str(output_path),
+           "--voice", str(cleaned.get("voice", "M1")),
+           "--lang", str(cleaned.get("lang", "id")),
+           "--speed", f"{float(cleaned.get('speed', 1.0)):g}",
+           "--steps", str(int(cleaned.get("steps", 8)))]
+    return cmd, []
+
+
 VIDEO_OPS = {
     "concat": {
         "label": "Gabung klip",
@@ -524,6 +551,43 @@ VIDEO_OPS = {
         ],
         "builder": _op_watermark,
     },
+    "transcribe": {
+        "label": "Subtitle otomatis (Whisper)",
+        "summary": "Transkripsi audio video jadi file .srt (faster-whisper, GPU).",
+        "min_inputs": 1,
+        "max_inputs": 1,
+        "suffix": ".srt",
+        "params": [
+            {"name": "language", "type": "string", "required": False, "default": "auto",
+             "label": "Bahasa (kode ISO, mis. id/en; 'auto' = deteksi)"},
+            {"name": "device", "type": "string", "required": False, "default": "auto",
+             "choices": ["auto", "cuda", "cpu"], "label": "Perangkat inferensi"},
+            {"name": "beam", "type": "number", "required": False, "default": 5,
+             "min": 1, "max": 10, "label": "Beam size"},
+        ],
+        "builder": _op_transcribe,
+    },
+    "narrate": {
+        "label": "Narasi TTS (Supertonic)",
+        "summary": "Sintesis narasi bahasa Indonesia dari teks jadi .wav (Supertonic 3, CPU).",
+        "min_inputs": 0,
+        "max_inputs": 1,
+        "suffix": ".wav",
+        "params": [
+            {"name": "text", "type": "string", "required": True,
+             "label": "Teks narasi"},
+            {"name": "voice", "type": "string", "required": False, "default": "M1",
+             "choices": ["M1", "M2", "M3", "M4", "M5", "F1", "F2", "F3", "F4", "F5"],
+             "label": "Suara (M = pria, F = wanita)"},
+            {"name": "lang", "type": "string", "required": False, "default": "id",
+             "label": "Kode bahasa (default id)"},
+            {"name": "speed", "type": "number", "required": False, "default": 1.0,
+             "min": 0.7, "max": 2.0, "label": "Kecepatan baca (0.7-2.0)"},
+            {"name": "steps", "type": "number", "required": False, "default": 8,
+             "min": 5, "max": 12, "label": "Langkah sintesis (kualitas)"},
+        ],
+        "builder": _op_narrate,
+    },
 }
 
 
@@ -601,7 +665,7 @@ def run_video_op(action, inputs, params=None, output_path=None, paths=None):
     # with cwd=work_dir, so project-relative input/output paths would
     # otherwise resolve against .work instead of the project root.
     inputs = [Path(p).resolve() for p in inputs]
-    if not inputs:
+    if not inputs and op["min_inputs"] > 0:
         raise ValueError(f"{action}: butuh minimal satu input")
     for p in inputs:
         if not p.exists():
@@ -621,7 +685,8 @@ def run_video_op(action, inputs, params=None, output_path=None, paths=None):
             cleaned[spec["name"]] = str(Path(cleaned[spec["name"]]).resolve())
 
     output_path = (Path(output_path).resolve() if output_path else
-                   PROJECT_ROOT / "output" / f"{action}-{uuid.uuid4().hex[:8]}.mp4")
+                   PROJECT_ROOT / "output"
+                   / f"{action}-{uuid.uuid4().hex[:8]}{op.get('suffix', '.mp4')}")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     work_dir = PROJECT_ROOT / "output" / ".work"
@@ -843,10 +908,11 @@ def main():
     scenes_parser.add_argument("input", help="Input video file")
     scenes_parser.add_argument("--threshold", type=float, default=0.3, help="Scene change threshold")
     
-    # run command (registry ops: concat/speed/transition/color/ratio/subtitle/audio/volume)
+    # run command (registry ops: concat/speed/transition/color/ratio/subtitle/
+    # audio/volume/watermark/transcribe/narrate)
     run_parser = subparsers.add_parser("run", help="Run a registered video op")
     run_parser.add_argument("action", help="Op action name (see VIDEO_OPS)")
-    run_parser.add_argument("inputs", nargs="+", help="Input media files")
+    run_parser.add_argument("inputs", nargs="*", help="Input media files")
     run_parser.add_argument("--output", help="Output file (default output/<action>-<hex>.mp4)")
     run_parser.add_argument("--param", action="append", default=[],
                             help="Param as key=value (repeatable)")

@@ -1150,7 +1150,10 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                     is_clip = str(meta.get("action", "")).startswith("clip")
                     if out_rel and (is_clip or meta.get("op")):
                         out_p = PROJECT_ROOT / out_rel
-                        if not out_p.is_file() or out_p.stat().st_size < 1024:
+                        # Hasil .srt/.wav sah berukuran kecil; threshold
+                        # 1 KB hanya untuk mp4.
+                        min_bytes = 1024 if out_p.suffix.lower() == ".mp4" else 16
+                        if not out_p.is_file() or out_p.stat().st_size < min_bytes:
                             ok = False
                             job["error"] = ("Clip kosong: waktu mulai melebihi durasi video, "
                                             "atau video sumber tidak berisi frame pada rentang tersebut."
@@ -1512,6 +1515,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "summary": op["summary"],
                 "min_inputs": op["min_inputs"],
                 "max_inputs": op["max_inputs"],
+                "suffix": op.get("suffix", ".mp4"),
                 "params": op["params"],
             })
         self.send_json(ops)
@@ -1924,6 +1928,11 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         if action == "audio":
             mode = "mix" if cleaned.get("mix") else "replace"
             return f"audio {mode} {cleaned.get('audio')}"
+        if action == "transcribe":
+            return f"transcribe {cleaned.get('language', 'auto')}"
+        if action == "narrate":
+            return (f"narrate {cleaned.get('voice', 'M1')} "
+                    f"{cleaned.get('lang', 'id')}")
         if action == "concat":
             return "concat"
         return action
@@ -2067,7 +2076,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             spec = vt_ops.VIDEO_OPS[action]
             vids_raw = params.get("videos", "").strip() or video
             vids = [v.strip() for v in vids_raw.split(",") if v.strip()]
-            if not vids:
+            if not vids and spec["min_inputs"] > 0:
                 self.send_json({"error": "Input video belum dipilih"}, 400)
                 return
             root = PROJECT_ROOT.resolve()
@@ -2106,10 +2115,16 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             except ValueError as exc:
                 self.send_json({"error": str(exc)}, 400)
                 return
-            out = f"output/ui/{stem}-{action}-{uuid.uuid4().hex[:6]}.mp4"
+            suffix = spec.get("suffix", ".mp4")
+            out = f"output/ui/{stem}-{action}-{uuid.uuid4().hex[:6]}{suffix}"
             cmd = [PY, vt, "run", action] + inputs_rel + ["--output", out]
             for k, v in cleaned.items():
                 cmd += ["--param", f"{k}={v}"]
+            if action == "transcribe":
+                # Whisper = job GPU: bungkus Resource Manager heavy, sama
+                # seperti render ComfyUI/HyperFrames.
+                cmd = ([PY, str(CORE / "resource_manager.py"), "run",
+                        "--profile", "heavy", "--"] + cmd)
             meta_action = self._describe_op(action, cleaned)
             meta_out = out
             meta_op = action
