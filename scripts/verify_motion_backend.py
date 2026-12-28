@@ -610,7 +610,14 @@ def main():
     else:
         skip("handle_render (unit) cmd RM heavy + meta brief", "tidak ada proyek scaffold")
 
-    # proyek lama tanpa brief.json -> meta brief tetap ada (string kosong)
+    # proyek lama tanpa brief.json -> meta brief tetap ada (string kosong).
+    # Fixture direktori dibuat di sini: handle_render menolak proyek yang
+    # belum ada di filesystem (404), dan output/test-video/hf-project tidak
+    # ikut ter-repo (output/ hasil kerja, bukan sumber).
+    legacy_dir = PROJECT_ROOT / "output" / "test-video" / "hf-project"
+    legacy_created = not legacy_dir.exists()
+    if legacy_created:
+        legacy_dir.mkdir(parents=True, exist_ok=True)
     fake3 = FakeHandler({"project": "output/test-video/hf-project",
                          "output": "output/ui/lama.mp4", "brief": "  "})
     fake3.handle_render()
@@ -624,6 +631,12 @@ def main():
                "-o", "output/ui/lama.mp4"])
     check("handle_render: proyek lama tanpa brief.json -> meta brief '' (kunci tetap ada)",
           ok3, f"created={str(fake3.created)[:240]}")
+    if legacy_created:
+        shutil.rmtree(legacy_dir, ignore_errors=True)
+        try:
+            legacy_dir.parent.rmdir()  # hanya jika kosong
+        except OSError:
+            pass
 
     with studio_ui._jobs_lock:
         jobs_end = set(studio_ui.jobs.keys())

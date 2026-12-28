@@ -1132,33 +1132,38 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             if job.get("cancelled"):
                 job["status"] = "cancelled"
             elif proc.returncode == 0:
-                job["status"] = "completed"
                 job["result"] = (stdout or "")[-8000:]
+                # Resolve output + thumbnail DULU, status "completed" TERAKHIR:
+                # poller /api/jobs membaca dict memori secara live, jadi tidak boleh
+                # melihat "completed" saat output_path/thumb belum terisi (race).
+                ok = True
+                if job["type"] == "image":
+                    # run_workflow prepends its own random tag to the prefix, so
+                    # match the job id anywhere in the filename.
+                    matches = sorted(OUTPUT_DIR.glob(f"*{job_id}*.png"))
+                    if matches:
+                        job["output_path"] = str(matches[-1])
+                        make_thumbnail(matches[-1])
+                if job["type"] == "video":
+                    meta = job.get("meta") or {}
+                    out_rel = meta.get("out")
+                    is_clip = str(meta.get("action", "")).startswith("clip")
+                    if out_rel and (is_clip or meta.get("op")):
+                        out_p = PROJECT_ROOT / out_rel
+                        if not out_p.is_file() or out_p.stat().st_size < 1024:
+                            ok = False
+                            job["error"] = ("Clip kosong: waktu mulai melebihi durasi video, "
+                                            "atau video sumber tidak berisi frame pada rentang tersebut."
+                                            if is_clip else
+                                            "Output op video kosong atau terlalu kecil.")
+                        else:
+                            job["output_path"] = out_rel
+                if ok:
+                    job["status"] = "completed"
             else:
                 job["status"] = "failed"
                 job["error"] = ((stderr or "") + (stdout or ""))[-4000:].strip() \
                     or f"Job gagal (kode keluar {proc.returncode}) tanpa pesan."
-            if job["type"] == "image" and job["status"] == "completed":
-                # run_workflow prepends its own random tag to the prefix, so
-                # match the job id anywhere in the filename.
-                matches = sorted(OUTPUT_DIR.glob(f"*{job_id}*.png"))
-                if matches:
-                    job["output_path"] = str(matches[-1])
-                    make_thumbnail(matches[-1])
-            if job["type"] == "video" and job["status"] == "completed":
-                meta = job.get("meta") or {}
-                out_rel = meta.get("out")
-                is_clip = str(meta.get("action", "")).startswith("clip")
-                if out_rel and (is_clip or meta.get("op")):
-                    out_p = PROJECT_ROOT / out_rel
-                    if not out_p.is_file() or out_p.stat().st_size < 1024:
-                        job["status"] = "failed"
-                        job["error"] = ("Clip kosong: waktu mulai melebihi durasi video, "
-                                        "atau video sumber tidak berisi frame pada rentang tersebut."
-                                        if is_clip else
-                                        "Output op video kosong atau terlalu kecil.")
-                    else:
-                        job["output_path"] = out_rel
         except Exception as e:
             job["status"] = "failed"
             job["error"] = str(e).strip() or type(e).__name__
@@ -1186,7 +1191,6 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             else:
                 out_rel = Path(out_path).resolve().relative_to(
                     PROJECT_ROOT.resolve()).as_posix()
-                job["status"] = "completed"
                 job["output_path"] = out_rel
                 job["result"] = json.dumps({
                     "output": out_rel,
@@ -1195,6 +1199,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                     "sliders": sliders,
                 }, ensure_ascii=False)
                 make_thumbnail(out_path)
+                # Status TERAKHIR: poller /api/jobs tidak melihat "completed"
+                # sebelum output_path + thumbnail terisi (race).
+                job["status"] = "completed"
         except Exception as e:
             job["completed_at"] = time.time()
             job["status"] = "failed"
