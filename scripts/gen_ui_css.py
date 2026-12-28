@@ -317,6 +317,16 @@ kbd{font-family:inherit;}
   .hamburger{display:none}
   .topbar-sep,.topbar-screen{display:none}
 }
+
+/* --- AI orchestrator panel (home) --- */
+.orch-panel{border-left:3px solid var(--accent);}
+.orch-badge{display:inline-flex;align-items:center;padding:.15rem .5rem;border-radius:9999px;
+  background:var(--panel-2);border:1px solid var(--border);font-size:var(--fs-xs);font-weight:600;color:var(--muted);}
+.orch-badge-warn{color:var(--warn);border-color:var(--warn);}
+.orch-steps{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem;font-size:var(--fs-xs);}
+.orch-steps li{display:flex;align-items:flex-start;gap:.5rem;}
+.orch-stepnum{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.1rem;height:1.1rem;
+  border-radius:9999px;background:var(--accent);color:var(--on-accent);font-size:.625rem;font-weight:700;}
 """
 
 

@@ -20,6 +20,14 @@ function systemExt(I18N){
     cacheCleared:'Cache dibersihkan',
     cacheClearedMsg:'{n} file dihapus · {mb} MB dibebaskan',
     cacheAlready:'Cache sudah bersih',
+    aiModeTitle:'Mode model pengendali',
+    aiModeHint:'Mengatur model yang dipakai Web UI untuk orkestrator (core/mode.json). Qwen4 tidak di-pause atau di-restart. Mode free belum memanggil AI eksternal.',
+    'aiMode_local-ai':'Local AI — Qwen4 lokal via Strata (privat)',
+    aiMode_free:'OpenCode Free — fondasi; integrasi AI belum aktif',
+    aiMode_manual:'Manual — tanpa panggilan AI otomatis',
+    aiModeCurrent:'Aktif: {mode}',
+    aiModeSave:'Simpan mode',
+    aiModeSaved:'Mode AI disimpan: {mode}',
   });
   Object.assign(I18N.en,{
     subSystem:'Machine status, Qwen4 control, and image benchmark',
@@ -38,11 +46,45 @@ function systemExt(I18N){
     cacheCleared:'Cache cleared',
     cacheClearedMsg:'{n} files removed · {mb} MB freed',
     cacheAlready:'Cache already clean',
+    aiModeTitle:'Controller model mode',
+    aiModeHint:'Sets the model the Web UI orchestrator uses (core/mode.json). Qwen4 is not paused or restarted. Free mode does not call an external AI yet.',
+    'aiMode_local-ai':'Local AI — local Qwen4 via Strata (private)',
+    aiMode_free:'OpenCode Free — foundation; AI integration not active yet',
+    aiMode_manual:'Manual — no automatic AI calls',
+    aiModeCurrent:'Active: {mode}',
+    aiModeSave:'Save mode',
+    aiModeSaved:'AI mode saved: {mode}',
   });
   Object.assign(I18N.id,{logShow:'Lihat log',logHide:'Tutup log',logEmpty:'Belum ada catatan.',benchSettings:'Pengaturan'});
   Object.assign(I18N.en,{logShow:'View log',logHide:'Hide log',logEmpty:'No log entries yet.',benchSettings:'Settings'});
   return {
     sysStats:null, cacheBusy:false, showLog:false, logText:'',
+    aiMode:'', aiModeDraft:'', aiModes:['local-ai','free','manual'], aiModeBusy:false,
+
+    /* Mode model pengendali (GET/POST /api/mode). */
+    async loadAiMode(){
+      try{
+        const d=await (await fetch('/api/mode')).json();
+        if(d&&d.mode){
+          this.aiMode=d.mode;
+          if(!this.aiModeDraft||this.aiModeDraft===this._aiModeDraftPrev)this.aiModeDraft=d.mode;
+          this._aiModeDraftPrev=d.mode;
+          if(Array.isArray(d.modes)&&d.modes.length)this.aiModes=d.modes;
+        }
+      }catch{}
+    },
+    async saveAiMode(){
+      if(this.aiModeBusy||!this.aiModeDraft||this.aiModeDraft===this.aiMode)return;
+      this.aiModeBusy=true;
+      try{
+        const d=await this.post('/api/mode',{mode:this.aiModeDraft});
+        if(d&&d.ok&&d.mode){
+          this.aiMode=d.mode; this.aiModeDraft=d.mode; this._aiModeDraftPrev=d.mode;
+          this.notify('🤖',this.tr('aiModeTitle'),this.tr('aiModeSaved',{mode:this.tr('aiMode_'+d.mode)}));
+        }else this.notify('⚠️',this.tr('notifyFailed'),(d&&d.error)||this.tr('notifyFailed'));
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+      finally{ this.aiModeBusy=false; }
+    },
     async toggleLog(){
       this.showLog=!this.showLog;
       if(!this.showLog)return;
@@ -145,6 +187,7 @@ function systemExt(I18N){
       try{const r=await fetch('/api/status'); if(!r.ok)throw new Error('HTTP '+r.status); this.rmStatus=await r.json(); this.serverStatus='online';}
       catch{this.serverStatus='offline';}
       try{this.sysStats=await (await fetch('/api/stats')).json();}catch{this.sysStats=null;}
+      if(!this._aiModeLoaded){ this._aiModeLoaded=true; this.loadAiMode(); }
     },
 
     /* Bersihkan cache (sinkron di server, tanpa job). */
@@ -172,9 +215,15 @@ function systemExt(I18N){
     confirmOk(){
       const p=this.pendingConfirm; this.pendingConfirm=null;
       if(!p)return;
+      if(p.kind==='orch'){this.orchDecide('approve');return;}
       if(p.kind==='clearcache'){this.doClearCache();return;}
       if(p.kind==='delete'){this.doDelete(p.job);return;}
       this.runSystemAction(p.action);
+    },
+    /* Batal pada modal approval orkestrator = tolak di server (tanpa aksi). */
+    confirmCancel(){
+      const p=this.pendingConfirm; this.pendingConfirm=null;
+      if(p&&p.kind==='orch')this.orchDecide('deny');
     },
   };
 }

@@ -51,14 +51,51 @@
         </div>
 
         <!-- Bar prompt global + chips parameter nyata (resolusi & mode cepat milik job gambar) -->
-        <form class="panel p-2 flex flex-wrap items-center gap-2" @submit.prevent="buatFromDash()">
+        <form class="panel p-2 flex flex-wrap items-center gap-2" @submit.prevent="orchRun()">
           <input type="text" class="dash-promptinput" x-model="prompt" x-ref="dashPrompt"
                  :placeholder="tr('dashPromptPlaceholder')" :aria-label="tr('dashPromptPlaceholder')">
           <button type="button" class="dash-chip" @click="dashUpload()" x-text="tr('chipUploadImg')"></button>
           <button type="button" class="dash-chip" @click="resolution=resolution===768?1024:768;saveSettings()" :title="tr('dashResHint')" x-text="resolution===768?tr('res768'):tr('res1024')"></button>
           <button type="button" class="dash-chip" :class="fastMode?'dash-chip-on':null" :aria-pressed="fastMode" @click="fastMode=!fastMode;saveSettings()" x-text="tr('fastChip')"></button>
-          <button type="submit" class="btn btn-primary shrink-0" x-text="tr('dashBuat')"></button>
+          <button type="submit" class="btn btn-primary shrink-0" :disabled="orchBusy" x-text="tr('orchSubmit')"></button>
         </form>
+
+        <!-- Adaptive AI Orchestrator: prompt -> analisis intent -> rencana -> validasi -> approval.
+             Tidak ada job yang jalan otomatis; aksi baru jalan setelah tombol Setujui/Jalankan. -->
+        <div class="panel p-3 orch-panel" x-show="orchBusy||orchPlan||orchError" x-cloak aria-live="polite">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="label" x-text="tr('orchTitle')"></span>
+            <span class="text-xs muted" x-show="orchPlan&&!orchBusy" x-text="orchSourceLabel()"></span>
+          </div>
+          <p class="text-xs muted mt-1" x-show="orchBusy" x-text="tr('orchThinking')"></p>
+          <p class="text-xs mt-1" x-show="orchError" style="color:var(--warn)" x-text="orchError"></p>
+          <template x-if="orchPlan">
+            <div class="mt-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="orch-badge" x-text="tr('orchIntent_'+orchPlan.intent)"></span>
+                <span class="orch-badge orch-badge-warn" x-show="orchPlan.needs_approval" x-text="tr('orchNeedsApproval')"></span>
+                <span class="orch-badge" x-show="orchPlan.clarify&&orchPlan.intent!=='unknown'" x-text="tr('orchNeedsClarify')"></span>
+              </div>
+              <p class="text-sm mt-1.5" x-show="orchSummary()" x-text="orchSummary()"></p>
+              <ol class="orch-steps" x-show="orchSteps().length">
+                <template x-for="(s,i) in orchSteps()" :key="i">
+                  <li><span class="orch-stepnum" x-text="i+1"></span><span x-text="s"></span></li>
+                </template>
+              </ol>
+              <p class="text-xs muted mt-1.5" x-show="orchClarify()" x-text="orchClarify()"></p>
+              <p class="text-xs muted mt-1" x-show="orchPlan.errors&&orchPlan.errors.length" x-text="orchPlan.errors.join(' · ')"></p>
+              <p class="text-xs muted mt-1.5" x-show="orchApprovalNote()" x-text="orchApprovalNote()"></p>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <button type="button" class="btn btn-primary text-sm px-3 py-1.5" x-show="orchPlan.approval&&!orchDone" :disabled="orchBusy" @click="orchAskApprove()" x-text="orchPlan.needs_approval?tr('orchApprove'):tr('orchRun')"></button>
+                <button type="button" class="btn btn-soft text-sm px-3 py-1.5" x-show="orchPlan.approval&&!orchDone" :disabled="orchBusy" @click="orchCancel()" x-text="tr('orchCancel')"></button>
+                <button type="button" class="btn btn-primary text-sm px-3 py-1.5" x-show="orchPlan.intent==='system_status'&&!orchDone" :disabled="orchBusy" @click="orchStatusGo()" x-text="tr('orchStepStatus')"></button>
+                <button type="button" class="btn btn-primary text-sm px-3 py-1.5" x-show="orchDone&&orchDoneTab" @click="orchGoNext()" x-text="orchNextLabel()"></button>
+                <button type="button" class="btn btn-ghost text-sm px-3 py-1.5" x-show="!orchBusy" @click="orchReset()" x-text="tr('orchClose')"></button>
+              </div>
+              <p class="text-xs mt-1.5" x-show="orchDone" x-text="orchResult"></p>
+            </div>
+          </template>
+        </div>
 
         <!-- Proyek terbaru: grid kartu thumbnail proyek + jumlah job -->
         <div class="panel p-3 panel-recent">

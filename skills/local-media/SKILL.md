@@ -14,6 +14,7 @@ Pemrosesan media lokal menggunakan FFmpeg.
 - `python core\video_tools.py clip <input> <output> --start 0 --duration 10` - Buat clip
 - `python core\video_tools.py concat <clips> <output>` - Gabung clips
 - `python core\video_tools.py scenes <input> --threshold 0.3` - Deteksi scene
+- `python core\auto_compile.py <video> [<video> ...] --target 60 --output output\highlight.mp4` - Kompilasi momen terbaik dari satu atau beberapa video menjadi satu klip (skor scene + aktivitas gerak, transisi, fade)
 
 ## Aturan
 

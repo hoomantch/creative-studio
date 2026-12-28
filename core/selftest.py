@@ -432,6 +432,7 @@ def check_tool_help():
         "core/video_tools.py",
         "core/analyze_video.py",
         "core/select_highlights.py",
+        "core/auto_compile.py",
         "core/download_models.py",
         "image/run_workflow.py",
         "image/bench_run.py",
