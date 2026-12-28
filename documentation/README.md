@@ -3,7 +3,7 @@
 Tanggal pembaruan: 2026-12-28
 Lokasi proyek: `C:\AI\Creative-Studio`
 
-Dokumentasi aktif hanya ada di folder ini (4 dokumen, termasuk README ini). Dokumen lama, arsip mockup, catatan per tahap, dan `image\bench-image.md` sudah dihapus setelah isinya digabung ke dokumen di bawah.
+Dokumentasi aktif hanya ada di folder ini (7 dokumen, termasuk README ini). Dokumen lama, arsip mockup, catatan per tahap, dan `image\bench-image.md` sudah dihapus setelah isinya digabung ke dokumen di bawah.
 
 ## Isi dokumentasi
 
@@ -12,6 +12,9 @@ Dokumentasi aktif hanya ada di folder ini (4 dokumen, termasuk README ini). Doku
 | `ARSITEKTUR-DAN-OPERASI.md` | Hardware, komponen, struktur folder, aturan, Resource Manager, mode model, alur kerja, Web UI + API, desain UI + fitur + i18n, versi/lock/lisensi, troubleshooting, privasi |
 | `HASIL-UJI-DAN-BENCHMARK.md` | Angka uji terukur (RM, video, HyperFrames, gambar, LoRA, E2E), verifikasi terakhir, batasan, riwayat singkat |
 | `RENCANA-PENGEMBANGAN.md` | Rencana pengembangan bertahap P1-P4 (rename chip "Deteksi scene", watermark, multi-reference edit gambar, benchmark 2048x2048, highlight reel), tabel GAP final, gerbang kualitas |
+| `Master-Audit-dan-Roadmap.md` | Master audit 2026-12-28: hasil verifikasi ulang, 8 temuan kunci, tabel GAP 27 area, roadmap Tahap 0-11 (14 field per tahap) |
+| `REFERENSI-VISUAL.md` | Perbandingan mockup referensi vs UI aktual per halaman, keputusan desain, hal yang perlu dikonfirmasi |
+| `API-DAN-KONTRAK-DATA.md` | Semua endpoint GET/POST, bentuk data job, file data persisten, kontrak orkestrator, prasyarat runtime |
 
 ## Ringkasan proyek
 
