@@ -14,6 +14,7 @@ function videoExt(I18N){
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Teks',tlAudio:'Audio',
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
     tlNote:'Track teks/audio mengikuti job terakhir yang memakai op tersebut.',
+    tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqCompile:'Kompilasi urutan',tlSeqEmpty:'Belum ada urutan — tambah klip dari panel Media.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
     needTwoVideos:'Unggah atau pilih minimal 2 video untuk memakai fitur ini.',
     inspClip:'Klip terpilih',inspSpeed:'Ubah kecepatan',inspVolume:'Volume',inspTrans:'Transisi',
@@ -67,6 +68,7 @@ function videoExt(I18N){
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Text',tlAudio:'Audio',
     tlPickFirst:'Pick a video first to see the timeline.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
     tlNote:'Text/audio tracks follow the latest job that used that op.',
+    tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqCompile:'Compile sequence',tlSeqEmpty:'No sequence yet — add clips from the Media panel.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
     needTwoVideos:'Upload or pick at least 2 videos to use this feature.',
     inspClip:'Selected clip',inspSpeed:'Speed',inspVolume:'Volume',inspTrans:'Transitions',
@@ -113,7 +115,7 @@ function videoExt(I18N){
     /* ===== state ===== */
     vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
     videoDur:{}, videoDragOver:false,
-    videoMulti:[], vidLibKind:'project', vidSearch:'',
+    videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
     vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
     vidRenameProj:false, vidRenameName:'',
     opSpeed:{factor:1,ramp:false,factorEnd:2},
@@ -380,6 +382,27 @@ function videoExt(I18N){
     },
     showSource(){ this.playerView='source'; this.playerTime=0; this.playerDur=0; },
     showResult(){ this.playerView='result'; this.playerTime=0; this.playerDur=0; },
+
+    /* ===== timeline interaktif: urutan klip ===== */
+    get vidSeqTotalText(){ return this.fmtClock(this.vidSequence.reduce((s,p)=>s+(this.videoDuration(p)||0),0)); },
+    vidSeqDurText(p){ const d=this.videoDuration(p); return d?this.fmtClock(d):''; },
+    addToSequence(p){ if(!p||this.vidSequence.includes(p))return; this.vidSequence=[...this.vidSequence,p]; },
+    addSelectedToSequence(){
+      const list=(this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]);
+      if(!list.length){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo')); return; }
+      list.forEach(p=>this.addToSequence(p));
+    },
+    removeFromSequence(i){ this.vidSequence=this.vidSequence.filter((_,k)=>k!==i); },
+    moveSequence(i,dir){
+      const j=i+dir; if(j<0||j>=this.vidSequence.length)return;
+      const a=[...this.vidSequence]; const t=a[i]; a[i]=a[j]; a[j]=t; this.vidSequence=a;
+    },
+    clearSequence(){ this.vidSequence=[]; },
+    compileSequence(){
+      if(!this.vidSequence.length){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('needOneVideo')); return; }
+      this.videoAction='compile'; this.setVideoToolForAction('compile');
+      this.runVideoOp('compile',{videos:this.vidSequence.slice(),params:{target:this.opCompile.target,transition:this.opCompile.transition,transition_duration:this.opCompile.duration}});
+    },
 
     /* ===== legacy actions (analyze / clip / extract / scenes / concat) ===== */
     runVideoAction(action){

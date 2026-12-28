@@ -196,7 +196,29 @@
             <div class="panel p-3 vid-timeline">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="label" x-text="tr('tlTitle')"></span>
-                <span class="text-xs muted truncate" x-text="selectedVideo?videoLabel(selectedVideo):''"></span>
+                <span class="text-xs muted truncate" x-text="vidSequence.length?tr('tlSeqTotal',{t:vidSeqTotalText}):''"></span>
+              </div>
+              <div class="vid-tl-track mb-2">
+                <span class="label" x-text="tr('tlSeqTrack')"></span>
+                <div class="vid-tl-lane vid-tl-seqlane">
+                  <template x-for="(p,i) in vidSequence" :key="p+'-'+i">
+                    <div class="vid-tl-clip vid-tl-seqclip">
+                      <button type="button" class="vid-tl-cliplbl truncate" @click="selectVideo(p)" x-text="(i+1)+'. '+baseName(p)"></button>
+                      <span class="vid-tl-clipmeta" x-text="vidSeqDurText(p)"></span>
+                      <span class="vid-tl-seqbtns">
+                        <button type="button" class="vid-seqbtn" @click="moveSequence(i,-1)" :disabled="i===0" :aria-label="tr('tlSeqMoveLeft')" :title="tr('tlSeqMoveLeft')">←</button>
+                        <button type="button" class="vid-seqbtn" @click="moveSequence(i,1)" :disabled="i===vidSequence.length-1" :aria-label="tr('tlSeqMoveRight')" :title="tr('tlSeqMoveRight')">→</button>
+                        <button type="button" class="vid-seqbtn" @click="removeFromSequence(i)" :aria-label="tr('tlSeqRemove')" :title="tr('tlSeqRemove')">✕</button>
+                      </span>
+                    </div>
+                  </template>
+                  <span x-show="!vidSequence.length" class="text-xs muted" x-text="tr('tlSeqEmpty')"></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 mb-2">
+                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="addSelectedToSequence()" x-text="tr('tlSeqAdd')"></button>
+                <button type="button" class="btn btn-primary text-xs px-2 py-1" @click="compileSequence()" :disabled="!vidSequence.length" x-text="tr('tlSeqCompile')"></button>
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1" x-show="vidSequence.length" @click="clearSequence()" x-text="tr('multiClear')"></button>
               </div>
               <div x-show="!selectedVideo" class="empty-state py-3 text-xs" x-text="tr('tlPickFirst')"></div>
               <template x-if="selectedVideo">
