@@ -49,8 +49,8 @@ function studioApp(){
       videoHistory:'Riwayat video',filterVideoProj:'Filter proyek video',noVideoHistory:'Belum ada riwayat video',
       rerunSettings:'Pakai ulang pengaturan',group:'Kelompokkan',
       source:'Sumber',reload:'Muat ulang',videoSourceAria:'Video sumber',pickVideo:'-- pilih video --',
-      uploadVideo:'Unggah video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · maks 500 MB',
-      uploading:'Mengunggah… {p}%',actions:'Aksi',actAnalyze:'Analisis',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
+      uploadVideo:'Unggah video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · maks 4 GB/file · bisa pilih banyak sekaligus',
+      uploading:'Mengunggah… {p}%',uploadingMany:'Mengunggah {i}/{n}… {p}%',actions:'Aksi',actAnalyze:'Analisis',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
       clipStart:'Mulai (detik)',clipDur:'Durasi (detik)',fpsLabel:'FPS (frame per detik)',
       hintAnalyze:'Melihat durasi, resolusi, FPS, dan codec video.',hintClip:'Memotong bagian video sesuai waktu mulai dan durasi.',
       hintExtract:'Mengambil frame pada interval FPS tertentu.',hintScenes:'Mendeteksi pergantian scene dari target dan ambang.',
@@ -92,9 +92,9 @@ function studioApp(){
       retryPickVideo:'Pilih video sumber terlebih dahulu.',retryPickProject:'Pilih proyek terlebih dahulu.',
       retrySystemFromPanel:'Jalankan ulang aksi ini dari panel Sistem.',
       upBadFormat:'Format tidak didukung. Gunakan: MP4, MOV, AVI, MKV, WEBM',
-      upTooBig:'File terlalu besar (maks 500 MB)',upEmpty:'File kosong',
+      upTooBig:'File terlalu besar (maks 4 GB)',upEmpty:'File kosong',
       upOk:'Berhasil diunggah',upRenamed:' (nama disesuaikan: {name})',upFailed:'Upload gagal (HTTP {code})',
-      upConnLost:'Upload gagal: koneksi terputus',
+      upConnLost:'Upload gagal: koneksi terputus',upManyOk:'{n} video berhasil diunggah',upSomeFailed:'{n} gagal: {detail}',
       confirmPauseTitle:'Jeda Qwen4?',
       confirmPauseBody:'Qwen4 akan dihentikan sementara sampai Anda menekan "Lanjutkan Qwen4". Selama dijeda, chat Qwen4 tidak merespons.',
       confirmHeavyTitle:'Jalankan uji lengkap?',
@@ -165,8 +165,8 @@ function studioApp(){
       videoHistory:'Video history',filterVideoProj:'Filter video projects',noVideoHistory:'No video history yet',
       rerunSettings:'Reuse settings',group:'Group',
       source:'Source',reload:'Reload',videoSourceAria:'Source video',pickVideo:'-- pick a video --',
-      uploadVideo:'Upload video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · max 500 MB',
-      uploading:'Uploading… {p}%',actions:'Actions',actAnalyze:'Analyze',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
+      uploadVideo:'Upload video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · max 4 GB/file · multi-select supported',
+      uploading:'Uploading… {p}%',uploadingMany:'Uploading {i}/{n}… {p}%',actions:'Actions',actAnalyze:'Analyze',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
       clipStart:'Start (sec)',clipDur:'Duration (sec)',fpsLabel:'FPS (frames per second)',
       hintAnalyze:'View duration, resolution, FPS, and video codec.',hintClip:'Cut a video section by start time and duration.',
       hintExtract:'Grab frames at a set FPS interval.',hintScenes:'Detect scene changes from target and threshold.',
@@ -208,9 +208,9 @@ function studioApp(){
       retryPickVideo:'Pick a source video first.',retryPickProject:'Pick a project first.',
       retrySystemFromPanel:'Rerun this action from the System panel.',
       upBadFormat:'Unsupported format. Use: MP4, MOV, AVI, MKV, WEBM',
-      upTooBig:'File too large (max 500 MB)',upEmpty:'Empty file',
+      upTooBig:'File too large (max 4 GB)',upEmpty:'Empty file',
       upOk:'Uploaded',upRenamed:' (name adjusted: {name})',upFailed:'Upload failed (HTTP {code})',
-      upConnLost:'Upload failed: connection lost',
+      upConnLost:'Upload failed: connection lost',upManyOk:'{n} videos uploaded',upSomeFailed:'{n} failed: {detail}',
       confirmPauseTitle:'Pause Qwen4?',
       confirmPauseBody:'Qwen4 will be stopped temporarily until you press "Resume Qwen4". While paused, Qwen4 chat does not respond.',
       confirmHeavyTitle:'Run full test?',
@@ -254,7 +254,7 @@ function studioApp(){
     hfProjects:[], selectedProject:'', renderOutput:'',
     benchWidth:1024, benchHeight:1024, benchSteps:8, benchCfg:1.0, benchLora:true, benchmarks:[],
     jobs:[], currentJob:{job_id:'',status:'',meta:{},result:null,error:null,output_path:null}, pollInterval:null, tick:0, dockPoll:null, showErrorDetail:false, broken:{},
-    pendingConfirm:null, uploading:false, uploadPct:0, uploadMsg:'', uploadErr:'',
+    pendingConfirm:null, uploading:false, uploadPct:0, uploadCur:0, uploadTotal:0, uploadMsg:'', uploadErr:'',
 
     get canSubmit(){ return (this.selectedImage||this.selectedTestImage)&&this.prompt.trim().length>0; },
     get projectList(){
@@ -370,7 +370,7 @@ function studioApp(){
     get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),system:this.tr('tabSystem')}[this.tab]; },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
     get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),system:this.tr('subSystem')}[this.tab]; },
-    get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat')}[this.videoAction]||''; },
+    get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat'),compile:this.tr('hintCompile')}[this.videoAction]||''; },
 
     async init(){
       if(this._initDone)return; this._initDone=true;
@@ -384,25 +384,64 @@ function studioApp(){
       this.statusPoll=setInterval(()=>{if(!document.hidden)this.refreshStatus();},10000);
     },
     handleVideoFile(e){
-      const file=e.target.files&&e.target.files[0]; if(!file)return;
+      const files=Array.from((e.target&&e.target.files)||[]);
+      if(e&&e.target)e.target.value='';
+      this.uploadVideoFiles(files);
+    },
+    uploadVideoFiles(files){
+      if(!files||!files.length||this.uploading)return;
       this.uploadMsg=''; this.uploadErr='';
-      const okExt=/\.(mp4|mov|avi|mkv|webm)$/i.test(file.name);
-      if(!okExt){this.uploadErr=this.tr('upBadFormat'); e.target.value=''; return;}
-      if(file.size>500*1024*1024){this.uploadErr=this.tr('upTooBig'); e.target.value=''; return;}
-      if(!file.size){this.uploadErr=this.tr('upEmpty'); e.target.value=''; return;}
-      const fd=new FormData(); fd.append('file',file,file.name);
-      const xhr=new XMLHttpRequest(); this.uploading=true; this.uploadPct=0;
-      xhr.upload.onprogress=ev=>{ if(ev.lengthComputable)this.uploadPct=Math.round(ev.loaded/ev.total*100); };
-      xhr.onload=()=>{
-        this.uploading=false; this.uploadPct=0; e.target.value='';
-        let d={}; try{d=JSON.parse(xhr.responseText);}catch{}
-        if(xhr.status===200&&d.ok){
-          this.uploadMsg=this.tr('upOk')+(d.renamed?this.tr('upRenamed',{name:d.name}):'')+' · '+Math.round(d.size/1024)+' KB';
-          this.selectedVideo=d.path; this.loadVideos();
-        } else this.uploadErr=d.error||this.tr('upFailed',{code:xhr.status});
-      };
-      xhr.onerror=()=>{ this.uploading=false; this.uploadPct=0; e.target.value=''; this.uploadErr=this.tr('upConnLost'); };
-      xhr.open('POST','/api/upload-video'); xhr.send(fd);
+      const valid=[], errors=[];
+      for(const file of files){
+        const okExt=/\.(mp4|mov|avi|mkv|webm)$/i.test(file.name);
+        if(!okExt){errors.push(file.name+': '+this.tr('upBadFormat')); continue;}
+        if(file.size>4*1024*1024*1024){errors.push(file.name+': '+this.tr('upTooBig')); continue;}
+        if(!file.size){errors.push(file.name+': '+this.tr('upEmpty')); continue;}
+        valid.push(file);
+      }
+      if(!valid.length){this.uploadErr=errors.join(' · '); return;}
+      this.uploadVideosSequential(valid, errors);
+    },
+    async uploadVideosSequential(files, errors){
+      if(this.uploading)return;
+      this.uploading=true; this.uploadTotal=files.length; this.uploadCur=1; this.uploadPct=0;
+      const uploaded=[], failed=[];
+      const uploadOne=file=>new Promise(resolve=>{
+        const fd=new FormData(); fd.append('file',file,file.name);
+        const xhr=new XMLHttpRequest();
+        this.uploadPct=0;
+        xhr.upload.onprogress=ev=>{ if(ev.lengthComputable)this.uploadPct=Math.round(ev.loaded/ev.total*100); };
+        xhr.onload=()=>{
+          let d={}; try{d=JSON.parse(xhr.responseText);}catch{}
+          if(xhr.status===200&&d.ok)resolve({ok:true,data:d});
+          else resolve({ok:false,error:d.error||this.tr('upFailed',{code:xhr.status})});
+        };
+        xhr.onerror=()=>resolve({ok:false,error:this.tr('upConnLost')});
+        xhr.open('POST','/api/upload-video?project='+encodeURIComponent(this.vidProject||'umum')); xhr.send(fd);
+      });
+      try{
+        for(let i=0;i<files.length;i++){
+          this.uploadCur=i+1; this.uploadPct=0;
+          const res=await uploadOne(files[i]);
+          if(res.ok)uploaded.push(res.data);
+          else failed.push(files[i].name+': '+res.error);
+        }
+      }finally{
+        this.uploading=false; this.uploadPct=0; this.uploadCur=0; this.uploadTotal=0;
+      }
+      await this.loadVideos();
+      if(uploaded.length){
+        const last=uploaded[uploaded.length-1];
+        if(typeof this.selectVideo==='function')this.selectVideo(last.path); else this.selectedVideo=last.path;
+        this.uploadMsg=uploaded.length>1
+          ? this.tr('upManyOk',{n:uploaded.length})
+          : this.tr('upOk')+(last.renamed?this.tr('upRenamed',{name:last.name}):'')+' · '+Math.round(last.size/1024)+' KB';
+      }
+      const allErr=(errors||[]).concat(failed);
+      if(allErr.length){
+        const detail=allErr.slice(0,3).join(' · ')+(allErr.length>3?' …':'');
+        this.uploadErr=uploaded.length?this.tr('upSomeFailed',{n:allErr.length,detail}):detail;
+      }
     },
     restoreSettings(){ try{const s=JSON.parse(localStorage.getItem('cs-settings')||'{}');
       if(s.resolution)this.resolution=s.resolution; if(typeof s.fastMode==='boolean')this.fastMode=s.fastMode;
@@ -484,6 +523,10 @@ function studioApp(){
           const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
           return this.tr('sumScenes',{t:t?t[1]:'?',th:th?th[1]:'?'});
         }
+        if(a.startsWith('compile')){
+          const t=a.match(/compile\s+([\d.]+)s/);
+          return this.tr('sumCompile',{t:t?t[1]:'?'});
+        }
         return a;
       }
       if(j.type==='render') return m.output?this.tr('sumResult',{name:this.baseName(m.output)}):(m.project?this.tr('sumResult',{name:this.baseName(m.project)}):'');
@@ -521,17 +564,27 @@ function studioApp(){
       try{const d=await this.post('/api/edit-image',params); if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);}
       catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);} finally{this.isProcessing=false;} },
     async runVideo(){ if(this.isProcessing)return;
-      const isCon=this.videoAction==='concat';
-      const vids=isCon?(this.videoMulti||[]):(this.selectedVideo?[this.selectedVideo]:[]);
-      if(!vids.length){this.notify('ℹ️',this.tr('needInput'),isCon?this.tr('needMulti'):this.tr('retryPickVideo'));return;}
-      if(isCon&&vids.length<2){this.notify('ℹ️',this.tr('needInput'),this.tr('needMulti'));return;}
+      const isComp=this.videoAction==='compile';
+      const isMulti=this.videoAction==='concat'||isComp;
+      const vids=isMulti?(this.videoMulti||[]):(this.selectedVideo?[this.selectedVideo]:[]);
+      const needKey=isComp?'needOneVideo':'needMulti';
+      if(!vids.length){this.notify('ℹ️',this.tr('needInput'),isMulti?this.tr(needKey):this.tr('retryPickVideo'));return;}
+      if(isMulti&&vids.length<(isComp?1:2)){this.notify('ℹ️',this.tr('needInput'),this.tr(needKey));return;}
       this.isProcessing=true;
       const params={action:this.videoAction};
-      if(isCon)params.videos=vids.join(',');
+      if(isMulti)params.videos=vids.join(',');
       else params.video=this.selectedVideo;
       if(this.videoAction==='clip'){params.start=this.clipStart;params.duration=this.clipDuration;}
       else if(this.videoAction==='extract')params.fps=this.extractFps;
       else if(this.videoAction==='scenes'){params.target=this.sceneTarget;params.threshold=this.sceneThreshold;}
+      else if(isComp){
+        params.target=this.opCompile.target;
+        params.transition=this.opCompile.transition;
+        params.transition_duration=this.opCompile.duration;
+        params.threshold=this.opCompile.threshold;
+        params.segment=this.opCompile.segment;
+        params.max_share=this.opCompile.maxShare;
+      }
       try{const d=await this.post('/api/video',params); if(d.job_id){this.trackJob(d.job_id);await this.loadHistory();this.loadFrames();}else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);}
       catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);} finally{this.isProcessing=false;} },
     async startRender(){ if(!this.selectedProject||this.isProcessing)return; this.isProcessing=true;
@@ -571,6 +624,7 @@ function studioApp(){
           if(!['running','queued'].includes(j.status)){
             clearInterval(this.pollInterval);this.pollInterval=null;
             if(['image','adjust'].includes(j.type)&&j.status==='completed'&&j.output_path)this.viewingResult=true;
+            if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.out&&this.tab==='video'&&typeof this.showResult==='function')this.showResult();
             await this.loadHistory(); this.refreshStatus(); if(j.type==='system')this.loadBenchmarks();
             if(!this.dockJobs.length)this.stopDockPoll();
             if(quiet)return;
@@ -591,7 +645,11 @@ function studioApp(){
     viewJob(job){
       if(job&&job.type==='video'&&job.meta&&job.meta.video)this.selectedVideo=job.meta.video;
       if(job&&job.type==='video'&&String(job.meta&&job.meta.action||'').startsWith('extract'))this.loadFrames();
+      if(job&&job.type==='video'&&typeof this.setVideoToolForAction==='function'){
+        const m=job.meta||{}; this.setVideoToolForAction(m.op||String(m.action||'').split(' ')[0]);
+      }
       this.trackJob(job.job_id,true,job);
+      if(job&&job.type==='video'&&job.status==='completed'&&job.meta&&job.meta.out&&typeof this.showResult==='function')this.showResult();
     },
     async cancelJob(){ const id=this.currentJob&&this.currentJob.job_id; if(id)await this.cancelById(id); },
     async cancelById(id){ if(!id)return;
@@ -611,6 +669,13 @@ function studioApp(){
       if(!src)return '';
       return this.baseName(src).replace(/\.[^.]+$/,'').trim();
     },
+    jobProject(j){
+      const m=(j&&j.meta)||{};
+      if(m.project)return m.project;
+      const v=String(m.video||'');
+      if(v.startsWith('projects/')){const p=v.split('/');return p.length>=3?p[1]:'umum';}
+      return 'umum';
+    },
     projectOptions(type){
       const set=new Set();
       for(const j of this.jobsForScreen(type)){ const k=this.projectKey(j); if(k)set.add(k); }
@@ -618,7 +683,8 @@ function studioApp(){
     },
     filteredJobs(type){
       const f=type==='image'?this.filterImage:type==='video'?this.filterVideo:type==='render'?this.filterRender:'';
-      const list=this.jobsForScreen(type);
+      let list=this.jobsForScreen(type);
+      if(type==='video'&&this.vidProject)list=list.filter(j=>this.jobProject(j)===this.vidProject);
       return f?list.filter(j=>this.projectKey(j)===f):list;
     },
     openProjectRow(p){
@@ -673,6 +739,7 @@ function studioApp(){
           this.videoAction='scenes'; const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
           if(t)this.sceneTarget=Number(t[1]); if(th)this.sceneThreshold=Number(th[1]);
         } else this.videoAction='analyze';
+        if(typeof this.setVideoToolForAction==='function')this.setVideoToolForAction(this.videoAction);
         if(this.selectedVideo)this.runVideo();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));
       } else if(j.type==='render'){
@@ -707,8 +774,12 @@ function studioApp(){
     },
     sourceUrl(){
       const v=this.selectedVideo; if(!v)return '';
-      const p=v.startsWith('output/ui/')?'/ui-output/'+v.slice('output/ui/'.length):('/'+v.replace(/^\/+/,''));
-      return p.split('/').map((s,i)=>i?encodeURIComponent(s):s).join('/');
+      const s=String(v).replace(/\\/g,'/');
+      let p;
+      if(s.startsWith('output/ui/'))p='/ui-output/'+s.slice('output/ui/'.length);
+      else if(s.startsWith('output/'))p='/output-root/'+s.slice('output/'.length);
+      else p='/'+s.replace(/^\/+/,'');
+      return p.split('/').map((x,i)=>i?encodeURIComponent(x):x).join('/');
     },
     chipClass(s){ return {'queued':'c-queued','running':'c-running','completed':'c-completed','failed':'c-failed','cancelled':'c-cancelled'}[s]||'c-running'; },
     fmtElapsed(job){ if(!job)return ''; void this.tick; const start=job.started_at||0; const end=job.completed_at||(Date.now()/1000);
@@ -756,6 +827,7 @@ function studioApp(){
         this.videoAction='scenes'; const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
         if(t)this.sceneTarget=Number(t[1]); if(th)this.sceneThreshold=Number(th[1]);
       } else this.videoAction='analyze';
+      if(typeof this.setVideoToolForAction==='function')this.setVideoToolForAction(this.videoAction);
       this.saveSettings();
     },
     rerunRender(job){ this.tab='motion'; if(job.meta){this.selectedProject=job.meta.project;this.renderOutput=this.baseName(job.meta.output||'').replace(/\.mp4$/i,'');} this.saveSettings(); },

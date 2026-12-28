@@ -37,6 +37,7 @@ PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import video_tools as vt_ops  # registry op video + validasi parameter
 import image_adjust  # penyesuaian gambar Pillow (Cahaya/Warna/Detail)
+import orchestrator as orch  # Adaptive AI Orchestrator (rencana + validasi + approval)
 
 UI_DIR = PROJECT_ROOT / "ui"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "test-image"
@@ -113,9 +114,9 @@ jobs = {}
 
 PORT = 8765
 
-# Upload video: free disk ~321 GB saat implementasi (C:), jadi batas 500 MB
-# memberi ruang aman untuk file sementara + file final.
-MAX_UPLOAD_BYTES = 500 * 1024 * 1024
+# Upload video: free disk ~307 GB saat implementasi (C:), jadi batas 4 GB
+# memberi ruang aman untuk file sementara + file final (2x ukuran upload).
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024
 UPLOAD_VIDEO_EXT = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
 UPLOAD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._\-()]{0,119}$")
 
@@ -125,7 +126,7 @@ AUX_EXT = {".srt", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
 
 # Upload materi brand Motion (tab Brief): di-stage ke output/ui/motion/_staging
 # lalu dipindah ke <proyek>/assets/ saat /api/motion-scaffold. Batas per jenis:
-# logo/gambar 25 MB, footage 500 MB, musik 100 MB.
+# logo/gambar 25 MB, footage 4 GB, musik 100 MB.
 MOTION_STAGING_DIR = MOTION_OUT_DIR / "_staging"
 MOTION_ASSET_KINDS = {
     "logo": {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"},
@@ -142,6 +143,17 @@ MOTION_STAGING_TTL_H = 48  # file staging lebih tua dari ini dibersihkan best-ef
 HISTORY_FILE = UI_OUTPUT_DIR / "history.json"
 HISTORY_MAX = 200
 _history_lock = threading.Lock()
+# Approval orkestrator (output/ui/approvals.json); di-patch ke file sementara saat uji.
+APPROVALS_FILE = UI_OUTPUT_DIR / "approvals.json"
+
+
+def _orch_client():
+    """Klien Qwen4 untuk orkestrator (di-mock pada skrip verifikasi)."""
+    return orch.QwenClient()
+
+
+def _approval_store():
+    return orch.ApprovalStore(APPROVALS_FILE)
 
 
 def _atomic_write_json(path, data):
@@ -460,6 +472,78 @@ def _prune_outputs(keep=_RETENTION):
                 t.unlink()
     except Exception:
         pass
+
+
+# --- Proyek video (sistem proyek sederhana ala CapCut) ---------------------
+# Metadata proyek di projects/projects.json; media tiap proyek di projects/<id>/.
+# Proyek bawaan "umum" memakai file datar langsung di projects/. Hasil job video
+# dicatat ke results list proyek pemilik agar panel Media bisa memfilter per proyek.
+PROJECTS_META_FILE = PROJECTS_DIR / "projects.json"
+DEFAULT_PROJECT_ID = "umum"
+_PROJECTS_LOCK = threading.RLock()
+
+
+def _slugify_project(name):
+    s = re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")
+    return s[:40] or f"prj-{uuid.uuid4().hex[:6]}"
+
+
+def _load_projects():
+    """Baca projects/projects.json; pastikan proyek bawaan selalu ada."""
+    data = {"projects": []}
+    if PROJECTS_META_FILE.exists():
+        try:
+            loaded = json.loads(PROJECTS_META_FILE.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and isinstance(loaded.get("projects"), list):
+                data = loaded
+        except (json.JSONDecodeError, OSError, ValueError):
+            data = {"projects": []}
+    with _PROJECTS_LOCK:
+        clean = []
+        seen = set()
+        for p in data.get("projects", []):
+            if not isinstance(p, dict):
+                continue
+            pid = str(p.get("id") or "").strip()
+            if not pid or pid in seen:
+                continue
+            seen.add(pid)
+            results = [str(r) for r in (p.get("results") or []) if isinstance(r, str)]
+            clean.append({
+                "id": pid,
+                "name": str(p.get("name") or "")[:60],
+                "created_at": p.get("created_at") or time.time(),
+                "results": results[-500:],
+            })
+        if DEFAULT_PROJECT_ID not in seen:
+            clean.insert(0, {"id": DEFAULT_PROJECT_ID, "name": "",
+                             "created_at": time.time(), "results": []})
+    return {"projects": clean}
+
+
+def _save_projects(data):
+    with _PROJECTS_LOCK:
+        PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = PROJECTS_META_FILE.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        tmp.replace(PROJECTS_META_FILE)
+
+
+def _video_project(rel, res_map=None):
+    """Tebak proyek dari path video relatif.
+
+    projects/<id>/x.mp4 -> <id>; projects/x.mp4 (datar) -> umum;
+    output/... -> dari res_map (atribusi hasil), fallback umum."""
+    rel = str(rel or "").replace("\\", "/")
+    if rel.startswith("projects/"):
+        parts = rel.split("/")
+        if len(parts) >= 3 and parts[1]:
+            return parts[1]
+        return DEFAULT_PROJECT_ID
+    if res_map and rel in res_map:
+        return res_map[rel]
+    return DEFAULT_PROJECT_ID
 
 
 # --- Bersihkan cache (POST /api/system action=clearcache, GET /api/cache-info) --
@@ -825,6 +909,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_test_images()
         elif parsed.path == "/api/videos":
             self.handle_videos()
+        elif parsed.path == "/api/projects":
+            self.handle_projects()
         elif parsed.path == "/api/hf-projects":
             self.handle_hf_projects()
         elif parsed.path == "/api/hf-catalog":
@@ -853,6 +939,10 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_benchmarks()
         elif parsed.path == "/api/models":
             self.handle_models()
+        elif parsed.path == "/api/mode":
+            self.handle_get_mode()
+        elif parsed.path == "/api/approvals":
+            self.handle_list_approvals()
         elif parsed.path == "/api/frames":
             self.handle_frames(parsed)
         elif parsed.path.startswith("/api/job/"):
@@ -861,6 +951,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_output_image("/projects/", PROJECTS_DIR)
         elif parsed.path.startswith("/output/"):
             self.handle_output_image("/output/", OUTPUT_DIR)
+        elif parsed.path.startswith("/output-root/"):
+            self.handle_output_image("/output-root/", PROJECT_ROOT / "output")
         elif parsed.path.startswith("/ui-output/"):
             self.handle_output_image("/ui-output/", UI_OUTPUT_DIR)
         else:
@@ -877,6 +969,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_video()
         elif parsed.path == "/api/upload-video":
             self.handle_upload_video()
+        elif parsed.path == "/api/projects":
+            self.handle_project_action()
         elif parsed.path == "/api/upload-aux":
             self.handle_upload_aux()
         elif parsed.path == "/api/upload-motion-asset":
@@ -891,6 +985,12 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_cancel()
         elif parsed.path == "/api/delete":
             self.handle_delete()
+        elif parsed.path == "/api/orchestrate":
+            self.handle_orchestrate()
+        elif parsed.path == "/api/approval":
+            self.handle_approval()
+        elif parsed.path == "/api/mode":
+            self.handle_set_mode()
         else:
             self.send_error(404, "Not Found")
 
@@ -1075,16 +1175,122 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json(images)
 
     def handle_videos(self):
+        """Daftar video dengan kind (project/results) + proyek pemilik."""
+        data = _load_projects()
+        res_map = {}
+        for p in data["projects"]:
+            for r in p.get("results", []):
+                res_map[str(r).replace("\\", "/")] = p["id"]
         videos = []
-        candidates = [PROJECTS_DIR, UI_OUTPUT_DIR, PROJECT_ROOT / "output"]
-        for d in candidates:
+        seen = set()
+
+        def add(f, kind, proj):
+            rel = f.relative_to(PROJECT_ROOT).as_posix()
+            if rel in seen:
+                return
+            seen.add(rel)
+            videos.append({"path": rel, "name": f.name,
+                           "size": f.stat().st_size, "kind": kind, "project": proj})
+
+        # Media proyek: bawaan (datar di projects/) + folder tiap proyek non-bawaan.
+        for f in sorted(PROJECTS_DIR.glob("*.mp4")):
+            add(f, "project", DEFAULT_PROJECT_ID)
+        for p in data["projects"]:
+            pid = p["id"]
+            if pid == DEFAULT_PROJECT_ID:
+                continue
+            d = PROJECTS_DIR / pid
+            if not d.is_dir():
+                continue
+            for f in sorted(d.glob("*.mp4")):
+                add(f, "project", pid)
+        # Hasil render: atribusi via res_map (output job), fallback proyek bawaan.
+        for d in (UI_OUTPUT_DIR, PROJECT_ROOT / "output"):
             if not d.exists():
                 continue
             for f in sorted(d.glob("*.mp4")):
                 rel = f.relative_to(PROJECT_ROOT).as_posix()
-                if rel not in [v["path"] for v in videos]:
-                    videos.append({"path": rel, "name": f.name, "size": f.stat().st_size})
+                add(f, "results", res_map.get(rel, DEFAULT_PROJECT_ID))
         self.send_json(videos)
+
+    def handle_projects(self):
+        """Daftar proyek video + jumlah media (GET /api/projects)."""
+        data = _load_projects()
+        out = []
+        for p in data["projects"]:
+            pid = p["id"]
+            if pid == DEFAULT_PROJECT_ID:
+                n = sum(1 for f in PROJECTS_DIR.glob("*.mp4"))
+            else:
+                d = PROJECTS_DIR / pid
+                n = sum(1 for f in d.glob("*.mp4")) if d.is_dir() else 0
+            out.append({"id": pid, "name": p["name"],
+                        "created_at": p["created_at"], "media": n})
+        self.send_json({"projects": out, "default": DEFAULT_PROJECT_ID})
+
+    def handle_project_action(self):
+        """Aksi proyek video (POST /api/projects): action=create|rename|delete."""
+        params = self.read_params()
+        action = str(params.get("action") or "create").strip().lower()
+        if action == "create":
+            name = str(params.get("name") or "").strip()[:60]
+            if not name:
+                self.send_json({"error": "Nama proyek wajib diisi"}, 400)
+                return
+            with _PROJECTS_LOCK:
+                data = _load_projects()
+                base = _slugify_project(name)
+                ids = {p["id"] for p in data["projects"]}
+                pid = base
+                n = 2
+                while pid in ids:
+                    pid = f"{base}-{n}"
+                    n += 1
+                try:
+                    (PROJECTS_DIR / pid).mkdir(parents=True, exist_ok=True)
+                except OSError as e:
+                    self.send_json({"error": f"Gagal membuat folder proyek: {e}"}, 500)
+                    return
+                data["projects"].append({"id": pid, "name": name,
+                                         "created_at": time.time(), "results": []})
+                _save_projects(data)
+            self.send_json({"ok": True, "action": "create", "id": pid,
+                            "name": name, "media": 0})
+        elif action == "rename":
+            pid = str(params.get("id") or "").strip()
+            name = str(params.get("name") or "").strip()[:60]
+            if not pid or not name:
+                self.send_json({"error": "id dan nama wajib diisi"}, 400)
+                return
+            with _PROJECTS_LOCK:
+                data = _load_projects()
+                target = next((p for p in data["projects"] if p["id"] == pid), None)
+                if not target:
+                    self.send_json({"error": f"Proyek tidak ditemukan: {pid}"}, 404)
+                    return
+                target["name"] = name
+                _save_projects(data)
+            self.send_json({"ok": True, "action": "rename", "id": pid, "name": name})
+        elif action == "delete":
+            pid = str(params.get("id") or "").strip()
+            if not pid:
+                self.send_json({"error": "id wajib diisi"}, 400)
+                return
+            if pid == DEFAULT_PROJECT_ID:
+                self.send_json({"error": "Proyek bawaan tidak bisa dihapus"}, 400)
+                return
+            with _PROJECTS_LOCK:
+                data = _load_projects()
+                target = next((p for p in data["projects"] if p["id"] == pid), None)
+                if not target:
+                    self.send_json({"error": f"Proyek tidak ditemukan: {pid}"}, 404)
+                    return
+                data["projects"] = [p for p in data["projects"] if p["id"] != pid]
+                _save_projects(data)
+            shutil.rmtree(PROJECTS_DIR / pid, ignore_errors=True)
+            self.send_json({"ok": True, "action": "delete", "id": pid})
+        else:
+            self.send_json({"error": f"Aksi proyek tidak dikenal: {action}"}, 400)
 
     def handle_hf_projects(self):
         projects = []
@@ -1252,16 +1458,20 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"error": f"Path di luar output/ atau projects/: {path_rel}"}, 400)
             return
         if not target.exists():
-            self.send_json({"error": f"Tidak ditemukan: {path_rel}"}, 404)
-            return
-        try:
-            if target.is_dir():
-                shutil.rmtree(target)
-            else:
-                target.unlink()
-        except Exception as e:
-            self.send_json({"error": f"Gagal menghapus {path_rel}: {e}"}, 500)
-            return
+            # File sudah hilang (mis. ter-prune): tetap boleh tandai job terhapus
+            # bila job_id diberikan; tanpa job_id baru dianggap tidak ditemukan.
+            if not job_id:
+                self.send_json({"error": f"Tidak ditemukan: {path_rel}"}, 404)
+                return
+        else:
+            try:
+                if target.is_dir():
+                    shutil.rmtree(target)
+                else:
+                    target.unlink()
+            except Exception as e:
+                self.send_json({"error": f"Gagal menghapus {path_rel}: {e}"}, 500)
+                return
 
         job_marked = False
         if job_id:
@@ -1421,22 +1631,58 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         if not image_path.is_file():
             self.send_error(404, "Image not found")
             return
-        self.send_response(200)
+        size = image_path.stat().st_size
         ctype = mimetypes.guess_type(image_path.name)[0] or f"image/{image_path.suffix.lstrip('.')}"
+        # Range support (206) + streaming chunks: video preview can seek without
+        # loading a whole multi-GB file into memory.
+        start, end, status = 0, max(0, size - 1), 200
+        rng = self.headers.get("Range")
+        if rng and size > 0:
+            m = re.match(r"bytes=(\d*)-(\d*)", rng.strip())
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = int(m.group(2)) if m.group(2) else size - 1
+                else:
+                    n = int(m.group(2))
+                    start = max(0, size - n)
+                    end = size - 1
+                if start >= size or end < start:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                end = min(end, size - 1)
+                status = 206
+        length = (end - start + 1) if size > 0 else 0
+        self.send_response(status)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(image_path.stat().st_size))
+        self.send_header("Content-Length", str(length))
+        self.send_header("Accept-Ranges", "bytes")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.end_headers()
-        with open(image_path, "rb") as f:
-            self.wfile.write(f.read())
+        try:
+            with open(image_path, "rb") as f:
+                f.seek(start)
+                remaining = length
+                while remaining > 0:
+                    chunk = f.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
 
     # ------------------------------------------------------------ POST API --
 
-    def handle_image_adjust(self):
+    def handle_image_adjust(self, params=None):
         """Penyesuaian gambar nyata (Pillow): job ringan, tanpa RM/heavy.
 
         Sumber: path relatif (source) atau upload base64 (image_data),
         sama seperti handle_edit_image."""
-        params = self.read_params()
+        params = params if params is not None else self.read_params()
         source = str(params.get("source", "") or "").strip()
         image_data = str(params.get("image_data", "") or "")
         job_id = str(uuid.uuid4())[:8]
@@ -1509,8 +1755,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         save_history()
         self.send_json({"job_id": job_id, "status": "queued"})
 
-    def handle_edit_image(self):
-        params = self.read_params()
+    def handle_edit_image(self, params=None):
+        params = params if params is not None else self.read_params()
         prompt = params.get("prompt", "").strip()
         if not prompt:
             self.send_json({"error": "Prompt wajib diisi"}, 400)
@@ -1607,12 +1853,13 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             return "concat"
         return action
 
-    def handle_video(self):
-        params = self.read_params()
+    def handle_video(self, params=None):
+        params = params if params is not None else self.read_params()
         action = params.get("action", "analyze")
         video = params.get("video", "")
         is_op = action in vt_ops.VIDEO_OPS
-        if not is_op and not video:
+        is_compile = action == "compile"
+        if not is_op and not is_compile and not video:
             self.send_json({"error": "Video belum dipilih"}, 400)
             return
         video_path = (PROJECT_ROOT / video) if video else None
@@ -1628,7 +1875,76 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         meta_inputs = []
         meta_params = {}
 
-        if action == "analyze":
+        if is_compile:
+            vids_raw = params.get("videos", "").strip() or video
+            vids = [v.strip() for v in vids_raw.split(",") if v.strip()]
+            if not vids:
+                self.send_json({"error": "Pilih minimal satu video"}, 400)
+                return
+            if len(vids) > 20:
+                self.send_json({"error": "Maksimal 20 video"}, 400)
+                return
+            root = PROJECT_ROOT.resolve()
+            inputs_rel = []
+            for v in vids:
+                vp = (PROJECT_ROOT / v).resolve()
+                if not vp.is_relative_to(root):
+                    self.send_json({"error": f"Path di luar proyek: {v}"}, 400)
+                    return
+                if not vp.is_file():
+                    self.send_json({"error": f"Video not found: {v}"}, 404)
+                    return
+                inputs_rel.append(vp.relative_to(root).as_posix())
+            try:
+                target = float(params.get("target", 30) or 30)
+                threshold = float(params.get("threshold", 0.3) or 0.3)
+                tdur = float(params.get("transition_duration", 0.4) or 0.4)
+                segment = float(params.get("segment", 10) or 10)
+                max_share = float(params.get("max_share", 0.6) or 0.6)
+            except (TypeError, ValueError):
+                self.send_json({"error": "Durasi target, ambang, durasi transisi, ukuran segmen, dan porsi harus berupa angka"}, 400)
+                return
+            if not all(math.isfinite(x) for x in (target, threshold, tdur, segment, max_share)):
+                self.send_json({"error": "Durasi target, ambang, durasi transisi, ukuran segmen, dan porsi harus berupa angka"}, 400)
+                return
+            if target <= 0 or target > 7200:
+                self.send_json({"error": "Durasi target harus lebih dari 0 dan maksimal 7200 detik"}, 400)
+                return
+            if not (0 <= threshold <= 1):
+                self.send_json({"error": "Ambang harus di antara 0 dan 1"}, 400)
+                return
+            if not (0.5 <= segment <= 300):
+                self.send_json({"error": "Ukuran segmen harus di antara 0.5 dan 300 detik"}, 400)
+                return
+            if not (0.05 <= max_share <= 1):
+                self.send_json({"error": "Porsi per video harus di antara 0.05 dan 1"}, 400)
+                return
+            transition = params.get("transition", "fade") or "fade"
+            if transition not in ("fade", "slide", "slideleft", "slideright",
+                                  "slideup", "slidedown", "none"):
+                self.send_json({"error": f"Transisi tidak dikenal: {transition}"}, 400)
+                return
+            if not (0.05 <= tdur <= 2):
+                self.send_json({"error": "Durasi transisi harus di antara 0.05 dan 2 detik"}, 400)
+                return
+            out = f"output/ui/compile-{uuid.uuid4().hex[:6]}.mp4"
+            cmd = [PY, str(CORE / "auto_compile.py")] + inputs_rel + [
+                "--target", f"{target:g}", "--threshold", f"{threshold:g}",
+                "--segment", f"{segment:g}", "--max-share", f"{max_share:g}",
+                "--transition", transition,
+                "--transition-duration", f"{tdur:g}", "--output", out,
+            ]
+            meta_action = f"compile {target:g}s"
+            meta_out = out
+            meta_op = "compile"
+            meta_inputs = inputs_rel
+            meta_params = {"target": target, "threshold": threshold,
+                           "segment": segment, "max_share": max_share,
+                           "transition": transition,
+                           "transition_duration": tdur}
+            if not video:
+                video = inputs_rel[0]
+        elif action == "analyze":
             cmd = [PY, vt, "analyze", video]
             meta_action = "analyze"
         elif action == "clip":
@@ -1728,6 +2044,18 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             meta["op"] = meta_op
             meta["inputs"] = meta_inputs
             meta["params"] = meta_params
+        # Catat proyek pemilik hasil agar panel Media/Hasil bisa memfilter per proyek.
+        _pdata = _load_projects()
+        _res_map = {str(r).replace("\\", "/"): p["id"]
+                    for p in _pdata["projects"] for r in p.get("results", [])}
+        meta["project"] = _video_project(
+            meta.get("video") or (meta_inputs[0] if meta_inputs else ""), _res_map)
+        if meta_out:
+            for p in _pdata["projects"]:
+                if p["id"] == meta["project"]:
+                    p["results"] = (list(p.get("results", [])) + [meta_out])[-500:]
+                    break
+            _save_projects(_pdata)
         job_id = self.create_job("video", cmd, meta)
         self.send_json({"job_id": job_id, "status": "queued"})
 
@@ -1744,7 +2072,15 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         return None
 
     def handle_upload_video(self):
-        self._stream_upload(MAX_UPLOAD_BYTES, self._video_upload_name_error)
+        """Upload video ke folder proyek aktif (?project=<id>, default 'umum')."""
+        qs = parse_qs(urlparse(self.path).query)
+        pid = (qs.get("project") or [DEFAULT_PROJECT_ID])[0].strip() or DEFAULT_PROJECT_ID
+        ids = {p["id"] for p in _load_projects()["projects"]}
+        if pid not in ids:
+            pid = DEFAULT_PROJECT_ID
+        dest = PROJECTS_DIR if pid == DEFAULT_PROJECT_ID else PROJECTS_DIR / pid
+        self._stream_upload(MAX_UPLOAD_BYTES, self._video_upload_name_error,
+                            dest_dir=dest, resp_extra={"project": pid})
 
     def handle_upload_aux(self):
         """Upload .srt / audio kecil (subtitle & mix audio)."""
@@ -1826,7 +2162,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             return "Format tidak didukung. Gunakan: SRT, MP3, WAV, M4A, AAC, OGG, FLAC"
         return None
 
-    def _stream_upload(self, max_bytes, name_err_fn, dest_dir=None):
+    def _stream_upload(self, max_bytes, name_err_fn, dest_dir=None, resp_extra=None):
         ctype = self.headers.get("Content-Type", "")
         if "multipart/form-data" not in ctype:
             self.send_json({"error": "Upload harus multipart/form-data"}, 400)
@@ -1844,9 +2180,12 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"error": "Upload tidak valid"}, 400)
             return
         max_mb = max_bytes // (1024 * 1024)
+        limit_label = (f"{max_mb // 1024} GB"
+                       if max_mb >= 1024 and max_mb % 1024 == 0
+                       else f"{max_mb} MB")
         if length > max_bytes + 65536:
             self.close_connection = True
-            self.send_json({"error": f"File terlalu besar (maks {max_mb} MB)"}, 413)
+            self.send_json({"error": f"File terlalu besar (maks {limit_label})"}, 413)
             return
         delim = b"--" + boundary.encode("latin-1")
         tmp = PROJECTS_DIR / f".upload-{uuid.uuid4().hex[:8]}.part"
@@ -1916,7 +2255,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             if too_big:
                 tmp.unlink(missing_ok=True)
                 self.close_connection = True
-                self.send_json({"error": f"File terlalu besar (maks {max_mb} MB)"}, 413)
+                self.send_json({"error": f"File terlalu besar (maks {limit_label})"}, 413)
                 return
             if written == 0:
                 tmp.unlink(missing_ok=True)
@@ -1934,13 +2273,11 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 rel_path = final.relative_to(PROJECT_ROOT).as_posix()
             except ValueError:
                 rel_path = str(final)  # dest di luar PROJECT_ROOT (mis. saat verifikasi)
-            self.send_json({
-                "ok": True,
-                "name": final.name,
-                "path": rel_path,
-                "size": written,
-                "renamed": final.name != raw_name,
-            })
+            resp = {"ok": True, "name": final.name, "path": rel_path,
+                    "size": written, "renamed": final.name != raw_name}
+            if resp_extra:
+                resp.update(resp_extra)
+            self.send_json(resp)
         except Exception as e:
             try:
                 tmp.unlink(missing_ok=True)
@@ -1948,9 +2285,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 pass
             self.send_json({"error": f"Upload gagal: {e}"}, 500)
 
-    def handle_motion_scaffold(self):
+    def handle_motion_scaffold(self, params=None):
         """Buat proyek HyperFrames starter dari template motion (tanpa RM/job)."""
-        params = self.read_params()
+        params = params if params is not None else self.read_params()
         tid = str(params.get("template", "") or "").strip()
         registry = {t["id"]: t for t in load_motion_templates()}
         if tid not in registry:
@@ -2184,6 +2521,93 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(_clear_cache())
         else:
             self.send_json({"error": f"Aksi tidak dikenal: {action}"}, 400)
+
+    # --------------------------------------------------- API orkestrator --
+
+    def handle_get_mode(self):
+        info = orch.load_mode()
+        self.send_json({"mode": info["mode"], "updated": info.get("updated", ""),
+                        "modes": list(orch.MODES)})
+
+    def handle_set_mode(self):
+        params = self.read_params()
+        mode = str(params.get("mode", "") or "").strip().lower()
+        if mode not in orch.MODES:
+            self.send_json({"ok": False, "error": "Mode harus local-ai, free, atau manual"}, 400)
+            return
+        try:
+            saved = orch.save_mode(mode)
+        except Exception as e:
+            self.send_json({"ok": False, "error": f"Gagal menyimpan mode: {e}"}, 500)
+            return
+        self.send_json({"ok": True, "mode": saved["mode"], "updated": saved["updated"]})
+
+    def handle_list_approvals(self):
+        items = [{k: r.get(k) for k in ("id", "intent", "handler", "expires",
+                                        "needs_approval", "reason", "created")}
+                 for r in _approval_store().list_pending()]
+        self.send_json({"approvals": items})
+
+    def handle_orchestrate(self):
+        """Prompt -> analisis -> rencana tervalidasi -> approval. TIDAK menjalankan job."""
+        params = self.read_params()
+        prompt = str(params.get("prompt", "") or "").strip()
+        if not prompt:
+            self.send_json({"ok": False, "error": "Prompt wajib diisi"}, 400)
+            return
+        try:
+            res = orch.orchestrate(prompt, _approval_store(), client=_orch_client())
+        except Exception as e:
+            self.send_json({"ok": False, "error": f"Orkestrator gagal: {e}"}, 500)
+            return
+        self.send_json(res)
+
+    def handle_approval(self):
+        """Setujui/tolak rencana; aksi hanya jalan setelah approve + validasi ulang params."""
+        params = self.read_params()
+        aid = str(params.get("id", "") or "").strip()
+        decision = str(params.get("decision", "") or "").strip().lower()
+        if not aid:
+            self.send_json({"ok": False, "error": "ID approval wajib diisi"}, 400)
+            return
+        if decision not in ("approve", "deny"):
+            self.send_json({"ok": False, "error": "Keputusan harus approve atau deny"}, 400)
+            return
+        ok, status, rec = _approval_store().decide(aid, decision)
+        if not ok:
+            msgs = {"not-found": "Approval tidak ditemukan", "approved": "Approval sudah dipakai",
+                    "denied": "Approval sudah ditolak", "expired": "Approval kedaluwarsa",
+                    "pending": "Approval tidak aktif", "not-pending": "Approval tidak aktif",
+                    "bad-decision": "Keputusan tidak valid"}
+            used = ("approved", "denied", "pending", "not-pending")
+            code = 410 if status == "expired" else (409 if status in used else 404)
+            self.send_json({"ok": False, "status": status,
+                            "error": msgs.get(status, status)}, code)
+            return
+        if decision == "deny":
+            self.send_json({"ok": True, "status": "denied"})
+            return
+        intent = str(rec.get("intent") or "")
+        handler = str(rec.get("handler") or "")
+        # Validasi ulang params tersimpan sebelum aksi (pertahanan bila file diubah manual).
+        plan, errors = orch.validate_plan({"intent": intent, "params": rec.get("params") or {}})
+        if errors or handler != (orch.INTENTS.get(intent) or {}).get("handler"):
+            detail = "; ".join(errors) if errors else "handler tidak cocok dengan intent"
+            self.send_json({"ok": False,
+                            "error": f"Rencana tersimpan tidak valid: {detail}"}, 400)
+            return
+        stored = dict(plan.get("params") or {})
+        if handler == "edit_image":
+            self.handle_edit_image(stored)
+        elif handler == "image_adjust":
+            self.handle_image_adjust(stored)
+        elif handler == "video":
+            self.handle_video(stored)
+        elif handler == "motion_scaffold":
+            self.handle_motion_scaffold(stored)
+        else:
+            self.send_json({"ok": False,
+                            "error": f"Aksi tidak dapat dijalankan: {handler}"}, 400)
 
 
 def run_server():

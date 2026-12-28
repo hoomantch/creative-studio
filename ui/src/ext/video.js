@@ -6,6 +6,10 @@ function videoExt(I18N){
   Object.assign(I18N.id,{
     vPlay:'Putar',vDeleteResult:'Hapus hasil',
     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
+    chipCompile:'Kompilasi momen',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
+    multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
+    compileThr:'Ambang deteksi (0–1)',compileSeg:'Ukuran segmen (detik)',compileShare:'Porsi maks per video (0–1)',
+    sumCompile:'Kompilasi momen {t} dtk',
     vPlusText:'+ Teks',vPlusAudio:'+ Audio',vActions:'Aksi cepat',hintConcat:'Pilih minimal 2 video untuk digabung (format/codec harus sama).',
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Teks',tlAudio:'Audio',
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
@@ -32,10 +36,33 @@ function videoExt(I18N){
     exportTitle:'Ekspor',exportMp4:'Ekspor MP4',exportHint:'Hasil job video terakhir akan muncul di sini untuk diunduh.',
     delResultTitle:'Hapus hasil ini?',delResultBody:'File hasil dihapus permanen dari output/. Job ditandai terhapus di riwayat.',
     delOk:'Hasil dihapus',
+    /* editor ala CapCut: media | pratinjau + timeline | inspector bertab */
+    vidLibrary:'Media',vidResults:'Hasil',vidAddMedia:'Tambah video',vidDropHint:'Tarik & lepas video ke sini atau klik untuk pilih banyak file',
+    vidPickHint:'Klik klip untuk memilih · centang untuk pilih banyak (kompilasi/gabung/transisi).',vidSelectAll:'Pilih semua',
+    vidNoVideos:'Belum ada video. Unggah untuk mulai.',multiPickAdd:'Pilih {name} untuk multi-pilih',multiMax:'Maksimal 20 video untuk fitur ini.',
+    vidFilterAll:'Semua',vidFilterProject:'Proyek',vidFilterResults:'Hasil',vidGroupProject:'Proyek',vidGroupResults:'Hasil render',
+    vidSearchPh:'Cari nama video…',vidSearchAria:'Cari video di panel Media',vidSearchGroupAria:'Filter sumber video',
+    vidNoMatch:'Tidak ada video yang cocok.',vidShowAllMedia:'Tampilkan semua',
+    vidProjectDefault:'Umum',vidNewProject:'+ Proyek',vidProjectAria:'Pilih proyek video',vidCreateProject:'Buat proyek',vidProjectNamePh:'Nama proyek, mis. Promo produk',vidProjCreated:'Proyek dibuat',vidProjNameReq:'Nama proyek wajib diisi',
+    vidRename:'Ubah nama',vidRenamePh:'Nama proyek baru…',vidRenameSave:'Simpan',vidDelete:'Hapus',vidRenameOk:'Nama proyek diperbarui',vidProjNeed:'Pilih proyek terlebih dahulu.',
+    delProjTitle:'Hapus proyek ini?',delProjBody:'Folder proyek dan media di dalamnya dihapus; hasil render dikembalikan ke proyek Umum.',delProjOk:'Proyek dihapus',
+    vidPreview:'Pratinjau',vidSource:'Sumber',vidResult:'Hasil',vidEmptyStage:'Unggah video atau pilih klip di panel Media untuk mulai.',
+    vPauseLbl:'Jeda',vidSeekAria:'Posisi pemutaran',vidBack5:'Mundur 5 detik',vidFwd5:'Maju 5 detik',vidFullscreen:'Layar penuh',
+    vidSeekHint:'Klik untuk melompat ke posisi',
+    vidInspector:'Alat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
+    secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Kompilasi momen',
+    secScenes:'Deteksi scene',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
+    vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',
+    transitionHint:'Centang minimal 2 video di panel Media, lalu atur transisi di sini.',
+    vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
   });
   Object.assign(I18N.en,{
     vPlay:'Play',vDeleteResult:'Delete result',
     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
+    chipCompile:'Compile highlights',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
+    multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
+    compileThr:'Detection threshold (0-1)',compileSeg:'Segment size (sec)',compileShare:'Max share per video (0-1)',
+    sumCompile:'Compile highlights {t}s',
     vPlusText:'+ Text',vPlusAudio:'+ Audio',vActions:'Quick actions',hintConcat:'Pick at least 2 videos to merge (same format/codec).',
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Text',tlAudio:'Audio',
     tlPickFirst:'Pick a video first to see the timeline.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
@@ -62,21 +89,82 @@ function videoExt(I18N){
     exportTitle:'Export',exportMp4:'Export MP4',exportHint:'The latest video job result will appear here for download.',
     delResultTitle:'Delete this result?',delResultBody:'The result file is deleted permanently from output/. The job is marked deleted in history.',
     delOk:'Result deleted',
+    /* CapCut-style editor: media | preview + timeline | tabbed inspector */
+    vidLibrary:'Media',vidResults:'Results',vidAddMedia:'Add videos',vidDropHint:'Drag & drop videos here or click to choose multiple files',
+    vidPickHint:'Click a clip to select · tick to multi-select (compile/merge/transition).',vidSelectAll:'Select all',
+    vidNoVideos:'No videos yet. Upload to start.',multiPickAdd:'Select {name} for multi-select',multiMax:'Up to 20 videos for this feature.',
+    vidFilterAll:'All',vidFilterProject:'Project',vidFilterResults:'Results',vidGroupProject:'Project',vidGroupResults:'Rendered results',
+    vidSearchPh:'Search video name…',vidSearchAria:'Search videos in Media panel',vidSearchGroupAria:'Filter video source',
+    vidNoMatch:'No matching videos.',vidShowAllMedia:'Show all',
+    vidProjectDefault:'General',vidNewProject:'+ Project',vidProjectAria:'Select video project',vidCreateProject:'Create project',vidProjectNamePh:'Project name, e.g. Product promo',vidProjCreated:'Project created',vidProjNameReq:'Project name is required',
+    vidRename:'Rename',vidRenamePh:'New project name…',vidRenameSave:'Save',vidDelete:'Delete',vidRenameOk:'Project name updated',vidProjNeed:'Pick a project first.',
+    delProjTitle:'Delete this project?',delProjBody:'The project folder and its media are deleted; rendered results return to the General project.',delProjOk:'Project deleted',
+    vidPreview:'Preview',vidSource:'Source',vidResult:'Result',vidEmptyStage:'Upload a video or pick a clip in the Media panel to start.',
+    vPauseLbl:'Pause',vidSeekAria:'Playback position',vidBack5:'Back 5 seconds',vidFwd5:'Forward 5 seconds',vidFullscreen:'Fullscreen',
+    vidSeekHint:'Click to jump to that position',
+    vidInspector:'Tools',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
+    secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Compile highlights',
+    secScenes:'Scene detection',secConcat:'Merge videos',usePlayhead:'Use playhead',
+    vidPickClip:'Pick a clip in the Media panel to use these tools.',
+    transitionHint:'Tick at least 2 videos in the Media panel, then set the transition here.',
+    vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
   });
   return {
     /* ===== state ===== */
-    videoMulti:[],
+    vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
+    videoDur:{}, videoDragOver:false,
+    videoMulti:[], vidLibKind:'project', vidSearch:'',
+    vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
+    vidRenameProj:false, vidRenameName:'',
     opSpeed:{factor:1,ramp:false,factorEnd:2},
     opVolume:100,
     opTrans:{type:'fade',duration:0.5},
+    opCompile:{target:30,transition:'fade',duration:0.4,threshold:0.3,segment:10,maxShare:0.6},
     opColor:{brightness:0,contrast:0,saturation:0,warmth:0},
     opRatio:'16:9',
     opSub:{text:'',srtPath:'',srtName:'',fontsize:28,position:'bottom'},
     opAudio:{path:'',name:'',mix:false},
     opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
-    auxBusy:'',auxErr:'',auxMsg:'',
+    auxBusy:'',auxErr:'',auxMsg:'',auxKind:'',
 
     /* ===== getters ===== */
+    vidKind(v){ return String((v&&v.path)||'').startsWith('output/')?'results':'project'; },
+    get vidCounts(){
+      const c={all:0,project:0,results:0};
+      for(const v of (this.videos||[])){
+        if(this.vidProject&&this.vidProjectOf(v)!==this.vidProject)continue;
+        c.all++; c[this.vidKind(v)]++;
+      }
+      return c;
+    },
+    get vidFilteredVideos(){
+      const q=String(this.vidSearch||'').trim().toLowerCase();
+      return (this.videos||[]).filter(v=>{
+        if(this.vidProject&&this.vidProjectOf(v)!==this.vidProject)return false;
+        if(this.vidLibKind!=='all'&&this.vidKind(v)!==this.vidLibKind)return false;
+        if(!q)return true;
+        return (String(v.name||'')+' '+String(v.path||'')).toLowerCase().includes(q);
+      });
+    },
+    get vidGroupedVideos(){
+      const list=this.vidFilteredVideos;
+      if(!this.vidProject){
+        const order=[]; const map=new Map();
+        for(const v of list){ const pid=this.vidProjectOf(v); if(!map.has(pid)){map.set(pid,[]);order.push(pid);} map.get(pid).push(v); }
+        return order.map(pid=>{
+          const p=(this.vidProjects||[]).find(x=>x.id===pid);
+          return {key:'proj-'+pid,label:(p&&p.name)||this.tr('vidProjectDefault'),items:map.get(pid)};
+        });
+      }
+      return [
+        {key:'project',label:this.tr('vidGroupProject')},
+        {key:'results',label:this.tr('vidGroupResults')},
+      ].map(g=>Object.assign(g,{items:list.filter(v=>this.vidKind(v)===g.key)}))
+       .filter(g=>g.items.length);
+    },
+    get vidShowingResult(){ return this.playerView==='result'&&!!this.curVideoResultUrl; },
+    get vidPlayerSrc(){ return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl(); },
+    get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
     get curVideoResultUrl(){
       const j=this.currentJob;
       if(!j||j.type!=='video'||j.status!=='completed')return '';
@@ -98,14 +186,217 @@ function videoExt(I18N){
     get timelineText(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='subtitle')||null; },
     get timelineAudio(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='audio')||null; },
 
-    /* ===== player / panel ===== */
-    playSelected(){ const v=this.$refs&&this.$refs.srcPlayer; if(!v)return; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); },
+    /* ===== player / preview (ala CapCut) ===== */
+    playSelected(){ const v=this.$refs&&this.$refs.stagePlayer; if(!v)return; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); },
     focusPanel(id){ const el=this.$refs&&this.$refs[id]; if(el)el.scrollIntoView({behavior:'smooth',block:'center'}); },
     fmtSigned(x){ const n=Number(x)||0; return (n>0?'+':'')+String(Math.round(n*100)/100); },
+    fmtClock(sec){
+      const s=Number(sec); if(!isFinite(s)||s<=0)return '0:00';
+      const t=Math.floor(s), h=Math.floor(t/3600), m=Math.floor((t%3600)/60), r=t%60;
+      return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`;
+    },
+    fmtSize(bytes){
+      const n=Number(bytes)||0; if(n<1024)return n+' B'; if(n<1048576)return Math.round(n/1024)+' KB';
+      if(n<1073741824)return (n/1048576).toFixed(1)+' MB'; return (n/1073741824).toFixed(2)+' GB';
+    },
+    videoPathUrl(p){
+      if(!p)return '';
+      const s=String(p).replace(/\\/g,'/');
+      let u;
+      if(s.startsWith('output/ui/'))u='/ui-output/'+s.slice('output/ui/'.length);
+      else if(s.startsWith('output/'))u='/output-root/'+s.slice('output/'.length);
+      else u='/'+s.replace(/^\/+/,'');
+      return u.split('/').map((x,i)=>i?encodeURIComponent(x):x).join('/');
+    },
+    videoDuration(p){ return Number(this.videoDur&&this.videoDur[p])||0; },
+    vidMediaMeta(v){
+      const parts=[], d=this.videoDuration(v.path);
+      if(d>0)parts.push(this.fmtClock(d));
+      if(v.size)parts.push(this.fmtSize(v.size));
+      const p=String(v.path||'');
+      if(p.startsWith('output/ui/'))parts.push(this.tr('vidBadgeResult'));
+      else if(p.startsWith('projects/'))parts.push(this.tr('vidBadgeUpload'));
+      return parts.join(' · ');
+    },
+    probeVideoDur(path){
+      if(!path)return;
+      if(!this._durTried)this._durTried={};
+      if(this._durTried[path])return;
+      this._durTried[path]=1;
+      try{
+        const el=document.createElement('video'); el.preload='metadata'; el.muted=true;
+        el.onloadedmetadata=()=>{ const d=Number(el.duration); if(isFinite(d)&&d>0){ const m=Object.assign({},this.videoDur); m[path]=d; this.videoDur=m; } el.removeAttribute('src'); try{el.load();}catch(e){} };
+        el.onerror=()=>{};
+        el.src=this.videoPathUrl(path);
+      }catch(e){}
+    },
+    async loadVideos(){
+      if(!this._vidProjLoaded){ this._vidProjLoaded=true; try{const s=localStorage.getItem('cs-vid-project'); if(s!==null)this.vidProject=s;}catch{} this.loadVidProjects(); }
+      try{ this.videos=await (await fetch('/api/videos')).json(); }catch(e){ return; }
+      if(!this._vidKindTouched&&this.vidLibKind==='project'&&!this.vidCounts.project&&this.vidCounts.results)this.vidLibKind='all';
+      (this.videos||[]).slice(0,80).forEach(v=>this.probeVideoDur(v.path));
+    },
+    setVidLibKind(k){ this.vidLibKind=k; this._vidKindTouched=true; },
+
+    /* ===== proyek video (sistem proyek sederhana) ===== */
+    vidProjectOf(v){
+      if(v&&v.project)return v.project;
+      const p=String((v&&v.path)||'');
+      if(p.startsWith('projects/')){ const parts=p.split('/'); return parts.length>=3?parts[1]:'umum'; }
+      return 'umum';
+    },
+    vidProjLabel(p){ const n=(p&&p.name)||this.tr('vidProjectDefault'); return p&&p.media?n+' · '+p.media:n; },
+    async loadVidProjects(){
+      try{ const d=await (await fetch('/api/projects')).json(); this.vidProjects=(d&&d.projects)||[]; }catch(e){ this.vidProjects=this.vidProjects||[]; }
+      if(this.vidProject && !this.vidProjects.some(p=>p.id===this.vidProject)) this.vidProject='';
+    },
+    setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} },
+    refreshVid(){ this.loadVidProjects(); this.loadVideos(); },
+    toggleVidNewProj(){ this.vidNewProj=!this.vidNewProj; if(this.vidNewProj)this.$nextTick(()=>{ const i=this.$refs.vidNewProjInput; if(i)i.focus(); }); },
+    async createVidProject(){
+      const name=String(this.vidNewProjName||'').trim();
+      if(!name){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNameReq')); return; }
+      try{
+        const d=await this.post('/api/projects',{name});
+        if(d&&d.id){
+          this.vidProjects=[...(this.vidProjects||[]),{id:d.id,name:d.name,media:0}];
+          this.setVidProject(d.id); this.vidNewProj=false; this.vidNewProjName='';
+          this.notify('✅',this.tr('vidProjCreated'),d.name);
+          await this.loadVideos();
+        }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+    startVidRename(){
+      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
+      const p=(this.vidProjects||[]).find(x=>x.id===this.vidProject);
+      this.vidRenameName=(p&&p.name)||''; this.vidRenameProj=true;
+      this.$nextTick(()=>{ const i=this.$refs.vidRenameInput; if(i){ i.focus(); i.select(); } });
+    },
+    cancelVidRename(){ this.vidRenameProj=false; },
+    async saveVidRename(){
+      const name=String(this.vidRenameName||'').trim();
+      if(!name){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNameReq')); return; }
+      try{
+        const d=await this.post('/api/projects',{action:'rename',id:this.vidProject,name});
+        if(d&&d.ok){
+          this.vidProjects=(this.vidProjects||[]).map(x=>x.id===d.id?Object.assign({},x,{name:d.name}):x);
+          this.vidRenameProj=false;
+          this.notify('✅',this.tr('vidRenameOk'),d.name);
+        }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+    askDeleteVidProject(){
+      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
+      this.pendingConfirm={kind:'deleteProject',id:this.vidProject,titleKey:'delProjTitle',bodyKey:'delProjBody'};
+    },
+    async doDeleteVidProject(id){
+      if(!id)return;
+      try{
+        const d=await this.post('/api/projects',{action:'delete',id});
+        if(d&&d.ok){
+          this.vidProjects=(this.vidProjects||[]).filter(x=>x.id!==id);
+          if(this.vidProject===id)this.vidProject='';
+          this.vidRenameProj=false;
+          try{ localStorage.setItem('cs-vid-project',this.vidProject); }catch{}
+          this.notify('🗑️',this.tr('delProjOk'),id);
+          await this.loadVidProjects(); await this.loadVideos();
+        }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+
+    /* ===== media bin / tabs ===== */
+    openVidPanel(p){ this.vidPanel=p; if(p==='results')this.loadHistory(); },
+    setVidTool(t){ this.vidTool=t; },
+    setVideoToolForAction(a){
+      const m={analyze:'klip',clip:'klip',extract:'klip',speed:'klip',ratio:'klip',scenes:'momen',concat:'momen',compile:'momen',
+               transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
+      const t=m[a]; if(t)this.vidTool=t;
+    },
+    selectVideo(path){
+      this.selectedVideo=path; this.playerView='source'; this.playerTime=0; this.playerDur=this.videoDuration(path); this.vidPanel='media';
+    },
+    toggleVideoMulti(p){
+      const i=this.videoMulti.indexOf(p);
+      if(i>=0){ this.videoMulti.splice(i,1); return; }
+      if(this.videoMulti.length>=20){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('multiMax')); return; }
+      this.videoMulti.push(p);
+    },
+    selectAllVideos(){
+      const list=this.vidFilteredVideos||[];
+      this.videoMulti=list.slice(0,20).map(v=>v.path);
+      if(list.length>20)this.notify('ℹ️',this.tr('notifyInfo'),this.tr('multiMax'));
+    },
+    clearVideoMulti(){ this.videoMulti=[]; },
+    handleVideoDrop(e){
+      this.videoDragOver=false;
+      const files=Array.from((e&&e.dataTransfer&&e.dataTransfer.files)||[]);
+      if(files.length&&typeof this.uploadVideoFiles==='function')this.uploadVideoFiles(files);
+    },
+
+    /* ===== player controls ===== */
+    togglePlay(){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el||!this.vidPlayerSrc)return;
+      if(el.paused){ el.play().catch(()=>{}); } else el.pause();
+    },
+    onPlayerMeta(e){
+      const el=e.target, d=Number(el.duration);
+      this.playerDur=isFinite(d)&&d>0?d:0;
+      if(this.playerDur&&!this.vidShowingResult&&this.selectedVideo){
+        const m=Object.assign({},this.videoDur); m[this.selectedVideo]=this.playerDur; this.videoDur=m;
+      }
+      this.playerTime=Number(el.currentTime)||0;
+    },
+    onPlayerTime(e){
+      const el=e.target; this.playerTime=Number(el.currentTime)||0;
+      if(isFinite(el.duration)&&el.duration>0&&Math.abs(el.duration-this.playerDur)>0.05)this.playerDur=el.duration;
+    },
+    seekPlayer(e){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el)return;
+      const max=this.playerDur||Number(el.duration)||0;
+      const t=Math.max(0,Math.min(max,Number(e.target.value)||0));
+      try{ el.currentTime=t; }catch(err){}
+      this.playerTime=t;
+    },
+    stepPlayer(delta){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el)return;
+      const max=this.playerDur||Number(el.duration)||0;
+      const t=Math.max(0,Math.min(max,(Number(el.currentTime)||0)+delta));
+      try{ el.currentTime=t; }catch(err){}
+      this.playerTime=t;
+    },
+    toggleFullscreen(){
+      const box=this.$refs&&this.$refs.stageWrap; if(!box)return;
+      if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+      else if(box.requestFullscreen){ box.requestFullscreen().catch(()=>{}); }
+    },
+    usePlayhead(){ this.clipStart=Math.max(0,Math.round((this.playerTime||0)*10)/10); },
+    seekFromTimeline(e){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el||!(this.playerDur>0))return;
+      const r=e.currentTarget.getBoundingClientRect();
+      const ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)));
+      const t=ratio*this.playerDur;
+      try{ el.currentTime=t; }catch(err){}
+      this.playerTime=t;
+    },
+    showSource(){ this.playerView='source'; this.playerTime=0; this.playerDur=0; },
+    showResult(){ this.playerView='result'; this.playerTime=0; this.playerDur=0; },
+
+    /* ===== legacy actions (analyze / clip / extract / scenes / concat) ===== */
+    runVideoAction(action){
+      if(this.isProcessing)return;
+      if(action==='concat'&&(this.videoMulti||[]).length<2){ this.notify('ℹ️',this.tr('needInput'),this.tr('needMulti')); return; }
+      this.videoAction=action; this.setVideoToolForAction(action);
+      this.runVideo();
+    },
+    runCompile(){
+      if(this.isProcessing)return;
+      const vids=this.compileVideos;
+      if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('needOneVideo')); return; }
+      this.videoAction='compile'; this.setVideoToolForAction('compile');
+      this.runVideoOp('compile',{videos:vids,params:{target:this.opCompile.target,transition:this.opCompile.transition,transition_duration:this.opCompile.duration,threshold:this.opCompile.threshold,segment:this.opCompile.segment,max_share:this.opCompile.maxShare}});
+    },
 
     /* ===== multi-select (concat / transition) ===== */
-    toggleVideoMulti(p){ const i=this.videoMulti.indexOf(p); if(i<0)this.videoMulti.push(p); else this.videoMulti.splice(i,1); },
-    clearVideoMulti(){ this.videoMulti=[]; },
 
     /* ===== generic op runner (registry ops -> POST /api/video) ===== */
     async runVideoOp(action,opt){
@@ -174,7 +465,7 @@ function videoExt(I18N){
     uploadAux(e,kind){
       const file=e.target.files&&e.target.files[0]; if(!file)return;
       e.target.value='';
-      this.auxErr=''; this.auxMsg='';
+      this.auxErr=''; this.auxMsg=''; this.auxKind=kind;
       if(file.size>100*1024*1024){this.auxErr=this.tr('auxTooBig');return;}
       if(!file.size){this.auxErr=this.tr('upEmpty');return;}
       this.auxBusy=kind;
@@ -214,6 +505,7 @@ function videoExt(I18N){
       const p=this.pendingConfirm; this.pendingConfirm=null;
       if(!p)return;
       if(p.kind==='delete'){this.doDelete(p.job);return;}
+      if(p.kind==='deleteProject'){this.doDeleteVidProject(p.id);return;}
       this.runSystemAction(p.action);
     },
 
@@ -225,19 +517,34 @@ function videoExt(I18N){
       this.videoMulti=inp.slice();
       switch(m.op){
         case 'speed':
+          this.vidTool='klip';
           this.opSpeed={factor:Number(p.factor)||1,ramp:String(p.ramp)==='true',factorEnd:Number(p.factor_end)||2};
           break;
-        case 'volume': this.opVolume=Number(p.level)||100; break;
-        case 'transition': this.opTrans={type:p.type||'fade',duration:Number(p.duration)||0.5}; break;
+        case 'volume': this.vidTool='audio'; this.opVolume=Number(p.level)||100; break;
+        case 'transition': this.vidTool='transisi'; this.opTrans={type:p.type||'fade',duration:Number(p.duration)||0.5}; break;
         case 'color':
+          this.vidTool='warna';
           this.opColor={brightness:Number(p.brightness)||0,contrast:Number(p.contrast)||0,saturation:Number(p.saturation)||0,warmth:Number(p.warmth)||0};
           break;
-        case 'ratio': this.opRatio=p.ratio||'16:9'; break;
+        case 'ratio': this.vidTool='klip'; this.opRatio=p.ratio||'16:9'; break;
         case 'subtitle':
+          this.vidTool='teks';
           this.opSub={text:p.text||'',srtPath:p.srt||'',srtName:p.srt?this.baseName(p.srt):'',fontsize:Number(p.fontsize)||28,position:p.position||'bottom'};
           break;
         case 'audio':
+          this.vidTool='audio';
           this.opAudio={path:p.audio||'',name:p.audio?this.baseName(p.audio):'',mix:String(p.mix)==='true'};
+          break;
+        case 'watermark':
+          this.vidTool='teks';
+          this.opWm={text:p.text||'',fontsize:Number(p.fontsize)||28,opacity:Number(p.opacity)||0.5,position:p.position||'bottom-right'};
+          break;
+        case 'concat':
+          this.vidTool='momen'; this.videoAction='concat';
+          break;
+        case 'compile':
+          this.vidTool='momen'; this.videoAction='compile';
+          this.opCompile={target:Number(p.target)||30,transition:p.transition||'fade',duration:Number(p.transition_duration)||0.4,threshold:p.threshold!=null?Number(p.threshold):0.3,segment:p.segment!=null?Number(p.segment):10,maxShare:p.max_share!=null?Number(p.max_share):0.6};
           break;
         default: return false;
       }
@@ -252,7 +559,9 @@ function videoExt(I18N){
         case 'ratio':return this.runRatio();
         case 'subtitle':return this.runSubtitle();
         case 'audio':return this.runAudio();
-        case 'concat':return this.runVideoOp('concat',{videos:(this.videoMulti||[]).slice()});
+        case 'watermark':return this.runWatermark();
+        case 'concat':return this.runVideoAction('concat');
+        case 'compile':return this.runCompile();
       }
     },
   };

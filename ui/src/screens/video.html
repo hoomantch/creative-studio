@@ -1,198 +1,116 @@
-      <!-- ===== VIDEO (mockup hal. 4, adaptasi §7) ===== -->
-      <section x-show="tab==='video'" x-cloak x-transition.opacity class="space-y-3">
+      <!-- ===== VIDEO (editor ala CapCut: Media | Pratinjau + Timeline | Inspector bertab) ===== -->
+      <section x-show="tab==='video'" x-cloak x-transition.opacity class="vid-screen">
         <!-- Header layar + toolbar -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
             <h2 class="img-screen-title" x-text="tr('tabVideo')"></h2>
             <p class="img-screen-sub" x-text="tr('subVideo')"></p>
           </div>
-          <input type="file" x-ref="videoFile" @change="handleVideoFile($event)" class="hidden"
+          <input type="file" x-ref="videoFile" @change="handleVideoFile($event)" class="hidden" multiple
                  accept=".mp4,.mov,.avi,.mkv,.webm,video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm">
-          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="$refs.videoFile.click()" :disabled="uploading" x-text="tr('uploadVideo')"></button>
-          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="loadVideos()" x-text="'↻ '+tr('reload')"></button>
+          <div class="vid-proj-picker">
+            <select class="field vid-proj-select" x-model="vidProject" @change="setVidProject($event.target.value)" :aria-label="tr('vidProjectAria')" :title="tr('vidProjectAria')">
+              <option value="" x-text="tr('allProjects')"></option>
+              <template x-for="p in vidProjects" :key="p.id"><option :value="p.id" x-text="vidProjLabel(p)"></option></template>
+            </select>
+            <button type="button" class="btn btn-soft text-sm px-2 py-1.5" @click="toggleVidNewProj()" :aria-expanded="vidNewProj?'true':'false'" x-text="tr('vidNewProject')" :title="tr('vidNewProject')"></button>
+            <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="startVidRename()" :title="tr('vidRename')" :aria-label="tr('vidRename')">✎</button>
+            <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="askDeleteVidProject()" :title="tr('vidDelete')" :aria-label="tr('vidDelete')">🗑</button>
+          </div>
+          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshVid()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
+          <a x-show="exportUrl" x-cloak :href="exportUrl" download class="btn btn-primary text-sm px-3 py-1.5" x-text="tr('exportMp4')"></a>
+        </div>
+        <div x-show="vidNewProj" x-cloak class="vid-proj-form">
+          <input type="text" x-ref="vidNewProjInput" class="field text-sm" x-model="vidNewProjName" @keydown.enter.prevent="createVidProject()" :placeholder="tr('vidProjectNamePh')" :aria-label="tr('vidProjectNamePh')" maxlength="60">
+          <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="createVidProject()" x-text="tr('vidCreateProject')"></button>
+          <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" @click="vidNewProj=false;vidNewProjName=''" x-text="tr('btnCancel')"></button>
+        </div>
+        <div x-show="vidRenameProj" x-cloak class="vid-proj-form">
+          <input type="text" x-ref="vidRenameInput" class="field text-sm" x-model="vidRenameName" @keydown.enter.prevent="saveVidRename()" :placeholder="tr('vidRenamePh')" :aria-label="tr('vidRenamePh')" maxlength="60">
+          <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="saveVidRename()" x-text="tr('vidRenameSave')"></button>
+          <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" @click="cancelVidRename()" x-text="tr('btnCancel')"></button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-3 items-start video-layout">
-          <!-- ===== Kolom kiri: player + timeline + aksi + job + riwayat ===== -->
-          <div class="space-y-3 min-w-0">
-            <!-- Player -->
-            <div class="panel p-3">
-              <span class="label" x-text="tr('player')"></span>
-              <div x-show="selectedVideo" x-cloak class="mt-2">
-                <p class="text-xs muted mb-1 truncate" x-text="videoLabel(selectedVideo)"></p>
-                <video x-ref="srcPlayer" controls preload="metadata" class="w-full rounded-lg" style="border:1px solid var(--border);max-height:340px" :src="sourceUrl()"></video>
+        <div class="vid-workspace">
+          <!-- ===== Kolom kiri: Media / Hasil ===== -->
+          <aside class="panel p-3 vid-library">
+            <div class="vid-lib-head flex items-center justify-between gap-2">
+              <div class="vid-tabs">
+                <button type="button" class="vid-tab" :class="vidPanel==='media'?'vid-tab-on':''" @click="vidPanel='media'" :aria-pressed="vidPanel==='media'" x-text="tr('vidLibrary')"></button>
+                <button type="button" class="vid-tab" :class="vidPanel==='results'?'vid-tab-on':''" @click="openVidPanel('results')" :aria-pressed="vidPanel==='results'" x-text="tr('vidResults')"></button>
               </div>
-              <div x-show="!selectedVideo" x-cloak class="empty-state h-48 mt-2">
-                <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
-                <span class="text-xs" x-text="tr('pickVideoToStart')"></span>
-              </div>
-              <!-- Hasil job video (clip / op) -->
-              <div x-show="curVideoResultUrl" x-cloak class="mt-2">
-                <p class="text-xs muted mb-1 truncate" x-text="tr('clipResult')+' · '+(currentJob.meta&&currentJob.meta.action||'')"></p>
-                <video controls preload="metadata" class="w-full rounded-lg" style="border:1px solid var(--accent);max-height:260px" :src="curVideoResultUrl"></video>
-                <div class="flex items-center gap-1.5 mt-1.5">
-                  <a :href="curVideoResultUrl" download class="btn btn-primary text-xs px-2 py-1" x-text="tr('download')"></a>
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="askDeleteResult(currentJob)" :disabled="!deletableJob" x-text="tr('vDeleteResult')"></button>
-                </div>
-              </div>
-              <!-- Antre / memproses -->
-              <div x-show="vidJobActive" x-cloak class="mt-2 space-y-1.5">
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="chip shrink-0" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
-                  <span class="muted min-w-0 flex-1 truncate" x-text="currentJob.status==='queued'?(tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})):(tr('runningElapsed',{t:fmtElapsed(currentJob)}))"></span>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 shrink-0" @click="cancelJob()" x-text="tr('cancel')"></button>
-                </div>
-                <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
-              </div>
+              <span class="text-xs muted" x-show="videos.length" x-text="videos.length"></span>
             </div>
 
-            <!-- Aksi cepat (baris aksi di bawah player, mockup hal. 4) -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('vActions')"></span>
-              <div class="flex flex-wrap items-center gap-1.5 video-actions">
-                <button type="button" class="dash-chip" :style="videoAction==='scenes'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='scenes'" :aria-pressed="videoAction==='scenes'" x-text="tr('chipMomen')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='analyze'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='analyze'" :aria-pressed="videoAction==='analyze'" x-text="tr('actAnalyze')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='extract'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='extract'" :aria-pressed="videoAction==='extract'" x-text="tr('chipSaveFrames')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='clip'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='clip'" :aria-pressed="videoAction==='clip'" x-text="tr('vCut')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='concat'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='concat'" :aria-pressed="videoAction==='concat'" x-text="tr('vMerge')"></button>
-                <span class="img-sep" aria-hidden="true"></span>
-                <button type="button" class="dash-chip" @click="focusPanel('subPanel')" x-text="tr('vPlusText')"></button>
-                <button type="button" class="dash-chip" @click="focusPanel('audioPanel')" x-text="tr('vPlusAudio')"></button>
-              </div>
-              <p class="text-xs muted" x-text="actionHint"></p>
-
-              <!-- Formulir per aksi -->
-              <div x-show="videoAction==='clip'" x-cloak class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('clipStart')"></span><input type="number" min="0" x-model="clipStart" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('clipDur')"></span><input type="number" min="1" x-model="clipDuration" class="field px-3 py-2"></label>
-              </div>
-              <label class="f" x-show="videoAction==='extract'" x-cloak><span class="label" x-text="tr('fpsLabel')"></span><input type="number" min="0.1" step="0.1" x-model="extractFps" class="field px-3 py-2"></label>
-              <div x-show="videoAction==='scenes'" x-cloak class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('sceneTarget')"></span><input type="number" min="1" x-model="sceneTarget" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('sceneThr')"></span><input type="number" step="0.05" min="0" max="1" x-model="sceneThreshold" class="field px-3 py-2"></label>
-              </div>
-              <div x-show="videoAction==='concat'" x-cloak class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="label" x-text="tr('multiPick')"></span>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="clearVideoMulti()" x-show="videoMulti.length" x-text="tr('multiClear')"></button>
-                </div>
-                <div class="max-h-40 overflow-y-auto pr-1 space-y-1">
-                  <template x-for="v in videos" :key="v.path">
-                    <label class="flex items-center gap-2 text-xs p-1.5 rounded-lg" style="background:var(--panel-2)">
-                      <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)">
-                      <span class="truncate" x-text="videoLabel(v.path)"></span>
-                    </label>
-                  </template>
-                </div>
-                <p class="text-xs muted" x-text="videos.length<2?tr('needTwoVideos'):tr('multiSel',{n:videoMulti.length})"></p>
-              </div>
-
-              <button type="button" class="btn btn-primary w-full py-2" @click="runVideo()" :disabled="isProcessing||(videoAction==='concat'?videoMulti.length<2:!selectedVideo)">
-                <span x-show="!isProcessing" x-text="tr('run')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
+            <!-- Tab Media: unggah banyak file / drag & drop + daftar klip -->
+            <div x-show="vidPanel==='media'" class="space-y-2 mt-2 vid-lib-media">
+              <button type="button" class="vid-drop" :class="videoDragOver?'vid-drop-on':''" @click="$refs.videoFile.click()" :disabled="uploading"
+                      @dragover.prevent="videoDragOver=true" @dragleave="videoDragOver=false" @drop.prevent="handleVideoDrop($event)">
+                <span class="font-medium" x-text="tr('vidAddMedia')"></span>
+                <span class="block" x-text="tr('vidDropHint')"></span>
               </button>
-              <p x-show="!selectedVideo&&videoAction!=='concat'&&!isProcessing" class="text-xs muted" x-text="tr('pickVideoFirst')"></p>
-            </div>
+              <div x-show="uploading" x-cloak class="space-y-1">
+                <div class="vid-uploadbar"><div :style="'height:100%;width:'+uploadPct+'%;background:var(--accent)'"></div></div>
+                <p class="text-xs muted" x-text="uploadTotal>1?tr('uploadingMany',{i:uploadCur,n:uploadTotal,p:uploadPct}):tr('uploading',{p:uploadPct})"></p>
+              </div>
+              <p x-show="uploadMsg" x-cloak class="text-xs" style="color:var(--ok)" x-text="uploadMsg"></p>
+              <p x-show="uploadErr" x-cloak class="text-xs" style="color:var(--err)" x-text="uploadErr"></p>
 
-            <!-- Hasil analisis -->
-            <div class="panel p-3" x-show="isAnalyzeJob()&&currentJob&&currentJob.status==='completed'" x-cloak>
-              <span class="label" x-text="tr('analysisResult')"></span>
-              <template x-if="analyze">
-                <div class="grid grid-cols-3 gap-x-3 gap-y-2 mt-2">
-                  <div><span class="label" x-text="tr('dur')"></span><p class="text-sm" x-text="analyze.duration||'-'"></p></div>
-                  <div><span class="label" x-text="tr('resolusi')"></span><p class="text-sm" x-text="analyze.resolution||'-'"></p></div>
-                  <div><span class="label" x-text="tr('fps')"></span><p class="text-sm" x-text="analyze.fps||'-'"></p></div>
-                  <div><span class="label" x-text="tr('vcodec')"></span><p class="text-sm" x-text="analyze.vcodec||'-'"></p></div>
-                  <div><span class="label" x-text="tr('acodec')"></span><p class="text-sm" x-text="analyze.acodec||'-'"></p></div>
-                  <div><span class="label" x-text="tr('size')"></span><p class="text-sm" x-text="analyze.size||'-'"></p></div>
+              <div x-show="videoMulti.length" x-cloak class="vid-multi-bar">
+                <span class="truncate" x-text="tr('multiSel',{n:videoMulti.length})"></span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="selectAllVideos()" x-text="tr('vidSelectAll')"></button>
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="clearVideoMulti()" x-text="tr('multiClear')"></button>
+                </span>
+              </div>
+              <p class="text-xs muted vid-hint" x-text="tr('vidPickHint')"></p>
+
+              <div class="vid-lib-filter" x-show="videos.length">
+                <div class="vid-filter-pills" role="group" :aria-label="tr('vidSearchGroupAria')">
+                  <button type="button" class="vid-pill" :class="vidLibKind==='all'?'vid-pill-on':''" @click="setVidLibKind('all')" :aria-pressed="vidLibKind==='all'"><span x-text="tr('vidFilterAll')"></span><span x-text="vidCounts.all"></span></button>
+                  <button type="button" class="vid-pill" :class="vidLibKind==='project'?'vid-pill-on':''" @click="setVidLibKind('project')" :aria-pressed="vidLibKind==='project'"><span x-text="tr('vidFilterProject')"></span><span x-text="vidCounts.project"></span></button>
+                  <button type="button" class="vid-pill" :class="vidLibKind==='results'?'vid-pill-on':''" @click="setVidLibKind('results')" :aria-pressed="vidLibKind==='results'"><span x-text="tr('vidFilterResults')"></span><span x-text="vidCounts.results"></span></button>
                 </div>
-              </template>
-              <div x-show="!analyze" class="mt-1 space-y-2">
-                <p class="text-xs muted" x-text="tr('noAnalysisStored')"></p>
-                <button type="button" class="btn btn-soft text-xs py-1.5" x-show="selectedVideo" :disabled="!selectedVideo||isProcessing" @click="videoAction='analyze';runVideo()" x-text="tr('reanalyze')"></button>
+                <input type="search" class="field vid-search" x-model="vidSearch" :placeholder="tr('vidSearchPh')" :aria-label="tr('vidSearchAria')" autocomplete="off">
               </div>
-            </div>
 
-            <!-- Frame hasil ekstraksi -->
-            <div class="panel p-3" x-show="isExtractJob()" x-cloak>
-              <span class="label" x-text="tr('extractedFrames')"></span>
-              <div class="grid grid-cols-4 gap-2 mt-2 max-h-48 overflow-y-auto pr-1" x-show="frames.length">
-                <template x-for="f in frames" :key="f"><img :src="f" class="w-full h-20 object-cover rounded-lg" style="border:1px solid var(--border)" :alt="tr('frameAlt')" loading="lazy" decoding="async"></template>
-              </div>
-              <p x-show="!frames.length" class="empty-state py-3 mt-2 text-xs" x-text="tr('noFrames')"></p>
-            </div>
-
-            <!-- Timeline 3 track (adaptasi §7: video dari hasil job; teks/audio = layer terapan) -->
-            <div class="panel p-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="label" x-text="tr('tlTitle')"></span>
-                <span class="text-xs muted truncate" x-text="selectedVideo?videoLabel(selectedVideo):''"></span>
-              </div>
-              <div x-show="!selectedVideo" class="empty-state py-3 mt-2 text-xs" x-text="tr('tlPickFirst')"></div>
-              <template x-if="selectedVideo">
-                <div class="space-y-1.5 mt-2">
-                  <div class="flex items-center gap-2">
-                    <span class="label shrink-0" style="width:3rem" x-text="tr('tlVideo')"></span>
-                    <div class="flex gap-1.5 overflow-x-auto flex-1 py-0.5">
-                      <button type="button" class="dash-chip shrink-0" style="border-color:var(--accent);color:var(--text)" @click="playSelected()" x-text="baseName(selectedVideo)"></button>
-                      <template x-for="j in timelineResults" :key="j.job_id">
-                        <button type="button" class="dash-chip shrink-0" @click="viewJob(j)" :title="jobSummary(j)" x-text="jobSummary(j)||baseName((j.meta&&j.meta.out)||'')"></button>
-                      </template>
-                    </div>
+              <div class="vid-media-list" x-show="vidFilteredVideos.length">
+                <template x-for="g in vidGroupedVideos" :key="g.key">
+                  <div class="vid-group">
+                    <div class="vid-group-head"><span x-text="g.label"></span><span x-text="g.items.length"></span></div>
+                    <template x-for="v in g.items" :key="v.path">
+                      <div class="vid-media-item" :class="selectedVideo===v.path?'vid-media-on':''">
+                        <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)" :aria-label="tr('multiPickAdd',{name:v.name||baseName(v.path)})">
+                        <button type="button" class="vid-media-main" @click="selectVideo(v.path)" :aria-pressed="selectedVideo===v.path">
+                          <span class="vid-media-ic" aria-hidden="true">▶</span>
+                          <span class="min-w-0 flex-1">
+                            <span class="block vid-media-name truncate" x-text="v.name||baseName(v.path)"></span>
+                            <span class="block vid-media-meta truncate" x-text="vidMediaMeta(v)"></span>
+                          </span>
+                        </button>
+                      </div>
+                    </template>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="label shrink-0" style="width:3rem" x-text="tr('tlText')"></span>
-                    <div class="flex gap-1.5 overflow-x-auto flex-1 py-0.5">
-                      <template x-if="timelineText">
-                        <button type="button" class="dash-chip shrink-0" @click="viewJob(timelineText)" x-text="timelineText.meta&&timelineText.meta.action||tr('tlText')"></button>
-                      </template>
-                      <span x-show="!timelineText" class="text-xs muted" x-text="tr('tlNoText')"></span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="label shrink-0" style="width:3rem" x-text="tr('tlAudio')"></span>
-                    <div class="flex gap-1.5 overflow-x-auto flex-1 py-0.5">
-                      <template x-if="timelineAudio">
-                        <button type="button" class="dash-chip shrink-0" @click="viewJob(timelineAudio)" x-text="timelineAudio.meta&&timelineAudio.meta.action||tr('tlAudio')"></button>
-                      </template>
-                      <span x-show="!timelineAudio" class="text-xs muted" x-text="tr('tlNoAudio')"></span>
-                    </div>
-                  </div>
-                  <p class="text-xs muted" x-text="tr('tlNote')"></p>
-                </div>
-              </template>
-            </div>
-
-            <!-- Job saat ini -->
-            <div x-show="currentJob.job_id&&currentJob.type==='video'" x-cloak class="panel p-3 space-y-1.5">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
-                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
-              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
-              <p x-show="currentJob.status==='queued'" x-cloak class="text-xs muted" x-text="tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})"></p>
-              <p x-show="currentJob.status==='running'" class="text-xs muted" x-text="tr('runningElapsed',{t:fmtElapsed(currentJob)})"></p>
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
-                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
-                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
-                </div>
-                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
+                </template>
               </div>
+              <p x-show="videos.length && !vidFilteredVideos.length" class="empty-state py-3 text-xs muted text-center">
+                <span class="block" x-text="tr('vidNoMatch')"></span>
+                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1" x-show="vidLibKind!=='all'||vidSearch" @click="vidLibKind='all';vidSearch='';_vidKindTouched=true" x-text="tr('vidShowAllMedia')"></button>
+              </p>
+              <p x-show="!videos.length" class="empty-state py-3 text-xs muted text-center" x-text="tr('vidNoVideos')"></p>
             </div>
 
-            <!-- Riwayat hasil -->
-            <div class="panel p-3">
-              <div class="flex items-center justify-between gap-2 mb-2"><span class="label" x-text="tr('historyResults')"></span>
-                <div class="flex items-center gap-1">
-                  <select x-model="filterVideo" class="field text-xs px-2 py-1" style="width:auto;max-width:9rem" :aria-label="tr('filterVideoProj')">
-                    <option value="" x-text="tr('allProjects')"></option>
-                    <template x-for="p in projectOptions('video')" :key="p"><option :value="p" x-text="p"></option></template>
-                  </select>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
-                </div>
+            <!-- Tab Hasil: riwayat job video -->
+            <div x-show="vidPanel==='results'" x-cloak class="space-y-2 mt-2 vid-lib-results">
+              <div class="flex items-center justify-between gap-1">
+                <select x-model="filterVideo" class="field text-xs px-2 py-1" style="width:auto;max-width:9rem" :aria-label="tr('filterVideoProj')">
+                  <option value="" x-text="tr('allProjects')"></option>
+                  <template x-for="p in projectOptions('video')" :key="p"><option :value="p" x-text="p"></option></template>
+                </select>
+                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
               </div>
               <div x-show="filteredJobs('video').length===0" class="empty-state py-3 text-xs muted text-center" x-text="tr('noVideoHistory')"></div>
-              <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1" x-show="filteredJobs('video').length">
+              <div class="space-y-1.5 vid-hist-list" x-show="filteredJobs('video').length">
                 <template x-for="g in visibleVideoJobs" :key="g.job.job_id">
                   <div class="flex items-center justify-between gap-2 p-2 rounded-lg" style="background:var(--panel-2)">
                     <button type="button" class="min-w-0 text-left flex-1" @click="viewJob(g.job)">
@@ -208,156 +126,363 @@
                   </div>
                 </template>
               </div>
-              <button type="button" x-show="filteredJobs('video').length>4 || videoGroups.length>4" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1.5" @click="showAllVideo=!showAllVideo" x-text="showAllVideo?tr('group'):tr('showAll',{n:filteredJobs('video').length})"></button>
+              <button type="button" x-show="filteredJobs('video').length>4 || videoGroups.length>4" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="showAllVideo=!showAllVideo" x-text="showAllVideo?tr('group'):tr('showAll',{n:filteredJobs('video').length})"></button>
+            </div>
+          </aside>
+
+          <!-- ===== Kolom tengah: Pratinjau + kontrol pemutar + timeline ===== -->
+          <div class="vid-main">
+            <!-- Pratinjau -->
+            <div class="panel p-3">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="label" x-text="tr('vidPreview')"></span>
+                <span class="text-xs muted truncate" x-text="vidShowingResult?(tr('vidResult')+(jobSummary(currentJob)?' · '+jobSummary(currentJob):'')):(selectedVideo?videoLabel(selectedVideo):'')"></span>
+              </div>
+              <div class="vid-stage" x-ref="stageWrap">
+                <video x-ref="stagePlayer" x-show="vidPlayerSrc" x-cloak preload="metadata" playsinline class="vid-player"
+                       :src="vidPlayerSrc" @click="togglePlay()"
+                       @loadedmetadata="onPlayerMeta($event)" @timeupdate="onPlayerTime($event)"
+                       @play="playerPlaying=true" @pause="playerPlaying=false" @ended="playerPlaying=false"></video>
+                <div x-show="!vidPlayerSrc" x-cloak class="vid-stage-empty">
+                  <svg class="ic" style="width:26px;height:26px" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
+                  <span class="text-xs" x-text="tr('vidEmptyStage')"></span>
+                </div>
+                <span class="vid-stage-badge" x-show="vidShowingResult" x-cloak x-text="tr('vidResult')"></span>
+                <div class="vid-stage-toggle" x-show="curVideoResultUrl" x-cloak>
+                  <button type="button" class="vid-toggle-btn" :class="!vidShowingResult?'vid-toggle-on':''" @click="showSource()" :aria-pressed="!vidShowingResult" x-text="tr('vidSource')"></button>
+                  <button type="button" class="vid-toggle-btn" :class="vidShowingResult?'vid-toggle-on':''" @click="showResult()" :aria-pressed="vidShowingResult" x-text="tr('vidResult')"></button>
+                </div>
+                <button type="button" class="vid-bigplay" x-show="vidPlayerSrc&&!playerPlaying" x-cloak @click="togglePlay()" :aria-label="tr('vPlay')" :title="tr('vPlay')">
+                  <svg class="ic" style="width:26px;height:26px" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
+                </button>
+              </div>
+              <!-- Kontrol pemutar ala CapCut -->
+              <div class="vid-playerbar" x-show="vidPlayerSrc" x-cloak>
+                <button type="button" class="vid-iconbtn" @click="togglePlay()" :aria-label="playerPlaying?tr('vPauseLbl'):tr('vPlay')" :title="playerPlaying?tr('vPauseLbl'):tr('vPlay')" x-text="playerPlaying?'⏸':'▶'"></button>
+                <span class="vid-time" x-text="fmtClock(playerTime)+' / '+fmtClock(playerDur)"></span>
+                <input type="range" class="compare-range vid-seek" min="0" :max="playerDur||1" step="0.01" :value="playerTime" @input="seekPlayer($event)" :aria-label="tr('vidSeekAria')">
+                <button type="button" class="vid-iconbtn" @click="stepPlayer(-5)" :aria-label="tr('vidBack5')" :title="tr('vidBack5')">−5</button>
+                <button type="button" class="vid-iconbtn" @click="stepPlayer(5)" :aria-label="tr('vidFwd5')" :title="tr('vidFwd5')">+5</button>
+                <button type="button" class="vid-iconbtn" @click="toggleFullscreen()" :aria-label="tr('vidFullscreen')" :title="tr('vidFullscreen')">⛶</button>
+              </div>
+              <!-- Antre / memproses -->
+              <div x-show="vidJobActive" x-cloak class="mt-2 space-y-1.5">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="chip shrink-0" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
+                  <span class="muted min-w-0 flex-1 truncate" x-text="currentJob.status==='queued'?(tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})):(tr('runningElapsed',{t:fmtElapsed(currentJob)}))"></span>
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 shrink-0" @click="cancelJob()" x-text="tr('cancel')"></button>
+                </div>
+                <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
+              </div>
+              <!-- Gagal -->
+              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2 mt-2">
+                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
+                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
+                </div>
+                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
+              </div>
+              <!-- Aksi hasil -->
+              <div x-show="curVideoResultUrl" x-cloak class="vid-resultbar">
+                <span class="text-xs muted truncate min-w-0 flex-1" x-text="jobSummary(currentJob)"></span>
+                <a :href="curVideoResultUrl" download class="btn btn-primary text-xs px-2 py-1 shrink-0" x-text="tr('download')"></a>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1 shrink-0" @click="askDeleteResult(currentJob)" :disabled="!deletableJob" x-text="tr('vDeleteResult')"></button>
+              </div>
+            </div>
+
+            <!-- Timeline (klik trek untuk melompat ke posisi) -->
+            <div class="panel p-3 vid-timeline">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="label" x-text="tr('tlTitle')"></span>
+                <span class="text-xs muted truncate" x-text="selectedVideo?videoLabel(selectedVideo):''"></span>
+              </div>
+              <div x-show="!selectedVideo" class="empty-state py-3 text-xs" x-text="tr('tlPickFirst')"></div>
+              <template x-if="selectedVideo">
+                <div class="space-y-2">
+                  <div class="vid-tl-track">
+                    <span class="label" x-text="tr('tlVideo')"></span>
+                    <div class="vid-tl-lane">
+                      <button type="button" class="vid-tl-clip vid-tl-clip-on" @click="seekFromTimeline($event)" :title="tr('vidSeekHint')">
+                        <span class="vid-tl-cliplbl truncate" x-text="videoLabel(selectedVideo)"></span>
+                        <span class="vid-tl-clipmeta" x-text="fmtClock(playerDur||videoDuration(selectedVideo))"></span>
+                        <span class="vid-tl-playhead" :style="'left:'+(playerDur>0?Math.min(100,Math.max(0,playerTime/playerDur*100)):0)+'%'"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="vid-tl-track" x-show="timelineResults.length">
+                    <span class="label" x-text="tr('vidTrackResults')"></span>
+                    <div class="vid-tl-lane">
+                      <template x-for="j in timelineResults" :key="j.job_id">
+                        <button type="button" class="vid-tl-block" @click="viewJob(j)" :title="jobSummary(j)" x-text="jobSummary(j)||baseName((j.meta&&j.meta.out)||'')"></button>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="vid-tl-track">
+                    <span class="label" x-text="tr('tlText')"></span>
+                    <div class="vid-tl-lane">
+                      <template x-if="timelineText">
+                        <button type="button" class="vid-tl-block" @click="viewJob(timelineText)" x-text="timelineText.meta&&timelineText.meta.action||tr('tlText')"></button>
+                      </template>
+                      <span x-show="!timelineText" class="text-xs muted" x-text="tr('tlNoText')"></span>
+                    </div>
+                  </div>
+                  <div class="vid-tl-track">
+                    <span class="label" x-text="tr('tlAudio')"></span>
+                    <div class="vid-tl-lane">
+                      <template x-if="timelineAudio">
+                        <button type="button" class="vid-tl-block" @click="viewJob(timelineAudio)" x-text="timelineAudio.meta&&timelineAudio.meta.action||tr('tlAudio')"></button>
+                      </template>
+                      <span x-show="!timelineAudio" class="text-xs muted" x-text="tr('tlNoAudio')"></span>
+                    </div>
+                  </div>
+                </div>
+              </template>
             </div>
           </div>
 
-          <!-- ===== Kolom kanan: inspector (mockup hal. 4) ===== -->
-          <div class="space-y-3 min-w-0 side-col">
-            <!-- Klip terpilih -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspClip')"></span>
-              <select x-model="selectedVideo" class="field px-3 py-2" :aria-label="tr('videoSourceAria')">
-                <option value="" x-text="tr('pickVideo')"></option>
-                <template x-for="v in videos" :key="v.path"><option :value="v.path" x-text="videoLabel(v.path)"></option></template>
-              </select>
-              <p class="text-xs muted" x-text="tr('videoFormats')"></p>
-              <div x-show="uploading" x-cloak class="space-y-1">
-                <div style="height:6px;background:var(--panel-2);border-radius:999px;overflow:hidden"><div :style="'height:100%;width:'+uploadPct+'%;background:var(--accent)'"></div></div>
-                <p class="text-xs muted" x-text="tr('uploading',{p:uploadPct})"></p>
-              </div>
-              <p x-show="uploadMsg" x-cloak class="text-xs" style="color:var(--ok)" x-text="uploadMsg"></p>
-              <p x-show="uploadErr" x-cloak class="text-xs" style="color:var(--err)" x-text="uploadErr"></p>
+          <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
+          <aside class="panel p-3 vid-inspector">
+            <span class="label" x-text="tr('vidInspector')"></span>
+            <div class="vid-tabs mt-2" role="tablist">
+              <button type="button" class="vid-tab" :class="vidTool==='klip'?'vid-tab-on':''" @click="setVidTool('klip')" :aria-pressed="vidTool==='klip'" x-text="tr('toolKlip')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='transisi'?'vid-tab-on':''" @click="setVidTool('transisi')" :aria-pressed="vidTool==='transisi'" x-text="tr('toolTransisi')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
             </div>
 
-            <!-- Ubah kecepatan -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspSpeed')"></span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" class="dash-chip" :style="opSpeed.factor===0.5?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(0.5)" :aria-pressed="opSpeed.factor===0.5">0.5×</button>
-                <button type="button" class="dash-chip" :style="opSpeed.factor===1?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(1)" :aria-pressed="opSpeed.factor===1">1×</button>
-                <button type="button" class="dash-chip" :style="opSpeed.factor===2?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(2)" :aria-pressed="opSpeed.factor===2">2×</button>
-                <button type="button" class="dash-chip" :style="opSpeed.ramp?'border-color:var(--accent);color:var(--text)':''" @click="opSpeed.ramp=!opSpeed.ramp" :aria-pressed="opSpeed.ramp" x-text="tr('speedRamp')"></button>
-              </div>
-              <label class="f"><span class="label" x-text="tr('speedFactor')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factor" class="field px-3 py-2"></label>
-              <label class="f" x-show="opSpeed.ramp" x-cloak><span class="label" x-text="tr('speedRampEnd')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factorEnd" class="field px-3 py-2"></label>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runSpeed()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
+            <div class="mt-2 space-y-2">
+              <!-- ===== TAB KLIP ===== -->
+              <div x-show="vidTool==='klip'" class="space-y-2">
+                <p x-show="!selectedVideo" class="empty-state py-3 text-xs" x-text="tr('vidPickClip')"></p>
+                <template x-if="selectedVideo">
+                  <div class="space-y-2">
+                    <!-- Info & analisis -->
+                    <div class="vid-sec">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="label" x-text="tr('secInfo')"></span>
+                        <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="runVideoAction('analyze')" :disabled="isProcessing" x-text="tr('actAnalyze')"></button>
+                      </div>
+                      <template x-if="isAnalyzeJob()&&currentJob&&currentJob.status==='completed'&&analyze">
+                        <div class="grid grid-cols-3 gap-x-3 gap-y-2">
+                          <div><span class="label" x-text="tr('dur')"></span><p class="text-sm" x-text="analyze.duration||'-'"></p></div>
+                          <div><span class="label" x-text="tr('resolusi')"></span><p class="text-sm" x-text="analyze.resolution||'-'"></p></div>
+                          <div><span class="label" x-text="tr('fps')"></span><p class="text-sm" x-text="analyze.fps||'-'"></p></div>
+                          <div><span class="label" x-text="tr('vcodec')"></span><p class="text-sm" x-text="analyze.vcodec||'-'"></p></div>
+                          <div><span class="label" x-text="tr('acodec')"></span><p class="text-sm" x-text="analyze.acodec||'-'"></p></div>
+                          <div><span class="label" x-text="tr('size')"></span><p class="text-sm" x-text="analyze.size||'-'"></p></div>
+                        </div>
+                      </template>
+                      <p x-show="!(isAnalyzeJob()&&currentJob&&currentJob.status==='completed'&&analyze)" class="text-xs muted" x-text="tr('noAnalysisStored')"></p>
+                    </div>
 
-            <!-- Volume -->
-            <div class="panel p-3 space-y-2">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('inspVolume')"></span><span class="text-xs" x-text="opVolume+'%'"></span></div>
-              <input type="range" min="0" max="200" step="5" x-model.number="opVolume" class="compare-range w-full" :aria-label="tr('inspVolume')">
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runVolume()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
+                    <!-- Potong -->
+                    <div class="vid-sec">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="label" x-text="tr('secCut')"></span>
+                        <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="usePlayhead()" x-text="tr('usePlayhead')"></button>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2">
+                        <label class="f"><span class="label" x-text="tr('clipStart')"></span><input type="number" min="0" x-model="clipStart" class="field px-3 py-2"></label>
+                        <label class="f"><span class="label" x-text="tr('clipDur')"></span><input type="number" min="1" x-model="clipDuration" class="field px-3 py-2"></label>
+                      </div>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('clip')" :disabled="isProcessing" x-text="tr('vCut')"></button>
+                    </div>
 
-            <!-- Transisi -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspTrans')"></span>
-              <div class="space-y-1 max-h-32 overflow-y-auto pr-1">
-                <template x-for="v in videos" :key="v.path">
-                  <label class="flex items-center gap-2 text-xs p-1 rounded-lg" style="background:var(--panel-2)">
-                    <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)">
-                    <span class="truncate" x-text="videoLabel(v.path)"></span>
-                  </label>
+                    <!-- Kecepatan -->
+                    <div class="vid-sec">
+                      <span class="label" x-text="tr('inspSpeed')"></span>
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" class="dash-chip" :style="opSpeed.factor===0.5?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(0.5)" :aria-pressed="opSpeed.factor===0.5">0.5×</button>
+                        <button type="button" class="dash-chip" :style="opSpeed.factor===1?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(1)" :aria-pressed="opSpeed.factor===1">1×</button>
+                        <button type="button" class="dash-chip" :style="opSpeed.factor===2?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(2)" :aria-pressed="opSpeed.factor===2">2×</button>
+                        <button type="button" class="dash-chip" :style="opSpeed.ramp?'border-color:var(--accent);color:var(--text)':''" @click="opSpeed.ramp=!opSpeed.ramp" :aria-pressed="opSpeed.ramp" x-text="tr('speedRamp')"></button>
+                      </div>
+                      <label class="f"><span class="label" x-text="tr('speedFactor')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factor" class="field px-3 py-2"></label>
+                      <label class="f" x-show="opSpeed.ramp" x-cloak><span class="label" x-text="tr('speedRampEnd')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factorEnd" class="field px-3 py-2"></label>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runSpeed()" :disabled="isProcessing" x-text="tr('applyOp')"></button>
+                    </div>
+
+                    <!-- Rasio -->
+                    <div class="vid-sec">
+                      <span class="label" x-text="tr('inspRatio')"></span>
+                      <div class="flex gap-1.5">
+                        <button type="button" class="dash-chip" :style="opRatio==='16:9'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='16:9'" :aria-pressed="opRatio==='16:9'">16:9</button>
+                        <button type="button" class="dash-chip" :style="opRatio==='9:16'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='9:16'" :aria-pressed="opRatio==='9:16'">9:16</button>
+                        <button type="button" class="dash-chip" :style="opRatio==='1:1'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='1:1'" :aria-pressed="opRatio==='1:1'">1:1</button>
+                      </div>
+                      <p class="text-xs muted vid-tip" x-text="tr('ratioHint')"></p>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runRatio()" :disabled="isProcessing" x-text="tr('applyOp')"></button>
+                    </div>
+
+                    <!-- Simpan frame -->
+                    <div class="vid-sec">
+                      <span class="label" x-text="tr('secFrames')"></span>
+                      <label class="f"><span class="label" x-text="tr('fpsLabel')"></span><input type="number" min="0.1" step="0.1" x-model="extractFps" class="field px-3 py-2"></label>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('extract')" :disabled="isProcessing" x-text="tr('chipSaveFrames')"></button>
+                      <div x-show="frames.length" x-cloak class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                        <template x-for="f in frames" :key="f"><img :src="f" class="w-full h-20 object-cover rounded-lg" style="border:1px solid var(--border)" :alt="tr('frameAlt')" loading="lazy" decoding="async"></template>
+                      </div>
+                    </div>
+                  </div>
                 </template>
               </div>
-              <p class="text-xs muted" x-text="videos.length<2?tr('needTwoVideos'):tr('multiSel',{n:videoMulti.length})"></p>
-              <label class="f"><span class="label" x-text="tr('transType')"></span>
-                <select x-model="opTrans.type" class="field px-3 py-2">
-                  <option value="fade" x-text="tr('trFade')"></option>
-                  <option value="slide" x-text="tr('trSlide')"></option>
-                  <option value="slideleft" x-text="tr('trSlideLeft')"></option>
-                  <option value="slideright" x-text="tr('trSlideRight')"></option>
-                  <option value="slideup" x-text="tr('trSlideUp')"></option>
-                  <option value="slidedown" x-text="tr('trSlideDown')"></option>
-                </select>
-              </label>
-              <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.1" max="2" step="0.1" x-model.number="opTrans.duration" class="field px-3 py-2"></label>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runTransition()" :disabled="videoMulti.length<2||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Koreksi warna -->
-            <div class="panel p-3 space-y-2">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('inspColor')"></span>
-                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="resetColor()" x-text="tr('colorReset')"></button></div>
-              <label class="f"><span class="label" x-text="tr('colorBright')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.brightness" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.brightness)"></span></label>
-              <label class="f"><span class="label" x-text="tr('colorContrast')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.contrast" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.contrast)"></span></label>
-              <label class="f"><span class="label" x-text="tr('colorWarm')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.warmth" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.warmth)"></span></label>
-              <label class="f"><span class="label" x-text="tr('colorSat')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.saturation" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.saturation)"></span></label>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runColor()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
+              <!-- ===== TAB MOMEN: kompilasi, deteksi scene, gabung ===== -->
+              <div x-show="vidTool==='momen'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secCompile')"></span>
+                  <p class="text-xs muted" x-text="compileVideos.length?tr('multiSel',{n:compileVideos.length}):tr('needOneVideo')"></p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="dash-chip" :style="opCompile.target===15?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=15" :aria-pressed="opCompile.target===15">15s</button>
+                    <button type="button" class="dash-chip" :style="opCompile.target===30?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=30" :aria-pressed="opCompile.target===30">30s</button>
+                    <button type="button" class="dash-chip" :style="opCompile.target===60?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=60" :aria-pressed="opCompile.target===60">60s</button>
+                    <button type="button" class="dash-chip" :style="opCompile.target===180?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=180" :aria-pressed="opCompile.target===180">3m</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('compileTarget')"></span><input type="number" min="1" max="7200" x-model.number="opCompile.target" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.05" max="2" step="0.05" x-model.number="opCompile.duration" class="field px-3 py-2"></label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('compileThr')"></span><input type="number" min="0" max="1" step="0.05" x-model.number="opCompile.threshold" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('compileSeg')"></span><input type="number" min="0.5" max="300" step="0.5" x-model.number="opCompile.segment" class="field px-3 py-2"></label>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('compileShare')"></span><input type="number" min="0.05" max="1" step="0.05" x-model.number="opCompile.maxShare" class="field px-3 py-2"></label>
+                  <label class="f"><span class="label" x-text="tr('transType')"></span>
+                    <select x-model="opCompile.transition" class="field px-3 py-2">
+                      <option value="fade" x-text="tr('trFade')"></option>
+                      <option value="slide" x-text="tr('trSlide')"></option>
+                      <option value="slideleft" x-text="tr('trSlideLeft')"></option>
+                      <option value="slideright" x-text="tr('trSlideRight')"></option>
+                      <option value="slideup" x-text="tr('trSlideUp')"></option>
+                      <option value="slidedown" x-text="tr('trSlideDown')"></option>
+                      <option value="none" x-text="tr('trNone')"></option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn btn-primary w-full py-2" @click="runCompile()" :disabled="isProcessing||!compileVideos.length" x-text="tr('chipCompile')"></button>
+                  <p class="text-xs muted vid-tip" x-text="tr('hintCompile')"></p>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secScenes')"></span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('sceneTarget')"></span><input type="number" min="1" x-model="sceneTarget" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('sceneThr')"></span><input type="number" step="0.05" min="0" max="1" x-model="sceneThreshold" class="field px-3 py-2"></label>
+                  </div>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('scenes')" :disabled="!selectedVideo||isProcessing" x-text="tr('chipMomen')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secConcat')"></span>
+                  <p class="text-xs muted" x-text="videoMulti.length>=2?tr('multiSel',{n:videoMulti.length}):tr('needTwoVideos')"></p>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('concat')" :disabled="videoMulti.length<2||isProcessing" x-text="tr('vMerge')"></button>
+                  <p class="text-xs muted vid-tip" x-text="tr('hintConcat')"></p>
+                </div>
+              </div>
 
-            <!-- Rasio -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspRatio')"></span>
-              <div class="flex gap-1.5">
-                <button type="button" class="dash-chip" :style="opRatio==='16:9'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='16:9'" :aria-pressed="opRatio==='16:9'">16:9</button>
-                <button type="button" class="dash-chip" :style="opRatio==='9:16'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='9:16'" :aria-pressed="opRatio==='9:16'">9:16</button>
-                <button type="button" class="dash-chip" :style="opRatio==='1:1'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='1:1'" :aria-pressed="opRatio==='1:1'">1:1</button>
+              <!-- ===== TAB TRANSISI ===== -->
+              <div x-show="vidTool==='transisi'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspTrans')"></span>
+                  <p class="text-xs muted" x-text="videoMulti.length>=2?tr('multiSel',{n:videoMulti.length}):tr('transitionHint')"></p>
+                  <label class="f"><span class="label" x-text="tr('transType')"></span>
+                    <select x-model="opTrans.type" class="field px-3 py-2">
+                      <option value="fade" x-text="tr('trFade')"></option>
+                      <option value="slide" x-text="tr('trSlide')"></option>
+                      <option value="slideleft" x-text="tr('trSlideLeft')"></option>
+                      <option value="slideright" x-text="tr('trSlideRight')"></option>
+                      <option value="slideup" x-text="tr('trSlideUp')"></option>
+                      <option value="slidedown" x-text="tr('trSlideDown')"></option>
+                    </select>
+                  </label>
+                  <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.1" max="2" step="0.1" x-model.number="opTrans.duration" class="field px-3 py-2"></label>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runTransition()" :disabled="videoMulti.length<2||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <p class="text-xs muted" x-text="tr('ratioHint')"></p>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runRatio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Teks & subtitle -->
-            <div class="panel p-3 space-y-2" x-ref="subPanel">
-              <span class="label" x-text="tr('inspSub')"></span>
-              <textarea x-model="opSub.text" rows="2" class="field px-3 py-2 resize-none" :placeholder="tr('subTextPh')"></textarea>
-              <div class="flex items-center gap-2">
-                <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
-                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
-                <span class="text-xs muted truncate" x-text="opSub.srtName||tr('subNone')"></span>
+              <!-- ===== TAB WARNA ===== -->
+              <div x-show="vidTool==='warna'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="label" x-text="tr('inspColor')"></span>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="resetColor()" x-text="tr('colorReset')"></button>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('colorBright')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.brightness" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.brightness)"></span></label>
+                  <label class="f"><span class="label" x-text="tr('colorContrast')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.contrast" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.contrast)"></span></label>
+                  <label class="f"><span class="label" x-text="tr('colorWarm')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.warmth" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.warmth)"></span></label>
+                  <label class="f"><span class="label" x-text="tr('colorSat')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.saturation" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.saturation)"></span></label>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runColor()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <p x-show="auxErr&&auxBusy!=='srt'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
-              <div class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opSub.fontsize" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('subPos')"></span>
-                  <select x-model="opSub.position" class="field px-3 py-2">
-                    <option value="bottom" x-text="tr('posBottom')"></option>
-                    <option value="top" x-text="tr('posTop')"></option>
-                    <option value="center" x-text="tr('posCenter')"></option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Audio -->
-            <div class="panel p-3 space-y-2" x-ref="audioPanel">
-              <span class="label" x-text="tr('inspAudio')"></span>
-              <div class="flex items-center gap-2">
-                <input type="file" x-ref="audioFile" @change="uploadAux($event,'audio')" class="hidden" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/ogg,audio/flac">
-                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.audioFile.click()" :disabled="auxBusy==='audio'" x-text="tr('audioUpload')"></button>
-                <span class="text-xs muted truncate" x-text="opAudio.name||tr('audioNone')"></span>
+              <!-- ===== TAB TEKS: subtitle + watermark ===== -->
+              <div x-show="vidTool==='teks'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspSub')"></span>
+                  <textarea x-model="opSub.text" rows="2" class="field px-3 py-2 resize-none" :placeholder="tr('subTextPh')"></textarea>
+                  <div class="flex items-center gap-2">
+                    <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
+                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
+                    <span class="text-xs muted truncate" x-text="opSub.srtName||tr('subNone')"></span>
+                  </div>
+                  <p x-show="auxErr&&auxKind==='srt'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
+                  <p x-show="auxMsg&&auxKind==='srt'" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opSub.fontsize" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('subPos')"></span>
+                      <select x-model="opSub.position" class="field px-3 py-2">
+                        <option value="bottom" x-text="tr('posBottom')"></option>
+                        <option value="top" x-text="tr('posTop')"></option>
+                        <option value="center" x-text="tr('posCenter')"></option>
+                      </select>
+                    </label>
+                  </div>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspWatermark')"></span>
+                  <textarea x-model="opWm.text" rows="1" class="field px-3 py-2 resize-none" :placeholder="tr('wmTextPh')"></textarea>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opWm.fontsize" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('wmOpacity')"></span><input type="number" min="0.1" max="1" step="0.1" x-model.number="opWm.opacity" class="field px-3 py-2"></label>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('subPos')"></span>
+                    <select x-model="opWm.position" class="field px-3 py-2">
+                      <option value="top-left" x-text="tr('posTopLeft')"></option>
+                      <option value="top-right" x-text="tr('posTopRight')"></option>
+                      <option value="bottom-left" x-text="tr('posBottomLeft')"></option>
+                      <option value="bottom-right" x-text="tr('posBottomRight')"></option>
+                      <option value="center" x-text="tr('posCenter')"></option>
+                    </select>
+                  </label>
+                  <p class="text-xs muted" x-text="tr('wmHint')"></p>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <p x-show="auxErr&&auxBusy!=='audio'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
-              <p x-show="auxMsg" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
-              <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="opAudio.mix"><span x-text="tr('audioMix')"></span></label>
-              <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Watermark -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspWatermark')"></span>
-              <textarea x-model="opWm.text" rows="1" class="field px-3 py-2 resize-none" :placeholder="tr('wmTextPh')"></textarea>
-              <div class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opWm.fontsize" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('wmOpacity')"></span><input type="number" min="0.1" max="1" step="0.1" x-model.number="opWm.opacity" class="field px-3 py-2"></label>
+              <!-- ===== TAB AUDIO: volume + audio tambahan ===== -->
+              <div x-show="vidTool==='audio'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <div class="flex items-center justify-between"><span class="label" x-text="tr('inspVolume')"></span><span class="text-xs" x-text="opVolume+'%'"></span></div>
+                  <input type="range" min="0" max="200" step="5" x-model.number="opVolume" class="compare-range w-full" :aria-label="tr('inspVolume')">
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVolume()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspAudio')"></span>
+                  <div class="flex items-center gap-2">
+                    <input type="file" x-ref="audioFile" @change="uploadAux($event,'audio')" class="hidden" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/ogg,audio/flac">
+                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.audioFile.click()" :disabled="auxBusy==='audio'" x-text="tr('audioUpload')"></button>
+                    <span class="text-xs muted truncate" x-text="opAudio.name||tr('audioNone')"></span>
+                  </div>
+                  <p x-show="auxErr&&auxKind==='audio'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
+                  <p x-show="auxMsg&&auxKind==='audio'" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
+                  <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="opAudio.mix"><span x-text="tr('audioMix')"></span></label>
+                  <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <label class="f"><span class="label" x-text="tr('subPos')"></span>
-                <select x-model="opWm.position" class="field px-3 py-2">
-                  <option value="top-left" x-text="tr('posTopLeft')"></option>
-                  <option value="top-right" x-text="tr('posTopRight')"></option>
-                  <option value="bottom-left" x-text="tr('posBottomLeft')"></option>
-                  <option value="bottom-right" x-text="tr('posBottomRight')"></option>
-                  <option value="center" x-text="tr('posCenter')"></option>
-                </select>
-              </label>
-              <p class="text-xs muted" x-text="tr('wmHint')"></p>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
             </div>
-          </div>
+          </aside>
         </div>
       </section>

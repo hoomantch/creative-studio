@@ -143,6 +143,197 @@ html.light .c-running{color:var(--accent)}
 @media (max-width:767px){.video-actions .img-sep{display:none}}
 @media (max-width:639px){.dash-promptinput{flex:1 1 100%;width:100%}}
 @media (min-width:1280px){.side-col>.panel{display:flex;flex-direction:column}.side-col>.panel>button.btn-primary:last-child,.side-col>.panel>button.btn-soft:last-child{margin-top:auto}}
+/* ===== video editor ala CapCut: Media | Pratinjau + Timeline | Inspector bertab ===== */
+/* Skala teks seragam di layar Video: meta/label/chip = --fs-label, isi/tombol/field = --fs-xs. */
+.vid-screen{--vid-fs-meta:var(--fs-label);--vid-fs-body:var(--fs-xs);display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.vid-screen .btn,.vid-screen .field,.vid-screen .text-sm{font-size:var(--vid-fs-body)}
+.vid-screen .dash-chip{font-size:var(--vid-fs-meta);padding:.22rem .6rem}
+.vid-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;min-width:0;align-items:start}
+.vid-library,.vid-main,.vid-inspector{min-width:0}
+.vid-library{display:flex;flex-direction:column}
+/* Pemilih proyek video + formulir proyek baru (header layar Video). */
+.vid-proj-picker{display:flex;align-items:center;gap:.3rem;flex:none;min-width:0}
+.vid-proj-select{width:auto;max-width:11rem;min-width:7rem;padding:.3rem .5rem;min-height:1.9rem}
+.vid-proj-form{display:flex;align-items:center;gap:.35rem;flex:none;flex-wrap:wrap}
+.vid-proj-form>.field{flex:1;min-width:9rem}
+.vid-main{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.vid-inspector{display:flex;flex-direction:column}
+.vid-tabs{display:flex;flex-wrap:wrap;gap:.3rem;min-width:0}
+.vid-tab{border:1px solid var(--border);border-radius:var(--radius-pill);background:transparent;color:var(--muted);padding:.22rem .62rem;font-size:var(--vid-fs-meta);line-height:1.35;white-space:nowrap;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+.vid-tab:hover{color:var(--text);border-color:var(--accent)}
+.vid-tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-tab-on{border-color:var(--accent);color:var(--text);background:var(--ring);font-weight:600}
+.vid-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;width:100%;padding:.7rem .6rem;border:1px dashed var(--border);border-radius:var(--radius-md);background:transparent;color:var(--muted);font-size:var(--vid-fs-body);text-align:center;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.vid-drop:hover:not(:disabled){border-color:var(--accent);color:var(--text)}
+.vid-drop:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-drop-on{border-color:var(--accent);background:var(--ring);color:var(--text)}
+.vid-uploadbar{height:4px;border-radius:2px;background:var(--panel-2);overflow:hidden}
+.vid-uploadbar>div{border-radius:2px;transition:width .15s ease}
+.vid-multi-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0;padding:.3rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);font-size:var(--vid-fs-meta)}
+.vid-lib-filter{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.vid-filter-pills{display:flex;flex-wrap:wrap;gap:.25rem;min-width:0}
+.vid-pill{display:inline-flex;align-items:center;gap:.28rem;padding:.14rem .5rem;border:1px solid var(--border);border-radius:var(--radius-pill);background:transparent;color:var(--muted);font-size:var(--vid-fs-meta);line-height:1.35;white-space:nowrap}
+.vid-pill:hover{color:var(--text);border-color:var(--accent)}
+.vid-pill:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-pill-on{border-color:var(--accent);color:var(--text);background:var(--ring);font-weight:600}
+.vid-pill>span:last-child{font-variant-numeric:tabular-nums;opacity:.75}
+.vid-search{height:1.85rem;padding:.2rem .55rem;border-radius:var(--radius-sm);font-size:var(--vid-fs-body)}
+.vid-group{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.vid-group-head{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:0 .15rem;font-size:var(--vid-fs-meta);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.vid-media-list{display:flex;flex-direction:column;gap:.3rem;overflow-y:auto;max-height:15rem;padding-right:2px}
+.vid-media-item{display:flex;align-items:center;gap:.35rem;min-width:0;padding:.3rem .35rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);transition:border-color .15s ease,background-color .15s ease}
+.vid-media-item:hover{border-color:var(--accent)}
+.vid-media-on{border-color:var(--accent);background:var(--ring)}
+.vid-media-main{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0;padding:.1rem .05rem;text-align:left}
+.vid-media-main:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-media-ic{display:flex;align-items:center;justify-content:center;flex:none;width:1.85rem;height:1.85rem;border-radius:var(--radius-sm);background:rgba(255,255,255,.06);color:var(--muted);font-size:var(--vid-fs-meta)}
+.vid-media-name{font-size:var(--vid-fs-body);font-weight:500;color:var(--text)}
+.vid-media-meta{font-size:var(--vid-fs-meta);color:var(--muted);font-variant-numeric:tabular-nums}
+.vid-hist-list{overflow-y:auto;max-height:18rem;padding-right:2px}
+.vid-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 25rem);min-height:11rem;background:#000;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+.vid-stage:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border:0;border-radius:0}
+.vid-player{width:100%;height:100%;max-height:100%;object-fit:contain;cursor:pointer}
+.vid-stage-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1rem;color:var(--muted);text-align:center}
+.vid-stage-badge{position:absolute;top:.5rem;left:.5rem;padding:.12rem .45rem;border-radius:var(--radius-pill);background:rgba(0,0,0,.62);color:#F2F4F3;font-size:var(--vid-fs-meta);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.vid-stage-toggle{position:absolute;top:.5rem;right:.5rem;display:flex;gap:2px;padding:2px;border-radius:var(--radius-pill);background:rgba(0,0,0,.62)}
+.vid-toggle-btn{padding:.18rem .55rem;border-radius:var(--radius-pill);color:#C9CED1;font-size:var(--vid-fs-meta);line-height:1.3;white-space:nowrap}
+.vid-toggle-btn:hover{color:#fff}
+.vid-toggle-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-toggle-on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.vid-bigplay{position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:var(--radius-pill);border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.6);color:#fff}
+.vid-bigplay:hover{border-color:var(--accent);color:var(--accent)}
+.vid-bigplay:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.vid-playerbar{display:flex;align-items:center;gap:.4rem;margin-top:.55rem;min-width:0}
+.vid-iconbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:2rem;height:2rem;padding:0 .35rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);color:var(--text);font-size:var(--vid-fs-body);line-height:1;font-variant-numeric:tabular-nums}
+.vid-iconbtn:hover{border-color:var(--accent)}
+.vid-iconbtn:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-time{flex:none;min-width:4.6rem;font-size:var(--vid-fs-meta);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vid-seek{flex:1;min-width:0;width:auto}
+.vid-resultbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.55rem;padding-top:.55rem;border-top:1px solid var(--border);min-width:0}
+.vid-timeline{min-width:0}
+.vid-tl-track{display:grid;grid-template-columns:4.2rem minmax(0,1fr);align-items:center;gap:.5rem;min-width:0}
+.vid-tl-track>.label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid-tl-lane{display:flex;align-items:center;gap:.3rem;min-width:0;min-height:2.25rem;padding:.2rem .3rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);overflow-x:auto}
+.vid-tl-clip{position:relative;display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;min-width:0;height:2.75rem;padding:.32rem .55rem;border:1px solid var(--accent);border-radius:var(--radius-sm);background:linear-gradient(150deg,var(--panel) 40%,var(--ring));text-align:left;overflow:hidden;cursor:pointer}
+.vid-tl-clip:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-tl-cliplbl{max-width:100%;font-size:var(--vid-fs-body);font-weight:600;color:var(--text)}
+.vid-tl-clipmeta{flex:none;font-size:var(--vid-fs-meta);color:var(--muted);font-variant-numeric:tabular-nums}
+.vid-tl-playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);pointer-events:none;transform:translateX(-1px);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.vid-tl-block{flex:none;max-width:11rem;padding:.22rem .5rem;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--panel);color:var(--muted);font-size:var(--vid-fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vid-tl-block:hover{border-color:var(--accent);color:var(--text)}
+.vid-tl-block:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-sec{display:flex;flex-direction:column;gap:.5rem;min-width:0;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+.vid-sec:last-child{padding-bottom:0;border-bottom:0}
+/* Desktop & jendela setengah layar (>=640px): editor mengisi viewport,
+   kolom Media & Alat scroll di dalam panelnya sendiri — halaman tidak ikut scroll. */
+@media (min-width:640px){
+  main.vid-fit{overflow:hidden;display:flex;flex-direction:column;padding:.7rem .85rem}
+  main.vid-fit>.vid-screen{flex:1 1 auto;min-height:0}
+  .vid-screen{height:auto;min-height:0;gap:.45rem}
+  .vid-screen>.flex:first-child{flex:none}
+  .vid-screen .img-head{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap}
+  .vid-workspace{flex:1 1 auto;min-height:0;align-items:stretch;gap:.5rem;grid-template-rows:minmax(0,1fr)}
+  .vid-library,.vid-inspector{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:.55rem .65rem}
+  .vid-main{min-height:0;gap:.5rem}
+  .vid-main>.panel:first-child{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:.55rem .7rem}
+  .vid-main>.panel:first-child>*{flex:none}
+  .vid-main>.panel:first-child>.vid-stage{flex:1 1 auto;min-height:4.5rem}
+  .vid-stage{aspect-ratio:auto;max-height:none;min-height:0;width:100%;height:auto}
+  .vid-timeline{flex:none;padding:.45rem .65rem}
+  .vid-timeline .space-y-2>*+*{margin-top:.28rem!important}
+  .vid-tl-track{grid-template-columns:3.4rem minmax(0,1fr);gap:.4rem}
+  .vid-tl-lane{min-height:1.75rem;padding:.1rem .25rem}
+  .vid-tl-clip{height:2.35rem;padding:.18rem .45rem}
+  .vid-tl-cliplbl{line-height:1.2}
+  .vid-tl-clipmeta{line-height:1.1}
+  .vid-time{min-width:4.2rem}
+  .vid-iconbtn{min-width:1.8rem;height:1.8rem}
+  .vid-playerbar{margin-top:.4rem}
+  .vid-resultbar{margin-top:.4rem;padding-top:.4rem}
+  .vid-library>.vid-lib-head{flex:none}
+  .vid-lib-media,.vid-lib-results{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .vid-lib-results>.vid-hist-list{flex:1 1 auto;min-height:0;overflow-y:auto;max-height:none}
+  .vid-media-list{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}
+  .vid-inspector{overflow-y:auto}
+  .vid-sec{padding-bottom:.55rem;gap:.4rem}
+  .vid-toggle-btn{padding:.14rem .45rem}
+}
+/* Lebar setengah layar (640–1023px): Media jadi strip horizontal di atas,
+   Pratinjau+Timeline di kiri dan Inspector di kanan. */
+@media (min-width:640px) and (max-width:1023px){
+  .vid-workspace{
+    grid-template-columns:minmax(0,1fr) clamp(13rem,24vw,15rem);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"lib lib" "main insp";
+  }
+  .vid-library{grid-area:lib;overflow:visible;padding:.4rem .55rem}
+  .vid-main{grid-area:main}
+  .vid-inspector{grid-area:insp}
+  .vid-lib-media{flex-direction:row!important;align-items:center;gap:.35rem;margin-top:.3rem!important;overflow-x:auto;overflow-y:visible;flex:none;min-height:0}
+  .vid-lib-media>*+*{margin-top:0!important}
+  .vid-lib-media>.vid-hint{display:none!important}
+  .vid-lib-media>.vid-drop{width:auto;flex:none;flex-direction:row;padding:.4rem .6rem;font-size:var(--vid-fs-body);white-space:nowrap}
+  .vid-lib-media>.vid-drop>span.block{display:none}
+  .vid-lib-media>.vid-lib-filter{flex:none;width:12.5rem;gap:.18rem;margin-top:0!important}
+  .vid-lib-media>.vid-lib-filter .vid-pill{padding:.08rem .4rem}
+  .vid-lib-media>.vid-lib-filter .vid-search{height:1.55rem;padding:.08rem .45rem;font-size:var(--vid-fs-meta)}
+  .vid-lib-media>.vid-media-list{flex-direction:row;align-items:center;gap:.4rem;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;max-height:none;padding-right:0;padding-bottom:2px}
+  .vid-lib-media>.vid-media-list>.vid-group{flex-direction:row;align-items:center;gap:.3rem;flex:none;min-width:0}
+  .vid-lib-media>.vid-media-list .vid-group-head{display:none}
+  .vid-lib-media>.vid-media-list .vid-media-item{flex:0 0 auto;width:11.5rem}
+  .vid-lib-media>.vid-media-list .vid-media-ic{display:none}
+  .vid-lib-media>.vid-multi-bar{flex:none;white-space:nowrap}
+  .vid-lib-media>p{flex:none;max-width:10rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vid-lib-media>p.empty-state{display:flex;align-items:center;gap:.4rem;max-width:none;overflow:visible;padding:.3rem .55rem;white-space:nowrap}
+  .vid-lib-media>p.empty-state>span{display:inline}
+  .vid-lib-media>p.empty-state>button{margin-top:0!important}
+  .vid-lib-results{flex:none;max-height:8rem;overflow-y:auto}
+  .vid-lib-results>.vid-hist-list{max-height:5.5rem;overflow-y:auto}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  .vid-workspace{grid-template-columns:minmax(8.5rem,11rem) minmax(0,1fr) clamp(13rem,22vw,15.5rem)}
+  .vid-media-ic{display:none}
+  .vid-hint{display:none!important}
+}
+@media (min-width:1280px){
+  .vid-workspace{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(15rem,18rem)}
+}
+/* Tinggi jendela terbatas (<=840px, mis. 800px): rapatkan baris & kontrol
+   agar pratinjau, timeline, dan inspector utama muat tanpa scroll halaman. */
+@media (min-width:640px) and (max-height:840px){
+  .vid-main>.panel:first-child{padding:.45rem .6rem}
+  .vid-timeline{padding:.4rem .55rem}
+  .vid-playerbar{margin-top:.3rem;gap:.3rem}
+  .vid-resultbar{margin-top:.3rem;padding-top:.3rem}
+  .vid-bigplay{width:2.6rem;height:2.6rem}
+  .vid-tl-clip{height:2.3rem;padding:.16rem .45rem}
+  .vid-tl-lane{min-height:1.7rem}
+  .vid-timeline>.flex:first-child{margin-bottom:.25rem!important}
+  .vid-sec{gap:.18rem;padding-bottom:.24rem}
+  .vid-inspector>.mt-2.space-y-2{margin-top:.3rem!important}
+  .vid-inspector .space-y-2>*+*{margin-top:.24rem!important}
+  .vid-inspector .vid-tabs{margin-top:.3rem!important;gap:.2rem}
+  .vid-inspector .vid-tab{padding:.1rem .42rem}
+  .vid-inspector .vid-sec .field{padding:.22rem .48rem;min-height:1.65rem}
+  .vid-inspector .vid-sec .btn{min-height:1.7rem;padding:.28rem .5rem}
+  .vid-inspector .dash-chip{padding:.1rem .42rem}
+  .vid-inspector .vid-sec label.f{gap:.08rem}
+  .vid-tip{display:none!important}
+  .vid-media-list{gap:.25rem}
+  .vid-media-item{padding:.2rem .3rem}
+  .vid-media-ic{width:1.6rem;height:1.6rem}
+  .vid-drop{padding:.45rem .5rem}
+}
+@media (max-width:639px){
+  .vid-screen{gap:.6rem}
+  .vid-workspace{gap:.6rem}
+  .vid-tl-track{grid-template-columns:3.2rem minmax(0,1fr);gap:.35rem}
+  .vid-time{min-width:3.9rem}
+  .vid-media-list{max-height:12rem}
+  .vid-stage{max-height:calc(100vh - 30rem)}
+}
+/* Di bawah 640px halaman boleh scroll seperti layar lain; kelas vid-fit hanya
+   mengunci overflow pada media query >=640px di atas. */
 /* ===== animasi ringan (GPU transform/opacity saja; hormati prefers-reduced-motion) ===== */
 @keyframes csScreenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes csToastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
@@ -243,7 +434,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
     </div>
 
     <!-- Work area -->
-    <main class="flex-1 overflow-y-auto p-4">
+    <main class="flex-1 overflow-y-auto p-4" :class="tab==='video'?'vid-fit':''">
 
       <!-- ===== DASHBOARD (mockup §2 hal. 1–2: judul layar, 4 kartu fitur besar ber-thumbnail,
            bar prompt global + chips parameter, grid proyek terbaru ber-thumbnail) ===== -->
@@ -298,14 +489,51 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         </div>
 
         <!-- Bar prompt global + chips parameter nyata (resolusi & mode cepat milik job gambar) -->
-        <form class="panel p-2 flex flex-wrap items-center gap-2" @submit.prevent="buatFromDash()">
+        <form class="panel p-2 flex flex-wrap items-center gap-2" @submit.prevent="orchRun()">
           <input type="text" class="dash-promptinput" x-model="prompt" x-ref="dashPrompt"
                  :placeholder="tr('dashPromptPlaceholder')" :aria-label="tr('dashPromptPlaceholder')">
           <button type="button" class="dash-chip" @click="dashUpload()" x-text="tr('chipUploadImg')"></button>
           <button type="button" class="dash-chip" @click="resolution=resolution===768?1024:768;saveSettings()" :title="tr('dashResHint')" x-text="resolution===768?tr('res768'):tr('res1024')"></button>
           <button type="button" class="dash-chip" :class="fastMode?'dash-chip-on':null" :aria-pressed="fastMode" @click="fastMode=!fastMode;saveSettings()" x-text="tr('fastChip')"></button>
-          <button type="submit" class="btn btn-primary shrink-0" x-text="tr('dashBuat')"></button>
+          <button type="submit" class="btn btn-primary shrink-0" :disabled="orchBusy" x-text="tr('orchSubmit')"></button>
         </form>
+
+        <!-- Adaptive AI Orchestrator: prompt -> analisis intent -> rencana -> validasi -> approval.
+             Tidak ada job yang jalan otomatis; aksi baru jalan setelah tombol Setujui/Jalankan. -->
+        <div class="panel p-3 orch-panel" x-show="orchBusy||orchPlan||orchError" x-cloak aria-live="polite">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="label" x-text="tr('orchTitle')"></span>
+            <span class="text-xs muted" x-show="orchPlan&&!orchBusy" x-text="orchSourceLabel()"></span>
+          </div>
+          <p class="text-xs muted mt-1" x-show="orchBusy" x-text="tr('orchThinking')"></p>
+          <p class="text-xs mt-1" x-show="orchError" style="color:var(--warn)" x-text="orchError"></p>
+          <template x-if="orchPlan">
+            <div class="mt-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="orch-badge" x-text="tr('orchIntent_'+orchPlan.intent)"></span>
+                <span class="orch-badge orch-badge-warn" x-show="orchPlan.needs_approval" x-text="tr('orchNeedsApproval')"></span>
+                <span class="orch-badge" x-show="orchPlan.clarify&&orchPlan.intent!=='unknown'" x-text="tr('orchNeedsClarify')"></span>
+              </div>
+              <p class="text-sm mt-1.5" x-show="orchSummary()" x-text="orchSummary()"></p>
+              <ol class="orch-steps" x-show="orchSteps().length">
+                <template x-for="(s,i) in orchSteps()" :key="i">
+                  <li><span class="orch-stepnum" x-text="i+1"></span><span x-text="s"></span></li>
+                </template>
+              </ol>
+              <p class="text-xs muted mt-1.5" x-show="orchClarify()" x-text="orchClarify()"></p>
+              <p class="text-xs muted mt-1" x-show="orchPlan.errors&&orchPlan.errors.length" x-text="orchPlan.errors.join(' · ')"></p>
+              <p class="text-xs muted mt-1.5" x-show="orchApprovalNote()" x-text="orchApprovalNote()"></p>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <button type="button" class="btn btn-primary text-sm px-3 py-1.5" x-show="orchPlan.approval&&!orchDone" :disabled="orchBusy" @click="orchAskApprove()" x-text="orchPlan.needs_approval?tr('orchApprove'):tr('orchRun')"></button>
+                <button type="button" class="btn btn-soft text-sm px-3 py-1.5" x-show="orchPlan.approval&&!orchDone" :disabled="orchBusy" @click="orchCancel()" x-text="tr('orchCancel')"></button>
+                <button type="button" class="btn btn-primary text-sm px-3 py-1.5" x-show="orchPlan.intent==='system_status'&&!orchDone" :disabled="orchBusy" @click="orchStatusGo()" x-text="tr('orchStepStatus')"></button>
+                <button type="button" class="btn btn-primary text-sm px-3 py-1.5" x-show="orchDone&&orchDoneTab" @click="orchGoNext()" x-text="orchNextLabel()"></button>
+                <button type="button" class="btn btn-ghost text-sm px-3 py-1.5" x-show="!orchBusy" @click="orchReset()" x-text="tr('orchClose')"></button>
+              </div>
+              <p class="text-xs mt-1.5" x-show="orchDone" x-text="orchResult"></p>
+            </div>
+          </template>
+        </div>
 
         <!-- Proyek terbaru: grid kartu thumbnail proyek + jumlah job -->
         <div class="panel p-3 panel-recent">
@@ -545,201 +773,119 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           </aside>
         </div>
       </section>
-      <!-- ===== VIDEO (mockup hal. 4, adaptasi §7) ===== -->
-      <section x-show="tab==='video'" x-cloak x-transition.opacity class="space-y-3">
+      <!-- ===== VIDEO (editor ala CapCut: Media | Pratinjau + Timeline | Inspector bertab) ===== -->
+      <section x-show="tab==='video'" x-cloak x-transition.opacity class="vid-screen">
         <!-- Header layar + toolbar -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
             <h2 class="img-screen-title" x-text="tr('tabVideo')"></h2>
             <p class="img-screen-sub" x-text="tr('subVideo')"></p>
           </div>
-          <input type="file" x-ref="videoFile" @change="handleVideoFile($event)" class="hidden"
+          <input type="file" x-ref="videoFile" @change="handleVideoFile($event)" class="hidden" multiple
                  accept=".mp4,.mov,.avi,.mkv,.webm,video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm">
-          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="$refs.videoFile.click()" :disabled="uploading" x-text="tr('uploadVideo')"></button>
-          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="loadVideos()" x-text="'↻ '+tr('reload')"></button>
+          <div class="vid-proj-picker">
+            <select class="field vid-proj-select" x-model="vidProject" @change="setVidProject($event.target.value)" :aria-label="tr('vidProjectAria')" :title="tr('vidProjectAria')">
+              <option value="" x-text="tr('allProjects')"></option>
+              <template x-for="p in vidProjects" :key="p.id"><option :value="p.id" x-text="vidProjLabel(p)"></option></template>
+            </select>
+            <button type="button" class="btn btn-soft text-sm px-2 py-1.5" @click="toggleVidNewProj()" :aria-expanded="vidNewProj?'true':'false'" x-text="tr('vidNewProject')" :title="tr('vidNewProject')"></button>
+            <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="startVidRename()" :title="tr('vidRename')" :aria-label="tr('vidRename')">✎</button>
+            <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="askDeleteVidProject()" :title="tr('vidDelete')" :aria-label="tr('vidDelete')">🗑</button>
+          </div>
+          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshVid()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
+          <a x-show="exportUrl" x-cloak :href="exportUrl" download class="btn btn-primary text-sm px-3 py-1.5" x-text="tr('exportMp4')"></a>
+        </div>
+        <div x-show="vidNewProj" x-cloak class="vid-proj-form">
+          <input type="text" x-ref="vidNewProjInput" class="field text-sm" x-model="vidNewProjName" @keydown.enter.prevent="createVidProject()" :placeholder="tr('vidProjectNamePh')" :aria-label="tr('vidProjectNamePh')" maxlength="60">
+          <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="createVidProject()" x-text="tr('vidCreateProject')"></button>
+          <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" @click="vidNewProj=false;vidNewProjName=''" x-text="tr('btnCancel')"></button>
+        </div>
+        <div x-show="vidRenameProj" x-cloak class="vid-proj-form">
+          <input type="text" x-ref="vidRenameInput" class="field text-sm" x-model="vidRenameName" @keydown.enter.prevent="saveVidRename()" :placeholder="tr('vidRenamePh')" :aria-label="tr('vidRenamePh')" maxlength="60">
+          <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="saveVidRename()" x-text="tr('vidRenameSave')"></button>
+          <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" @click="cancelVidRename()" x-text="tr('btnCancel')"></button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-3 items-start video-layout">
-          <!-- ===== Kolom kiri: player + timeline + aksi + job + riwayat ===== -->
-          <div class="space-y-3 min-w-0">
-            <!-- Player -->
-            <div class="panel p-3">
-              <span class="label" x-text="tr('player')"></span>
-              <div x-show="selectedVideo" x-cloak class="mt-2">
-                <p class="text-xs muted mb-1 truncate" x-text="videoLabel(selectedVideo)"></p>
-                <video x-ref="srcPlayer" controls preload="metadata" class="w-full rounded-lg" style="border:1px solid var(--border);max-height:340px" :src="sourceUrl()"></video>
+        <div class="vid-workspace">
+          <!-- ===== Kolom kiri: Media / Hasil ===== -->
+          <aside class="panel p-3 vid-library">
+            <div class="vid-lib-head flex items-center justify-between gap-2">
+              <div class="vid-tabs">
+                <button type="button" class="vid-tab" :class="vidPanel==='media'?'vid-tab-on':''" @click="vidPanel='media'" :aria-pressed="vidPanel==='media'" x-text="tr('vidLibrary')"></button>
+                <button type="button" class="vid-tab" :class="vidPanel==='results'?'vid-tab-on':''" @click="openVidPanel('results')" :aria-pressed="vidPanel==='results'" x-text="tr('vidResults')"></button>
               </div>
-              <div x-show="!selectedVideo" x-cloak class="empty-state h-48 mt-2">
-                <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
-                <span class="text-xs" x-text="tr('pickVideoToStart')"></span>
-              </div>
-              <!-- Hasil job video (clip / op) -->
-              <div x-show="curVideoResultUrl" x-cloak class="mt-2">
-                <p class="text-xs muted mb-1 truncate" x-text="tr('clipResult')+' · '+(currentJob.meta&&currentJob.meta.action||'')"></p>
-                <video controls preload="metadata" class="w-full rounded-lg" style="border:1px solid var(--accent);max-height:260px" :src="curVideoResultUrl"></video>
-                <div class="flex items-center gap-1.5 mt-1.5">
-                  <a :href="curVideoResultUrl" download class="btn btn-primary text-xs px-2 py-1" x-text="tr('download')"></a>
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="askDeleteResult(currentJob)" :disabled="!deletableJob" x-text="tr('vDeleteResult')"></button>
-                </div>
-              </div>
-              <!-- Antre / memproses -->
-              <div x-show="vidJobActive" x-cloak class="mt-2 space-y-1.5">
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="chip shrink-0" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
-                  <span class="muted min-w-0 flex-1 truncate" x-text="currentJob.status==='queued'?(tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})):(tr('runningElapsed',{t:fmtElapsed(currentJob)}))"></span>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 shrink-0" @click="cancelJob()" x-text="tr('cancel')"></button>
-                </div>
-                <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
-              </div>
+              <span class="text-xs muted" x-show="videos.length" x-text="videos.length"></span>
             </div>
 
-            <!-- Aksi cepat (baris aksi di bawah player, mockup hal. 4) -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('vActions')"></span>
-              <div class="flex flex-wrap items-center gap-1.5 video-actions">
-                <button type="button" class="dash-chip" :style="videoAction==='scenes'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='scenes'" :aria-pressed="videoAction==='scenes'" x-text="tr('chipMomen')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='analyze'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='analyze'" :aria-pressed="videoAction==='analyze'" x-text="tr('actAnalyze')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='extract'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='extract'" :aria-pressed="videoAction==='extract'" x-text="tr('chipSaveFrames')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='clip'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='clip'" :aria-pressed="videoAction==='clip'" x-text="tr('vCut')"></button>
-                <button type="button" class="dash-chip" :style="videoAction==='concat'?'border-color:var(--accent);color:var(--text)':''" @click="videoAction='concat'" :aria-pressed="videoAction==='concat'" x-text="tr('vMerge')"></button>
-                <span class="img-sep" aria-hidden="true"></span>
-                <button type="button" class="dash-chip" @click="focusPanel('subPanel')" x-text="tr('vPlusText')"></button>
-                <button type="button" class="dash-chip" @click="focusPanel('audioPanel')" x-text="tr('vPlusAudio')"></button>
-              </div>
-              <p class="text-xs muted" x-text="actionHint"></p>
-
-              <!-- Formulir per aksi -->
-              <div x-show="videoAction==='clip'" x-cloak class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('clipStart')"></span><input type="number" min="0" x-model="clipStart" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('clipDur')"></span><input type="number" min="1" x-model="clipDuration" class="field px-3 py-2"></label>
-              </div>
-              <label class="f" x-show="videoAction==='extract'" x-cloak><span class="label" x-text="tr('fpsLabel')"></span><input type="number" min="0.1" step="0.1" x-model="extractFps" class="field px-3 py-2"></label>
-              <div x-show="videoAction==='scenes'" x-cloak class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('sceneTarget')"></span><input type="number" min="1" x-model="sceneTarget" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('sceneThr')"></span><input type="number" step="0.05" min="0" max="1" x-model="sceneThreshold" class="field px-3 py-2"></label>
-              </div>
-              <div x-show="videoAction==='concat'" x-cloak class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="label" x-text="tr('multiPick')"></span>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="clearVideoMulti()" x-show="videoMulti.length" x-text="tr('multiClear')"></button>
-                </div>
-                <div class="max-h-40 overflow-y-auto pr-1 space-y-1">
-                  <template x-for="v in videos" :key="v.path">
-                    <label class="flex items-center gap-2 text-xs p-1.5 rounded-lg" style="background:var(--panel-2)">
-                      <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)">
-                      <span class="truncate" x-text="videoLabel(v.path)"></span>
-                    </label>
-                  </template>
-                </div>
-                <p class="text-xs muted" x-text="videos.length<2?tr('needTwoVideos'):tr('multiSel',{n:videoMulti.length})"></p>
-              </div>
-
-              <button type="button" class="btn btn-primary w-full py-2" @click="runVideo()" :disabled="isProcessing||(videoAction==='concat'?videoMulti.length<2:!selectedVideo)">
-                <span x-show="!isProcessing" x-text="tr('run')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
+            <!-- Tab Media: unggah banyak file / drag & drop + daftar klip -->
+            <div x-show="vidPanel==='media'" class="space-y-2 mt-2 vid-lib-media">
+              <button type="button" class="vid-drop" :class="videoDragOver?'vid-drop-on':''" @click="$refs.videoFile.click()" :disabled="uploading"
+                      @dragover.prevent="videoDragOver=true" @dragleave="videoDragOver=false" @drop.prevent="handleVideoDrop($event)">
+                <span class="font-medium" x-text="tr('vidAddMedia')"></span>
+                <span class="block" x-text="tr('vidDropHint')"></span>
               </button>
-              <p x-show="!selectedVideo&&videoAction!=='concat'&&!isProcessing" class="text-xs muted" x-text="tr('pickVideoFirst')"></p>
-            </div>
+              <div x-show="uploading" x-cloak class="space-y-1">
+                <div class="vid-uploadbar"><div :style="'height:100%;width:'+uploadPct+'%;background:var(--accent)'"></div></div>
+                <p class="text-xs muted" x-text="uploadTotal>1?tr('uploadingMany',{i:uploadCur,n:uploadTotal,p:uploadPct}):tr('uploading',{p:uploadPct})"></p>
+              </div>
+              <p x-show="uploadMsg" x-cloak class="text-xs" style="color:var(--ok)" x-text="uploadMsg"></p>
+              <p x-show="uploadErr" x-cloak class="text-xs" style="color:var(--err)" x-text="uploadErr"></p>
 
-            <!-- Hasil analisis -->
-            <div class="panel p-3" x-show="isAnalyzeJob()&&currentJob&&currentJob.status==='completed'" x-cloak>
-              <span class="label" x-text="tr('analysisResult')"></span>
-              <template x-if="analyze">
-                <div class="grid grid-cols-3 gap-x-3 gap-y-2 mt-2">
-                  <div><span class="label" x-text="tr('dur')"></span><p class="text-sm" x-text="analyze.duration||'-'"></p></div>
-                  <div><span class="label" x-text="tr('resolusi')"></span><p class="text-sm" x-text="analyze.resolution||'-'"></p></div>
-                  <div><span class="label" x-text="tr('fps')"></span><p class="text-sm" x-text="analyze.fps||'-'"></p></div>
-                  <div><span class="label" x-text="tr('vcodec')"></span><p class="text-sm" x-text="analyze.vcodec||'-'"></p></div>
-                  <div><span class="label" x-text="tr('acodec')"></span><p class="text-sm" x-text="analyze.acodec||'-'"></p></div>
-                  <div><span class="label" x-text="tr('size')"></span><p class="text-sm" x-text="analyze.size||'-'"></p></div>
+              <div x-show="videoMulti.length" x-cloak class="vid-multi-bar">
+                <span class="truncate" x-text="tr('multiSel',{n:videoMulti.length})"></span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="selectAllVideos()" x-text="tr('vidSelectAll')"></button>
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="clearVideoMulti()" x-text="tr('multiClear')"></button>
+                </span>
+              </div>
+              <p class="text-xs muted vid-hint" x-text="tr('vidPickHint')"></p>
+
+              <div class="vid-lib-filter" x-show="videos.length">
+                <div class="vid-filter-pills" role="group" :aria-label="tr('vidSearchGroupAria')">
+                  <button type="button" class="vid-pill" :class="vidLibKind==='all'?'vid-pill-on':''" @click="setVidLibKind('all')" :aria-pressed="vidLibKind==='all'"><span x-text="tr('vidFilterAll')"></span><span x-text="vidCounts.all"></span></button>
+                  <button type="button" class="vid-pill" :class="vidLibKind==='project'?'vid-pill-on':''" @click="setVidLibKind('project')" :aria-pressed="vidLibKind==='project'"><span x-text="tr('vidFilterProject')"></span><span x-text="vidCounts.project"></span></button>
+                  <button type="button" class="vid-pill" :class="vidLibKind==='results'?'vid-pill-on':''" @click="setVidLibKind('results')" :aria-pressed="vidLibKind==='results'"><span x-text="tr('vidFilterResults')"></span><span x-text="vidCounts.results"></span></button>
                 </div>
-              </template>
-              <div x-show="!analyze" class="mt-1 space-y-2">
-                <p class="text-xs muted" x-text="tr('noAnalysisStored')"></p>
-                <button type="button" class="btn btn-soft text-xs py-1.5" x-show="selectedVideo" :disabled="!selectedVideo||isProcessing" @click="videoAction='analyze';runVideo()" x-text="tr('reanalyze')"></button>
+                <input type="search" class="field vid-search" x-model="vidSearch" :placeholder="tr('vidSearchPh')" :aria-label="tr('vidSearchAria')" autocomplete="off">
               </div>
-            </div>
 
-            <!-- Frame hasil ekstraksi -->
-            <div class="panel p-3" x-show="isExtractJob()" x-cloak>
-              <span class="label" x-text="tr('extractedFrames')"></span>
-              <div class="grid grid-cols-4 gap-2 mt-2 max-h-48 overflow-y-auto pr-1" x-show="frames.length">
-                <template x-for="f in frames" :key="f"><img :src="f" class="w-full h-20 object-cover rounded-lg" style="border:1px solid var(--border)" :alt="tr('frameAlt')" loading="lazy" decoding="async"></template>
-              </div>
-              <p x-show="!frames.length" class="empty-state py-3 mt-2 text-xs" x-text="tr('noFrames')"></p>
-            </div>
-
-            <!-- Timeline 3 track (adaptasi §7: video dari hasil job; teks/audio = layer terapan) -->
-            <div class="panel p-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="label" x-text="tr('tlTitle')"></span>
-                <span class="text-xs muted truncate" x-text="selectedVideo?videoLabel(selectedVideo):''"></span>
-              </div>
-              <div x-show="!selectedVideo" class="empty-state py-3 mt-2 text-xs" x-text="tr('tlPickFirst')"></div>
-              <template x-if="selectedVideo">
-                <div class="space-y-1.5 mt-2">
-                  <div class="flex items-center gap-2">
-                    <span class="label shrink-0" style="width:3rem" x-text="tr('tlVideo')"></span>
-                    <div class="flex gap-1.5 overflow-x-auto flex-1 py-0.5">
-                      <button type="button" class="dash-chip shrink-0" style="border-color:var(--accent);color:var(--text)" @click="playSelected()" x-text="baseName(selectedVideo)"></button>
-                      <template x-for="j in timelineResults" :key="j.job_id">
-                        <button type="button" class="dash-chip shrink-0" @click="viewJob(j)" :title="jobSummary(j)" x-text="jobSummary(j)||baseName((j.meta&&j.meta.out)||'')"></button>
-                      </template>
-                    </div>
+              <div class="vid-media-list" x-show="vidFilteredVideos.length">
+                <template x-for="g in vidGroupedVideos" :key="g.key">
+                  <div class="vid-group">
+                    <div class="vid-group-head"><span x-text="g.label"></span><span x-text="g.items.length"></span></div>
+                    <template x-for="v in g.items" :key="v.path">
+                      <div class="vid-media-item" :class="selectedVideo===v.path?'vid-media-on':''">
+                        <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)" :aria-label="tr('multiPickAdd',{name:v.name||baseName(v.path)})">
+                        <button type="button" class="vid-media-main" @click="selectVideo(v.path)" :aria-pressed="selectedVideo===v.path">
+                          <span class="vid-media-ic" aria-hidden="true">▶</span>
+                          <span class="min-w-0 flex-1">
+                            <span class="block vid-media-name truncate" x-text="v.name||baseName(v.path)"></span>
+                            <span class="block vid-media-meta truncate" x-text="vidMediaMeta(v)"></span>
+                          </span>
+                        </button>
+                      </div>
+                    </template>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="label shrink-0" style="width:3rem" x-text="tr('tlText')"></span>
-                    <div class="flex gap-1.5 overflow-x-auto flex-1 py-0.5">
-                      <template x-if="timelineText">
-                        <button type="button" class="dash-chip shrink-0" @click="viewJob(timelineText)" x-text="timelineText.meta&&timelineText.meta.action||tr('tlText')"></button>
-                      </template>
-                      <span x-show="!timelineText" class="text-xs muted" x-text="tr('tlNoText')"></span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="label shrink-0" style="width:3rem" x-text="tr('tlAudio')"></span>
-                    <div class="flex gap-1.5 overflow-x-auto flex-1 py-0.5">
-                      <template x-if="timelineAudio">
-                        <button type="button" class="dash-chip shrink-0" @click="viewJob(timelineAudio)" x-text="timelineAudio.meta&&timelineAudio.meta.action||tr('tlAudio')"></button>
-                      </template>
-                      <span x-show="!timelineAudio" class="text-xs muted" x-text="tr('tlNoAudio')"></span>
-                    </div>
-                  </div>
-                  <p class="text-xs muted" x-text="tr('tlNote')"></p>
-                </div>
-              </template>
-            </div>
-
-            <!-- Job saat ini -->
-            <div x-show="currentJob.job_id&&currentJob.type==='video'" x-cloak class="panel p-3 space-y-1.5">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
-                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
-              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
-              <p x-show="currentJob.status==='queued'" x-cloak class="text-xs muted" x-text="tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})"></p>
-              <p x-show="currentJob.status==='running'" class="text-xs muted" x-text="tr('runningElapsed',{t:fmtElapsed(currentJob)})"></p>
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
-                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
-                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
-                </div>
-                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
+                </template>
               </div>
+              <p x-show="videos.length && !vidFilteredVideos.length" class="empty-state py-3 text-xs muted text-center">
+                <span class="block" x-text="tr('vidNoMatch')"></span>
+                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1" x-show="vidLibKind!=='all'||vidSearch" @click="vidLibKind='all';vidSearch='';_vidKindTouched=true" x-text="tr('vidShowAllMedia')"></button>
+              </p>
+              <p x-show="!videos.length" class="empty-state py-3 text-xs muted text-center" x-text="tr('vidNoVideos')"></p>
             </div>
 
-            <!-- Riwayat hasil -->
-            <div class="panel p-3">
-              <div class="flex items-center justify-between gap-2 mb-2"><span class="label" x-text="tr('historyResults')"></span>
-                <div class="flex items-center gap-1">
-                  <select x-model="filterVideo" class="field text-xs px-2 py-1" style="width:auto;max-width:9rem" :aria-label="tr('filterVideoProj')">
-                    <option value="" x-text="tr('allProjects')"></option>
-                    <template x-for="p in projectOptions('video')" :key="p"><option :value="p" x-text="p"></option></template>
-                  </select>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
-                </div>
+            <!-- Tab Hasil: riwayat job video -->
+            <div x-show="vidPanel==='results'" x-cloak class="space-y-2 mt-2 vid-lib-results">
+              <div class="flex items-center justify-between gap-1">
+                <select x-model="filterVideo" class="field text-xs px-2 py-1" style="width:auto;max-width:9rem" :aria-label="tr('filterVideoProj')">
+                  <option value="" x-text="tr('allProjects')"></option>
+                  <template x-for="p in projectOptions('video')" :key="p"><option :value="p" x-text="p"></option></template>
+                </select>
+                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
               </div>
               <div x-show="filteredJobs('video').length===0" class="empty-state py-3 text-xs muted text-center" x-text="tr('noVideoHistory')"></div>
-              <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1" x-show="filteredJobs('video').length">
+              <div class="space-y-1.5 vid-hist-list" x-show="filteredJobs('video').length">
                 <template x-for="g in visibleVideoJobs" :key="g.job.job_id">
                   <div class="flex items-center justify-between gap-2 p-2 rounded-lg" style="background:var(--panel-2)">
                     <button type="button" class="min-w-0 text-left flex-1" @click="viewJob(g.job)">
@@ -755,157 +901,364 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   </div>
                 </template>
               </div>
-              <button type="button" x-show="filteredJobs('video').length>4 || videoGroups.length>4" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1.5" @click="showAllVideo=!showAllVideo" x-text="showAllVideo?tr('group'):tr('showAll',{n:filteredJobs('video').length})"></button>
+              <button type="button" x-show="filteredJobs('video').length>4 || videoGroups.length>4" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="showAllVideo=!showAllVideo" x-text="showAllVideo?tr('group'):tr('showAll',{n:filteredJobs('video').length})"></button>
+            </div>
+          </aside>
+
+          <!-- ===== Kolom tengah: Pratinjau + kontrol pemutar + timeline ===== -->
+          <div class="vid-main">
+            <!-- Pratinjau -->
+            <div class="panel p-3">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="label" x-text="tr('vidPreview')"></span>
+                <span class="text-xs muted truncate" x-text="vidShowingResult?(tr('vidResult')+(jobSummary(currentJob)?' · '+jobSummary(currentJob):'')):(selectedVideo?videoLabel(selectedVideo):'')"></span>
+              </div>
+              <div class="vid-stage" x-ref="stageWrap">
+                <video x-ref="stagePlayer" x-show="vidPlayerSrc" x-cloak preload="metadata" playsinline class="vid-player"
+                       :src="vidPlayerSrc" @click="togglePlay()"
+                       @loadedmetadata="onPlayerMeta($event)" @timeupdate="onPlayerTime($event)"
+                       @play="playerPlaying=true" @pause="playerPlaying=false" @ended="playerPlaying=false"></video>
+                <div x-show="!vidPlayerSrc" x-cloak class="vid-stage-empty">
+                  <svg class="ic" style="width:26px;height:26px" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
+                  <span class="text-xs" x-text="tr('vidEmptyStage')"></span>
+                </div>
+                <span class="vid-stage-badge" x-show="vidShowingResult" x-cloak x-text="tr('vidResult')"></span>
+                <div class="vid-stage-toggle" x-show="curVideoResultUrl" x-cloak>
+                  <button type="button" class="vid-toggle-btn" :class="!vidShowingResult?'vid-toggle-on':''" @click="showSource()" :aria-pressed="!vidShowingResult" x-text="tr('vidSource')"></button>
+                  <button type="button" class="vid-toggle-btn" :class="vidShowingResult?'vid-toggle-on':''" @click="showResult()" :aria-pressed="vidShowingResult" x-text="tr('vidResult')"></button>
+                </div>
+                <button type="button" class="vid-bigplay" x-show="vidPlayerSrc&&!playerPlaying" x-cloak @click="togglePlay()" :aria-label="tr('vPlay')" :title="tr('vPlay')">
+                  <svg class="ic" style="width:26px;height:26px" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
+                </button>
+              </div>
+              <!-- Kontrol pemutar ala CapCut -->
+              <div class="vid-playerbar" x-show="vidPlayerSrc" x-cloak>
+                <button type="button" class="vid-iconbtn" @click="togglePlay()" :aria-label="playerPlaying?tr('vPauseLbl'):tr('vPlay')" :title="playerPlaying?tr('vPauseLbl'):tr('vPlay')" x-text="playerPlaying?'⏸':'▶'"></button>
+                <span class="vid-time" x-text="fmtClock(playerTime)+' / '+fmtClock(playerDur)"></span>
+                <input type="range" class="compare-range vid-seek" min="0" :max="playerDur||1" step="0.01" :value="playerTime" @input="seekPlayer($event)" :aria-label="tr('vidSeekAria')">
+                <button type="button" class="vid-iconbtn" @click="stepPlayer(-5)" :aria-label="tr('vidBack5')" :title="tr('vidBack5')">−5</button>
+                <button type="button" class="vid-iconbtn" @click="stepPlayer(5)" :aria-label="tr('vidFwd5')" :title="tr('vidFwd5')">+5</button>
+                <button type="button" class="vid-iconbtn" @click="toggleFullscreen()" :aria-label="tr('vidFullscreen')" :title="tr('vidFullscreen')">⛶</button>
+              </div>
+              <!-- Antre / memproses -->
+              <div x-show="vidJobActive" x-cloak class="mt-2 space-y-1.5">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="chip shrink-0" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
+                  <span class="muted min-w-0 flex-1 truncate" x-text="currentJob.status==='queued'?(tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})):(tr('runningElapsed',{t:fmtElapsed(currentJob)}))"></span>
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 shrink-0" @click="cancelJob()" x-text="tr('cancel')"></button>
+                </div>
+                <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
+              </div>
+              <!-- Gagal -->
+              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2 mt-2">
+                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
+                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
+                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
+                </div>
+                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
+              </div>
+              <!-- Aksi hasil -->
+              <div x-show="curVideoResultUrl" x-cloak class="vid-resultbar">
+                <span class="text-xs muted truncate min-w-0 flex-1" x-text="jobSummary(currentJob)"></span>
+                <a :href="curVideoResultUrl" download class="btn btn-primary text-xs px-2 py-1 shrink-0" x-text="tr('download')"></a>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1 shrink-0" @click="askDeleteResult(currentJob)" :disabled="!deletableJob" x-text="tr('vDeleteResult')"></button>
+              </div>
+            </div>
+
+            <!-- Timeline (klik trek untuk melompat ke posisi) -->
+            <div class="panel p-3 vid-timeline">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="label" x-text="tr('tlTitle')"></span>
+                <span class="text-xs muted truncate" x-text="selectedVideo?videoLabel(selectedVideo):''"></span>
+              </div>
+              <div x-show="!selectedVideo" class="empty-state py-3 text-xs" x-text="tr('tlPickFirst')"></div>
+              <template x-if="selectedVideo">
+                <div class="space-y-2">
+                  <div class="vid-tl-track">
+                    <span class="label" x-text="tr('tlVideo')"></span>
+                    <div class="vid-tl-lane">
+                      <button type="button" class="vid-tl-clip vid-tl-clip-on" @click="seekFromTimeline($event)" :title="tr('vidSeekHint')">
+                        <span class="vid-tl-cliplbl truncate" x-text="videoLabel(selectedVideo)"></span>
+                        <span class="vid-tl-clipmeta" x-text="fmtClock(playerDur||videoDuration(selectedVideo))"></span>
+                        <span class="vid-tl-playhead" :style="'left:'+(playerDur>0?Math.min(100,Math.max(0,playerTime/playerDur*100)):0)+'%'"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="vid-tl-track" x-show="timelineResults.length">
+                    <span class="label" x-text="tr('vidTrackResults')"></span>
+                    <div class="vid-tl-lane">
+                      <template x-for="j in timelineResults" :key="j.job_id">
+                        <button type="button" class="vid-tl-block" @click="viewJob(j)" :title="jobSummary(j)" x-text="jobSummary(j)||baseName((j.meta&&j.meta.out)||'')"></button>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="vid-tl-track">
+                    <span class="label" x-text="tr('tlText')"></span>
+                    <div class="vid-tl-lane">
+                      <template x-if="timelineText">
+                        <button type="button" class="vid-tl-block" @click="viewJob(timelineText)" x-text="timelineText.meta&&timelineText.meta.action||tr('tlText')"></button>
+                      </template>
+                      <span x-show="!timelineText" class="text-xs muted" x-text="tr('tlNoText')"></span>
+                    </div>
+                  </div>
+                  <div class="vid-tl-track">
+                    <span class="label" x-text="tr('tlAudio')"></span>
+                    <div class="vid-tl-lane">
+                      <template x-if="timelineAudio">
+                        <button type="button" class="vid-tl-block" @click="viewJob(timelineAudio)" x-text="timelineAudio.meta&&timelineAudio.meta.action||tr('tlAudio')"></button>
+                      </template>
+                      <span x-show="!timelineAudio" class="text-xs muted" x-text="tr('tlNoAudio')"></span>
+                    </div>
+                  </div>
+                </div>
+              </template>
             </div>
           </div>
 
-          <!-- ===== Kolom kanan: inspector (mockup hal. 4) ===== -->
-          <div class="space-y-3 min-w-0 side-col">
-            <!-- Klip terpilih -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspClip')"></span>
-              <select x-model="selectedVideo" class="field px-3 py-2" :aria-label="tr('videoSourceAria')">
-                <option value="" x-text="tr('pickVideo')"></option>
-                <template x-for="v in videos" :key="v.path"><option :value="v.path" x-text="videoLabel(v.path)"></option></template>
-              </select>
-              <p class="text-xs muted" x-text="tr('videoFormats')"></p>
-              <div x-show="uploading" x-cloak class="space-y-1">
-                <div style="height:6px;background:var(--panel-2);border-radius:999px;overflow:hidden"><div :style="'height:100%;width:'+uploadPct+'%;background:var(--accent)'"></div></div>
-                <p class="text-xs muted" x-text="tr('uploading',{p:uploadPct})"></p>
-              </div>
-              <p x-show="uploadMsg" x-cloak class="text-xs" style="color:var(--ok)" x-text="uploadMsg"></p>
-              <p x-show="uploadErr" x-cloak class="text-xs" style="color:var(--err)" x-text="uploadErr"></p>
+          <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
+          <aside class="panel p-3 vid-inspector">
+            <span class="label" x-text="tr('vidInspector')"></span>
+            <div class="vid-tabs mt-2" role="tablist">
+              <button type="button" class="vid-tab" :class="vidTool==='klip'?'vid-tab-on':''" @click="setVidTool('klip')" :aria-pressed="vidTool==='klip'" x-text="tr('toolKlip')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='transisi'?'vid-tab-on':''" @click="setVidTool('transisi')" :aria-pressed="vidTool==='transisi'" x-text="tr('toolTransisi')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
             </div>
 
-            <!-- Ubah kecepatan -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspSpeed')"></span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" class="dash-chip" :style="opSpeed.factor===0.5?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(0.5)" :aria-pressed="opSpeed.factor===0.5">0.5×</button>
-                <button type="button" class="dash-chip" :style="opSpeed.factor===1?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(1)" :aria-pressed="opSpeed.factor===1">1×</button>
-                <button type="button" class="dash-chip" :style="opSpeed.factor===2?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(2)" :aria-pressed="opSpeed.factor===2">2×</button>
-                <button type="button" class="dash-chip" :style="opSpeed.ramp?'border-color:var(--accent);color:var(--text)':''" @click="opSpeed.ramp=!opSpeed.ramp" :aria-pressed="opSpeed.ramp" x-text="tr('speedRamp')"></button>
-              </div>
-              <label class="f"><span class="label" x-text="tr('speedFactor')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factor" class="field px-3 py-2"></label>
-              <label class="f" x-show="opSpeed.ramp" x-cloak><span class="label" x-text="tr('speedRampEnd')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factorEnd" class="field px-3 py-2"></label>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runSpeed()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
+            <div class="mt-2 space-y-2">
+              <!-- ===== TAB KLIP ===== -->
+              <div x-show="vidTool==='klip'" class="space-y-2">
+                <p x-show="!selectedVideo" class="empty-state py-3 text-xs" x-text="tr('vidPickClip')"></p>
+                <template x-if="selectedVideo">
+                  <div class="space-y-2">
+                    <!-- Info & analisis -->
+                    <div class="vid-sec">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="label" x-text="tr('secInfo')"></span>
+                        <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="runVideoAction('analyze')" :disabled="isProcessing" x-text="tr('actAnalyze')"></button>
+                      </div>
+                      <template x-if="isAnalyzeJob()&&currentJob&&currentJob.status==='completed'&&analyze">
+                        <div class="grid grid-cols-3 gap-x-3 gap-y-2">
+                          <div><span class="label" x-text="tr('dur')"></span><p class="text-sm" x-text="analyze.duration||'-'"></p></div>
+                          <div><span class="label" x-text="tr('resolusi')"></span><p class="text-sm" x-text="analyze.resolution||'-'"></p></div>
+                          <div><span class="label" x-text="tr('fps')"></span><p class="text-sm" x-text="analyze.fps||'-'"></p></div>
+                          <div><span class="label" x-text="tr('vcodec')"></span><p class="text-sm" x-text="analyze.vcodec||'-'"></p></div>
+                          <div><span class="label" x-text="tr('acodec')"></span><p class="text-sm" x-text="analyze.acodec||'-'"></p></div>
+                          <div><span class="label" x-text="tr('size')"></span><p class="text-sm" x-text="analyze.size||'-'"></p></div>
+                        </div>
+                      </template>
+                      <p x-show="!(isAnalyzeJob()&&currentJob&&currentJob.status==='completed'&&analyze)" class="text-xs muted" x-text="tr('noAnalysisStored')"></p>
+                    </div>
 
-            <!-- Volume -->
-            <div class="panel p-3 space-y-2">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('inspVolume')"></span><span class="text-xs" x-text="opVolume+'%'"></span></div>
-              <input type="range" min="0" max="200" step="5" x-model.number="opVolume" class="compare-range w-full" :aria-label="tr('inspVolume')">
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runVolume()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
+                    <!-- Potong -->
+                    <div class="vid-sec">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="label" x-text="tr('secCut')"></span>
+                        <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="usePlayhead()" x-text="tr('usePlayhead')"></button>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2">
+                        <label class="f"><span class="label" x-text="tr('clipStart')"></span><input type="number" min="0" x-model="clipStart" class="field px-3 py-2"></label>
+                        <label class="f"><span class="label" x-text="tr('clipDur')"></span><input type="number" min="1" x-model="clipDuration" class="field px-3 py-2"></label>
+                      </div>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('clip')" :disabled="isProcessing" x-text="tr('vCut')"></button>
+                    </div>
 
-            <!-- Transisi -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspTrans')"></span>
-              <div class="space-y-1 max-h-32 overflow-y-auto pr-1">
-                <template x-for="v in videos" :key="v.path">
-                  <label class="flex items-center gap-2 text-xs p-1 rounded-lg" style="background:var(--panel-2)">
-                    <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)">
-                    <span class="truncate" x-text="videoLabel(v.path)"></span>
-                  </label>
+                    <!-- Kecepatan -->
+                    <div class="vid-sec">
+                      <span class="label" x-text="tr('inspSpeed')"></span>
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" class="dash-chip" :style="opSpeed.factor===0.5?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(0.5)" :aria-pressed="opSpeed.factor===0.5">0.5×</button>
+                        <button type="button" class="dash-chip" :style="opSpeed.factor===1?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(1)" :aria-pressed="opSpeed.factor===1">1×</button>
+                        <button type="button" class="dash-chip" :style="opSpeed.factor===2?'border-color:var(--accent);color:var(--text)':''" @click="setSpeed(2)" :aria-pressed="opSpeed.factor===2">2×</button>
+                        <button type="button" class="dash-chip" :style="opSpeed.ramp?'border-color:var(--accent);color:var(--text)':''" @click="opSpeed.ramp=!opSpeed.ramp" :aria-pressed="opSpeed.ramp" x-text="tr('speedRamp')"></button>
+                      </div>
+                      <label class="f"><span class="label" x-text="tr('speedFactor')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factor" class="field px-3 py-2"></label>
+                      <label class="f" x-show="opSpeed.ramp" x-cloak><span class="label" x-text="tr('speedRampEnd')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factorEnd" class="field px-3 py-2"></label>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runSpeed()" :disabled="isProcessing" x-text="tr('applyOp')"></button>
+                    </div>
+
+                    <!-- Rasio -->
+                    <div class="vid-sec">
+                      <span class="label" x-text="tr('inspRatio')"></span>
+                      <div class="flex gap-1.5">
+                        <button type="button" class="dash-chip" :style="opRatio==='16:9'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='16:9'" :aria-pressed="opRatio==='16:9'">16:9</button>
+                        <button type="button" class="dash-chip" :style="opRatio==='9:16'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='9:16'" :aria-pressed="opRatio==='9:16'">9:16</button>
+                        <button type="button" class="dash-chip" :style="opRatio==='1:1'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='1:1'" :aria-pressed="opRatio==='1:1'">1:1</button>
+                      </div>
+                      <p class="text-xs muted vid-tip" x-text="tr('ratioHint')"></p>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runRatio()" :disabled="isProcessing" x-text="tr('applyOp')"></button>
+                    </div>
+
+                    <!-- Simpan frame -->
+                    <div class="vid-sec">
+                      <span class="label" x-text="tr('secFrames')"></span>
+                      <label class="f"><span class="label" x-text="tr('fpsLabel')"></span><input type="number" min="0.1" step="0.1" x-model="extractFps" class="field px-3 py-2"></label>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('extract')" :disabled="isProcessing" x-text="tr('chipSaveFrames')"></button>
+                      <div x-show="frames.length" x-cloak class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                        <template x-for="f in frames" :key="f"><img :src="f" class="w-full h-20 object-cover rounded-lg" style="border:1px solid var(--border)" :alt="tr('frameAlt')" loading="lazy" decoding="async"></template>
+                      </div>
+                    </div>
+                  </div>
                 </template>
               </div>
-              <p class="text-xs muted" x-text="videos.length<2?tr('needTwoVideos'):tr('multiSel',{n:videoMulti.length})"></p>
-              <label class="f"><span class="label" x-text="tr('transType')"></span>
-                <select x-model="opTrans.type" class="field px-3 py-2">
-                  <option value="fade" x-text="tr('trFade')"></option>
-                  <option value="slide" x-text="tr('trSlide')"></option>
-                  <option value="slideleft" x-text="tr('trSlideLeft')"></option>
-                  <option value="slideright" x-text="tr('trSlideRight')"></option>
-                  <option value="slideup" x-text="tr('trSlideUp')"></option>
-                  <option value="slidedown" x-text="tr('trSlideDown')"></option>
-                </select>
-              </label>
-              <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.1" max="2" step="0.1" x-model.number="opTrans.duration" class="field px-3 py-2"></label>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runTransition()" :disabled="videoMulti.length<2||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Koreksi warna -->
-            <div class="panel p-3 space-y-2">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('inspColor')"></span>
-                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="resetColor()" x-text="tr('colorReset')"></button></div>
-              <label class="f"><span class="label" x-text="tr('colorBright')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.brightness" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.brightness)"></span></label>
-              <label class="f"><span class="label" x-text="tr('colorContrast')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.contrast" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.contrast)"></span></label>
-              <label class="f"><span class="label" x-text="tr('colorWarm')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.warmth" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.warmth)"></span></label>
-              <label class="f"><span class="label" x-text="tr('colorSat')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.saturation" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.saturation)"></span></label>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runColor()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
+              <!-- ===== TAB MOMEN: kompilasi, deteksi scene, gabung ===== -->
+              <div x-show="vidTool==='momen'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secCompile')"></span>
+                  <p class="text-xs muted" x-text="compileVideos.length?tr('multiSel',{n:compileVideos.length}):tr('needOneVideo')"></p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="dash-chip" :style="opCompile.target===15?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=15" :aria-pressed="opCompile.target===15">15s</button>
+                    <button type="button" class="dash-chip" :style="opCompile.target===30?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=30" :aria-pressed="opCompile.target===30">30s</button>
+                    <button type="button" class="dash-chip" :style="opCompile.target===60?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=60" :aria-pressed="opCompile.target===60">60s</button>
+                    <button type="button" class="dash-chip" :style="opCompile.target===180?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=180" :aria-pressed="opCompile.target===180">3m</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('compileTarget')"></span><input type="number" min="1" max="7200" x-model.number="opCompile.target" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.05" max="2" step="0.05" x-model.number="opCompile.duration" class="field px-3 py-2"></label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('compileThr')"></span><input type="number" min="0" max="1" step="0.05" x-model.number="opCompile.threshold" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('compileSeg')"></span><input type="number" min="0.5" max="300" step="0.5" x-model.number="opCompile.segment" class="field px-3 py-2"></label>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('compileShare')"></span><input type="number" min="0.05" max="1" step="0.05" x-model.number="opCompile.maxShare" class="field px-3 py-2"></label>
+                  <label class="f"><span class="label" x-text="tr('transType')"></span>
+                    <select x-model="opCompile.transition" class="field px-3 py-2">
+                      <option value="fade" x-text="tr('trFade')"></option>
+                      <option value="slide" x-text="tr('trSlide')"></option>
+                      <option value="slideleft" x-text="tr('trSlideLeft')"></option>
+                      <option value="slideright" x-text="tr('trSlideRight')"></option>
+                      <option value="slideup" x-text="tr('trSlideUp')"></option>
+                      <option value="slidedown" x-text="tr('trSlideDown')"></option>
+                      <option value="none" x-text="tr('trNone')"></option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn btn-primary w-full py-2" @click="runCompile()" :disabled="isProcessing||!compileVideos.length" x-text="tr('chipCompile')"></button>
+                  <p class="text-xs muted vid-tip" x-text="tr('hintCompile')"></p>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secScenes')"></span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('sceneTarget')"></span><input type="number" min="1" x-model="sceneTarget" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('sceneThr')"></span><input type="number" step="0.05" min="0" max="1" x-model="sceneThreshold" class="field px-3 py-2"></label>
+                  </div>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('scenes')" :disabled="!selectedVideo||isProcessing" x-text="tr('chipMomen')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('secConcat')"></span>
+                  <p class="text-xs muted" x-text="videoMulti.length>=2?tr('multiSel',{n:videoMulti.length}):tr('needTwoVideos')"></p>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('concat')" :disabled="videoMulti.length<2||isProcessing" x-text="tr('vMerge')"></button>
+                  <p class="text-xs muted vid-tip" x-text="tr('hintConcat')"></p>
+                </div>
+              </div>
 
-            <!-- Rasio -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspRatio')"></span>
-              <div class="flex gap-1.5">
-                <button type="button" class="dash-chip" :style="opRatio==='16:9'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='16:9'" :aria-pressed="opRatio==='16:9'">16:9</button>
-                <button type="button" class="dash-chip" :style="opRatio==='9:16'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='9:16'" :aria-pressed="opRatio==='9:16'">9:16</button>
-                <button type="button" class="dash-chip" :style="opRatio==='1:1'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='1:1'" :aria-pressed="opRatio==='1:1'">1:1</button>
+              <!-- ===== TAB TRANSISI ===== -->
+              <div x-show="vidTool==='transisi'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspTrans')"></span>
+                  <p class="text-xs muted" x-text="videoMulti.length>=2?tr('multiSel',{n:videoMulti.length}):tr('transitionHint')"></p>
+                  <label class="f"><span class="label" x-text="tr('transType')"></span>
+                    <select x-model="opTrans.type" class="field px-3 py-2">
+                      <option value="fade" x-text="tr('trFade')"></option>
+                      <option value="slide" x-text="tr('trSlide')"></option>
+                      <option value="slideleft" x-text="tr('trSlideLeft')"></option>
+                      <option value="slideright" x-text="tr('trSlideRight')"></option>
+                      <option value="slideup" x-text="tr('trSlideUp')"></option>
+                      <option value="slidedown" x-text="tr('trSlideDown')"></option>
+                    </select>
+                  </label>
+                  <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.1" max="2" step="0.1" x-model.number="opTrans.duration" class="field px-3 py-2"></label>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runTransition()" :disabled="videoMulti.length<2||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <p class="text-xs muted" x-text="tr('ratioHint')"></p>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runRatio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Teks & subtitle -->
-            <div class="panel p-3 space-y-2" x-ref="subPanel">
-              <span class="label" x-text="tr('inspSub')"></span>
-              <textarea x-model="opSub.text" rows="2" class="field px-3 py-2 resize-none" :placeholder="tr('subTextPh')"></textarea>
-              <div class="flex items-center gap-2">
-                <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
-                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
-                <span class="text-xs muted truncate" x-text="opSub.srtName||tr('subNone')"></span>
+              <!-- ===== TAB WARNA ===== -->
+              <div x-show="vidTool==='warna'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="label" x-text="tr('inspColor')"></span>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="resetColor()" x-text="tr('colorReset')"></button>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('colorBright')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.brightness" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.brightness)"></span></label>
+                  <label class="f"><span class="label" x-text="tr('colorContrast')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.contrast" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.contrast)"></span></label>
+                  <label class="f"><span class="label" x-text="tr('colorWarm')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.warmth" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.warmth)"></span></label>
+                  <label class="f"><span class="label" x-text="tr('colorSat')"></span><input type="range" min="-1" max="1" step="0.05" x-model.number="opColor.saturation" class="compare-range w-full"><span class="text-xs muted" x-text="fmtSigned(opColor.saturation)"></span></label>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runColor()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <p x-show="auxErr&&auxBusy!=='srt'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
-              <div class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opSub.fontsize" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('subPos')"></span>
-                  <select x-model="opSub.position" class="field px-3 py-2">
-                    <option value="bottom" x-text="tr('posBottom')"></option>
-                    <option value="top" x-text="tr('posTop')"></option>
-                    <option value="center" x-text="tr('posCenter')"></option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Audio -->
-            <div class="panel p-3 space-y-2" x-ref="audioPanel">
-              <span class="label" x-text="tr('inspAudio')"></span>
-              <div class="flex items-center gap-2">
-                <input type="file" x-ref="audioFile" @change="uploadAux($event,'audio')" class="hidden" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/ogg,audio/flac">
-                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.audioFile.click()" :disabled="auxBusy==='audio'" x-text="tr('audioUpload')"></button>
-                <span class="text-xs muted truncate" x-text="opAudio.name||tr('audioNone')"></span>
+              <!-- ===== TAB TEKS: subtitle + watermark ===== -->
+              <div x-show="vidTool==='teks'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspSub')"></span>
+                  <textarea x-model="opSub.text" rows="2" class="field px-3 py-2 resize-none" :placeholder="tr('subTextPh')"></textarea>
+                  <div class="flex items-center gap-2">
+                    <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
+                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
+                    <span class="text-xs muted truncate" x-text="opSub.srtName||tr('subNone')"></span>
+                  </div>
+                  <p x-show="auxErr&&auxKind==='srt'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
+                  <p x-show="auxMsg&&auxKind==='srt'" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opSub.fontsize" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('subPos')"></span>
+                      <select x-model="opSub.position" class="field px-3 py-2">
+                        <option value="bottom" x-text="tr('posBottom')"></option>
+                        <option value="top" x-text="tr('posTop')"></option>
+                        <option value="center" x-text="tr('posCenter')"></option>
+                      </select>
+                    </label>
+                  </div>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspWatermark')"></span>
+                  <textarea x-model="opWm.text" rows="1" class="field px-3 py-2 resize-none" :placeholder="tr('wmTextPh')"></textarea>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opWm.fontsize" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('wmOpacity')"></span><input type="number" min="0.1" max="1" step="0.1" x-model.number="opWm.opacity" class="field px-3 py-2"></label>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('subPos')"></span>
+                    <select x-model="opWm.position" class="field px-3 py-2">
+                      <option value="top-left" x-text="tr('posTopLeft')"></option>
+                      <option value="top-right" x-text="tr('posTopRight')"></option>
+                      <option value="bottom-left" x-text="tr('posBottomLeft')"></option>
+                      <option value="bottom-right" x-text="tr('posBottomRight')"></option>
+                      <option value="center" x-text="tr('posCenter')"></option>
+                    </select>
+                  </label>
+                  <p class="text-xs muted" x-text="tr('wmHint')"></p>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <p x-show="auxErr&&auxBusy!=='audio'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
-              <p x-show="auxMsg" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
-              <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="opAudio.mix"><span x-text="tr('audioMix')"></span></label>
-              <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-            </div>
 
-            <!-- Watermark -->
-            <div class="panel p-3 space-y-2">
-              <span class="label" x-text="tr('inspWatermark')"></span>
-              <textarea x-model="opWm.text" rows="1" class="field px-3 py-2 resize-none" :placeholder="tr('wmTextPh')"></textarea>
-              <div class="grid grid-cols-2 gap-2">
-                <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opWm.fontsize" class="field px-3 py-2"></label>
-                <label class="f"><span class="label" x-text="tr('wmOpacity')"></span><input type="number" min="0.1" max="1" step="0.1" x-model.number="opWm.opacity" class="field px-3 py-2"></label>
+              <!-- ===== TAB AUDIO: volume + audio tambahan ===== -->
+              <div x-show="vidTool==='audio'" x-cloak class="space-y-2">
+                <div class="vid-sec">
+                  <div class="flex items-center justify-between"><span class="label" x-text="tr('inspVolume')"></span><span class="text-xs" x-text="opVolume+'%'"></span></div>
+                  <input type="range" min="0" max="200" step="5" x-model.number="opVolume" class="compare-range w-full" :aria-label="tr('inspVolume')">
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVolume()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
+                <div class="vid-sec">
+                  <span class="label" x-text="tr('inspAudio')"></span>
+                  <div class="flex items-center gap-2">
+                    <input type="file" x-ref="audioFile" @change="uploadAux($event,'audio')" class="hidden" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/ogg,audio/flac">
+                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.audioFile.click()" :disabled="auxBusy==='audio'" x-text="tr('audioUpload')"></button>
+                    <span class="text-xs muted truncate" x-text="opAudio.name||tr('audioNone')"></span>
+                  </div>
+                  <p x-show="auxErr&&auxKind==='audio'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
+                  <p x-show="auxMsg&&auxKind==='audio'" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
+                  <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="opAudio.mix"><span x-text="tr('audioMix')"></span></label>
+                  <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
+                </div>
               </div>
-              <label class="f"><span class="label" x-text="tr('subPos')"></span>
-                <select x-model="opWm.position" class="field px-3 py-2">
-                  <option value="top-left" x-text="tr('posTopLeft')"></option>
-                  <option value="top-right" x-text="tr('posTopRight')"></option>
-                  <option value="bottom-left" x-text="tr('posBottomLeft')"></option>
-                  <option value="bottom-right" x-text="tr('posBottomRight')"></option>
-                  <option value="center" x-text="tr('posCenter')"></option>
-                </select>
-              </label>
-              <p class="text-xs muted" x-text="tr('wmHint')"></p>
-              <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
       <!-- ===== MOTION: galeri + alur Buat video (mockup user) ===== -->
@@ -1120,6 +1473,21 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           </template>
         </div>
 
+        <!-- Mode model pengendali (core/mode.json): Local AI / OpenCode Free / Manual -->
+        <div class="panel p-3 sys-panel" x-show="tab==='system'">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="label" x-text="tr('aiModeTitle')"></span>
+            <span class="chip" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})"></span>
+          </div>
+          <p class="text-xs muted" x-text="tr('aiModeHint')"></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <select class="field px-3 py-2 flex-1" x-model="aiModeDraft" :aria-label="tr('aiModeTitle')">
+              <template x-for="m in aiModes" :key="m"><option :value="m" x-text="tr('aiMode_'+m)"></option></template>
+            </select>
+            <button type="button" class="btn btn-primary text-sm px-3 py-1.5" :disabled="aiModeBusy||!aiModeDraft||aiModeDraft===aiMode" @click="saveAiMode()" x-text="tr('aiModeSave')"></button>
+          </div>
+        </div>
+
         <div class="sys-cols">
           <div class="panel p-3 sys-panel">
             <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('qwenControl')"></span><span class="chip" :class="rmChipClass()" x-text="rmChipText()"></span></div>
@@ -1223,12 +1591,127 @@ function homeExt(I18N){
   Object.assign(I18N.id,{
     chipUploadImg:'Unggah gambar',
     dashResHint:'Resolusi target untuk job gambar — klik untuk ganti',
+    /* Adaptive AI Orchestrator (home) */
+    orchTitle:'Orkestrator AI',
+    orchSubmit:'Rencanakan',
+    orchThinking:'Menganalisis prompt dan menyusun rencana…',
+    orchNeedsApproval:'Perlu persetujuan',orchNeedsClarify:'Perlu klarifikasi',
+    orchApprove:'Setujui & jalankan',orchRun:'Jalankan',orchCancel:'Batalkan',orchClose:'Tutup',
+    orchNextAction:'Buka tab {tab}',
+    orchConfirmTitle:'Setujui aksi ini?',
+    orchConfirmBody:'Aksi persis seperti rencana akan dijalankan (job berat lewat Resource Manager). Pilih Batal untuk menolak tanpa aksi.',
+    orchRunTitle:'Jalankan aksi ini?',
+    orchRunBody:'Aksi ringan ini berjalan tanpa persetujuan tambahan. Pilih Batal untuk membatalkan.',
+    orchDenied:'Ditolak — tidak ada aksi yang dijalankan.',
+    orchDoneJob:'Job dibuat: {job}. Pantau di dock tugas.',
+    orchDoneProject:'Proyek dibuat: {name}.',
+    orchDoneOk:'Selesai.',
+    orchFbSummary:'{label} — rencana deterministik ({mode}).',
+    orchSrcQwen:'Qwen4 lokal',
+    orchSrcFreeOff:'Mode free: AI eksternal belum terintegrasi (tidak ada data keluar)',
+    orchSrcManual:'Mode manual: AI tidak dipanggil',
+    orchSrcFallback:'Fallback deterministik ({why})',
+    orchWhy_hold:'Qwen4 ditahan job heavy',orchWhy_offline:'Qwen4 tidak merespons',
+    'orchWhy_not-loaded':'mesin Qwen4 belum aktif',orchWhy_unavailable:'Qwen4 tidak tersedia',
+    'orchWhy_bad-json':'jawaban AI tidak valid',orchWhy_error:'kesalahan orkestrator',
+    orchWhy_heavy:'job heavy (Qwen4 di-pause sementara oleh Resource Manager)',
+    orchWhy_overwrite:'menimpa file yang sudah ada',
+    'orchMode_local-ai':'Mode Local AI',orchMode_free:'Mode OpenCode Free',orchMode_manual:'Mode Manual',
+    orchIntent_image_edit:'Edit gambar (AI)',orchIntent_image_adjust:'Penyesuaian gambar',
+    orchIntent_video_analyze:'Analisis video',orchIntent_video_clip:'Potong klip video',
+    orchIntent_video_extract:'Ekstrak frame',orchIntent_video_scenes:'Deteksi adegan',
+    orchIntent_video_op:'Operasi video',orchIntent_motion_scaffold:'Proyek motion',
+    orchIntent_system_status:'Status sistem',orchIntent_unknown:'Perlu klarifikasi',
+    orchClarifyGeneric:'Bisa diperjelas maksudnya?',
+    orchClarifyUnknown:'Perintah belum dikenali. Sebutkan aksi dan file yang dimaksud (mis. "potong video output/ui/x.mp4 mulai 5 selama 10 detik").',
+    orchClarifyAmbiguous:'Perintah cocok dengan beberapa aksi. Pilih satu: sebutkan aksi utama dan file yang dimaksud.',
+    orchClarifyFormat:'Format rencana AI tidak valid. Coba ulangi prompt.',
+    orchClarifyFix:'Rencana AI belum lolos validasi — lihat detail di bawah dan perjelas prompt.',
+    orchClarifyPickVideo:'Video mana yang dimaksud? Sebutkan salah satu: {opts}',
+    orchClarifyPickImage:'Gambar mana yang dimaksud? Sebutkan salah satu: {opts}',
+    orchClarifyClipDur:'Sebutkan waktu mulai dan durasi klip, mis. "mulai 5 selama 10 detik".',
+    orchClarifyOpParam:'Sebutkan nilai parameter operasi video (mis. 1.5x, 80%, 9:16, atau teks dalam tanda kutip).',
+    orchClarifyTemplate:'Template motion mana? Pilihan: {opts}',
+    orchClarifyAdjust:'Sebutkan penyesuaian gambar yang diinginkan (mis. "lebih terang", "crop 1:1", "rotasi 90").',
+    orchApprovalNote:'Perlu persetujuan: {why}. ID berlaku {min} menit; aksi hanya jalan setelah Anda menekan Setujui.',
+    orchLightNote:'Aksi ringan (tanpa job heavy). Rencana berlaku {min} menit.',
+    orchStatusNote:'Tidak ada job — status sistem bisa disegarkan tanpa approval.',
+    orchStepImgEdit:'Jalankan edit gambar AI pada {file} (heavy, lewat Resource Manager).',
+    orchStepImgAdjust:'Sesuaikan gambar {file} (ringan, Pillow).',
+    orchStepVidAnalyze:'Analisis video {file}.',
+    orchStepVidClip:'Potong klip dari {file}.',
+    orchStepVidExtract:'Ekstrak frame dari {file}.',
+    orchStepVidScenes:'Deteksi adegan pada {file}.',
+    orchStepVidOp:'Jalankan operasi {op} pada {file}.',
+    orchStepMotion:'Buat proyek motion dari template {file}.',
+    orchStepStatus:'Segarkan status sistem.',
+    orchStepWaitApproval:'Tunggu persetujuan Anda sebelum dijalankan.',
+    orchStepRun:'Siap dijalankan setelah Anda menekan Jalankan.',
   });
   Object.assign(I18N.en,{
     chipUploadImg:'Upload image',
     dashResHint:'Target resolution for image jobs — click to change',
+    /* Adaptive AI Orchestrator (home) */
+    orchTitle:'AI Orchestrator',
+    orchSubmit:'Plan',
+    orchThinking:'Analyzing the prompt and drafting a plan…',
+    orchNeedsApproval:'Approval needed',orchNeedsClarify:'Needs clarification',
+    orchApprove:'Approve & run',orchRun:'Run',orchCancel:'Cancel',orchClose:'Close',
+    orchNextAction:'Open {tab} tab',
+    orchConfirmTitle:'Approve this action?',
+    orchConfirmBody:'The action exactly as planned will run (heavy jobs go through Resource Manager). Choose Cancel to deny with no action.',
+    orchRunTitle:'Run this action?',
+    orchRunBody:'This light action runs without extra approval. Choose Cancel to dismiss.',
+    orchDenied:'Denied — no action was taken.',
+    orchDoneJob:'Job created: {job}. Track it in the task dock.',
+    orchDoneProject:'Project created: {name}.',
+    orchDoneOk:'Done.',
+    orchFbSummary:'{label} — deterministic plan ({mode}).',
+    orchSrcQwen:'Local Qwen4',
+    orchSrcFreeOff:'Free mode: external AI not integrated yet (no data leaves)',
+    orchSrcManual:'Manual mode: no AI call',
+    orchSrcFallback:'Deterministic fallback ({why})',
+    orchWhy_hold:'Qwen4 held by a heavy job',orchWhy_offline:'Qwen4 not responding',
+    'orchWhy_not-loaded':'Qwen4 engine not loaded',orchWhy_unavailable:'Qwen4 unavailable',
+    'orchWhy_bad-json':'AI answer invalid',orchWhy_error:'orchestrator error',
+    orchWhy_heavy:'heavy job (Qwen4 is paused briefly by Resource Manager)',
+    orchWhy_overwrite:'overwrites an existing file',
+    'orchMode_local-ai':'Local AI mode',orchMode_free:'OpenCode Free mode',orchMode_manual:'Manual mode',
+    orchIntent_image_edit:'Image edit (AI)',orchIntent_image_adjust:'Image adjust',
+    orchIntent_video_analyze:'Video analyze',orchIntent_video_clip:'Video clip',
+    orchIntent_video_extract:'Extract frames',orchIntent_video_scenes:'Detect scenes',
+    orchIntent_video_op:'Video operation',orchIntent_motion_scaffold:'Motion project',
+    orchIntent_system_status:'System status',orchIntent_unknown:'Needs clarification',
+    orchClarifyGeneric:'Could you clarify?',
+    orchClarifyUnknown:'Command not recognized yet. Name the action and file (e.g. "clip output/ui/x.mp4 from 5 for 10 seconds").',
+    orchClarifyAmbiguous:'The command matches several actions. Pick one: name the main action and file.',
+    orchClarifyFormat:'AI plan format invalid. Try the prompt again.',
+    orchClarifyFix:'AI plan failed validation — see details below and refine the prompt.',
+    orchClarifyPickVideo:'Which video do you mean? Name one of: {opts}',
+    orchClarifyPickImage:'Which image do you mean? Name one of: {opts}',
+    orchClarifyClipDur:'Specify clip start and duration, e.g. "from 5 for 10 seconds".',
+    orchClarifyOpParam:'Give the video operation parameter (e.g. 1.5x, 80%, 9:16, or quoted text).',
+    orchClarifyTemplate:'Which motion template? Options: {opts}',
+    orchClarifyAdjust:'Describe the image adjustment (e.g. "brighter", "crop 1:1", "rotate 90").',
+    orchApprovalNote:'Approval required: {why}. ID valid for {min} min; the action runs only after you press Approve.',
+    orchLightNote:'Light action (no heavy job). Plan valid for {min} min.',
+    orchStatusNote:'No job — system status can be refreshed without approval.',
+    orchStepImgEdit:'Run AI image edit on {file} (heavy, via Resource Manager).',
+    orchStepImgAdjust:'Adjust image {file} (light, Pillow).',
+    orchStepVidAnalyze:'Analyze video {file}.',
+    orchStepVidClip:'Clip from {file}.',
+    orchStepVidExtract:'Extract frames from {file}.',
+    orchStepVidScenes:'Detect scenes in {file}.',
+    orchStepVidOp:'Run {op} on {file}.',
+    orchStepMotion:'Create motion project from template {file}.',
+    orchStepStatus:'Refresh system status.',
+    orchStepWaitApproval:'Waiting for your approval before running.',
+    orchStepRun:'Ready to run after you press Run.',
   });
   return {
+    /* State orkestrator di dashboard */
+    orchPlan:null, orchBusy:false, orchError:'', orchDone:false, orchResult:'', orchDoneTab:'',
+
     /* Thumbnail kartu fitur: hasil terbaru dari data nyata.
        image → thumb job gambar terakhir, jika kosong pakai foto contoh statis;
        video/motion → frame video dari job selesai terakhir (tanpa thumbnail server);
@@ -1263,6 +1746,121 @@ function homeExt(I18N){
     dashUpload(){
       this.tab='image'; this.saveSettings();
       this.$nextTick(()=>{ if(this.$refs.fileInput)this.$refs.fileInput.click(); });
+    },
+
+    /* ---------- Adaptive AI Orchestrator: minta rencana (tidak menjalankan job) ---------- */
+    async orchRun(){
+      const text=(this.prompt||'').trim();
+      if(!text){ this.notify('ℹ️',this.tr('needInput'),this.tr('dashNeedPrompt')); if(this.$refs.dashPrompt)this.$refs.dashPrompt.focus(); return; }
+      if(this.orchBusy)return;
+      this.orchBusy=true; this.orchError=''; this.orchPlan=null;
+      this.orchDone=false; this.orchResult=''; this.orchDoneTab='';
+      try{
+        const res=await fetch('/api/orchestrate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text})});
+        const d=await res.json();
+        if(!res.ok||!d.ok||d.error){ this.orchError=d.error||('HTTP '+res.status); return; }
+        this.orchPlan=d;
+      }catch(e){ this.orchError=e.message||String(e); }
+      finally{ this.orchBusy=false; }
+    },
+    orchSourceLabel(){
+      const p=this.orchPlan; if(!p)return '';
+      const mode=this.tr('orchMode_'+(p.mode||'local-ai'));
+      let src;
+      if(p.source==='qwen4') src=this.tr('orchSrcQwen');
+      else if(p.note==='free-ai-unavailable') src=this.tr('orchSrcFreeOff');
+      else if(p.note==='manual-no-ai') src=this.tr('orchSrcManual');
+      else src=this.tr('orchSrcFallback',{why:this.tr('orchWhy_'+(p.fallback_reason||'offline'))});
+      return mode+' · '+src;
+    },
+    orchSummary(){
+      const p=this.orchPlan; if(!p)return '';
+      if(p.summary) return p.summary;
+      if(p.clarify) return '';
+      return this.tr('orchFbSummary',{label:this.tr('orchIntent_'+p.intent),mode:this.tr('orchMode_'+(p.mode||'local-ai'))});
+    },
+    orchSteps(){
+      const p=this.orchPlan; if(!p||p.clarify)return [];
+      if(p.steps&&p.steps.length) return p.steps;
+      const labels={image_edit:'orchStepImgEdit',image_adjust:'orchStepImgAdjust',video_analyze:'orchStepVidAnalyze',
+        video_clip:'orchStepVidClip',video_extract:'orchStepVidExtract',video_scenes:'orchStepVidScenes',
+        video_op:'orchStepVidOp',motion_scaffold:'orchStepMotion',system_status:'orchStepStatus'};
+      const pr=p.params||{};
+      const file=pr.video||pr.source||pr.test_image_name||pr.template||'';
+      const out=[];
+      if(labels[p.intent]) out.push(this.tr(labels[p.intent],{file,op:pr.action||pr.op||''}));
+      if(p.approval) out.push(this.tr(p.needs_approval?'orchStepWaitApproval':'orchStepRun'));
+      return out;
+    },
+    orchClarify(){
+      const p=this.orchPlan; if(!p||!p.clarify)return '';
+      if(p.clarify_question) return p.clarify_question;
+      const opts=(p.clarify_options||[]).slice(0,6).map(f=>this.baseName?this.baseName(f):f).join(', ');
+      return this.tr(p.clarify_key||'orchClarifyGeneric',{opts:opts||'—'});
+    },
+    orchApprovalNote(){
+      const p=this.orchPlan; if(!p||p.clarify)return '';
+      if(p.intent==='system_status') return this.tr('orchStatusNote');
+      if(p.approval){
+        const min=Math.max(1,Math.round((Number(p.approval.expires_in)||300)/60));
+        if(p.needs_approval) return this.tr('orchApprovalNote',{why:this.tr('orchWhy_'+(p.approval_reason||'heavy')),min});
+        return this.tr('orchLightNote',{min});
+      }
+      return '';
+    },
+    orchAskApprove(){
+      const p=this.orchPlan; if(!p||!p.approval||this.orchBusy)return;
+      this.pendingConfirm={kind:'orch',titleKey:p.needs_approval?'orchConfirmTitle':'orchRunTitle',
+        bodyKey:p.needs_approval?'orchConfirmBody':'orchRunBody'};
+    },
+    orchCancel(){ if(this.orchBusy)return; this.orchDecide('deny'); },
+    async orchDecide(decision){
+      const p=this.orchPlan; if(!p||!p.approval||this.orchBusy)return;
+      this.orchBusy=true; this.orchError='';
+      try{
+        const d=await this.post('/api/approval',{id:p.approval.id,decision});
+        if(!d||d.error||d.ok===false){
+          this.orchError=(d&&d.error)?d.error:this.tr('notifyFailed');
+          if(d&&['denied','expired','approved'].includes(d.status))this.orchDone=true;
+          return;
+        }
+        this.orchDone=true;
+        if(decision==='deny'){ this.orchResult=this.tr('orchDenied'); this.orchDoneTab=''; return; }
+        this.orchResult=this.orchDoneText(d);
+        if(d.job_id){ await this.loadHistory(); this.trackJob(d.job_id); }
+        else if(d.project){ this.loadHfProjects(); }
+        this.orchDoneTab=this.orchNextTab(p.intent);
+      }catch(e){ this.orchError=e.message||String(e); }
+      finally{ this.orchBusy=false; }
+    },
+    async orchStatusGo(){
+      if(this.orchBusy)return;
+      await this.refreshStatus();
+      this.orchDone=true; this.orchResult=this.tr('orchDoneOk'); this.orchDoneTab='system';
+    },
+    orchDoneText(d){
+      if(d.job_id) return this.tr('orchDoneJob',{job:d.job_id});
+      if(d.project) return this.tr('orchDoneProject',{name:d.project});
+      return this.tr('orchDoneOk');
+    },
+    orchNextTab(intent){
+      if(intent==='image_edit'||intent==='image_adjust')return 'image';
+      if(intent==='motion_scaffold')return 'motion';
+      if(intent==='system_status')return 'system';
+      if(String(intent).startsWith('video_'))return 'video';
+      return '';
+    },
+    orchNextLabel(){
+      const t=this.orchDoneTab; if(!t)return '';
+      return this.tr('orchNextAction',{tab:this.tr('nav'+t.charAt(0).toUpperCase()+t.slice(1))});
+    },
+    orchGoNext(){
+      if(!this.orchDoneTab)return;
+      this.tab=this.orchDoneTab; this.saveSettings();
+    },
+    orchReset(){
+      if(this.orchBusy)return;
+      this.orchPlan=null; this.orchError=''; this.orchDone=false; this.orchResult=''; this.orchDoneTab='';
     },
   };
 }
@@ -1395,6 +1993,10 @@ function videoExt(I18N){
   Object.assign(I18N.id,{
     vPlay:'Putar',vDeleteResult:'Hapus hasil',
     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
+    chipCompile:'Kompilasi momen',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
+    multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
+    compileThr:'Ambang deteksi (0–1)',compileSeg:'Ukuran segmen (detik)',compileShare:'Porsi maks per video (0–1)',
+    sumCompile:'Kompilasi momen {t} dtk',
     vPlusText:'+ Teks',vPlusAudio:'+ Audio',vActions:'Aksi cepat',hintConcat:'Pilih minimal 2 video untuk digabung (format/codec harus sama).',
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Teks',tlAudio:'Audio',
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
@@ -1421,10 +2023,33 @@ function videoExt(I18N){
     exportTitle:'Ekspor',exportMp4:'Ekspor MP4',exportHint:'Hasil job video terakhir akan muncul di sini untuk diunduh.',
     delResultTitle:'Hapus hasil ini?',delResultBody:'File hasil dihapus permanen dari output/. Job ditandai terhapus di riwayat.',
     delOk:'Hasil dihapus',
+    /* editor ala CapCut: media | pratinjau + timeline | inspector bertab */
+    vidLibrary:'Media',vidResults:'Hasil',vidAddMedia:'Tambah video',vidDropHint:'Tarik & lepas video ke sini atau klik untuk pilih banyak file',
+    vidPickHint:'Klik klip untuk memilih · centang untuk pilih banyak (kompilasi/gabung/transisi).',vidSelectAll:'Pilih semua',
+    vidNoVideos:'Belum ada video. Unggah untuk mulai.',multiPickAdd:'Pilih {name} untuk multi-pilih',multiMax:'Maksimal 20 video untuk fitur ini.',
+    vidFilterAll:'Semua',vidFilterProject:'Proyek',vidFilterResults:'Hasil',vidGroupProject:'Proyek',vidGroupResults:'Hasil render',
+    vidSearchPh:'Cari nama video…',vidSearchAria:'Cari video di panel Media',vidSearchGroupAria:'Filter sumber video',
+    vidNoMatch:'Tidak ada video yang cocok.',vidShowAllMedia:'Tampilkan semua',
+    vidProjectDefault:'Umum',vidNewProject:'+ Proyek',vidProjectAria:'Pilih proyek video',vidCreateProject:'Buat proyek',vidProjectNamePh:'Nama proyek, mis. Promo produk',vidProjCreated:'Proyek dibuat',vidProjNameReq:'Nama proyek wajib diisi',
+    vidRename:'Ubah nama',vidRenamePh:'Nama proyek baru…',vidRenameSave:'Simpan',vidDelete:'Hapus',vidRenameOk:'Nama proyek diperbarui',vidProjNeed:'Pilih proyek terlebih dahulu.',
+    delProjTitle:'Hapus proyek ini?',delProjBody:'Folder proyek dan media di dalamnya dihapus; hasil render dikembalikan ke proyek Umum.',delProjOk:'Proyek dihapus',
+    vidPreview:'Pratinjau',vidSource:'Sumber',vidResult:'Hasil',vidEmptyStage:'Unggah video atau pilih klip di panel Media untuk mulai.',
+    vPauseLbl:'Jeda',vidSeekAria:'Posisi pemutaran',vidBack5:'Mundur 5 detik',vidFwd5:'Maju 5 detik',vidFullscreen:'Layar penuh',
+    vidSeekHint:'Klik untuk melompat ke posisi',
+    vidInspector:'Alat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
+    secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Kompilasi momen',
+    secScenes:'Deteksi scene',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
+    vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',
+    transitionHint:'Centang minimal 2 video di panel Media, lalu atur transisi di sini.',
+    vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
   });
   Object.assign(I18N.en,{
     vPlay:'Play',vDeleteResult:'Delete result',
     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
+    chipCompile:'Compile highlights',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
+    multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
+    compileThr:'Detection threshold (0-1)',compileSeg:'Segment size (sec)',compileShare:'Max share per video (0-1)',
+    sumCompile:'Compile highlights {t}s',
     vPlusText:'+ Text',vPlusAudio:'+ Audio',vActions:'Quick actions',hintConcat:'Pick at least 2 videos to merge (same format/codec).',
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Text',tlAudio:'Audio',
     tlPickFirst:'Pick a video first to see the timeline.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
@@ -1451,21 +2076,82 @@ function videoExt(I18N){
     exportTitle:'Export',exportMp4:'Export MP4',exportHint:'The latest video job result will appear here for download.',
     delResultTitle:'Delete this result?',delResultBody:'The result file is deleted permanently from output/. The job is marked deleted in history.',
     delOk:'Result deleted',
+    /* CapCut-style editor: media | preview + timeline | tabbed inspector */
+    vidLibrary:'Media',vidResults:'Results',vidAddMedia:'Add videos',vidDropHint:'Drag & drop videos here or click to choose multiple files',
+    vidPickHint:'Click a clip to select · tick to multi-select (compile/merge/transition).',vidSelectAll:'Select all',
+    vidNoVideos:'No videos yet. Upload to start.',multiPickAdd:'Select {name} for multi-select',multiMax:'Up to 20 videos for this feature.',
+    vidFilterAll:'All',vidFilterProject:'Project',vidFilterResults:'Results',vidGroupProject:'Project',vidGroupResults:'Rendered results',
+    vidSearchPh:'Search video name…',vidSearchAria:'Search videos in Media panel',vidSearchGroupAria:'Filter video source',
+    vidNoMatch:'No matching videos.',vidShowAllMedia:'Show all',
+    vidProjectDefault:'General',vidNewProject:'+ Project',vidProjectAria:'Select video project',vidCreateProject:'Create project',vidProjectNamePh:'Project name, e.g. Product promo',vidProjCreated:'Project created',vidProjNameReq:'Project name is required',
+    vidRename:'Rename',vidRenamePh:'New project name…',vidRenameSave:'Save',vidDelete:'Delete',vidRenameOk:'Project name updated',vidProjNeed:'Pick a project first.',
+    delProjTitle:'Delete this project?',delProjBody:'The project folder and its media are deleted; rendered results return to the General project.',delProjOk:'Project deleted',
+    vidPreview:'Preview',vidSource:'Source',vidResult:'Result',vidEmptyStage:'Upload a video or pick a clip in the Media panel to start.',
+    vPauseLbl:'Pause',vidSeekAria:'Playback position',vidBack5:'Back 5 seconds',vidFwd5:'Forward 5 seconds',vidFullscreen:'Fullscreen',
+    vidSeekHint:'Click to jump to that position',
+    vidInspector:'Tools',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
+    secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Compile highlights',
+    secScenes:'Scene detection',secConcat:'Merge videos',usePlayhead:'Use playhead',
+    vidPickClip:'Pick a clip in the Media panel to use these tools.',
+    transitionHint:'Tick at least 2 videos in the Media panel, then set the transition here.',
+    vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
   });
   return {
     /* ===== state ===== */
-    videoMulti:[],
+    vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
+    videoDur:{}, videoDragOver:false,
+    videoMulti:[], vidLibKind:'project', vidSearch:'',
+    vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
+    vidRenameProj:false, vidRenameName:'',
     opSpeed:{factor:1,ramp:false,factorEnd:2},
     opVolume:100,
     opTrans:{type:'fade',duration:0.5},
+    opCompile:{target:30,transition:'fade',duration:0.4,threshold:0.3,segment:10,maxShare:0.6},
     opColor:{brightness:0,contrast:0,saturation:0,warmth:0},
     opRatio:'16:9',
     opSub:{text:'',srtPath:'',srtName:'',fontsize:28,position:'bottom'},
     opAudio:{path:'',name:'',mix:false},
     opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
-    auxBusy:'',auxErr:'',auxMsg:'',
+    auxBusy:'',auxErr:'',auxMsg:'',auxKind:'',
 
     /* ===== getters ===== */
+    vidKind(v){ return String((v&&v.path)||'').startsWith('output/')?'results':'project'; },
+    get vidCounts(){
+      const c={all:0,project:0,results:0};
+      for(const v of (this.videos||[])){
+        if(this.vidProject&&this.vidProjectOf(v)!==this.vidProject)continue;
+        c.all++; c[this.vidKind(v)]++;
+      }
+      return c;
+    },
+    get vidFilteredVideos(){
+      const q=String(this.vidSearch||'').trim().toLowerCase();
+      return (this.videos||[]).filter(v=>{
+        if(this.vidProject&&this.vidProjectOf(v)!==this.vidProject)return false;
+        if(this.vidLibKind!=='all'&&this.vidKind(v)!==this.vidLibKind)return false;
+        if(!q)return true;
+        return (String(v.name||'')+' '+String(v.path||'')).toLowerCase().includes(q);
+      });
+    },
+    get vidGroupedVideos(){
+      const list=this.vidFilteredVideos;
+      if(!this.vidProject){
+        const order=[]; const map=new Map();
+        for(const v of list){ const pid=this.vidProjectOf(v); if(!map.has(pid)){map.set(pid,[]);order.push(pid);} map.get(pid).push(v); }
+        return order.map(pid=>{
+          const p=(this.vidProjects||[]).find(x=>x.id===pid);
+          return {key:'proj-'+pid,label:(p&&p.name)||this.tr('vidProjectDefault'),items:map.get(pid)};
+        });
+      }
+      return [
+        {key:'project',label:this.tr('vidGroupProject')},
+        {key:'results',label:this.tr('vidGroupResults')},
+      ].map(g=>Object.assign(g,{items:list.filter(v=>this.vidKind(v)===g.key)}))
+       .filter(g=>g.items.length);
+    },
+    get vidShowingResult(){ return this.playerView==='result'&&!!this.curVideoResultUrl; },
+    get vidPlayerSrc(){ return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl(); },
+    get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
     get curVideoResultUrl(){
       const j=this.currentJob;
       if(!j||j.type!=='video'||j.status!=='completed')return '';
@@ -1487,14 +2173,217 @@ function videoExt(I18N){
     get timelineText(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='subtitle')||null; },
     get timelineAudio(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='audio')||null; },
 
-    /* ===== player / panel ===== */
-    playSelected(){ const v=this.$refs&&this.$refs.srcPlayer; if(!v)return; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); },
+    /* ===== player / preview (ala CapCut) ===== */
+    playSelected(){ const v=this.$refs&&this.$refs.stagePlayer; if(!v)return; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); },
     focusPanel(id){ const el=this.$refs&&this.$refs[id]; if(el)el.scrollIntoView({behavior:'smooth',block:'center'}); },
     fmtSigned(x){ const n=Number(x)||0; return (n>0?'+':'')+String(Math.round(n*100)/100); },
+    fmtClock(sec){
+      const s=Number(sec); if(!isFinite(s)||s<=0)return '0:00';
+      const t=Math.floor(s), h=Math.floor(t/3600), m=Math.floor((t%3600)/60), r=t%60;
+      return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`;
+    },
+    fmtSize(bytes){
+      const n=Number(bytes)||0; if(n<1024)return n+' B'; if(n<1048576)return Math.round(n/1024)+' KB';
+      if(n<1073741824)return (n/1048576).toFixed(1)+' MB'; return (n/1073741824).toFixed(2)+' GB';
+    },
+    videoPathUrl(p){
+      if(!p)return '';
+      const s=String(p).replace(/\\/g,'/');
+      let u;
+      if(s.startsWith('output/ui/'))u='/ui-output/'+s.slice('output/ui/'.length);
+      else if(s.startsWith('output/'))u='/output-root/'+s.slice('output/'.length);
+      else u='/'+s.replace(/^\/+/,'');
+      return u.split('/').map((x,i)=>i?encodeURIComponent(x):x).join('/');
+    },
+    videoDuration(p){ return Number(this.videoDur&&this.videoDur[p])||0; },
+    vidMediaMeta(v){
+      const parts=[], d=this.videoDuration(v.path);
+      if(d>0)parts.push(this.fmtClock(d));
+      if(v.size)parts.push(this.fmtSize(v.size));
+      const p=String(v.path||'');
+      if(p.startsWith('output/ui/'))parts.push(this.tr('vidBadgeResult'));
+      else if(p.startsWith('projects/'))parts.push(this.tr('vidBadgeUpload'));
+      return parts.join(' · ');
+    },
+    probeVideoDur(path){
+      if(!path)return;
+      if(!this._durTried)this._durTried={};
+      if(this._durTried[path])return;
+      this._durTried[path]=1;
+      try{
+        const el=document.createElement('video'); el.preload='metadata'; el.muted=true;
+        el.onloadedmetadata=()=>{ const d=Number(el.duration); if(isFinite(d)&&d>0){ const m=Object.assign({},this.videoDur); m[path]=d; this.videoDur=m; } el.removeAttribute('src'); try{el.load();}catch(e){} };
+        el.onerror=()=>{};
+        el.src=this.videoPathUrl(path);
+      }catch(e){}
+    },
+    async loadVideos(){
+      if(!this._vidProjLoaded){ this._vidProjLoaded=true; try{const s=localStorage.getItem('cs-vid-project'); if(s!==null)this.vidProject=s;}catch{} this.loadVidProjects(); }
+      try{ this.videos=await (await fetch('/api/videos')).json(); }catch(e){ return; }
+      if(!this._vidKindTouched&&this.vidLibKind==='project'&&!this.vidCounts.project&&this.vidCounts.results)this.vidLibKind='all';
+      (this.videos||[]).slice(0,80).forEach(v=>this.probeVideoDur(v.path));
+    },
+    setVidLibKind(k){ this.vidLibKind=k; this._vidKindTouched=true; },
+
+    /* ===== proyek video (sistem proyek sederhana) ===== */
+    vidProjectOf(v){
+      if(v&&v.project)return v.project;
+      const p=String((v&&v.path)||'');
+      if(p.startsWith('projects/')){ const parts=p.split('/'); return parts.length>=3?parts[1]:'umum'; }
+      return 'umum';
+    },
+    vidProjLabel(p){ const n=(p&&p.name)||this.tr('vidProjectDefault'); return p&&p.media?n+' · '+p.media:n; },
+    async loadVidProjects(){
+      try{ const d=await (await fetch('/api/projects')).json(); this.vidProjects=(d&&d.projects)||[]; }catch(e){ this.vidProjects=this.vidProjects||[]; }
+      if(this.vidProject && !this.vidProjects.some(p=>p.id===this.vidProject)) this.vidProject='';
+    },
+    setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} },
+    refreshVid(){ this.loadVidProjects(); this.loadVideos(); },
+    toggleVidNewProj(){ this.vidNewProj=!this.vidNewProj; if(this.vidNewProj)this.$nextTick(()=>{ const i=this.$refs.vidNewProjInput; if(i)i.focus(); }); },
+    async createVidProject(){
+      const name=String(this.vidNewProjName||'').trim();
+      if(!name){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNameReq')); return; }
+      try{
+        const d=await this.post('/api/projects',{name});
+        if(d&&d.id){
+          this.vidProjects=[...(this.vidProjects||[]),{id:d.id,name:d.name,media:0}];
+          this.setVidProject(d.id); this.vidNewProj=false; this.vidNewProjName='';
+          this.notify('✅',this.tr('vidProjCreated'),d.name);
+          await this.loadVideos();
+        }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+    startVidRename(){
+      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
+      const p=(this.vidProjects||[]).find(x=>x.id===this.vidProject);
+      this.vidRenameName=(p&&p.name)||''; this.vidRenameProj=true;
+      this.$nextTick(()=>{ const i=this.$refs.vidRenameInput; if(i){ i.focus(); i.select(); } });
+    },
+    cancelVidRename(){ this.vidRenameProj=false; },
+    async saveVidRename(){
+      const name=String(this.vidRenameName||'').trim();
+      if(!name){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNameReq')); return; }
+      try{
+        const d=await this.post('/api/projects',{action:'rename',id:this.vidProject,name});
+        if(d&&d.ok){
+          this.vidProjects=(this.vidProjects||[]).map(x=>x.id===d.id?Object.assign({},x,{name:d.name}):x);
+          this.vidRenameProj=false;
+          this.notify('✅',this.tr('vidRenameOk'),d.name);
+        }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+    askDeleteVidProject(){
+      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
+      this.pendingConfirm={kind:'deleteProject',id:this.vidProject,titleKey:'delProjTitle',bodyKey:'delProjBody'};
+    },
+    async doDeleteVidProject(id){
+      if(!id)return;
+      try{
+        const d=await this.post('/api/projects',{action:'delete',id});
+        if(d&&d.ok){
+          this.vidProjects=(this.vidProjects||[]).filter(x=>x.id!==id);
+          if(this.vidProject===id)this.vidProject='';
+          this.vidRenameProj=false;
+          try{ localStorage.setItem('cs-vid-project',this.vidProject); }catch{}
+          this.notify('🗑️',this.tr('delProjOk'),id);
+          await this.loadVidProjects(); await this.loadVideos();
+        }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+
+    /* ===== media bin / tabs ===== */
+    openVidPanel(p){ this.vidPanel=p; if(p==='results')this.loadHistory(); },
+    setVidTool(t){ this.vidTool=t; },
+    setVideoToolForAction(a){
+      const m={analyze:'klip',clip:'klip',extract:'klip',speed:'klip',ratio:'klip',scenes:'momen',concat:'momen',compile:'momen',
+               transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
+      const t=m[a]; if(t)this.vidTool=t;
+    },
+    selectVideo(path){
+      this.selectedVideo=path; this.playerView='source'; this.playerTime=0; this.playerDur=this.videoDuration(path); this.vidPanel='media';
+    },
+    toggleVideoMulti(p){
+      const i=this.videoMulti.indexOf(p);
+      if(i>=0){ this.videoMulti.splice(i,1); return; }
+      if(this.videoMulti.length>=20){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('multiMax')); return; }
+      this.videoMulti.push(p);
+    },
+    selectAllVideos(){
+      const list=this.vidFilteredVideos||[];
+      this.videoMulti=list.slice(0,20).map(v=>v.path);
+      if(list.length>20)this.notify('ℹ️',this.tr('notifyInfo'),this.tr('multiMax'));
+    },
+    clearVideoMulti(){ this.videoMulti=[]; },
+    handleVideoDrop(e){
+      this.videoDragOver=false;
+      const files=Array.from((e&&e.dataTransfer&&e.dataTransfer.files)||[]);
+      if(files.length&&typeof this.uploadVideoFiles==='function')this.uploadVideoFiles(files);
+    },
+
+    /* ===== player controls ===== */
+    togglePlay(){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el||!this.vidPlayerSrc)return;
+      if(el.paused){ el.play().catch(()=>{}); } else el.pause();
+    },
+    onPlayerMeta(e){
+      const el=e.target, d=Number(el.duration);
+      this.playerDur=isFinite(d)&&d>0?d:0;
+      if(this.playerDur&&!this.vidShowingResult&&this.selectedVideo){
+        const m=Object.assign({},this.videoDur); m[this.selectedVideo]=this.playerDur; this.videoDur=m;
+      }
+      this.playerTime=Number(el.currentTime)||0;
+    },
+    onPlayerTime(e){
+      const el=e.target; this.playerTime=Number(el.currentTime)||0;
+      if(isFinite(el.duration)&&el.duration>0&&Math.abs(el.duration-this.playerDur)>0.05)this.playerDur=el.duration;
+    },
+    seekPlayer(e){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el)return;
+      const max=this.playerDur||Number(el.duration)||0;
+      const t=Math.max(0,Math.min(max,Number(e.target.value)||0));
+      try{ el.currentTime=t; }catch(err){}
+      this.playerTime=t;
+    },
+    stepPlayer(delta){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el)return;
+      const max=this.playerDur||Number(el.duration)||0;
+      const t=Math.max(0,Math.min(max,(Number(el.currentTime)||0)+delta));
+      try{ el.currentTime=t; }catch(err){}
+      this.playerTime=t;
+    },
+    toggleFullscreen(){
+      const box=this.$refs&&this.$refs.stageWrap; if(!box)return;
+      if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+      else if(box.requestFullscreen){ box.requestFullscreen().catch(()=>{}); }
+    },
+    usePlayhead(){ this.clipStart=Math.max(0,Math.round((this.playerTime||0)*10)/10); },
+    seekFromTimeline(e){
+      const el=this.$refs&&this.$refs.stagePlayer; if(!el||!(this.playerDur>0))return;
+      const r=e.currentTarget.getBoundingClientRect();
+      const ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)));
+      const t=ratio*this.playerDur;
+      try{ el.currentTime=t; }catch(err){}
+      this.playerTime=t;
+    },
+    showSource(){ this.playerView='source'; this.playerTime=0; this.playerDur=0; },
+    showResult(){ this.playerView='result'; this.playerTime=0; this.playerDur=0; },
+
+    /* ===== legacy actions (analyze / clip / extract / scenes / concat) ===== */
+    runVideoAction(action){
+      if(this.isProcessing)return;
+      if(action==='concat'&&(this.videoMulti||[]).length<2){ this.notify('ℹ️',this.tr('needInput'),this.tr('needMulti')); return; }
+      this.videoAction=action; this.setVideoToolForAction(action);
+      this.runVideo();
+    },
+    runCompile(){
+      if(this.isProcessing)return;
+      const vids=this.compileVideos;
+      if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('needOneVideo')); return; }
+      this.videoAction='compile'; this.setVideoToolForAction('compile');
+      this.runVideoOp('compile',{videos:vids,params:{target:this.opCompile.target,transition:this.opCompile.transition,transition_duration:this.opCompile.duration,threshold:this.opCompile.threshold,segment:this.opCompile.segment,max_share:this.opCompile.maxShare}});
+    },
 
     /* ===== multi-select (concat / transition) ===== */
-    toggleVideoMulti(p){ const i=this.videoMulti.indexOf(p); if(i<0)this.videoMulti.push(p); else this.videoMulti.splice(i,1); },
-    clearVideoMulti(){ this.videoMulti=[]; },
 
     /* ===== generic op runner (registry ops -> POST /api/video) ===== */
     async runVideoOp(action,opt){
@@ -1563,7 +2452,7 @@ function videoExt(I18N){
     uploadAux(e,kind){
       const file=e.target.files&&e.target.files[0]; if(!file)return;
       e.target.value='';
-      this.auxErr=''; this.auxMsg='';
+      this.auxErr=''; this.auxMsg=''; this.auxKind=kind;
       if(file.size>100*1024*1024){this.auxErr=this.tr('auxTooBig');return;}
       if(!file.size){this.auxErr=this.tr('upEmpty');return;}
       this.auxBusy=kind;
@@ -1603,6 +2492,7 @@ function videoExt(I18N){
       const p=this.pendingConfirm; this.pendingConfirm=null;
       if(!p)return;
       if(p.kind==='delete'){this.doDelete(p.job);return;}
+      if(p.kind==='deleteProject'){this.doDeleteVidProject(p.id);return;}
       this.runSystemAction(p.action);
     },
 
@@ -1614,19 +2504,34 @@ function videoExt(I18N){
       this.videoMulti=inp.slice();
       switch(m.op){
         case 'speed':
+          this.vidTool='klip';
           this.opSpeed={factor:Number(p.factor)||1,ramp:String(p.ramp)==='true',factorEnd:Number(p.factor_end)||2};
           break;
-        case 'volume': this.opVolume=Number(p.level)||100; break;
-        case 'transition': this.opTrans={type:p.type||'fade',duration:Number(p.duration)||0.5}; break;
+        case 'volume': this.vidTool='audio'; this.opVolume=Number(p.level)||100; break;
+        case 'transition': this.vidTool='transisi'; this.opTrans={type:p.type||'fade',duration:Number(p.duration)||0.5}; break;
         case 'color':
+          this.vidTool='warna';
           this.opColor={brightness:Number(p.brightness)||0,contrast:Number(p.contrast)||0,saturation:Number(p.saturation)||0,warmth:Number(p.warmth)||0};
           break;
-        case 'ratio': this.opRatio=p.ratio||'16:9'; break;
+        case 'ratio': this.vidTool='klip'; this.opRatio=p.ratio||'16:9'; break;
         case 'subtitle':
+          this.vidTool='teks';
           this.opSub={text:p.text||'',srtPath:p.srt||'',srtName:p.srt?this.baseName(p.srt):'',fontsize:Number(p.fontsize)||28,position:p.position||'bottom'};
           break;
         case 'audio':
+          this.vidTool='audio';
           this.opAudio={path:p.audio||'',name:p.audio?this.baseName(p.audio):'',mix:String(p.mix)==='true'};
+          break;
+        case 'watermark':
+          this.vidTool='teks';
+          this.opWm={text:p.text||'',fontsize:Number(p.fontsize)||28,opacity:Number(p.opacity)||0.5,position:p.position||'bottom-right'};
+          break;
+        case 'concat':
+          this.vidTool='momen'; this.videoAction='concat';
+          break;
+        case 'compile':
+          this.vidTool='momen'; this.videoAction='compile';
+          this.opCompile={target:Number(p.target)||30,transition:p.transition||'fade',duration:Number(p.transition_duration)||0.4,threshold:p.threshold!=null?Number(p.threshold):0.3,segment:p.segment!=null?Number(p.segment):10,maxShare:p.max_share!=null?Number(p.max_share):0.6};
           break;
         default: return false;
       }
@@ -1641,7 +2546,9 @@ function videoExt(I18N){
         case 'ratio':return this.runRatio();
         case 'subtitle':return this.runSubtitle();
         case 'audio':return this.runAudio();
-        case 'concat':return this.runVideoOp('concat',{videos:(this.videoMulti||[]).slice()});
+        case 'watermark':return this.runWatermark();
+        case 'concat':return this.runVideoAction('concat');
+        case 'compile':return this.runCompile();
       }
     },
   };
@@ -1800,6 +2707,14 @@ function systemExt(I18N){
     cacheCleared:'Cache dibersihkan',
     cacheClearedMsg:'{n} file dihapus · {mb} MB dibebaskan',
     cacheAlready:'Cache sudah bersih',
+    aiModeTitle:'Mode model pengendali',
+    aiModeHint:'Mengatur model yang dipakai Web UI untuk orkestrator (core/mode.json). Qwen4 tidak di-pause atau di-restart. Mode free belum memanggil AI eksternal.',
+    'aiMode_local-ai':'Local AI — Qwen4 lokal via Strata (privat)',
+    aiMode_free:'OpenCode Free — fondasi; integrasi AI belum aktif',
+    aiMode_manual:'Manual — tanpa panggilan AI otomatis',
+    aiModeCurrent:'Aktif: {mode}',
+    aiModeSave:'Simpan mode',
+    aiModeSaved:'Mode AI disimpan: {mode}',
   });
   Object.assign(I18N.en,{
     subSystem:'Machine status, Qwen4 control, and image benchmark',
@@ -1818,11 +2733,45 @@ function systemExt(I18N){
     cacheCleared:'Cache cleared',
     cacheClearedMsg:'{n} files removed · {mb} MB freed',
     cacheAlready:'Cache already clean',
+    aiModeTitle:'Controller model mode',
+    aiModeHint:'Sets the model the Web UI orchestrator uses (core/mode.json). Qwen4 is not paused or restarted. Free mode does not call an external AI yet.',
+    'aiMode_local-ai':'Local AI — local Qwen4 via Strata (private)',
+    aiMode_free:'OpenCode Free — foundation; AI integration not active yet',
+    aiMode_manual:'Manual — no automatic AI calls',
+    aiModeCurrent:'Active: {mode}',
+    aiModeSave:'Save mode',
+    aiModeSaved:'AI mode saved: {mode}',
   });
   Object.assign(I18N.id,{logShow:'Lihat log',logHide:'Tutup log',logEmpty:'Belum ada catatan.',benchSettings:'Pengaturan'});
   Object.assign(I18N.en,{logShow:'View log',logHide:'Hide log',logEmpty:'No log entries yet.',benchSettings:'Settings'});
   return {
     sysStats:null, cacheBusy:false, showLog:false, logText:'',
+    aiMode:'', aiModeDraft:'', aiModes:['local-ai','free','manual'], aiModeBusy:false,
+
+    /* Mode model pengendali (GET/POST /api/mode). */
+    async loadAiMode(){
+      try{
+        const d=await (await fetch('/api/mode')).json();
+        if(d&&d.mode){
+          this.aiMode=d.mode;
+          if(!this.aiModeDraft||this.aiModeDraft===this._aiModeDraftPrev)this.aiModeDraft=d.mode;
+          this._aiModeDraftPrev=d.mode;
+          if(Array.isArray(d.modes)&&d.modes.length)this.aiModes=d.modes;
+        }
+      }catch{}
+    },
+    async saveAiMode(){
+      if(this.aiModeBusy||!this.aiModeDraft||this.aiModeDraft===this.aiMode)return;
+      this.aiModeBusy=true;
+      try{
+        const d=await this.post('/api/mode',{mode:this.aiModeDraft});
+        if(d&&d.ok&&d.mode){
+          this.aiMode=d.mode; this.aiModeDraft=d.mode; this._aiModeDraftPrev=d.mode;
+          this.notify('🤖',this.tr('aiModeTitle'),this.tr('aiModeSaved',{mode:this.tr('aiMode_'+d.mode)}));
+        }else this.notify('⚠️',this.tr('notifyFailed'),(d&&d.error)||this.tr('notifyFailed'));
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+      finally{ this.aiModeBusy=false; }
+    },
     async toggleLog(){
       this.showLog=!this.showLog;
       if(!this.showLog)return;
@@ -1925,6 +2874,7 @@ function systemExt(I18N){
       try{const r=await fetch('/api/status'); if(!r.ok)throw new Error('HTTP '+r.status); this.rmStatus=await r.json(); this.serverStatus='online';}
       catch{this.serverStatus='offline';}
       try{this.sysStats=await (await fetch('/api/stats')).json();}catch{this.sysStats=null;}
+      if(!this._aiModeLoaded){ this._aiModeLoaded=true; this.loadAiMode(); }
     },
 
     /* Bersihkan cache (sinkron di server, tanpa job). */
@@ -1952,9 +2902,15 @@ function systemExt(I18N){
     confirmOk(){
       const p=this.pendingConfirm; this.pendingConfirm=null;
       if(!p)return;
+      if(p.kind==='orch'){this.orchDecide('approve');return;}
       if(p.kind==='clearcache'){this.doClearCache();return;}
       if(p.kind==='delete'){this.doDelete(p.job);return;}
       this.runSystemAction(p.action);
+    },
+    /* Batal pada modal approval orkestrator = tolak di server (tanpa aksi). */
+    confirmCancel(){
+      const p=this.pendingConfirm; this.pendingConfirm=null;
+      if(p&&p.kind==='orch')this.orchDecide('deny');
     },
   };
 }
@@ -2010,8 +2966,8 @@ function studioApp(){
       videoHistory:'Riwayat video',filterVideoProj:'Filter proyek video',noVideoHistory:'Belum ada riwayat video',
       rerunSettings:'Pakai ulang pengaturan',group:'Kelompokkan',
       source:'Sumber',reload:'Muat ulang',videoSourceAria:'Video sumber',pickVideo:'-- pilih video --',
-      uploadVideo:'Unggah video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · maks 500 MB',
-      uploading:'Mengunggah… {p}%',actions:'Aksi',actAnalyze:'Analisis',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
+      uploadVideo:'Unggah video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · maks 4 GB/file · bisa pilih banyak sekaligus',
+      uploading:'Mengunggah… {p}%',uploadingMany:'Mengunggah {i}/{n}… {p}%',actions:'Aksi',actAnalyze:'Analisis',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
       clipStart:'Mulai (detik)',clipDur:'Durasi (detik)',fpsLabel:'FPS (frame per detik)',
       hintAnalyze:'Melihat durasi, resolusi, FPS, dan codec video.',hintClip:'Memotong bagian video sesuai waktu mulai dan durasi.',
       hintExtract:'Mengambil frame pada interval FPS tertentu.',hintScenes:'Mendeteksi pergantian scene dari target dan ambang.',
@@ -2053,9 +3009,9 @@ function studioApp(){
       retryPickVideo:'Pilih video sumber terlebih dahulu.',retryPickProject:'Pilih proyek terlebih dahulu.',
       retrySystemFromPanel:'Jalankan ulang aksi ini dari panel Sistem.',
       upBadFormat:'Format tidak didukung. Gunakan: MP4, MOV, AVI, MKV, WEBM',
-      upTooBig:'File terlalu besar (maks 500 MB)',upEmpty:'File kosong',
+      upTooBig:'File terlalu besar (maks 4 GB)',upEmpty:'File kosong',
       upOk:'Berhasil diunggah',upRenamed:' (nama disesuaikan: {name})',upFailed:'Upload gagal (HTTP {code})',
-      upConnLost:'Upload gagal: koneksi terputus',
+      upConnLost:'Upload gagal: koneksi terputus',upManyOk:'{n} video berhasil diunggah',upSomeFailed:'{n} gagal: {detail}',
       confirmPauseTitle:'Jeda Qwen4?',
       confirmPauseBody:'Qwen4 akan dihentikan sementara sampai Anda menekan "Lanjutkan Qwen4". Selama dijeda, chat Qwen4 tidak merespons.',
       confirmHeavyTitle:'Jalankan uji lengkap?',
@@ -2126,8 +3082,8 @@ function studioApp(){
       videoHistory:'Video history',filterVideoProj:'Filter video projects',noVideoHistory:'No video history yet',
       rerunSettings:'Reuse settings',group:'Group',
       source:'Source',reload:'Reload',videoSourceAria:'Source video',pickVideo:'-- pick a video --',
-      uploadVideo:'Upload video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · max 500 MB',
-      uploading:'Uploading… {p}%',actions:'Actions',actAnalyze:'Analyze',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
+      uploadVideo:'Upload video',videoFormats:'MP4, MOV, AVI, MKV, WEBM · max 4 GB/file · multi-select supported',
+      uploading:'Uploading… {p}%',uploadingMany:'Uploading {i}/{n}… {p}%',actions:'Actions',actAnalyze:'Analyze',actClip:'Clip',actFrame:'Frame',actScene:'Scene',
       clipStart:'Start (sec)',clipDur:'Duration (sec)',fpsLabel:'FPS (frames per second)',
       hintAnalyze:'View duration, resolution, FPS, and video codec.',hintClip:'Cut a video section by start time and duration.',
       hintExtract:'Grab frames at a set FPS interval.',hintScenes:'Detect scene changes from target and threshold.',
@@ -2169,9 +3125,9 @@ function studioApp(){
       retryPickVideo:'Pick a source video first.',retryPickProject:'Pick a project first.',
       retrySystemFromPanel:'Rerun this action from the System panel.',
       upBadFormat:'Unsupported format. Use: MP4, MOV, AVI, MKV, WEBM',
-      upTooBig:'File too large (max 500 MB)',upEmpty:'Empty file',
+      upTooBig:'File too large (max 4 GB)',upEmpty:'Empty file',
       upOk:'Uploaded',upRenamed:' (name adjusted: {name})',upFailed:'Upload failed (HTTP {code})',
-      upConnLost:'Upload failed: connection lost',
+      upConnLost:'Upload failed: connection lost',upManyOk:'{n} videos uploaded',upSomeFailed:'{n} failed: {detail}',
       confirmPauseTitle:'Pause Qwen4?',
       confirmPauseBody:'Qwen4 will be stopped temporarily until you press "Resume Qwen4". While paused, Qwen4 chat does not respond.',
       confirmHeavyTitle:'Run full test?',
@@ -2215,7 +3171,7 @@ function studioApp(){
     hfProjects:[], selectedProject:'', renderOutput:'',
     benchWidth:1024, benchHeight:1024, benchSteps:8, benchCfg:1.0, benchLora:true, benchmarks:[],
     jobs:[], currentJob:{job_id:'',status:'',meta:{},result:null,error:null,output_path:null}, pollInterval:null, tick:0, dockPoll:null, showErrorDetail:false, broken:{},
-    pendingConfirm:null, uploading:false, uploadPct:0, uploadMsg:'', uploadErr:'',
+    pendingConfirm:null, uploading:false, uploadPct:0, uploadCur:0, uploadTotal:0, uploadMsg:'', uploadErr:'',
 
     get canSubmit(){ return (this.selectedImage||this.selectedTestImage)&&this.prompt.trim().length>0; },
     get projectList(){
@@ -2331,7 +3287,7 @@ function studioApp(){
     get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),system:this.tr('tabSystem')}[this.tab]; },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
     get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),system:this.tr('subSystem')}[this.tab]; },
-    get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat')}[this.videoAction]||''; },
+    get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat'),compile:this.tr('hintCompile')}[this.videoAction]||''; },
 
     async init(){
       if(this._initDone)return; this._initDone=true;
@@ -2345,25 +3301,64 @@ function studioApp(){
       this.statusPoll=setInterval(()=>{if(!document.hidden)this.refreshStatus();},10000);
     },
     handleVideoFile(e){
-      const file=e.target.files&&e.target.files[0]; if(!file)return;
+      const files=Array.from((e.target&&e.target.files)||[]);
+      if(e&&e.target)e.target.value='';
+      this.uploadVideoFiles(files);
+    },
+    uploadVideoFiles(files){
+      if(!files||!files.length||this.uploading)return;
       this.uploadMsg=''; this.uploadErr='';
-      const okExt=/\.(mp4|mov|avi|mkv|webm)$/i.test(file.name);
-      if(!okExt){this.uploadErr=this.tr('upBadFormat'); e.target.value=''; return;}
-      if(file.size>500*1024*1024){this.uploadErr=this.tr('upTooBig'); e.target.value=''; return;}
-      if(!file.size){this.uploadErr=this.tr('upEmpty'); e.target.value=''; return;}
-      const fd=new FormData(); fd.append('file',file,file.name);
-      const xhr=new XMLHttpRequest(); this.uploading=true; this.uploadPct=0;
-      xhr.upload.onprogress=ev=>{ if(ev.lengthComputable)this.uploadPct=Math.round(ev.loaded/ev.total*100); };
-      xhr.onload=()=>{
-        this.uploading=false; this.uploadPct=0; e.target.value='';
-        let d={}; try{d=JSON.parse(xhr.responseText);}catch{}
-        if(xhr.status===200&&d.ok){
-          this.uploadMsg=this.tr('upOk')+(d.renamed?this.tr('upRenamed',{name:d.name}):'')+' · '+Math.round(d.size/1024)+' KB';
-          this.selectedVideo=d.path; this.loadVideos();
-        } else this.uploadErr=d.error||this.tr('upFailed',{code:xhr.status});
-      };
-      xhr.onerror=()=>{ this.uploading=false; this.uploadPct=0; e.target.value=''; this.uploadErr=this.tr('upConnLost'); };
-      xhr.open('POST','/api/upload-video'); xhr.send(fd);
+      const valid=[], errors=[];
+      for(const file of files){
+        const okExt=/\.(mp4|mov|avi|mkv|webm)$/i.test(file.name);
+        if(!okExt){errors.push(file.name+': '+this.tr('upBadFormat')); continue;}
+        if(file.size>4*1024*1024*1024){errors.push(file.name+': '+this.tr('upTooBig')); continue;}
+        if(!file.size){errors.push(file.name+': '+this.tr('upEmpty')); continue;}
+        valid.push(file);
+      }
+      if(!valid.length){this.uploadErr=errors.join(' · '); return;}
+      this.uploadVideosSequential(valid, errors);
+    },
+    async uploadVideosSequential(files, errors){
+      if(this.uploading)return;
+      this.uploading=true; this.uploadTotal=files.length; this.uploadCur=1; this.uploadPct=0;
+      const uploaded=[], failed=[];
+      const uploadOne=file=>new Promise(resolve=>{
+        const fd=new FormData(); fd.append('file',file,file.name);
+        const xhr=new XMLHttpRequest();
+        this.uploadPct=0;
+        xhr.upload.onprogress=ev=>{ if(ev.lengthComputable)this.uploadPct=Math.round(ev.loaded/ev.total*100); };
+        xhr.onload=()=>{
+          let d={}; try{d=JSON.parse(xhr.responseText);}catch{}
+          if(xhr.status===200&&d.ok)resolve({ok:true,data:d});
+          else resolve({ok:false,error:d.error||this.tr('upFailed',{code:xhr.status})});
+        };
+        xhr.onerror=()=>resolve({ok:false,error:this.tr('upConnLost')});
+        xhr.open('POST','/api/upload-video?project='+encodeURIComponent(this.vidProject||'umum')); xhr.send(fd);
+      });
+      try{
+        for(let i=0;i<files.length;i++){
+          this.uploadCur=i+1; this.uploadPct=0;
+          const res=await uploadOne(files[i]);
+          if(res.ok)uploaded.push(res.data);
+          else failed.push(files[i].name+': '+res.error);
+        }
+      }finally{
+        this.uploading=false; this.uploadPct=0; this.uploadCur=0; this.uploadTotal=0;
+      }
+      await this.loadVideos();
+      if(uploaded.length){
+        const last=uploaded[uploaded.length-1];
+        if(typeof this.selectVideo==='function')this.selectVideo(last.path); else this.selectedVideo=last.path;
+        this.uploadMsg=uploaded.length>1
+          ? this.tr('upManyOk',{n:uploaded.length})
+          : this.tr('upOk')+(last.renamed?this.tr('upRenamed',{name:last.name}):'')+' · '+Math.round(last.size/1024)+' KB';
+      }
+      const allErr=(errors||[]).concat(failed);
+      if(allErr.length){
+        const detail=allErr.slice(0,3).join(' · ')+(allErr.length>3?' …':'');
+        this.uploadErr=uploaded.length?this.tr('upSomeFailed',{n:allErr.length,detail}):detail;
+      }
     },
     restoreSettings(){ try{const s=JSON.parse(localStorage.getItem('cs-settings')||'{}');
       if(s.resolution)this.resolution=s.resolution; if(typeof s.fastMode==='boolean')this.fastMode=s.fastMode;
@@ -2445,6 +3440,10 @@ function studioApp(){
           const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
           return this.tr('sumScenes',{t:t?t[1]:'?',th:th?th[1]:'?'});
         }
+        if(a.startsWith('compile')){
+          const t=a.match(/compile\s+([\d.]+)s/);
+          return this.tr('sumCompile',{t:t?t[1]:'?'});
+        }
         return a;
       }
       if(j.type==='render') return m.output?this.tr('sumResult',{name:this.baseName(m.output)}):(m.project?this.tr('sumResult',{name:this.baseName(m.project)}):'');
@@ -2482,17 +3481,27 @@ function studioApp(){
       try{const d=await this.post('/api/edit-image',params); if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);}
       catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);} finally{this.isProcessing=false;} },
     async runVideo(){ if(this.isProcessing)return;
-      const isCon=this.videoAction==='concat';
-      const vids=isCon?(this.videoMulti||[]):(this.selectedVideo?[this.selectedVideo]:[]);
-      if(!vids.length){this.notify('ℹ️',this.tr('needInput'),isCon?this.tr('needMulti'):this.tr('retryPickVideo'));return;}
-      if(isCon&&vids.length<2){this.notify('ℹ️',this.tr('needInput'),this.tr('needMulti'));return;}
+      const isComp=this.videoAction==='compile';
+      const isMulti=this.videoAction==='concat'||isComp;
+      const vids=isMulti?(this.videoMulti||[]):(this.selectedVideo?[this.selectedVideo]:[]);
+      const needKey=isComp?'needOneVideo':'needMulti';
+      if(!vids.length){this.notify('ℹ️',this.tr('needInput'),isMulti?this.tr(needKey):this.tr('retryPickVideo'));return;}
+      if(isMulti&&vids.length<(isComp?1:2)){this.notify('ℹ️',this.tr('needInput'),this.tr(needKey));return;}
       this.isProcessing=true;
       const params={action:this.videoAction};
-      if(isCon)params.videos=vids.join(',');
+      if(isMulti)params.videos=vids.join(',');
       else params.video=this.selectedVideo;
       if(this.videoAction==='clip'){params.start=this.clipStart;params.duration=this.clipDuration;}
       else if(this.videoAction==='extract')params.fps=this.extractFps;
       else if(this.videoAction==='scenes'){params.target=this.sceneTarget;params.threshold=this.sceneThreshold;}
+      else if(isComp){
+        params.target=this.opCompile.target;
+        params.transition=this.opCompile.transition;
+        params.transition_duration=this.opCompile.duration;
+        params.threshold=this.opCompile.threshold;
+        params.segment=this.opCompile.segment;
+        params.max_share=this.opCompile.maxShare;
+      }
       try{const d=await this.post('/api/video',params); if(d.job_id){this.trackJob(d.job_id);await this.loadHistory();this.loadFrames();}else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);}
       catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);} finally{this.isProcessing=false;} },
     async startRender(){ if(!this.selectedProject||this.isProcessing)return; this.isProcessing=true;
@@ -2532,6 +3541,7 @@ function studioApp(){
           if(!['running','queued'].includes(j.status)){
             clearInterval(this.pollInterval);this.pollInterval=null;
             if(['image','adjust'].includes(j.type)&&j.status==='completed'&&j.output_path)this.viewingResult=true;
+            if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.out&&this.tab==='video'&&typeof this.showResult==='function')this.showResult();
             await this.loadHistory(); this.refreshStatus(); if(j.type==='system')this.loadBenchmarks();
             if(!this.dockJobs.length)this.stopDockPoll();
             if(quiet)return;
@@ -2552,7 +3562,11 @@ function studioApp(){
     viewJob(job){
       if(job&&job.type==='video'&&job.meta&&job.meta.video)this.selectedVideo=job.meta.video;
       if(job&&job.type==='video'&&String(job.meta&&job.meta.action||'').startsWith('extract'))this.loadFrames();
+      if(job&&job.type==='video'&&typeof this.setVideoToolForAction==='function'){
+        const m=job.meta||{}; this.setVideoToolForAction(m.op||String(m.action||'').split(' ')[0]);
+      }
       this.trackJob(job.job_id,true,job);
+      if(job&&job.type==='video'&&job.status==='completed'&&job.meta&&job.meta.out&&typeof this.showResult==='function')this.showResult();
     },
     async cancelJob(){ const id=this.currentJob&&this.currentJob.job_id; if(id)await this.cancelById(id); },
     async cancelById(id){ if(!id)return;
@@ -2572,6 +3586,13 @@ function studioApp(){
       if(!src)return '';
       return this.baseName(src).replace(/\.[^.]+$/,'').trim();
     },
+    jobProject(j){
+      const m=(j&&j.meta)||{};
+      if(m.project)return m.project;
+      const v=String(m.video||'');
+      if(v.startsWith('projects/')){const p=v.split('/');return p.length>=3?p[1]:'umum';}
+      return 'umum';
+    },
     projectOptions(type){
       const set=new Set();
       for(const j of this.jobsForScreen(type)){ const k=this.projectKey(j); if(k)set.add(k); }
@@ -2579,7 +3600,8 @@ function studioApp(){
     },
     filteredJobs(type){
       const f=type==='image'?this.filterImage:type==='video'?this.filterVideo:type==='render'?this.filterRender:'';
-      const list=this.jobsForScreen(type);
+      let list=this.jobsForScreen(type);
+      if(type==='video'&&this.vidProject)list=list.filter(j=>this.jobProject(j)===this.vidProject);
       return f?list.filter(j=>this.projectKey(j)===f):list;
     },
     openProjectRow(p){
@@ -2634,6 +3656,7 @@ function studioApp(){
           this.videoAction='scenes'; const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
           if(t)this.sceneTarget=Number(t[1]); if(th)this.sceneThreshold=Number(th[1]);
         } else this.videoAction='analyze';
+        if(typeof this.setVideoToolForAction==='function')this.setVideoToolForAction(this.videoAction);
         if(this.selectedVideo)this.runVideo();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));
       } else if(j.type==='render'){
@@ -2668,8 +3691,12 @@ function studioApp(){
     },
     sourceUrl(){
       const v=this.selectedVideo; if(!v)return '';
-      const p=v.startsWith('output/ui/')?'/ui-output/'+v.slice('output/ui/'.length):('/'+v.replace(/^\/+/,''));
-      return p.split('/').map((s,i)=>i?encodeURIComponent(s):s).join('/');
+      const s=String(v).replace(/\\/g,'/');
+      let p;
+      if(s.startsWith('output/ui/'))p='/ui-output/'+s.slice('output/ui/'.length);
+      else if(s.startsWith('output/'))p='/output-root/'+s.slice('output/'.length);
+      else p='/'+s.replace(/^\/+/,'');
+      return p.split('/').map((x,i)=>i?encodeURIComponent(x):x).join('/');
     },
     chipClass(s){ return {'queued':'c-queued','running':'c-running','completed':'c-completed','failed':'c-failed','cancelled':'c-cancelled'}[s]||'c-running'; },
     fmtElapsed(job){ if(!job)return ''; void this.tick; const start=job.started_at||0; const end=job.completed_at||(Date.now()/1000);
@@ -2717,6 +3744,7 @@ function studioApp(){
         this.videoAction='scenes'; const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
         if(t)this.sceneTarget=Number(t[1]); if(th)this.sceneThreshold=Number(th[1]);
       } else this.videoAction='analyze';
+      if(typeof this.setVideoToolForAction==='function')this.setVideoToolForAction(this.videoAction);
       this.saveSettings();
     },
     rerunRender(job){ this.tab='motion'; if(job.meta){this.selectedProject=job.meta.project;this.renderOutput=this.baseName(job.meta.output||'').replace(/\.mp4$/i,'');} this.saveSettings(); },
