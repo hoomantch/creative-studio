@@ -509,11 +509,17 @@ def _load_projects():
                 continue
             seen.add(pid)
             results = [str(r) for r in (p.get("results") or []) if isinstance(r, str)]
+            preset = p.get("preset")
+            if not isinstance(preset, dict):
+                preset = {}
             clean.append({
                 "id": pid,
                 "name": str(p.get("name") or "")[:60],
                 "created_at": p.get("created_at") or time.time(),
                 "results": results[-500:],
+                "preset": {"ratio": preset.get("ratio", "16:9"),
+                           "target": preset.get("target", 30),
+                           "transition": preset.get("transition", "fade")},
             })
         if DEFAULT_PROJECT_ID not in seen:
             clean.insert(0, {"id": DEFAULT_PROJECT_ID, "name": "",
@@ -1225,7 +1231,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 d = PROJECTS_DIR / pid
                 n = sum(1 for f in d.glob("*.mp4")) if d.is_dir() else 0
             out.append({"id": pid, "name": p["name"],
-                        "created_at": p["created_at"], "media": n})
+                        "created_at": p["created_at"], "media": n,
+                        "preset": p["preset"]})
         self.send_json({"projects": out, "default": DEFAULT_PROJECT_ID})
 
     def handle_project_action(self):
@@ -1289,6 +1296,33 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 _save_projects(data)
             shutil.rmtree(PROJECTS_DIR / pid, ignore_errors=True)
             self.send_json({"ok": True, "action": "delete", "id": pid})
+        elif action == "preset":
+            pid = str(params.get("id") or "").strip()
+            ratio = str(params.get("ratio") or "16:9").strip()
+            if ratio not in ("16:9", "9:16", "1:1"):
+                ratio = "16:9"
+            try:
+                target = float(params.get("target", 30) or 30)
+            except (TypeError, ValueError):
+                target = 30
+            if not (target > 0):
+                target = 30
+            transition = str(params.get("transition") or "fade").strip()
+            if transition not in ("fade", "slide", "slideleft", "slideright",
+                                  "slideup", "slidedown", "none"):
+                transition = "fade"
+            with _PROJECTS_LOCK:
+                data = _load_projects()
+                tp = next((p for p in data["projects"] if p["id"] == pid), None)
+                if not tp:
+                    self.send_json({"error": f"Proyek tidak ditemukan: {pid}"}, 404)
+                    return
+                tp["preset"] = {"ratio": ratio, "target": target,
+                                "transition": transition}
+                _save_projects(data)
+            self.send_json({"ok": True, "action": "preset", "id": pid,
+                            "preset": {"ratio": ratio, "target": target,
+                                       "transition": transition}})
         else:
             self.send_json({"error": f"Aksi proyek tidak dikenal: {action}"}, 400)
 

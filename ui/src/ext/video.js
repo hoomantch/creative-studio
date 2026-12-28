@@ -15,6 +15,7 @@ function videoExt(I18N){
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
     tlNote:'Track teks/audio mengikuti job terakhir yang memakai op tersebut.',
     tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqCompile:'Kompilasi urutan',tlSeqEmpty:'Belum ada urutan — tambah klip dari panel Media.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
+    vidPresetLbl:'Preset ekspor',vidPresetTarget:'Durasi target (detik)',vidPresetSave:'Simpan preset',vidPresetOk:'Preset proyek disimpan',tlStoryAria:'Pratinjau storyboard urutan',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
     needTwoVideos:'Unggah atau pilih minimal 2 video untuk memakai fitur ini.',
     inspClip:'Klip terpilih',inspSpeed:'Ubah kecepatan',inspVolume:'Volume',inspTrans:'Transisi',
@@ -69,6 +70,7 @@ function videoExt(I18N){
     tlPickFirst:'Pick a video first to see the timeline.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
     tlNote:'Text/audio tracks follow the latest job that used that op.',
     tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqCompile:'Compile sequence',tlSeqEmpty:'No sequence yet — add clips from the Media panel.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
+    vidPresetLbl:'Export preset',vidPresetTarget:'Target duration (sec)',vidPresetSave:'Save preset',vidPresetOk:'Project preset saved',tlStoryAria:'Sequence storyboard preview',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
     needTwoVideos:'Upload or pick at least 2 videos to use this feature.',
     inspClip:'Selected clip',inspSpeed:'Speed',inspVolume:'Volume',inspTrans:'Transitions',
@@ -116,6 +118,7 @@ function videoExt(I18N){
     vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
     videoDur:{}, videoDragOver:false,
     videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
+    vidPreset:{ratio:'16:9',target:30,transition:'fade'},
     vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
     vidRenameProj:false, vidRenameName:'',
     opSpeed:{factor:1,ramp:false,factorEnd:2},
@@ -252,7 +255,20 @@ function videoExt(I18N){
       try{ const d=await (await fetch('/api/projects')).json(); this.vidProjects=(d&&d.projects)||[]; }catch(e){ this.vidProjects=this.vidProjects||[]; }
       if(this.vidProject && !this.vidProjects.some(p=>p.id===this.vidProject)) this.vidProject='';
     },
-    setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} },
+    setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} this.loadVidPreset(); },
+    loadVidPreset(){
+      const p=(this.vidProjects||[]).find(x=>x.id===this.vidProject);
+      this.vidPreset=(p&&p.preset)?Object.assign({},p.preset):{ratio:'16:9',target:30,transition:'fade'};
+    },
+    setVidPresetRatio(r){ this.vidPreset.ratio=r; },
+    saveProjectPreset(){
+      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
+      const pr=this.vidPreset;
+      this.post('/api/projects',{action:'preset',id:this.vidProject,ratio:pr.ratio,target:pr.target,transition:pr.transition}).then(d=>{
+        if(d&&d.ok){ this.vidProjects=(this.vidProjects||[]).map(x=>x.id===d.id?Object.assign({},x,{preset:d.preset}):x); this.notify('✅',this.tr('vidPresetOk'),this.vidProject); }
+        else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }).catch(e=>this.notify('⚠️',this.tr('notifyFailed'),e.message));
+    },
     refreshVid(){ this.loadVidProjects(); this.loadVideos(); },
     toggleVidNewProj(){ this.vidNewProj=!this.vidNewProj; if(this.vidNewProj)this.$nextTick(()=>{ const i=this.$refs.vidNewProjInput; if(i)i.focus(); }); },
     async createVidProject(){
@@ -401,7 +417,7 @@ function videoExt(I18N){
     compileSequence(){
       if(!this.vidSequence.length){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('needOneVideo')); return; }
       this.videoAction='compile'; this.setVideoToolForAction('compile');
-      this.runVideoOp('compile',{videos:this.vidSequence.slice(),params:{target:this.opCompile.target,transition:this.opCompile.transition,transition_duration:this.opCompile.duration}});
+      this.runVideoOp('compile',{videos:this.vidSequence.slice(),params:{target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration}});
     },
 
     /* ===== legacy actions (analyze / clip / extract / scenes / concat) ===== */

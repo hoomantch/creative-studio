@@ -229,6 +229,14 @@ html.light .c-running{color:var(--accent)}
 .vid-seqbtn{min-width:1.35rem;height:1.35rem;padding:0 .2rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);font-size:var(--vid-fs-meta);line-height:1}
 .vid-seqbtn:hover{border-color:var(--accent)}
 .vid-seqbtn:disabled{opacity:.4}
+/* Preset ekspor per proyek + pratinjau storyboard urutan. */
+.vid-preset-row .vid-preset-target{width:4.5rem;min-height:1.6rem;padding:.15rem .4rem;font-size:var(--vid-fs-meta)}
+.vid-preset-row .vid-preset-trans{width:auto;max-width:7rem;min-height:1.6rem;padding:.15rem .4rem;font-size:var(--vid-fs-meta)}
+.vid-story{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.4rem;margin-top:.4rem}
+.vid-story-card{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.vid-story-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm);background:var(--panel-2)}
+.vid-story-lbl{font-size:var(--vid-fs-meta);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid-story-meta{font-size:var(--vid-fs-meta);color:var(--muted)}
 .vid-sec{display:flex;flex-direction:column;gap:.5rem;min-width:0;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
 .vid-sec:last-child{padding-bottom:0;border-bottom:0}
 /* Desktop & jendela setengah layar (>=640px): editor mengisi viewport,
