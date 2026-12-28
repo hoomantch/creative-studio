@@ -162,7 +162,10 @@ def _download_one(name, url, target, size, quiet=False):
             resp = None
         else:
             raise
-    mode = "ab" if existing > 0 and resp is not None else "wb"
+    # existing > 0 => selalu append. Jangan pakai "wb" walau 416: itu
+    # happening saat .part SUDAH lengkap (range tak satisfiable) dan akan
+    # memangkas file lengkap jadi 0 byte.
+    mode = "ab" if existing > 0 else "wb"
     done = existing
     with open(part, mode) as f:
         if resp is not None:
