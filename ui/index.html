@@ -1477,7 +1477,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         <div class="panel p-3 sys-panel" x-show="tab==='system'">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="label" x-text="tr('aiModeTitle')"></span>
-            <span class="chip" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})"></span>
+            <span class="chip truncate" style="max-width:100%;min-width:0" :title="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})"></span>
           </div>
           <p class="text-xs muted" x-text="tr('aiModeHint')"></p>
           <div class="flex flex-wrap items-center gap-2">

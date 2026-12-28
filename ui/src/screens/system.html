@@ -22,6 +22,21 @@
           </template>
         </div>
 
+        <!-- Mode model pengendali (core/mode.json): Local AI / OpenCode Free / Manual -->
+        <div class="panel p-3 sys-panel" x-show="tab==='system'">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="label" x-text="tr('aiModeTitle')"></span>
+            <span class="chip truncate" style="max-width:100%;min-width:0" :title="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})"></span>
+          </div>
+          <p class="text-xs muted" x-text="tr('aiModeHint')"></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <select class="field px-3 py-2 flex-1" x-model="aiModeDraft" :aria-label="tr('aiModeTitle')">
+              <template x-for="m in aiModes" :key="m"><option :value="m" x-text="tr('aiMode_'+m)"></option></template>
+            </select>
+            <button type="button" class="btn btn-primary text-sm px-3 py-1.5" :disabled="aiModeBusy||!aiModeDraft||aiModeDraft===aiMode" @click="saveAiMode()" x-text="tr('aiModeSave')"></button>
+          </div>
+        </div>
+
         <div class="sys-cols">
           <div class="panel p-3 sys-panel">
             <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('qwenControl')"></span><span class="chip" :class="rmChipClass()" x-text="rmChipText()"></span></div>
