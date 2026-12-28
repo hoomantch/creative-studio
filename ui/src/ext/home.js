@@ -62,6 +62,12 @@ function homeExt(I18N){
     orchStepStatus:'Segarkan status sistem.',
     orchStepWaitApproval:'Tunggu persetujuan Anda sebelum dijalankan.',
     orchStepRun:'Siap dijalankan setelah Anda menekan Jalankan.',
+    /* Ringkasan agregat dashboard */
+    aggAria:'Ringkasan studio',
+    aggProjects:'Proyek aktif',
+    aggJobs:'Job berjalan',
+    aggAssets:'Aset media',
+    aggExports:'Ekspor selesai',
   });
   Object.assign(I18N.en,{
     chipUploadImg:'Upload image',
@@ -122,10 +128,30 @@ function homeExt(I18N){
     orchStepStatus:'Refresh system status.',
     orchStepWaitApproval:'Waiting for your approval before running.',
     orchStepRun:'Ready to run after you press Run.',
+    /* Dashboard aggregate summary */
+    aggAria:'Studio summary',
+    aggProjects:'Active projects',
+    aggJobs:'Running jobs',
+    aggAssets:'Media assets',
+    aggExports:'Exports',
   });
   return {
     /* State orkestrator di dashboard */
     orchPlan:null, orchBusy:false, orchError:'', orchDone:false, orchResult:'', orchDoneTab:'',
+
+    /* Ringkasan agregat lokal: dihitung dari data klien yang sudah dimuat
+       (dashProjectsFull, jobs, videos). Getter dipertahankan build lewat
+       Object.getOwnPropertyDescriptors, jadi nilai selalu segar. */
+    get dashAgg(){
+      const jobs=this.jobs||[];
+      const hasOut=j=>!!(j&&(j.output_path||(j.meta&&(j.meta.output||j.meta.out))));
+      return [
+        {key:'projects',label:this.tr('aggProjects'),value:this.dashProjectsFull?this.dashProjectsFull.length:0},
+        {key:'jobs',label:this.tr('aggJobs'),value:jobs.filter(j=>j&&['queued','running'].includes(j.status)).length},
+        {key:'assets',label:this.tr('aggAssets'),value:(this.videos||[]).length},
+        {key:'exports',label:this.tr('aggExports'),value:jobs.filter(j=>j&&j.status==='completed'&&hasOut(j)).length},
+      ];
+    },
 
     /* Thumbnail kartu fitur: hasil terbaru dari data nyata.
        image → thumb job gambar terakhir, jika kosong pakai foto contoh statis;

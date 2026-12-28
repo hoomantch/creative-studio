@@ -7,6 +7,19 @@
           <p class="img-screen-sub" x-text="tr('subHome')"></p>
         </div>
 
+        <!-- Ringkasan agregat lokal: dihitung di klien dari data yang sudah dimuat
+             (proyek, jobs, pustaka media). Tanpa endpoint baru. -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2" role="group" :aria-label="tr('aggAria')">
+          <template x-for="a in dashAgg" :key="a.key">
+            <div class="panel p-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="label truncate" x-text="a.label"></span>
+                <span class="sys-num" x-text="a.value"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+
         <!-- 4 kartu fitur besar ber-thumbnail; kartu pertama = unggulan (aksen, mockup hal. 1) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 feat-row">
           <button type="button" class="panel feat-card feat-card-featured" @click="tab='image';saveSettings()" :aria-label="tr('navImage')">

@@ -28,6 +28,13 @@ function systemExt(I18N){
     aiModeCurrent:'Aktif: {mode}',
     aiModeSave:'Simpan mode',
     aiModeSaved:'Mode AI disimpan: {mode}',
+    modelCatTitle:'Katalog model',
+    modelCatHint:'File model yang dikenal download_models.py. Status terpasang dicek langsung di folder models/; SHA256 dicatat saat verifikasi unduhan (logs/model-downloads.json).',
+    modelInstalled:'Terpasang',
+    modelMissing:'Belum diunduh',
+    modelCatEmpty:'Katalog model kosong.',
+    modelCatHash:'SHA256: {sha}',
+    modelCatFolder:'Folder: {folder} · {target}',
   });
   Object.assign(I18N.en,{
     subSystem:'Machine status, Qwen4 control, and image benchmark',
@@ -54,11 +61,19 @@ function systemExt(I18N){
     aiModeCurrent:'Active: {mode}',
     aiModeSave:'Save mode',
     aiModeSaved:'AI mode saved: {mode}',
+    modelCatTitle:'Model catalog',
+    modelCatHint:'Model files known to download_models.py. Installed status is checked live in the models/ folders; SHA256 is recorded at download verification (logs/model-downloads.json).',
+    modelInstalled:'Installed',
+    modelMissing:'Not downloaded',
+    modelCatEmpty:'Model catalog is empty.',
+    modelCatHash:'SHA256: {sha}',
+    modelCatFolder:'Folder: {folder} · {target}',
   });
   Object.assign(I18N.id,{logShow:'Lihat log',logHide:'Tutup log',logEmpty:'Belum ada catatan.',benchSettings:'Pengaturan'});
   Object.assign(I18N.en,{logShow:'View log',logHide:'Hide log',logEmpty:'No log entries yet.',benchSettings:'Settings'});
   return {
     sysStats:null, cacheBusy:false, showLog:false, logText:'',
+    modelCatalog:null,
     aiMode:'', aiModeDraft:'', aiModes:['local-ai','free','manual'], aiModeBusy:false,
 
     /* Mode model pengendali (GET/POST /api/mode). */
@@ -170,6 +185,24 @@ function systemExt(I18N){
       return rows;
     },
 
+    /* Katalog model: baris siap render dari /api/models -> catalog.
+       label = nama model; tip = folder/target/ukuran; sha8 = 8 karakter hash pertama. */
+    get modelCatalogRows(){
+      const fmtSize=b=>{const n=Number(b);if(!Number.isFinite(n)||n<=0)return '';
+        return n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.round(n/1048576)+' MB';};
+      return (this.modelCatalog||[]).map(m=>{
+        const size=fmtSize(m.size_bytes);
+        const folder=m.folder||'', target=m.target||'';
+        return {
+          name:m.name||'', label:m.name||'',
+          installed:!!m.installed,
+          sha8:String(m.sha256||'').slice(0,8),
+          shaFull:String(m.sha256||''),
+          tip:[this.tr('modelCatFolder',{folder,target}),size].filter(Boolean).join(' · '),
+        };
+      });
+    },
+
     /* Bar hasil benchmark: durasi relatif terhadap hasil terlama. */
     get benchBarRows(){
       const list=(this.benchmarks||[]).filter(b=>b&&(b.status==='success'||Number.isFinite(Number(b.wall_seconds))));
@@ -182,11 +215,12 @@ function systemExt(I18N){
       });
     },
 
-    /* Override: status mesin sekaligus statistik CPU/memori/GPU. */
+    /* Override: status mesin sekaligus statistik CPU/memori/GPU + katalog model. */
     async refreshStatus(){
       try{const r=await fetch('/api/status'); if(!r.ok)throw new Error('HTTP '+r.status); this.rmStatus=await r.json(); this.serverStatus='online';}
       catch{this.serverStatus='offline';}
       try{this.sysStats=await (await fetch('/api/stats')).json();}catch{this.sysStats=null;}
+      try{const d=await (await fetch('/api/models')).json(); this.modelCatalog=(d&&d.catalog)||null;}catch{this.modelCatalog=null;}
       if(!this._aiModeLoaded){ this._aiModeLoaded=true; this.loadAiMode(); }
     },
 

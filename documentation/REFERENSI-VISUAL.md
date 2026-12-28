@@ -25,7 +25,7 @@ Prinsip interaction dari paket yang **sudah sesuai** implementasi aktual (dibukt
 Prinsip yang **belum** ada di aktual (kandidat perbaikan, bukan janji):
 - Track audio & subtitle terpisah di timeline Video (aktual: timeline klip + preset; track audio/subtitle menyatu dalam proses FFmpeg).
 - Inspector properti layer di Motion (aktual: form brief + galeri proyek, bukan editor layer).
-- Kartu "Model Catalog" dengan status terverifikasi per model di System (aktual: daftar model + hash via `download_models.py`, status installasi ya/tidak).
+- Kartu "Model Catalog" dengan status terverifikasi per model di System → **sudah dibangun 2026-12-28**: kartu "Katalog model" di System menampilkan status terpasang per file (cek filesystem) + SHA256 dari `logs\model-downloads.json`; sumber daftar = `core\download_models.py` (lihat §2.5).
 
 ---
 
@@ -36,8 +36,8 @@ Format: hierarki informasi → komponen utama → state → interaksi → respon
 ### 2.1 Home (Dashboard)
 - **Aktual**: panel orkestrator (prompt bar → rencana → badge intent → tombol setujui/tolak), panel proyek, status mesin ringan. Sumber: `ui\src\screens\home.html` + `ext\home.js`.
 - **Mockup**: ringkasan angka (proyek aktif, job berjalan, aset, ekspor), daftar proyek terbaru, job queue dengan progress, quick actions, chip mode AI.
-- **Selisih**: mockup punya kartu statistik agregat & job queue ber-progres; aktual menampilkan job lewat panel global + riwayat, tanpa agregat angka di Home. Chip mode AI di mockup ≈ kartu mode di layar System (aktual), bukan Home.
-- **Catatan**: angka "Assets 128" pada mockup mengandaikan pustaka aset global — belum ada (gap #18 audit; Tahap 5 roadmap).
+- **Selisih**: mockup punya kartu statistik agregat & job queue ber-progres; agregat angka sekarang **sudah dibangun 2026-12-28** (4 kartu: proyek aktif, job berjalan, aset media, ekspor selesai — dihitung di klien dari data yang sudah dimuat, tanpa endpoint baru). Job queue ber-progres tetap belum ada. Chip mode AI di mockup ≈ kartu mode di layar System (aktual), bukan Home.
+- **Catatan**: angka "Assets 128" pada mockup mengandaikan pustaka aset global — dihitung dari `videos` (pustaka media lokal); gap #18 audit (pustaka aset lintas-tipe) tetap terbuka di Tahap 5.
 
 ### 2.2 Image Studio
 - **Aktual**: pilih foto uji/upload → mode edit AI (ComfyUI/Qwen-Image-Edit) atau penyesuaian lokal (7 slider + geometri) → job → hasil + thumbnail. Pratinjau + perbandingan hasil/source.
@@ -58,7 +58,7 @@ Format: hierarki informasi → komponen utama → state → interaksi → respon
 ### 2.5 System
 - **Aktual**: kartu mode AI (GET/POST `/api/mode`, ID+EN, teks jujur status tiap mode), status Resource Manager (status/pause/resume/recover), kesehatan runtime, unduhan model (SHA256), benchmark, log.
 - **Mockup**: AI controllers + routing, resource monitor (VRAM/RAM/CPU), model catalog dengan "Status: verify", jobs & diagnostics (termasuk status "Waiting for approval").
-- **Selisih**: (a) kartu "Model Catalog" per-model berstatus eksplisit belum ada — info tersebar di unduhan model & selftest; kandidat perbaikan murah (Tahap 11); (b) status antrean "waiting for approval" di System belum (approval hanya terlihat di Home); (c) resource monitor aktual nyata via `/api/status` + selftest — selaras prinsip mockup "observe first; never interrupt" (RM memang tidak mengganggu sesi Qwen4 aktif).
+- **Selisih**: (a) kartu "Model Catalog" per-model berstatus eksplisit → **sudah dibangun 2026-12-28**: kartu "Katalog model" di System (lihat §1 dan `GET /api/models`); (b) status antrean "waiting for approval" di System belum (approval hanya terlihat di Home); (c) resource monitor aktual nyata via `/api/status` + selftest — selaras prinsip mockup "observe first; never interrupt" (RM memang tidak mengganggu sesi Qwen4 aktif).
 
 ---
 

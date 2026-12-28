@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import video_tools as vt_ops  # registry op video + validasi parameter
 import image_adjust  # penyesuaian gambar Pillow (Cahaya/Warna/Detail)
 import orchestrator as orch  # Adaptive AI Orchestrator (rencana + validasi + approval)
+import download_models as dm  # inventaris model yang bisa diunduh (MODELS + log SHA256)
 
 UI_DIR = PROJECT_ROOT / "ui"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "test-image"
@@ -891,6 +892,38 @@ def _hf_catalog_fetch(q, qtype, tag):
     return norm, None
 
 
+MODEL_DOWNLOAD_LOG = PROJECT_ROOT / "logs" / "model-downloads.json"
+
+
+def _model_catalog():
+    """Katalog model lokal untuk UI: status terpasang (filesystem) + SHA256
+    dari logs/model-downloads.json (dicatat saat download_models.py verifikasi).
+    Sumber daftar = dm.MODELS (download_models.py), bukan asumsi."""
+    try:
+        log_data = json.loads(MODEL_DOWNLOAD_LOG.read_text(encoding="utf-8")) \
+            if MODEL_DOWNLOAD_LOG.exists() else {}
+        if not isinstance(log_data, dict):
+            log_data = {}
+    except Exception:
+        log_data = {}
+    out = []
+    for m in getattr(dm, "MODELS", []):
+        target = Path(m.get("target", ""))
+        rec = log_data.get(m.get("name", ""))
+        rec = rec if isinstance(rec, dict) else {}
+        out.append({
+            "name": m.get("name", ""),
+            "kind": m.get("kind", ""),
+            "folder": target.parent.name,
+            "target": target.name,
+            "size_bytes": m.get("size"),
+            "installed": bool(target.is_file()),
+            "sha256": rec.get("sha256", "") or "",
+            "verified_at": rec.get("verified_at", "") or "",
+        })
+    return out
+
+
 class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
     """Custom request handler for Creative Studio UI."""
 
@@ -1605,7 +1638,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             if (models / "loras").exists() else []
         diffusion = sorted(f.name for f in (models / "diffusion_models").glob("*.gguf")) \
             if (models / "diffusion_models").exists() else []
-        self.send_json({"loras": loras, "diffusion": diffusion})
+        # catalog: tambah kunci baru (kompatibel balik); konsumen lama hanya baca loras/diffusion
+        self.send_json({"loras": loras, "diffusion": diffusion, "catalog": _model_catalog()})
 
     def handle_frames(self, parsed):
         name = parse_qs(parsed.query).get("dir", [""])[0]

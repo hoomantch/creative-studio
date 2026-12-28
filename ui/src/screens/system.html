@@ -37,6 +37,28 @@
           </div>
         </div>
 
+        <!-- Katalog model lokal (GET /api/models -> catalog): status terpasang per file
+             + SHA256 dari logs/model-downloads.json. Sumber daftar: core/download_models.py. -->
+        <div class="panel p-3 sys-panel" x-show="tab==='system'">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="label" x-text="tr('modelCatTitle')"></span>
+            <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="refreshStatus()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
+          </div>
+          <p class="text-xs muted" x-text="tr('modelCatHint')"></p>
+          <div class="sys-rows" x-show="modelCatalogRows.length">
+            <template x-for="m in modelCatalogRows" :key="m.name">
+              <div class="sys-row">
+                <span class="truncate" :title="m.tip" x-text="m.label"></span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-xs muted" x-show="m.sha8" x-text="m.sha8" :title="tr('modelCatHash',{sha:m.shaFull})"></span>
+                  <span class="chip" :class="m.installed?'c-completed':'c-queued'" x-text="m.installed?tr('modelInstalled'):tr('modelMissing')"></span>
+                </span>
+              </div>
+            </template>
+          </div>
+          <div x-show="!modelCatalogRows.length" class="empty-state py-3 text-xs" x-text="tr('modelCatEmpty')"></div>
+        </div>
+
         <div class="sys-cols">
           <div class="panel p-3 sys-panel">
             <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('qwenControl')"></span><span class="chip" :class="rmChipClass()" x-text="rmChipText()"></span></div>
