@@ -28,7 +28,7 @@ Legenda status: **IV** = IMPLEMENTED & VERIFIED · **IBU** = IMPLEMENTED BUT UNV
 1. **Mode "OpenCode Free" belum ada adapter-nya.** Mode `free` hanya stub: `core\orchestrator.py:1085-1087` → `note="free-ai-unavailable"` → fallback deterministik. Tidak ada pemanggilan OpenCode di `core\` (grep "opencode" hanya mengenai `opencode.json`, dokumen, dan temp-dir verify). Teks UI jujur: "Mode free belum memanggil AI eksternal" (`ui\src\ext\system.js`).
 2. **Tidak ada abstraksi provider.** `QwenClient` hard-coded; orkestrator = satu AI + fallback deterministik, bukan multi-AI.
 3. **Mode "Adaptive" bukan mode lintas-provider.** Yang ada: fallback *di dalam* local-ai (preflight/bad-json/unavailable/error).
-4. **4 dari 7 model vision belum ada**: Z-Image-Turbo, Wan 2.2, Whisper, Supertonic 3 (tidak ada di `models\`, tidak di `core\download_models.py`, tanpa workflow/integrasi). `mmproj-F16` Qwen2.5-VL (1,35 GB) sudah di-download tapi tanpa konsumen (tumpukan llama.cpp sudah dihapus) — peran vision Qwen2.5-VL belum terpasang; yang terpakai hanya sebagai text-encoder ComfyUI.
+4. **2 dari 7 model vision belum ada**: Z-Image-Turbo, Wan 2.2 (tidak ada di `models\`, tidak di `core\download_models.py`, tanpa workflow/integrasi). Whisper (faster-whisper-large-v3-turbo) dan Supertonic 3 selesai 2026-12-29: op `transcribe`/`narrate` + panel UI + benchmark tercatat (Tahap 6+7). `mmproj-F16` Qwen2.5-VL (1,35 GB) sudah di-download tapi tanpa konsumen (tumpukan llama.cpp sudah dihapus) — peran vision Qwen2.5-VL belum terpasang; yang terpakai hanya sebagai text-encoder ComfyUI.
 5. **Sistem bersama sudah nyata tapi terpisah**: job pipeline (thread + subprocess + history persisten, tanpa antrean persisten), RM (lengkap & teruji), approval (lengkap & teruji), aset (per-proyek, belum pustaka global).
 6. **Pipa video edukasi belum ada**: compose motion = salin-instruksi manual ke "Claude atau opencode" (`mvComposeHint`); tanpa narasi (TTS), tanpa subtitle otomatis, tanpa generator video.
 7. **Hygiene working tree saat audit**: 5 file uncommitted (ARSITEKTUR + 4 file UI), `build_ui.py --check` STALE, commit `f9938bf` terjadi saat audit berlangsung. `core\mode.json` saat audit = `free` → prompt orkestrator jatuh ke fallback deterministik tanpa memanggil Qwen4.
@@ -45,8 +45,8 @@ Legenda status: **IV** = IMPLEMENTED & VERIFIED · **IBU** = IMPLEMENTED BUT UNV
 | 3 | Model 3 — Qwen2.5-VL-7B | Terpakai sebagai text-encoder ComfyUI (`CLIPLoaderGGUF`); mmproj-F16 ada tanpa konsumen | + analisis gambar/video (vision) | **PI** | Peran vision (mmproj) belum diintegrasikan ke alur apa pun |
 | 4 | Model 4 — Z-Image-Turbo | Tidak ada file/workflow/entri downloader | Text-to-image cepat | **NI** | Total |
 | 5 | Model 5 — Wan 2.2 | Tidak ada | Generasi video (t2v/i2v) | **NI** | Total |
-| 6 | Model 6 — Whisper | Tidak ada; op `subtitle` manual SRT/teks saja | Subtitle otomatis | **NI** | Total |
-| 7 | Model 7 — Supertonic 3 | Tidak ada | TTS narasi | **NI** | Total |
+| 6 | Model 6 — Whisper | faster-whisper-large-v3-turbo 1,62 GB; op `transcribe` → SRT; panel UI; benchmark `bench-4` tercatat | Subtitle otomatis | **IV** | — |
+| 7 | Model 7 — Supertonic 3 | supertonic-3 ONNX 401 MB (16 file); op `narrate` → WAV; mix via op `audio`; benchmark `bench-4` tercatat | TTS narasi | **IV** | — |
 | 8 | Mode Local AI | `local-ai` → Qwen4 via Strata; fallback deterministik saat tidak siap | Mode AI lokal | **IV** | — |
 | 9 | Mode OpenCode Free | Stub `free-ai-unavailable` → fallback deterministik; tanpa adapter OpenCode | Pemanggilan AI gratis eksternal | **NI** | Adapter, preflight, alur persetujuan data keluar (AGENTS #7) |
 | 10 | Mode Manual | `manual-no-ai` → fallback tanpa AI; teruji | Mode tanpa AI | **IV** | — |
@@ -159,6 +159,7 @@ Urutan ditentukan dependensi nyata dari temuan audit. Konteks hardware target: i
 - **Fitur yang tidak boleh berubah**: perilaku proyek lama; `projects.json` (additif).
 
 ### Tahap 6 — Whisper: subtitle otomatis
+- **Status (2026-12-29): SELESAI.** Varian terpilih: faster-whisper-large-v3-turbo (1,62 GB fp16, muat 8 GB; peak VRAM terukur 2,6 GB). AC terpenuhi: SRT timestamp wajar + benchmark `bench-4` di HASIL-UJI §8; verify 103/103; 9 op lama + sinyal SRT manual tak berubah.
 - **Tujuan**: subtitle otomatis dari audio video (menutup gap RENCANA §3).
 - **Masalah**: #6 — op `subtitle` manual saja.
 - **Fitur**: model Whisper (GGUF/local) via downloader baru; op `transcribe` → SRT; integrasi op `subtitle` (sumber SRT); panel UI.
@@ -173,6 +174,7 @@ Urutan ditentukan dependensi nyata dari temuan audit. Konteks hardware target: i
 - **Fitur yang tidak boleh berubah**: 9 op lama; sinyal SRT manual tetap.
 
 ### Tahap 7 — Supertonic 3: narasi TTS
+- **Status (2026-12-29): SELESAI.** supertonic 1.3.1 (ONNX, CPU) + repo `Supertone/supertonic-3` (openrail, 31 bahasa incl. `id`, suara M1–M5/F1–F5). AC terpenuhi: narasi ter-mix ke video uji (`bench-4`: narrate 3,3 s → mix 0,3 s → transcribe sinkron); op audio lama (mix, volume) tak berubah.
 - **Tujuan**: narasi suara untuk video edukasi/motion.
 - **Masalah**: #7 — belum ada audio buatan sama sekali (audio op hanya memproses footage).
 - **Fitur**: TTS lokal → WAV/MP3; op `narrate`; gabung narasi + subtitle (Tahap 6) via op `audio`/`subtitle` yang ada.

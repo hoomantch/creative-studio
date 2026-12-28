@@ -152,7 +152,29 @@ Dua peningkatan pada "Kompilasi momen": audio-aware scoring (`core\auto_compile.
 
 Catatan: PySceneDetect belum terpasang di venv; deteksi scene tetap via FFmpeg `select`.
 
-## 8. Batasan yang diketahui
+## 8. Speech E2E: subtitle otomatis + narasi TTS (Tahap 6+7, 2026-12-29)
+
+Op baru di registry video: `transcribe` (video → SRT, faster-whisper large-v3-turbo) dan `narrate` (teks → WAV, Supertonic 3). Satu payung RM heavy (`scripts\bench_speech.py --tag bench-4`): klip uji 6 s (testsrc2+sine) → narasi → mix op `audio` → transkripsi.
+
+| Langkah | Wall (s) | VRAM puncak (MiB) | GPU util puncak (%) | RAM puncak (MB) | CPU puncak (%) | RSS target (MB) |
+|---|---|---|---|---|---|---|
+| setup klip | 0,9 | 969 | 14 | 7690 | 0 | 129 |
+| narrate (Supertonic 3, CPU ONNX) | 3,3 | 948 | 20 | 8013 | 94 | 513 |
+| mix (ffmpeg op `audio`) | 0,3 | 948 | 18 | 7520 | 0 | 19 |
+| transcribe (faster-whisper, CUDA fp16) | 4,0 | 2601 | 21 | 8781 | 18 | 1310 |
+
+GPU RTX 4060 8 GB. RM pause Qwen4 (VRAM 7300 → 969 MiB) selama job, resume + warmup 2,2 s sesudah. Model: whisper 1,62 GB (SHA256 terverifikasi) + supertonic-3 401 MB (16 file).
+
+Kualitas:
+
+- **narrate**: WAV 8,92 s @44,1 kHz, audio stream ada, wall 3,3 s (CPU).
+- **transcribe**: SRT 2 segmen; timestamp valid, monotonis, di dalam durasi video; word recall 0,667 — kata hilang ("secara lokal di komputer Anda") karena ekor narasi 8,9 s terpotong `-shortest` mix 6 s, bukan kegagalan model; segmen sine murni sempat halusinasi ("Sistem ini berjalan seperti...") — perilaku normal Whisper pada nada tanpa ucapan.
+- **verify_video_ops.py**: **103/103 PASS, exit 0** (termasuk eksekusi nyata narrate/transcribe + endpoint HTTP `min_inputs: 0`).
+- **selftest**: 13/13 PASS (26 file model, 18,44 GB).
+
+Perbaikan yang lahir dari pengujian ini: downloader memangkas `.part` lengkap jadi 0 byte saat resume dapat 416 (`core\download_models.py`); durasi Supertonic berupa array numpy (`core\speech.py`); PyAV 19 menghapus `metadata_errors` yang dipakai faster-whisper 1.2.1 → pin `av==18.1.0`; build torch venv = cu13 tanpa `cublas64_12.dll` → `nvidia-cublas-cu12` + `nvidia-cudnn-cu12` + `_ensure_cuda_dlls()` di `core\speech.py`; sampler `nvidia_smi` bench jadi parse per-field (`power.draw` `[N/A]` tidak lagi men-nol-kan seluruh sampel GPU).
+
+## 9. Batasan yang diketahui
 
 1. Kecepatan gambar ±20-28 menit per MP, jauh di atas target ideal 1-5 menit. Batasan RAM 32 GB (offload paksa) dan GPU 8 GB.
 2. `power.draw` nvidia-smi mengembalikan `[N/A]` di GPU ini; parser metrik sudah diperbaiki per-field.
@@ -162,9 +184,9 @@ Catatan: PySceneDetect belum terpasang di venv; deteksi scene tetap via FFmpeg `
 6. Lock RM berbasis PID + umur: proses mati mendadak dibersihkan saat `run` berikutnya. Sisa risiko hanya PID reuse dalam jendela umur lock (maks 3900 s untuk heavy) atau lock milik proses hidup yang macet sampai batas umur.
 7. Belum ada bukti capture paket jaringan HyperFrames tanpa firewall Windows (telemetry off sudah terpasang dan terverifikasi di config).
 8. Syarat pemakaian model gratis di mode OpenCode Free mengikuti kebijakan provider eksternal.
-9. Subtitle otomatis berbasis audio (Whisper) belum ada; subtitle manual teks/SRT sudah tersedia.
+9. Subtitle otomatis Whisper tersedia (op `transcribe`, 31 bahasa incl. `id`). Batasan: word recall pada audio narasi TTS ±67% bila mix `-shortest` memotong ekor narasi; nada tanpa ucapan bisa memunculkan segmen halusinasi; `vad_filter` aktif reducing false positives. Dependensi ter-pin: `av==18.1.0` (PyAV 19 menghapus `metadata_errors` yang dipakai faster-whisper 1.2.1) dan `nvidia-cublas-cu12`/`nvidia-cudnn-cu12` untuk jalur CUDA (torch venv build cu13).
 
-## 9. Riwayat singkat
+## 10. Riwayat singkat
 
 - 2026-12-25: audit stack lama + backup; fondasi proyek + Resource Manager awal.
 - 2026-12-26: adaptasi Strata (menggantikan llama.cpp/llama-swap); FFmpeg + HyperFrames; ComfyUI + model + benchmark; integrasi OpenCode dan tiga mode model; E2E; LoRA Lightning; audit final dan hardening Resource Manager (abort pause gagal, kill process tree, lock atomik PID); self-test `scripts\selftest.cmd`.
@@ -173,3 +195,5 @@ Catatan: PySceneDetect belum terpasang di venv; deteksi scene tetap via FFmpeg `
 - 2026-12-27: `core\image_adjust.py` + `/api/image-adjust` (crop/rotasi/flip + 7 slider Pillow); UI 5 layar dengan palet lime, topbar dwibahasa/tema, galeri template + alur Buat video Motion, operasi video lanjutan, Sistem 4 kartu + detail perangkat + Lihat log; hapus shortcut keyboard; audit UI 60 state PASS; suite backend 202/202 PASS.
 - 2026-12-27: eksperimen sensor suhu CPU dibatalkan dan dibersihkan total; dokumentasi dikonsolidasikan menjadi 3 dokumen; repo git di-reset menjadi satu commit awal yang bersih.
 - 2026-12-28: Adaptive AI Orchestrator (`core\orchestrator.py`) + mode AI (Local AI/OpenCode Free/Manual) di panel Home/Sistem; sistem proyek video + filter Media/Hasil; audio-aware scoring + parameter kompilasi (`segment`, `max_share`, `threshold`) di Web UI; verify_auto_compile 39/39 PASS; audit UI 60/60 PASS.
+- 2026-12-28: paket referensi audit + kartu agregat Home + Katalog Model di System; perbaikan race thumbnail job (commit `8824062`, `a9b1d7b`).
+- 2026-12-29: Tahap 6+7 — op `transcribe` (Whisper large-v3-turbo → SRT) + `narrate` (Supertonic 3 → WAV) di registry video, panel Web UI i18n ID+EN, RM heavy wrap jalur UI; benchmark E2E `bench-4` (§8): narrate 3,3 s CPU, transcribe CUDA 4,0 s, VRAM puncak 2,6 GB; verify_video_ops 103/103 PASS; selftest 13/13; fix downloader 416-truncate, pin `av==18.1.0`, DLL cu12 untuk ctranslate2.

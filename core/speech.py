@@ -24,6 +24,8 @@ Usage:
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 import time
 import uuid
@@ -64,15 +66,61 @@ def _srt_time(seconds):
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def _free_vram_mb():
+    """VRAM bebas (MiB) via nvidia-smi; None bila tidak terbaca."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.free",
+             "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=10).stdout.strip()
+        return float(out.splitlines()[0].strip())
+    except Exception:
+        return None
+
+
+def _ensure_cuda_dlls():
+    """Daftarkan folder DLL CUDA 12 (pip nvidia-cublas-cu12/cudnn-cu12).
+
+    ctranslate2 4.x di Windows butuh cublas64_12.dll + cudnn saat init model
+    CUDA. Torch di venv ini build cu13 (hanya cublas64_13) sehingga tidak
+    dipakai; DLL dari paket nvidia-*-cu12 didaftarkan lewat
+    os.add_dll_directory sebelum ctranslate2 diimpor.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import importlib.util
+        for pkg in ("nvidia.cublas", "nvidia.cudnn"):
+            spec = importlib.util.find_spec(pkg)
+            locs = list(spec.submodule_search_locations) if spec else []
+            for loc in locs:
+                d = Path(loc) / "bin"
+                if d.is_dir():
+                    os.add_dll_directory(str(d))
+                    os.environ["PATH"] = str(d) + os.pathsep + os.environ.get("PATH", "")
+    except Exception:
+        pass
+
+
 def _resolve_device(device):
-    """'auto' -> cuda bila GPU tersedia, kalau tidak cpu."""
+    """'auto' -> cuda bila GPU tersedia DAN VRAM bebas cukup; kalau tidak cpu.
+
+    Whisper fp16 butuh ~2 GB. Bila Qwen4 masih loaded (sisa ~1 GB dari
+    8 GB), auto jatuh ke cpu int8 (~0,9 GB RAM) daripada OOM. Jalur UI
+    membungkus RM heavy sehingga Qwen4 pause dan cuda tetap terpilih.
+    """
     if device and device != "auto":
         return device
     try:
         import ctranslate2
-        return "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+        if ctranslate2.get_cuda_device_count() == 0:
+            return "cpu"
     except Exception:
         return "cpu"
+    free = _free_vram_mb()
+    if free is not None and free < 2048:
+        return "cpu"
+    return "cuda"
 
 
 def transcribe(video_path, output_path=None, language=None, model_dir=None,
@@ -91,6 +139,7 @@ def transcribe(video_path, output_path=None, language=None, model_dir=None,
         PROJECT_ROOT / "output" / f"transcribe-{uuid.uuid4().hex[:8]}.srt")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
+    _ensure_cuda_dlls()
     from faster_whisper import WhisperModel
 
     dev = _resolve_device(device)
@@ -186,11 +235,21 @@ def narrate(text, output_path=None, voice=TTS_DEFAULT_VOICE,
     )
     tts.save_audio(wav, str(output_path))
 
+    # supertonic 1.3.1 mengembalikan durasi sebagai array numpy; totalnya
+    # ada di elemen 0 (lihat sumber: dur_cat[0]). Skalarisasi defensif.
+    try:
+        dur_val = float(duration)
+    except (TypeError, ValueError):
+        try:
+            dur_val = float(duration[0])
+        except (TypeError, ValueError, IndexError, KeyError):
+            dur_val = 0.0
+
     return {
         "output": str(output_path),
         "voice": voice,
         "lang": lang,
-        "duration": round(float(duration or 0), 2),
+        "duration": round(dur_val, 2),
         "sample_rate": int(getattr(tts, "sample_rate", 0) or 0),
         "elapsed": round(time.time() - t0, 2),
         "action": "narrate",
