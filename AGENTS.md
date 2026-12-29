@@ -56,4 +56,14 @@ Config global OpenCode tidak diubah. Semua konfigurasi provider ada di `opencode
 - Status mesin: `python core\resource_manager.py status`; cek kesehatan ringan: `scripts\selftest.cmd`.
 - Setelah mengubah UI: `python scripts\build_ui.py`, `python scripts\build_ui.py --check`, lalu `node scripts\audit_ui.mjs` (server harus hidup).
 
+## GitHub (repo & alur PR)
+
+Repo: `https://github.com/hoomantch/creative-studio` (public, lisensi MIT). GitHub CLI terpasang di `C:\Program Files\GitHub CLI\gh.exe` (akun `hoomantch`).
+
+- Branch `main` diproteksi: push langsung ditolak (`GH006`). Semua perubahan wajib lewat pull request.
+- Status check wajib: **"Self-test portabel + cek build UI"** (`.github\workflows\ci.yml` menjalankan `python core\selftest.py --ci` + `python scripts\build_ui.py --check`). Tidak ada approval yang dibutuhkan; merge setelah CI hijau.
+- Alur perubahan: `git checkout -b <branch>` -> commit -> `git push -u origin <branch>` -> `gh pr create` -> tunggu CI (`gh pr checks <no> --watch`) -> `gh pr merge --squash --delete-branch` -> `git checkout main` + `git pull`.
+- Cek cepat lokal sebelum push (stdlib saja, tanpa aset berat): `scripts\selftest.cmd --ci` dan `python scripts\build_ui.py --check`.
+- Aset besar (ComfyUI, venv, model, FFmpeg, HyperFrames, `output\`, `projects\`, `logs\`) tidak masuk repo — lihat `.gitignore`.
+
 Bahasa default percakapan dan laporan: Indonesia.
