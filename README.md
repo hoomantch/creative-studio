@@ -1,5 +1,7 @@
 # Free Local AI Creative Studio
 
+[![CI](https://github.com/hoomantch/creative-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/hoomantch/creative-studio/actions/workflows/ci.yml)
+
 Studio kreatif AI yang berjalan **100% lokal dan gratis** di satu mesin Windows — tanpa API berbayar, tanpa langganan, tanpa kredit, tanpa upload media ke cloud.
 
 ## Kemampuan utama

@@ -23,6 +23,11 @@ Opsi:
   --heavy            jalankan siklus heavy Resource Manager
                      (pause -> echo -> resume -> warmup). Qwen4 di-pause
                      sesaat; hanya pakai bila tidak ada chat aktif.
+  --ci               mode CI GitHub Actions: hanya pemeriksaan portabel
+                     (sintaks, JSON, lock RM, logika video, gate HF, CLI
+                     tool). Melewati registry path, aset lokal, model,
+                     HyperFrames CLI, dan runtime Qwen4 yang butuh mesin
+                     lokal penuh.
 
 Exit 0 bila tidak ada FAIL, 1 bila ada FAIL.
 """
@@ -528,6 +533,9 @@ def main():
                         help="status runtime Qwen4 tidak siap dihitung FAIL")
     parser.add_argument("--heavy", action="store_true",
                         help="jalankan siklus heavy Resource Manager (Qwen4 di-pause sesaat)")
+    parser.add_argument("--ci", action="store_true",
+                        help="mode CI: hanya pemeriksaan portabel tanpa aset lokal "
+                             "(registry path, aset, model, HF CLI, runtime Qwen4 dilewati)")
     args = parser.parse_args()
 
     print(f"Self-test Creative Studio - {PROJECT_ROOT}")
@@ -535,17 +543,20 @@ def main():
 
     run_check("Sintaks Python proyek", check_syntax)
     run_check("JSON konfigurasi dan workflow", check_config_json)
-    run_check("Registry path core\\paths.json", check_paths_registry)
-    run_check("Aset lokal (check_local_assets)", check_assets)
-    run_check("File model dan ukuran", check_models)
+    if not args.ci:
+        run_check("Registry path core\\paths.json", check_paths_registry)
+        run_check("Aset lokal (check_local_assets)", check_assets)
+        run_check("File model dan ukuran", check_models)
     run_check("Logika lock Resource Manager", check_lock_logic)
     run_check("Logika tool video (timeout & EDL)", check_video_tool_logic)
     run_check("Gate path HyperFrames", check_hf_gate)
-    run_check("HyperFrames CLI (hf.cmd --help)", check_hf_cli)
+    if not args.ci:
+        run_check("HyperFrames CLI (hf.cmd --help)", check_hf_cli)
     run_check("Konfigurasi telemetry HyperFrames", check_telemetry)
     run_check("CLI 8 tool Python (--help)", check_tool_help)
-    run_check("Status runtime Qwen4", lambda: check_runtime_status(args.require_runtime))
-    run_check("Job ringan Resource Manager", check_light_job)
+    if not args.ci:
+        run_check("Status runtime Qwen4", lambda: check_runtime_status(args.require_runtime))
+        run_check("Job ringan Resource Manager", check_light_job)
     if args.heavy:
         run_check("Siklus heavy Resource Manager", check_heavy_cycle)
 
