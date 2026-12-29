@@ -62,4 +62,4 @@ Semua dokumentasi aktif ada di [`documentation/`](documentation/):
 
 ## Lisensi
 
-Belum ditetapkan.
+[MIT](LICENSE) — bebas digunakan, dimodifikasi, dan didistribusikan.
