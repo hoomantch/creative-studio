@@ -8,11 +8,11 @@ Tiga mode. Default **Local AI**. Mode aktif tercatat di `core\mode.json` (dikelo
 
 | Mode | Model | Syarat |
 |---|---|---|
-| Local AI | Qwen4 via proxy Strata `http://127.0.0.1:47900` (provider `strata` di `opencode.json`) | Tanpa internet untuk inferensi. Tidak ada data keluar |
+| Local AI | Qwen4 via proxy Strata `http://127.0.0.1:47900` (provider `strata` di `opencode.json` lokal) | Tanpa internet untuk inferensi. Tidak ada data keluar |
 | OpenCode Free | Model gratis yang tersedia saat dipakai | Internet. Setiap pengiriman data pengguna ke provider eksternal wajib persetujuan eksplisit user |
 | Manual | Pilihan lewat `/models` di sesi aktif | Hanya berlaku untuk sesi itu |
 
-Config global OpenCode tidak diubah. Semua konfigurasi provider ada di `opencode.json` proyek ini.
+Config global OpenCode tidak diubah. `opencode.example.json` hanya berisi setelan bersama proyek (skills); `opencode.json` lokal bersifat pribadi dan tidak di-upload.
 
 ## Aturan tetap
 

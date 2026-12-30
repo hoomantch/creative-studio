@@ -20,7 +20,7 @@ Dokumen ini menggabungkan arsitektur, operasi, Web UI + desain UI, serta versi/l
 | Komponen | Versi | Lokasi / akses |
 |---|---|---|
 | Qwen4-35B-A3B abliterated (UD-IQ4_XS) | Strata 0.1.93 | Model di `C:\AI\Models`; proxy OpenAI-compatible `http://127.0.0.1:47900` (dikelola aplikasi Strata); control API `http://127.0.0.1:18500`; management bridge `C:\AI\Strata\control\python\python.exe -m strata_control.management` (cwd `C:\AI\Strata\control`, profil `autoload`) |
-| OpenCode | — | Pengendali; config proyek `opencode.json` (provider `strata`, model `qwen4-35b`) |
+| OpenCode | — | Pengendali; config lokal `opencode.json` dari template bersama `opencode.example.json` (provider `strata`, model `qwen4-35b`) |
 | ComfyUI | 0.50.0 (commit `934c2c68a64a`) + ComfyUI-GGUF (commit `6ea2651e7df6`) | `ai\ComfyUI`, dijalankan hanya via `scripts\comfyui.cmd` di `http://127.0.0.1:8188` |
 | Model gambar | Qwen-Image-Edit-2511 Q3_K_S + Qwen2.5-VL-7B-Instruct Q4_K_M + mmproj F16 + VAE + LoRA Lightning 8step | `models\` (dipetakan ke ComfyUI lewat `ai\ComfyUI\extra_model_paths.yaml`) |
 | FFmpeg | 9.1-essentials_build (gyan.dev) | `core\ffmpeg\ffmpeg-9.1-essentials_build\bin\` |
@@ -35,7 +35,7 @@ Riwayat: tumpukan lama llama.cpp + llama-swap (`C:\AI\Qwen4-App`, `C:\AI\llama.c
 
 ```
 C:\AI\Creative-Studio\
-  AGENTS.md  opencode.json  .python-version  .gitignore
+  AGENTS.md  opencode.example.json  .python-version  .gitignore
   ai\            ComfyUI\  venv\  python\  uv\
                  requirements.in  requirements.lock.txt
   core\          paths.json  resource_policy.json  resource_manager.py
@@ -121,7 +121,7 @@ Perilaku Strata yang perlu diketahui:
 | OpenCode Free | Model gratis yang tersedia saat dipakai | Butuh internet; setiap pengiriman data pengguna ke provider eksternal wajib persetujuan eksplisit |
 | Manual | Pilihan lewat `/models` | Hanya berlaku untuk sesi aktif |
 
-Mode dicatat di `core\mode.json` lewat `scripts\mode.cmd local-ai | free | manual`. Config global OpenCode tidak diubah; konfigurasi provider proyek ada di `opencode.json`.
+Mode dicatat di `core\mode.json` lewat `scripts\mode.cmd local-ai | free | manual`. Config global OpenCode tidak diubah; setelan bersama ada di `opencode.example.json`, konfigurasi provider pribadi ada di `opencode.json` lokal yang tidak di-upload.
 
 ## 7. Alur kerja dan perintah
 
