@@ -10,10 +10,10 @@ This directory contains the project's technical documentation. The documents dis
 |---|---|---|
 | [Architecture and Operations](ARSITEKTUR-DAN-OPERASI.md) | Indonesian; English translation planned | Runtime architecture, local setup, operating rules, Resource Manager, workflows, UI, troubleshooting |
 | [Test Results and Benchmarks](HASIL-UJI-DAN-BENCHMARK.md) | Indonesian; English translation planned | Recorded test results, benchmark evidence, limitations, verification history |
-| [API and Data Contracts](API-DAN-KONTRAK-DATA.md) | Indonesian; English translation planned | HTTP endpoints, job schemas, persistent data, orchestrator contract |
-| [Development Plan](RENCANA-PENGEMBANGAN.md) | Indonesian; English translation planned | Product development phases, feature gaps, quality gates |
+| [API and Data Contracts](API-DAN-KONTRAK-DATA.en.md) / [Indonesian](API-DAN-KONTRAK-DATA.md) | English + Indonesian | HTTP endpoints, job schemas, persistent data, orchestrator contract |
+| [Development Plan](RENCANA-PENGEMBANGAN.en.md) / [Indonesian](RENCANA-PENGEMBANGAN.md) | English + Indonesian | Product development phases, feature gaps, quality gates |
 | [Master Audit and Roadmap](Master-Audit-dan-Roadmap.md) | Indonesian; English translation planned | Repository audit, verified gaps, staged roadmap |
-| [Visual References](REFERENSI-VISUAL.md) | Indonesian; English translation planned | Reference mockups compared with the implemented UI |
+| [Visual References](REFERENSI-VISUAL.en.md) / [Indonesian](REFERENSI-VISUAL.md) | English + Indonesian | Reference mockups compared with the implemented UI |
 | [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md) | English | Target architecture; not a claim of a complete implementation |
 | [Multi-Agent Audit](MULTI-AGENT-AUDIT.md) | English | Baseline audit of multi-agent foundations |
 | [Multi-Agent Roadmap](MULTI-AGENT-ROADMAP.md) | English | Incremental implementation stages and acceptance criteria |

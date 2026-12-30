@@ -10,10 +10,10 @@ Folder ini berisi dokumentasi teknis proyek. Dokumen harus membedakan implementa
 |---|---|---|
 | [Arsitektur dan Operasi](ARSITEKTUR-DAN-OPERASI.md) | Indonesia; terjemahan Inggris direncanakan | Arsitektur runtime, setup lokal, aturan operasi, Resource Manager, workflow, UI, troubleshooting |
 | [Hasil Uji dan Benchmark](HASIL-UJI-DAN-BENCHMARK.md) | Indonesia; terjemahan Inggris direncanakan | Hasil tes tercatat, bukti benchmark, batasan, riwayat verifikasi |
-| [API dan Kontrak Data](API-DAN-KONTRAK-DATA.md) | Indonesia; terjemahan Inggris direncanakan | Endpoint HTTP, skema job, data persisten, kontrak orchestrator |
-| [Rencana Pengembangan](RENCANA-PENGEMBANGAN.md) | Indonesia; terjemahan Inggris direncanakan | Tahap pengembangan produk, kesenjangan fitur, gerbang kualitas |
+| [API dan Kontrak Data](API-DAN-KONTRAK-DATA.md) / [English](API-DAN-KONTRAK-DATA.en.md) | Indonesia + Inggris | Endpoint HTTP, skema job, data persisten, kontrak orchestrator |
+| [Rencana Pengembangan](RENCANA-PENGEMBANGAN.md) / [English](RENCANA-PENGEMBANGAN.en.md) | Indonesia + Inggris | Tahap pengembangan produk, kesenjangan fitur, gerbang kualitas |
 | [Master Audit dan Roadmap](Master-Audit-dan-Roadmap.md) | Indonesia; terjemahan Inggris direncanakan | Audit repository, gap terverifikasi, roadmap bertahap |
-| [Referensi Visual](REFERENSI-VISUAL.md) | Indonesia; terjemahan Inggris direncanakan | Perbandingan mockup referensi dengan UI yang diterapkan |
+| [Referensi Visual](REFERENSI-VISUAL.md) / [English](REFERENSI-VISUAL.en.md) | Indonesia + Inggris | Perbandingan mockup referensi dengan UI yang diterapkan |
 | [Arsitektur Multi-Agent](MULTI-AGENT-ARCHITECTURE.md) | Inggris | Arsitektur target; bukan klaim bahwa implementasi lengkap sudah tersedia |
 | [Audit Multi-Agent](MULTI-AGENT-AUDIT.md) | Inggris | Audit baseline fondasi multi-agent |
 | [Roadmap Multi-Agent](MULTI-AGENT-ROADMAP.md) | Inggris | Tahap implementasi inkremental dan acceptance criteria |
