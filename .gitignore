@@ -23,6 +23,9 @@ __pycache__/
 /workflows/queue/qwen4.hold.tmp
 /core/hf-home/running/
 
+# Local personal OpenCode config
+/opencode.json
+
 # OS / editor
 Thumbs.db
 desktop.ini

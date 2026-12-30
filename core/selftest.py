@@ -167,12 +167,15 @@ def check_syntax():
 def check_config_json():
     files = []
     for path in (
-        PROJECT_ROOT / "opencode.json",
+        PROJECT_ROOT / "opencode.example.json",
         PROJECT_ROOT / "core" / "paths.json",
         PROJECT_ROOT / "core" / "resource_policy.json",
     ):
         require(path.exists(), f"hilang: {rel(path)}")
         files.append(path)
+    local_config = PROJECT_ROOT / "opencode.json"
+    if local_config.exists():
+        files.append(local_config)
     for relative in ("core/mode.json", "core/hf-home/config.json"):
         path = PROJECT_ROOT / relative
         if path.exists():
