@@ -49,11 +49,11 @@ These commands do not install missing models or runtime dependencies. Review the
 |---|---|---|
 | Documentation index | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
 | Architecture and operations | In progress | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
-| API and data contracts | In progress | [API dan kontrak data](documentation/API-DAN-KONTRAK-DATA.md) |
+| API and data contracts | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
 | Test results and benchmarks | In progress | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
-| Development plan | In progress | [Rencana pengembangan](documentation/RENCANA-PENGEMBANGAN.md) |
+| Development plan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
 | Master audit and roadmap | In progress | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
-| Visual references | In progress | [Referensi visual](documentation/REFERENSI-VISUAL.md) |
+| Visual references | [English](documentation/REFERENSI-VISUAL.en.md) | [Bahasa Indonesia](documentation/REFERENSI-VISUAL.md) |
 | Multi-agent architecture | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) | Planned |
 | Multi-agent audit | [English](documentation/MULTI-AGENT-AUDIT.md) | Planned |
 | Multi-agent roadmap | [English](documentation/MULTI-AGENT-ROADMAP.md) | Planned |
