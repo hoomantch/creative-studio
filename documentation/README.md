@@ -8,7 +8,7 @@ This directory contains the project's technical documentation. The documents dis
 
 | Document | Current language | Coverage |
 |---|---|---|
-| [Architecture and Operations](ARSITEKTUR-DAN-OPERASI.md) | Indonesian; English translation planned | Runtime architecture, local setup, operating rules, Resource Manager, workflows, UI, troubleshooting |
+| [Architecture and Operations](ARSITEKTUR-DAN-OPERASI.en.md) / [Indonesian](ARSITEKTUR-DAN-OPERASI.md) | English + Indonesian | Runtime architecture, local setup, operating rules, Resource Manager, workflows, UI, troubleshooting |
 | [Test Results and Benchmarks](HASIL-UJI-DAN-BENCHMARK.md) | Indonesian; English translation planned | Recorded test results, benchmark evidence, limitations, verification history |
 | [API and Data Contracts](API-DAN-KONTRAK-DATA.en.md) / [Indonesian](API-DAN-KONTRAK-DATA.md) | English + Indonesian | HTTP endpoints, job schemas, persistent data, orchestrator contract |
 | [Development Plan](RENCANA-PENGEMBANGAN.en.md) / [Indonesian](RENCANA-PENGEMBANGAN.md) | English + Indonesian | Product development phases, feature gaps, quality gates |
