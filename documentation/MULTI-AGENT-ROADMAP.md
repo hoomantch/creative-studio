@@ -89,7 +89,9 @@ Acceptance:
 - approval lama tidak dapat digunakan untuk task yang berubah;
 - tidak ada data eksternal terkirim tanpa consent.
 
-## Tahap 5 — Tool Gateway dan Workflow pertama
+## Tahap 5 — Tool Gateway dan Workflow pertama (gateway awal dibuat)
+
+Status: `core/tool_gateway.py` memetakan intent ke tool/handler yang terdaftar, memeriksa allowlist profile, memvalidasi ulang parameter melalui callback host, lalu meminta keputusan Policy Gate sebelum dispatch callback tepercaya. Belum ada integrasi ke endpoint `studio_ui.py` atau workflow UI; eksekusi nyata belum diaktifkan.
 
 Tujuan: satu alur multi-agent end-to-end tanpa memberi worker eksekusi langsung.
 
