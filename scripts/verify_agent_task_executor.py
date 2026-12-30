@@ -46,7 +46,7 @@ def main():
         proposal = executor.execute_image_adjust(
             task["task_id"], {"brightness": "20"}, validator, dispatch
         )
-        assert proposal["decision"] == "requires_approval" and not calls
+        assert proposal["decision"] == "requires_approval" and not calls, proposal
         assert service.get_task(task["task_id"])["task"]["status"] == "ready"
         print("[PASS] task menunggu approval dan belum dispatch")
 
