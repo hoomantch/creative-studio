@@ -16,8 +16,8 @@ class AgentTaskExecutionError(ValueError):
 class AgentTaskExecutor:
     def __init__(self, task_service, user_intents=(), lead_intents=()):
         self.tasks = task_service
-        self.user_intents = frozenset(user_intents)
-        self.lead_intents = frozenset(lead_intents)
+        self.user_intents = set(user_intents)
+        self.lead_intents = set(lead_intents)
         self.gateway = ToolGateway(task_service.registry, task_service.policy_gate)
 
     def execute_image_adjust(self, task_id, params, validator, dispatch,
