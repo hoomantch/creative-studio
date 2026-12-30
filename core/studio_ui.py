@@ -39,6 +39,7 @@ import video_tools as vt_ops  # registry op video + validasi parameter
 import image_adjust  # penyesuaian gambar Pillow (Cahaya/Warna/Detail)
 import orchestrator as orch  # Adaptive AI Orchestrator (rencana + validasi + approval)
 import download_models as dm  # inventaris model yang bisa diunduh (MODELS + log SHA256)
+import agent_task_api as agent_tasks  # Task Store API; metadata only
 
 UI_DIR = PROJECT_ROOT / "ui"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "test-image"
@@ -155,6 +156,20 @@ def _orch_client():
 
 def _approval_store():
     return orch.ApprovalStore(APPROVALS_FILE)
+
+
+_agent_task_service_instance = None
+_agent_task_service_lock = threading.Lock()
+
+
+def _agent_task_service():
+    """Lazy Task API service; loading it never contacts Strata or starts jobs."""
+    global _agent_task_service_instance
+    if _agent_task_service_instance is None:
+        with _agent_task_service_lock:
+            if _agent_task_service_instance is None:
+                _agent_task_service_instance = agent_tasks.AgentTaskService()
+    return _agent_task_service_instance
 
 
 def _atomic_write_json(path, data):
@@ -982,6 +997,11 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_get_mode()
         elif parsed.path == "/api/approvals":
             self.handle_list_approvals()
+        elif parsed.path == "/api/agent/tasks":
+            self.handle_agent_task_list(parsed)
+        elif parsed.path.startswith("/api/agent/task/"):
+            task_id = parsed.path.split("/")[-1]
+            self.handle_agent_task_detail(task_id)
         elif parsed.path == "/api/frames":
             self.handle_frames(parsed)
         elif parsed.path.startswith("/api/job/"):
@@ -1028,6 +1048,14 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_orchestrate()
         elif parsed.path == "/api/approval":
             self.handle_approval()
+        elif parsed.path == "/api/agent/tasks":
+            self.handle_agent_task_create()
+        elif parsed.path.startswith("/api/agent/task/") and parsed.path.endswith("/status"):
+            task_id = parsed.path.split("/")[-2]
+            self.handle_agent_task_transition(task_id)
+        elif parsed.path.startswith("/api/agent/task/") and parsed.path.endswith("/dependencies"):
+            task_id = parsed.path.split("/")[-2]
+            self.handle_agent_task_dependency(task_id)
         elif parsed.path == "/api/mode":
             self.handle_set_mode()
         else:
@@ -2616,6 +2644,62 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(_clear_cache())
         else:
             self.send_json({"error": f"Aksi tidak dikenal: {action}"}, 400)
+
+    # --------------------------------------------------- API supervised tasks --
+
+    def handle_agent_task_list(self, parsed):
+        try:
+            query = parse_qs(parsed.query)
+            workflow_id = (query.get("workflow_id") or [None])[0]
+            self.send_json({"tasks": _agent_task_service().list_tasks(workflow_id=workflow_id)})
+        except (agent_tasks.AgentTaskAPIError, agent_tasks.TaskStoreError) as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
+
+    def handle_agent_task_detail(self, task_id):
+        if not task_id or "/" in task_id:
+            self.send_json({"ok": False, "error": "task_id tidak valid"}, 400)
+            return
+        try:
+            self.send_json(_agent_task_service().get_task(task_id))
+        except agent_tasks.TaskStoreError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 404)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
+
+    def handle_agent_task_create(self):
+        try:
+            task = _agent_task_service().create_task(self.read_params())
+            self.send_json({"ok": True, "task": task}, 201)
+        except (agent_tasks.AgentTaskAPIError, agent_tasks.TaskStoreError) as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
+
+    def handle_agent_task_transition(self, task_id):
+        params = self.read_params()
+        try:
+            task = _agent_task_service().transition(task_id, params.get("status"))
+            self.send_json({"ok": True, "task": task})
+        except agent_tasks.TaskStoreError as exc:
+            status = 404 if "task tidak ditemukan" in str(exc).lower() else 400
+            self.send_json({"ok": False, "error": str(exc)}, status)
+        except agent_tasks.AgentTaskAPIError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
+
+    def handle_agent_task_dependency(self, task_id):
+        params = self.read_params()
+        try:
+            task = _agent_task_service().add_dependency(task_id, params.get("dependency_id"))
+            self.send_json({"ok": True, "task": task})
+        except agent_tasks.TaskStoreError as exc:
+            status = 404 if "task tidak ditemukan" in str(exc).lower() else 400
+            self.send_json({"ok": False, "error": str(exc)}, status)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
 
     # --------------------------------------------------- API orkestrator --
 
