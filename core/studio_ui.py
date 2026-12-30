@@ -2774,7 +2774,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             status = 202 if result.get("decision") == "requires_approval" else (
                 403 if result.get("decision") in {"denied", "dispatch_failed"} else 200
             )
-            self.send_json({"ok": result.get("decision") != "denied", **result}, status)
+            self.send_json({"ok": result.get("decision") in {"executed", "requires_approval"}, **result}, status)
         except (agent_tasks.AgentTaskAPIError, agent_tasks.TaskStoreError,
                 agent_executor.AgentTaskExecutionError, ValueError) as exc:
             self.send_json({"ok": False, "error": str(exc)}, 400)
