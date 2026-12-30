@@ -68,7 +68,7 @@ class AgentTaskService:
         )
 
     def transition(self, task_id, status):
-        if status not in SAFE_TRANSITIONS:
+        if not isinstance(status, str) or status not in SAFE_TRANSITIONS:
             raise AgentTaskAPIError(
                 "transisi eksekusi hanya dapat dilakukan oleh scheduler terotorisasi"
             )
