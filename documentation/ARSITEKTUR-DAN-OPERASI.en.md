@@ -356,8 +356,10 @@ Downloads through `core\download_models.py` (resumable, size + SHA256 + GGUF-hea
 | `models\text_encoders\Qwen2.5-VL-7B-Instruct-mmproj-F16.gguf` | `unsloth/Qwen2.5-VL-7B-Instruct-GGUF` | 1 354 163 040 | `987dd0733033fb5dd9b124d1ca926ae865572e432384eee7618b2eec3e735e17` |
 | `models\vae\qwen_image_vae.safetensors` | `Comfy-Org/Qwen-Image_ComfyUI` | 253 806 246 | `a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f` |
 | `models\loras\Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors` | `lightx2v/Qwen-Image-Edit-2511-Lightning` | 849 608 296 | `a9e81a58a78f260f67b337a6f615e8fa4cd3bc79847c77b7d61a581b789b1ba8` |
+| `models\whisper\faster-whisper-large-v3-turbo\` (5-file bundle) | `dropbox-dash/faster-whisper-large-v3-turbo` | 1 621 665 983 | per file; total verified by size |
+| `models\tts\supertonic-3\` (16-file bundle) | `Supertone/supertonic-3` | 401 276 744 | per file; total verified by size |
 
-Total image model data: 15.55 GB + 0.85 GB LoRA. Filenames and sizes in `models\` were rechecked through `scripts\selftest.cmd` (2026-12-27).
+Total image model data: 15.55 GB + 0.85 GB LoRA; audio bundles (Whisper 1.62 GB + Supertonic-3 0.40 GB) verified file-by-file. Filenames and sizes in `models\` were rechecked through `scripts\selftest.cmd` (2026-12-27; bundles verified 2026-12-31).
 
 The Qwen4 controller model was stored in `C:\AI\Models` (Strata store, approximately 32.9 GB) and was not modified.
 

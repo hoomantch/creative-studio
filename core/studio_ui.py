@@ -926,13 +926,18 @@ def _model_catalog():
         target = Path(m.get("target", ""))
         rec = log_data.get(m.get("name", ""))
         rec = rec if isinstance(rec, dict) else {}
+        files = m.get("files")
+        if files:
+            installed = all((target / f.get("path", "")).is_file() for f in files)
+        else:
+            installed = target.is_file()
         out.append({
             "name": m.get("name", ""),
             "kind": m.get("kind", ""),
             "folder": target.parent.name,
             "target": target.name,
             "size_bytes": m.get("size"),
-            "installed": bool(target.is_file()),
+            "installed": installed,
             "sha256": rec.get("sha256", "") or "",
             "verified_at": rec.get("verified_at", "") or "",
         })

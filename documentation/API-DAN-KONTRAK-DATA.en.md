@@ -22,7 +22,7 @@ The contracts below were read from `core\\studio_ui.py`, `core\\orchestrator.py`
 | `/api/jobs` | `handle_list_jobs` | Job array (shape in §2.1), sorted by `started_at` descending |
 | `/api/job/<id>` | `handle_job_status` | One job (shape in §2.2); 404 if absent |
 | `/api/benchmarks` | `handle_benchmarks` | Results from `image\\bench-results\\*.json` |
-| `/api/models` | `handle_models` | `{loras, diffusion, catalog}`: installed files plus a catalog of 5 `download_models.MODELS` entries, including `installed` (filesystem check), `sha256`/`verified_at` from `logs\\model-downloads.json`, `size_bytes`, `folder`, and `target`. Legacy `loras`/`diffusion` keys remain for backward compatibility. |
+| `/api/models` | `handle_models` | `{loras, diffusion, catalog}`: installed files plus a catalog of 7 `download_models.MODELS` entries, including `installed` (filesystem check; bundle entries point at directories and are checked file-by-file), `sha256`/`verified_at` from `logs\\model-downloads.json`, `size_bytes`, `folder`, and `target`. Legacy `loras`/`diffusion` keys remain for backward compatibility. |
 | `/api/mode` | — | `{mode, modes[]}`: active mode and available modes |
 | `/api/approvals` | — | Active approvals (`ApprovalStore`, TTL 300 s) |
 | `/api/frames` | — | Frames prepared for analysis |

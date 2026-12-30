@@ -22,7 +22,7 @@ Semua kontrak di bawah dibaca langsung dari `core\studio_ui.py`, `core\orchestra
 | `/api/jobs` | `handle_list_jobs` | Array job (bentuk §2.1), urut `started_at` descending |
 | `/api/job/<id>` | `handle_job_status` | Satu job (bentuk §2.2); 404 bila tidak ada |
 | `/api/benchmarks` | `handle_benchmarks` | Hasil `image\bench-results\*.json` |
-| `/api/models` | `handle_models` | `{loras, diffusion, catalog}` — daftar file terpasang + katalog 5 model `download_models.MODELS` dengan `installed` (cek filesystem), `sha256`/`verified_at` dari `logs\model-downloads.json`, `size_bytes`, `folder`, `target`. Kunci lama `loras`/`diffusion` tetap (kompatibel balik). |
+| `/api/models` | `handle_models` | `{loras, diffusion, catalog}` — daftar file terpasang + katalog 7 model `download_models.MODELS` dengan `installed` (cek filesystem; entri bundle diarahkan ke direktori dan dicek per file), `sha256`/`verified_at` dari `logs\model-downloads.json`, `size_bytes`, `folder`, `target`. Kunci lama `loras`/`diffusion` tetap (kompatibel balik). |
 | `/api/mode` | — | `{mode, modes[]}` — mode aktif + daftar mode tersedia |
 | `/api/approvals` | — | Approval aktif (`ApprovalStore`, TTL 300 s) |
 | `/api/frames` | — | Frame tangan untuk analisis |
