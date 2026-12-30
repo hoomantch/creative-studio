@@ -83,7 +83,7 @@ class ToolGateway:
             result = dispatch(spec["handler"], normalized)
         except Exception:
             return {"decision": "dispatch_failed", "reason": "host-dispatch-error",
-                    "tool_id": tool_id, "approval_consumed": bool(approval_id)}
+                    "tool_id": tool_id, "approval_consumed": bool(decision.get("approval_id"))}
         return {"decision": "executed", "tool_id": tool_id,
                 "handler": spec["handler"], "result": result,
-                "approval_consumed": bool(approval_id)}
+                "approval_consumed": bool(decision.get("approval_id"))}
