@@ -91,7 +91,7 @@ def validate_registry(data, known_intents=(), known_tools=()):
                 or any(part in ("", ".", "..") for part in prompt_ref.split("/"))):
             raise AgentRegistryError(f"{profile_id}.system_prompt_ref di luar prompts/agents")
 
-        if profile["provider_policy"] not in PROVIDER_POLICIES:
+        if not isinstance(profile["provider_policy"], str) or profile["provider_policy"] not in PROVIDER_POLICIES:
             raise AgentRegistryError(f"{profile_id}: provider eksternal belum diizinkan")
         allowed_tools = _string_list(profile["allowed_tools"], f"{profile_id}.allowed_tools")
         allowed_intents = _string_list(profile["allowed_intents"], f"{profile_id}.allowed_intents")
@@ -102,7 +102,7 @@ def validate_registry(data, known_intents=(), known_tools=()):
         _validate_schema(profile["input_schema"], f"{profile_id}.input_schema")
         _validate_schema(profile["output_schema"], f"{profile_id}.output_schema")
 
-        if profile["risk_class"] not in RISK_CLASSES:
+        if not isinstance(profile["risk_class"], str) or profile["risk_class"] not in RISK_CLASSES:
             raise AgentRegistryError(f"{profile_id}: risk_class tidak valid")
         timeout = profile["timeout_seconds"]
         retries = profile["max_retries"]
@@ -132,7 +132,15 @@ def load_registry(path=None, known_intents=(), known_tools=()):
         data = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise AgentRegistryError(f"gagal membaca registry: {exc}") from None
-    return validate_registry(data, known_intents=known_intents, known_tools=known_tools)
+    validated = validate_registry(data, known_intents=known_intents, known_tools=known_tools)
+    project_root = Path(__file__).resolve().parents[1]
+    prompt_root = (project_root / "prompts" / "agents").resolve()
+    for profile in validated["profiles"]:
+        ref = profile["system_prompt_ref"]
+        prompt_path = (project_root / Path(*ref.split("/"))).resolve()
+        if not prompt_path.is_relative_to(prompt_root) or not prompt_path.is_file():
+            raise AgentRegistryError(f"prompt tidak ditemukan/di luar root: {profile['id']}")
+    return validated
 
 
 def get_profile(registry, profile_id, enabled_only=True):
@@ -171,7 +179,7 @@ def validate_output(profile, output):
         raise AgentRegistryError("summary output agent tidak valid")
     if not isinstance(output.get("artifacts"), list) or len(output["artifacts"]) > 50:
         raise AgentRegistryError("artifacts output agent tidak valid")
-    if not isinstance(output.get("notes"), list) or any(
+    if not isinstance(output.get("notes"), list) or len(output["notes"]) > 50 or any(
         not isinstance(item, str) or len(item) > 1000 for item in output["notes"]
     ):
         raise AgentRegistryError("notes output agent tidak valid")
