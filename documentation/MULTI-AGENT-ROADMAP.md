@@ -71,7 +71,9 @@ Acceptance:
 - retry hanya pada operasi yang aman;
 - tidak ada job ganda setelah recovery.
 
-## Tahap 4 — Policy Gate dan Approval terpadu
+## Tahap 4 — Policy Gate dan Approval terpadu (fondasi awal dibuat)
+
+Status: `core/agent_policy.py` menyediakan evaluator izin irisan, risk mapping, approval ledger persisten, fingerprint parameter, binding task revision/policy version, TTL, dan konsumsi sekali pakai. Belum dihubungkan ke Tool Gateway; keputusan `policy_allowed` bukan perintah eksekusi.
 
 Tujuan: seluruh aksi worker melewati pemeriksaan izin.
 
