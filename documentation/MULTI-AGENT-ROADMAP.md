@@ -18,7 +18,7 @@ Acceptance:
 - risiko, batas hardware, dan aturan privasi terdokumentasi;
 - branch kerja terpisah dari `main`.
 
-## Tahap 1 — Contract dan Provider Boundary (implementasi awal)
+## Tahap 1 — Contract dan Provider Boundary (selesai; PR #3 merged)
 
 Status: kontrak `AIProvider` dan factory `create_ai_provider()` sudah ditambahkan di `core/orchestrator.py`. Adapter saat ini tetap Qwen4 melalui Strata; metadata `provider: strata` ditambahkan secara aditif, sementara field `source` lama dipertahankan untuk kompatibilitas.
 
@@ -35,7 +35,9 @@ Acceptance:
 - tidak ada perubahan konfigurasi Strata/OpenCode;
 - tes tidak memerlukan Qwen4 hidup.
 
-## Tahap 2 — Agent Registry dan Profile
+## Tahap 2 — Agent Registry dan Profile (fondasi awal dibuat)
+
+Status: registry JSON terversi, validator, enam prompt spesialis, batas `local-only`, `max_concurrency=1`, dan pemeriksaan irisan izin sudah disiapkan. Registry belum dihubungkan ke scheduler atau tool dispatch; seluruh `allowed_tools` masih kosong.
 
 Tujuan: mendefinisikan spesialis sebagai profile terkontrol.
 
