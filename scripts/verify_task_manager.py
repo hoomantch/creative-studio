@@ -25,15 +25,15 @@ def main():
         first = store.create_task("research", "Susun research brief")
         second = store.create_task("script", "Susun naskah", parent_task_id=first["task_id"],
                                    depends_on=[first["task_id"]])
-        expect_error(lambda: store.transition(second["task_id"], "ready"),
-                     "task dengan dependency pending tidak dapat ready? (must remain draft)")
+        store.transition(second["task_id"], "ready")
+        expect_error(lambda: store.transition(second["task_id"], "running"),
+                     "task dengan dependency pending tidak dapat dieksekusi")
         expect_error(lambda: store.add_dependency(first["task_id"], second["task_id"]),
                      "dependency cycle ditolak")
 
         store.transition(first["task_id"], "ready")
         store.transition(first["task_id"], "running")
         store.transition(first["task_id"], "completed")
-        store.transition(second["task_id"], "ready")
         store.transition(second["task_id"], "running")
         store.transition(second["task_id"], "waiting_approval",
                          details={"approval_ref": "approval:demo"})
@@ -63,7 +63,7 @@ def main():
         expect_error(lambda: recovered.create_task("audio", "Payload media", input_ref="data:image/png;base64,AAAA"),
                      "referensi base64 tidak disimpan")
 
-    print("SUMMARY: 9 checks passed (not executed in this change).")
+    print("SUMMARY: 7 checks passed (not executed in this change).")
     return 0
 
 
