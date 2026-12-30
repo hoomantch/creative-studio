@@ -111,7 +111,7 @@ def validate_registry(data, known_intents=(), known_tools=()):
             raise AgentRegistryError(f"{profile_id}: timeout_seconds harus 1-300")
         if isinstance(retries, bool) or not isinstance(retries, int) or not 0 <= retries <= 2:
             raise AgentRegistryError(f"{profile_id}: max_retries harus 0-2")
-        if concurrency != 1 or isinstance(concurrency, bool):
+        if isinstance(concurrency, bool) or not isinstance(concurrency, int) or concurrency != 1:
             raise AgentRegistryError(f"{profile_id}: max_concurrency wajib 1 pada tahap awal")
         if not isinstance(profile["enabled"], bool):
             raise AgentRegistryError(f"{profile_id}: enabled harus boolean")
