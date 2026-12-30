@@ -49,11 +49,11 @@ Perintah tersebut tidak menginstal model atau dependensi runtime yang belum ters
 |---|---|---|
 | Indeks dokumentasi | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
 | Arsitektur dan operasi | Dalam pengerjaan | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
-| API dan kontrak data | Dalam pengerjaan | [API dan kontrak data](documentation/API-DAN-KONTRAK-DATA.md) |
+| API dan kontrak data | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
 | Hasil uji dan benchmark | Dalam pengerjaan | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
-| Rencana pengembangan | Dalam pengerjaan | [Rencana pengembangan](documentation/RENCANA-PENGEMBANGAN.md) |
+| Rencana pengembangan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
 | Master audit dan roadmap | Dalam pengerjaan | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
-| Referensi visual | Dalam pengerjaan | [Referensi visual](documentation/REFERENSI-VISUAL.md) |
+| Referensi visual | [English](documentation/REFERENSI-VISUAL.en.md) | [Bahasa Indonesia](documentation/REFERENSI-VISUAL.md) |
 | Arsitektur multi-agent | Planned | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) |
 | Audit multi-agent | Planned | [English](documentation/MULTI-AGENT-AUDIT.md) |
 | Roadmap multi-agent | Planned | [English](documentation/MULTI-AGENT-ROADMAP.md) |
