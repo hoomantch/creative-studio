@@ -68,11 +68,16 @@ def main():
         assert record["output_ref"] == "output/ui/adjust-test.png"
         print("[PASS] approval valid menjalankan dispatch dan menyimpan output")
 
-        replay = executor.execute_image_adjust(
-            task["task_id"], {"brightness": "20"}, validator, dispatch,
-            approval_id=proposal["approval_id"],
-        )
-        assert replay["decision"] == "denied" and len(calls) == 1
+        try:
+            executor.execute_image_adjust(
+                task["task_id"], {"brightness": "20"}, validator, dispatch,
+                approval_id=proposal["approval_id"],
+            )
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("task completed tidak boleh dieksekusi ulang")
+        assert len(calls) == 1
         print("[PASS] approval sekali pakai dan task selesai tidak dapat dieksekusi ulang")
 
         other = service.create_task({
