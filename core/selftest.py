@@ -357,6 +357,17 @@ def check_lock_logic():
     return f"{passed} kasus lulus"
 
 
+def check_agent_task_executor():
+    script = PROJECT_ROOT / "scripts" / "verify_agent_task_executor.py"
+    result = run_cmd([str(PYTHON_EXE), str(script)], timeout=30)
+    output = (result.stdout or "") + "\n" + (result.stderr or "")
+    require(result.returncode == 0,
+            f"agent task executor exit {result.returncode}: {output.strip()[-500:]}")
+    summary = next((line for line in output.splitlines() if line.startswith("SUMMARY:")), "")
+    require(summary == "SUMMARY: 5 checks passed", f"ringkasan tidak sesuai: {summary}")
+    return summary
+
+
 def check_video_tool_logic():
     spec = importlib.util.spec_from_file_location("av_selftest", PROJECT_ROOT / "core" / "analyze_video.py")
     av = importlib.util.module_from_spec(spec)
@@ -551,6 +562,7 @@ def main():
         run_check("Aset lokal (check_local_assets)", check_assets)
         run_check("File model dan ukuran", check_models)
     run_check("Logika lock Resource Manager", check_lock_logic)
+    run_check("Eksekusi agent gambar dengan approval", check_agent_task_executor)
     run_check("Logika tool video (timeout & EDL)", check_video_tool_logic)
     run_check("Gate path HyperFrames", check_hf_gate)
     if not args.ci:
