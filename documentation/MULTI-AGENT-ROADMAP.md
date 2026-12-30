@@ -54,7 +54,7 @@ Acceptance:
 
 ## Tahap 3 — Task Manager, Graph, dan Result Store (fondasi awal dibuat)
 
-Status: `core/task_manager.py` menyediakan penyimpanan JSON atomik, lifecycle state machine, dependency graph dengan deteksi siklus, event log, approval transition, dan recovery `running` -> `needs_reconciliation`. Belum terhubung ke API/UI atau scheduler; tidak ada auto-retry atau replay.
+Status: `core/task_manager.py` menyediakan penyimpanan JSON atomik, lifecycle state machine, dependency graph dengan deteksi siklus, event log, approval transition, dan recovery `running` -> `needs_reconciliation`. `revision` kini khusus perubahan rencana/dependency, sedangkan `state_version` berubah pada transisi status agar approval tidak invalid hanya karena task memasuki status menunggu persetujuan. Belum terhubung ke API/UI atau scheduler; tidak ada auto-retry atau replay.
 
 Tujuan: task dapat didelegasikan, dilacak, dan dilanjutkan.
 
