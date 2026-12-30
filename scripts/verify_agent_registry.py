@@ -84,7 +84,7 @@ def main():
 
     expect_error(lambda: registry.validate_output(image, {"status": "complete"}),
                  "output tanpa field wajib ditolak")
-    print("SUMMARY: 10 checks passed (not executed in this change).")
+    print("SUMMARY: 11 checks passed (not executed in this change).")
     return 0
 
 
