@@ -6,7 +6,7 @@ It never runs shell commands or media tools itself.
 """
 from __future__ import annotations
 
-from agent_registry import AgentRegistryError, get_profile
+from agent_registry import AgentRegistryError, get_profile, validate_registry
 from agent_policy import AgentPolicyGate
 
 TOOL_REGISTRY = {
@@ -28,9 +28,15 @@ class ToolGateway:
     def __init__(self, registry, policy_gate=None, tool_registry=None):
         if not isinstance(registry, dict) or not isinstance(registry.get("profiles"), list):
             raise ToolGatewayError("registry agent belum divalidasi")
-        self.registry = registry
-        self.policy_gate = policy_gate or AgentPolicyGate()
         self.tools = dict(tool_registry or TOOL_REGISTRY)
+        if any(not isinstance(spec, dict) or not isinstance(spec.get("intent"), str)
+               or not isinstance(spec.get("handler"), str) for spec in self.tools.values()):
+            raise ToolGatewayError("tool registry tidak valid")
+        known_intents = {spec["intent"] for spec in self.tools.values()}
+        self.registry = validate_registry(
+            registry, known_intents=known_intents, known_tools=set(self.tools)
+        )
+        self.policy_gate = policy_gate or AgentPolicyGate()
 
     def execute(self, task, profile_id, intent, params, user_intents,
                 lead_intents, task_intents, validator, dispatch,
