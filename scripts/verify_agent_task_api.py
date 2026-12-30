@@ -50,7 +50,7 @@ def main():
             pass
         else:
             raise AssertionError("dependency cycle harus ditolak")
-    print("SUMMARY: 8 checks passed")
+    print("SUMMARY: 11 checks passed")
     return 0
 
 
