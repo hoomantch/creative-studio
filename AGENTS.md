@@ -34,6 +34,7 @@ Config global OpenCode tidak diubah. Semua konfigurasi provider ada di `opencode
 | Resource Manager | `core\resource_manager.py` (`run`, `check`, `status`, `pause`, `resume`, `recover`), kebijakan `core\resource_policy.json`; lock/gate runtime di `workflows\queue\` |
 | Task Store | `core\task_manager.py` (state machine, dependency graph, atomic persistence, recovery) |
 | Agent Policy Gate | `core\\agent_policy.py` (least-privilege evaluator + task-bound approval ledger) |
+| Tool Gateway | `core\\tool_gateway.py` (intent/tool allowlist, host validation callback, policy-gated dispatch) |
 | Registry path | `core\paths.json` |
 | Tool video FFmpeg | `core\video_tools.py` (+ registry op), `core\analyze_video.py`, `core\select_highlights.py` |
 | Penyesuaian gambar | `core\image_adjust.py` (Pillow, 7 slider + geometri) |
