@@ -99,6 +99,17 @@ class AgentApprovalLedger:
             ids.append(record["approval_id"])
             if record.get("status") not in {"pending", "approved", "denied", "expired", "used"}:
                 raise AgentPolicyError("status approval tidak valid")
+            binding = record.get("binding")
+            if (not isinstance(binding, dict)
+                    or not isinstance(binding.get("task_id"), str)
+                    or isinstance(binding.get("task_revision"), bool)
+                    or not isinstance(binding.get("task_revision"), int)
+                    or not isinstance(binding.get("params_hash"), str)
+                    or len(binding["params_hash"]) != 64
+                    or not isinstance(record.get("nonce"), str)
+                    or isinstance(record.get("expires_at"), bool)
+                    or not isinstance(record.get("expires_at"), (int, float))):
+                raise AgentPolicyError("binding approval tidak valid")
         if len(ids) != len(set(ids)):
             raise AgentPolicyError("approval ID duplikat")
         return records
@@ -156,7 +167,7 @@ class AgentApprovalLedger:
                 record["status"] = "expired"
                 self._write()
                 raise AgentPolicyError("approval sudah kedaluwarsa")
-            if decision not in {"approve", "deny"}:
+            if not isinstance(decision, str) or decision not in {"approve", "deny"}:
                 raise AgentPolicyError("keputusan harus approve atau deny")
             record["status"] = "approved" if decision == "approve" else "denied"
             record["decided_at"] = current
@@ -201,18 +212,26 @@ class AgentPolicyGate:
     def evaluate(self, profile, intent, params, user_intents, lead_intents,
                  task_intents, task_id, task_revision, target_ref=None,
                  provider_id="strata", approval_id=None, now=None):
-        if not isinstance(profile, dict) or not profile.get("enabled"):
-            return {"decision": "denied", "reason": "profile-disabled"}
+        if (not isinstance(profile, dict) or not profile.get("enabled")
+                or not isinstance(profile.get("id"), str) or not profile.get("id")):
+            return {"decision": "denied", "reason": "profile-disabled-or-invalid"}
         if profile.get("provider_policy") != "local-only" or provider_id != "strata":
             return {"decision": "denied", "reason": "provider-not-authorized"}
         if not isinstance(intent, str) or intent not in INTENT_RISK:
             return {"decision": "denied", "reason": "unknown-intent"}
-        grants = (
-            set(profile.get("allowed_intents", []))
-            & set(user_intents)
-            & set(lead_intents)
-            & set(task_intents)
-        )
+        try:
+            profile_grants = profile.get("allowed_intents", [])
+            if not isinstance(profile_grants, list) or any(not isinstance(x, str) for x in profile_grants):
+                raise TypeError
+            if any(not isinstance(grants, (set, list, tuple)) or any(not isinstance(x, str) for x in grants)
+                   for grants in (user_intents, lead_intents, task_intents)):
+                raise TypeError
+            grants = (
+                set(profile_grants) & set(user_intents)
+                & set(lead_intents) & set(task_intents)
+            )
+        except TypeError:
+            return {"decision": "denied", "reason": "invalid-grant-set"}
         if intent not in grants:
             return {"decision": "denied", "reason": "intent-outside-effective-grants"}
         try:
@@ -226,7 +245,7 @@ class AgentPolicyGate:
 
         action_risk = INTENT_RISK[intent]
         profile_risk = profile.get("risk_class", "R6")
-        if profile_risk not in RISK_ORDER:
+        if not isinstance(profile_risk, str) or profile_risk not in RISK_ORDER:
             return {"decision": "denied", "reason": "invalid-profile-risk"}
         risk_class = max((action_risk, profile_risk), key=lambda value: RISK_ORDER[value])
         binding = _binding(task_id, task_revision, profile.get("id"), intent,
