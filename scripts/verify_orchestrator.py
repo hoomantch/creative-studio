@@ -94,7 +94,9 @@ def http_post(path, fields, as_json=True):
 
 
 class FakeQwen:
-    """Klien Qwen4 palsu: tidak pernah menyentuh jaringan."""
+    """Provider Strata palsu: tidak pernah menyentuh jaringan."""
+
+    provider_id = "strata"
 
     def __init__(self, reply="", preflight=(True, "ok"), fail_chat=False):
         self.reply = reply
@@ -355,6 +357,8 @@ def main():
               and res["summary"] == "Potong klip 2 detik." and res["steps"]
               and res["needs_approval"] is False and res["approval"] is not None,
               str({k: res[k] for k in ("source", "intent", "needs_approval", "errors")}))
+        check("provider boundary: adapter palsu dilaporkan sebagai strata",
+              res.get("provider") == "strata" and orch.create_ai_provider().provider_id == "strata")
         check("orchestrate: Qwen4 dipanggil tepat 1x + prompt sistem memuat daftar aset",
               fq.chat_calls == 1 and fq.preflight_calls == 1
               and v1_rel in fq.last_messages[0]["content"] and "unknown" in fq.last_messages[0]["content"])
@@ -558,7 +562,7 @@ def main():
 
             # rencana ringan (video_analyze) dari Qwen4 palsu
             st, plan_light = http_post("/api/orchestrate", {"prompt": "analisis video uji-a"})
-            keys = {"ok", "mode", "source", "fallback_reason", "note", "intent", "summary", "steps",
+            keys = {"ok", "mode", "source", "provider", "fallback_reason", "note", "intent", "summary", "steps",
                     "params", "clarify", "clarify_question", "clarify_key", "clarify_options",
                     "needs_approval", "approval_reason", "approval", "errors"}
             check("HTTP /api/orchestrate: bentuk respons lengkap + approval ringan",
