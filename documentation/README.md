@@ -13,6 +13,7 @@ This directory contains the project's technical documentation. The documents dis
 | [API and Data Contracts](API-DAN-KONTRAK-DATA.en.md) / [Indonesian](API-DAN-KONTRAK-DATA.md) | English + Indonesian | HTTP endpoints, job schemas, persistent data, orchestrator contract |
 | [Development Plan](RENCANA-PENGEMBANGAN.en.md) / [Indonesian](RENCANA-PENGEMBANGAN.md) | English + Indonesian | Product development phases, feature gaps, quality gates |
 | [Master Audit and Roadmap](Master-Audit-dan-Roadmap.en.md) / [Indonesian](Master-Audit-dan-Roadmap.md) | English + Indonesian | Repository audit, verified gaps, staged roadmap |
+| [AI Model Inventory](MODEL-INVENTORY.en.md) / [Indonesian](MODEL-INVENTORY.md) | English + Indonesian | Model roles, formats, integration status, supporting components, and planned models |
 | [Visual References](REFERENSI-VISUAL.en.md) / [Indonesian](REFERENSI-VISUAL.md) | English + Indonesian | Reference mockups compared with the implemented UI |
 | [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md) / [Indonesian](MULTI-AGENT-ARCHITECTURE.id.md) | English + Indonesian | Target architecture; not a claim of a complete implementation |
 | [Multi-Agent Audit](MULTI-AGENT-AUDIT.md) / [Indonesian](MULTI-AGENT-AUDIT.id.md) | English + Indonesian | Baseline audit of multi-agent foundations |
