@@ -43,6 +43,10 @@ def main():
         store.transition(second["task_id"], "running")
         store.transition(second["task_id"], "completed",
                          details={"output_ref": "artifact:storyboard-01"})
+        final_second = store.get_task(second["task_id"])
+        assert final_second["revision"] == second["revision"]
+        assert final_second["state_version"] > second["state_version"]
+        print("[PASS] state transition menaikkan state_version, bukan plan revision")
 
         reopened = TaskStore(path)
         assert reopened.get_task(second["task_id"])["status"] == "completed"
@@ -63,7 +67,7 @@ def main():
         expect_error(lambda: recovered.create_task("audio", "Payload media", input_ref="data:image/png;base64,AAAA"),
                      "referensi base64 tidak disimpan")
 
-    print("SUMMARY: 7 checks passed (not executed in this change).")
+    print("SUMMARY: 8 checks passed (not executed in this change).")
     return 0
 
 
