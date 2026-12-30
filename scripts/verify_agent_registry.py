@@ -16,6 +16,11 @@ KNOWN_INTENTS = {
     "system_status",
 }
 
+KNOWN_TOOLS = {
+    "image.edit", "image.adjust", "video.analyze", "video.clip",
+    "video.extract", "video.scenes", "video.operation",
+}
+
 
 def expect_error(fn, label):
     try:
@@ -28,14 +33,14 @@ def expect_error(fn, label):
 
 def main():
     data = json.loads((ROOT / "core" / "agent_profiles.json").read_text(encoding="utf-8"))
-    valid = registry.validate_registry(data, known_intents=KNOWN_INTENTS)
+    valid = registry.validate_registry(data, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS)
     assert [p["id"] for p in valid["profiles"]] == list(registry.PROFILE_IDS)
     print("[PASS] enam profile valid dan urut deterministik")
 
     image = registry.get_profile(valid, "image")
     assert image["max_concurrency"] == 1 and image["provider_policy"] == "local-only"
-    assert image["allowed_tools"] == []
-    print("[PASS] profile image serial, local-only, tanpa tool langsung")
+    assert set(image["allowed_tools"]) == {"image.edit", "image.adjust"}
+    print("[PASS] profile image serial, local-only, tool terbatas")
 
     effective = registry.effective_intents(
         image, lead_intents={"image_edit", "video_op"},
