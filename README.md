@@ -50,15 +50,15 @@ These commands do not install missing models or runtime dependencies. Review the
 | Documentation index | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
 | Architecture and operations | [English](documentation/ARSITEKTUR-DAN-OPERASI.en.md) | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
 | API and data contracts | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
-| Test results and benchmarks | In progress | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
+| Test results and benchmarks | [English](documentation/HASIL-UJI-DAN-BENCHMARK.en.md) | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
 | Development plan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
-| Master audit and roadmap | In progress | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
+| Master audit and roadmap | [English](documentation/Master-Audit-dan-Roadmap.en.md) | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
 | Visual references | [English](documentation/REFERENSI-VISUAL.en.md) | [Bahasa Indonesia](documentation/REFERENSI-VISUAL.md) |
-| Multi-agent architecture | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) | Planned |
-| Multi-agent audit | [English](documentation/MULTI-AGENT-AUDIT.md) | Planned |
-| Multi-agent roadmap | [English](documentation/MULTI-AGENT-ROADMAP.md) | Planned |
-| Multi-agent security | [English](documentation/MULTI-AGENT-SECURITY.md) | Planned |
-| Multi-agent test plan | [English](documentation/MULTI-AGENT-TEST-PLAN.md) | Planned |
+| Multi-agent architecture | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-ARCHITECTURE.id.md) |
+| Multi-agent audit | [English](documentation/MULTI-AGENT-AUDIT.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-AUDIT.id.md) |
+| Multi-agent roadmap | [English](documentation/MULTI-AGENT-ROADMAP.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-ROADMAP.id.md) |
+| Multi-agent security | [English](documentation/MULTI-AGENT-SECURITY.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-SECURITY.id.md) |
+| Multi-agent test plan | [English](documentation/MULTI-AGENT-TEST-PLAN.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-TEST-PLAN.id.md) |
 
 The language labels describe the current state of each document, not a promise that an unfinished translation is complete. The documentation index tracks the translation work.
 
