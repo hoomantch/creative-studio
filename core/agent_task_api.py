@@ -112,7 +112,7 @@ class AgentTaskService:
         """Record an explicit user decision in the same ledger used by this gate."""
         if not isinstance(approval_id, str) or not approval_id.strip():
             raise AgentTaskAPIError("approval_id tidak valid")
-        if decision not in {"approve", "deny"}:
+        if not isinstance(decision, str) or decision not in {"approve", "deny"}:
             raise AgentTaskAPIError("decision harus approve atau deny")
         try:
             return self.policy_gate.ledger.decide(
