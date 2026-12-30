@@ -59,7 +59,7 @@ def main():
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["provider_policy"] = "external-allowed-with-consent"
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "provider eksternal ditolak sebelum consent gate tersedia")
 
     bad = copy.deepcopy(data)
