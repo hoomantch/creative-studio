@@ -48,7 +48,7 @@ These commands do not install missing models or runtime dependencies. Review the
 | Topic | English | Bahasa Indonesia |
 |---|---|---|
 | Documentation index | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
-| Architecture and operations | In progress | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
+| Architecture and operations | [English](documentation/ARSITEKTUR-DAN-OPERASI.en.md) | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
 | API and data contracts | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
 | Test results and benchmarks | In progress | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
 | Development plan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
