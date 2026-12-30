@@ -248,7 +248,7 @@ class TaskStore:
                     raise TaskStoreError("keputusan approval eksplisit diperlukan")
             if old_status == "needs_reconciliation" and not reconciled:
                 raise TaskStoreError("task uncertain hanya boleh dipindah setelah rekonsiliasi manual")
-            updates = details or {}
+            updates = {} if details is None else details
             if not isinstance(updates, dict) or set(updates) - DETAIL_FIELDS:
                 raise TaskStoreError("field detail task tidak diizinkan")
             normalized = {}
