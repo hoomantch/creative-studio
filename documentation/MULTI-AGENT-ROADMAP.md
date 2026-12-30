@@ -2,7 +2,7 @@
 
 Roadmap ini dibuat berdasarkan snapshot audit 2026-12-31. Setiap tahap harus menjadi PR terpisah, kecil, dan dapat dibatalkan. Jangan menggabungkan tahap berikutnya sebelum acceptance criteria tahap aktif terpenuhi.
 
-## Tahap 0 — Audit baseline (sedang dikerjakan)
+## Tahap 0 — Audit baseline (selesai; PR #2 merged)
 
 **Scope:** dokumentasi saja. Tidak ada perubahan runtime, UI, provider, atau konfigurasi.
 
@@ -18,7 +18,9 @@ Acceptance:
 - risiko, batas hardware, dan aturan privasi terdokumentasi;
 - branch kerja terpisah dari `main`.
 
-## Tahap 1 — Contract dan Provider Boundary
+## Tahap 1 — Contract dan Provider Boundary (implementasi awal)
+
+Status: kontrak `AIProvider` dan factory `create_ai_provider()` sudah ditambahkan di `core/orchestrator.py`. Adapter saat ini tetap Qwen4 melalui Strata; metadata `provider: strata` ditambahkan secara aditif, sementara field `source` lama dipertahankan untuk kompatibilitas.
 
 Tujuan: menghilangkan coupling langsung ke QwenClient tanpa mengubah perilaku yang terlihat.
 

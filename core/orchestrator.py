@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import Protocol
 
 CORE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = CORE_DIR.parent
@@ -87,6 +88,20 @@ class QwenUnavailable(Exception):
     pass
 
 
+class AIProvider(Protocol):
+    """Kontrak minimum provider untuk planner; tidak memberi akses tool atau job."""
+
+    provider_id: str
+
+    def preflight(self):
+        """Return (ready, reason) tanpa menjalankan inferensi."""
+        ...
+
+    def chat(self, messages, timeout=CHAT_TIMEOUT_SECONDS, temperature=0.1, max_tokens=1200):
+        """Kirim percakapan ke provider dan kembalikan teks respons."""
+        ...
+
+
 # --------------------------------------------------------------- utilities --
 
 def _atomic_write_json(path, data):
@@ -130,7 +145,9 @@ def save_mode(mode):
 # -------------------------------------------------------------- Qwen client --
 
 class QwenClient:
-    """Klien Qwen4 lewat proxy Strata lokal. Tidak pernah pause/resume/autoload paksa."""
+    """Adapter Qwen4 melalui API Strata lokal; tidak mengelola lifecycle engine."""
+
+    provider_id = "strata"
 
     def __init__(self, policy=None):
         p = policy if policy is not None else load_policy()
@@ -183,6 +200,11 @@ class QwenClient:
         if isinstance(content, list):
             content = "".join(str(p.get("text", "")) for p in content if isinstance(p, dict))
         return str(content or "")
+
+
+def create_ai_provider(policy=None) -> AIProvider:
+    """Factory default. Satu provider bersama dipakai planner; dapat diganti lewat injection."""
+    return QwenClient(policy)
 
 
 # ------------------------------------------------------------ media listing --
@@ -1090,7 +1112,7 @@ def orchestrate(prompt, store, client=None, mode=None, media=None, templates=Non
         plan = _finalize_fallback(fallback_plan(prompt, media, templates), media, templates)
     else:  # local-ai -> Qwen4 via Strata proxy
         try:
-            client = client or QwenClient()
+            client = client or create_ai_provider()
             ready, why = client.preflight()
             if not ready:
                 fallback_reason = why
@@ -1129,7 +1151,8 @@ def orchestrate(prompt, store, client=None, mode=None, media=None, templates=Non
     return {
         "ok": True,
         "mode": mode_name,
-        "source": source,
+        "source": source,  # kompatibilitas API lama: qwen4/fallback
+        "provider": getattr(client, "provider_id", "strata") if source == "qwen4" else None,
         "fallback_reason": fallback_reason,
         "note": note,
         "intent": intent,
