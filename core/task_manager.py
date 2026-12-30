@@ -89,6 +89,12 @@ class TaskStore:
         for task in state["tasks"]:
             if task.get("status") not in TASK_STATUSES or task.get("agent_id") not in self.agent_ids:
                 raise TaskStoreError("task store memiliki status atau agent yang tidak valid")
+            if isinstance(task.get("revision"), bool) or not isinstance(task.get("revision"), int) or task["revision"] < 1:
+                raise TaskStoreError("task revision tidak valid")
+            if "state_version" not in task:
+                task["state_version"] = task["revision"]
+            if isinstance(task.get("state_version"), bool) or not isinstance(task.get("state_version"), int) or task["state_version"] < 1:
+                raise TaskStoreError("task state_version tidak valid")
         self._validate_graph(state["tasks"])
         return state
 
@@ -195,6 +201,7 @@ class TaskStore:
                 "error_code": None,
                 "status": "draft",
                 "revision": 1,
+                "state_version": 1,
                 "attempt_count": 0,
                 "max_retries": 0,
                 "idempotency_key": uuid.uuid4().hex,
@@ -224,6 +231,7 @@ class TaskStore:
             self._validate_graph(candidate)
             task["depends_on"].append(dependency_id)
             task["revision"] += 1
+            task["state_version"] += 1
             task["updated_at"] = _now()
             self._event(task_id, "task.dependency_added", actor, detail=dependency_id)
             self._write()
@@ -258,7 +266,7 @@ class TaskStore:
             if old_status == "ready" and new_status == "running":
                 task["attempt_count"] += 1
             task["status"] = new_status
-            task["revision"] += 1
+            task["state_version"] += 1
             task["updated_at"] = _now()
             self._event(task_id, "task.status_changed", actor,
                         detail=approval_decision if old_status == "waiting_approval" else None,
@@ -274,7 +282,7 @@ class TaskStore:
                 if task["status"] == "running":
                     old = task["status"]
                     task["status"] = "needs_reconciliation"
-                    task["revision"] += 1
+                    task["state_version"] += 1
                     task["updated_at"] = _now()
                     self._event(task["task_id"], "task.recovery_required", "recovery",
                                 detail="execution_state_unknown", old_status=old,
