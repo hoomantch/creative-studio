@@ -16,6 +16,11 @@ KNOWN_INTENTS = {
     "system_status",
 }
 
+KNOWN_TOOLS = {
+    "image.edit", "image.adjust", "video.analyze", "video.clip",
+    "video.extract", "video.scenes", "video.operation",
+}
+
 
 def expect_error(fn, label):
     try:
@@ -28,14 +33,14 @@ def expect_error(fn, label):
 
 def main():
     data = json.loads((ROOT / "core" / "agent_profiles.json").read_text(encoding="utf-8"))
-    valid = registry.validate_registry(data, known_intents=KNOWN_INTENTS)
+    valid = registry.validate_registry(data, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS)
     assert [p["id"] for p in valid["profiles"]] == list(registry.PROFILE_IDS)
     print("[PASS] enam profile valid dan urut deterministik")
 
     image = registry.get_profile(valid, "image")
     assert image["max_concurrency"] == 1 and image["provider_policy"] == "local-only"
-    assert image["allowed_tools"] == []
-    print("[PASS] profile image serial, local-only, tanpa tool langsung")
+    assert set(image["allowed_tools"]) == {"image.edit", "image.adjust"}
+    print("[PASS] profile image serial, local-only, tool terbatas")
 
     effective = registry.effective_intents(
         image, lead_intents={"image_edit", "video_op"},
@@ -54,27 +59,27 @@ def main():
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["provider_policy"] = "external-allowed-with-consent"
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "provider eksternal ditolak sebelum consent gate tersedia")
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["allowed_tools"] = ["shell.exec"]
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "tool yang tidak terdaftar ditolak")
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["system_prompt_ref"] = "prompts/agents/../../secrets.md"
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "path prompt traversal ditolak")
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["max_concurrency"] = 6
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "konkurensi lebih dari satu ditolak")
 
     bad = copy.deepcopy(data)
     bad["profiles"].pop()
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "jumlah spesialis wajib tepat enam")
 
     disabled = copy.deepcopy(valid)

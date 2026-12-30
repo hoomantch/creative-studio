@@ -78,6 +78,7 @@ Pertahankan dan jalankan dalam lingkungan pengembangan yang sesuai:
 - `scripts/verify_orchestrator.py` — FakeQwen, approval, validasi, HTTP mock.
 - `scripts/verify_task_manager.py` — lifecycle, dependency/cycle, persistence, approval gate, dan recovery tanpa replay.
 - `scripts/verify_agent_policy.py` — izin irisan, risk gate, approval binding, expiry, dan replay protection.
+- `scripts/verify_tool_gateway.py` — allowlist tool, validasi parameter, approval sebelum dispatch, dan replay protection dengan callback mock.
 - `scripts/verify_video_ops.py`
 - `scripts/verify_auto_compile.py`
 - `scripts/verify_motion_backend.py`

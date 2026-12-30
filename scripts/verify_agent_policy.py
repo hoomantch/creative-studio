@@ -17,10 +17,15 @@ KNOWN_INTENTS = {
     "system_status",
 }
 
+KNOWN_TOOLS = {
+    "image.edit", "image.adjust", "video.analyze", "video.clip",
+    "video.extract", "video.scenes", "video.operation",
+}
+
 
 def main():
     raw = json.loads((ROOT / "core" / "agent_profiles.json").read_text(encoding="utf-8"))
-    profiles = registry.validate_registry(raw, known_intents=KNOWN_INTENTS)
+    profiles = registry.validate_registry(raw, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS)
     image = registry.get_profile(profiles, "image")
     video = registry.get_profile(profiles, "video")
 
@@ -36,6 +41,13 @@ def main():
         assert request["decision"] == "requires_approval"
         record = ledger.get(request["approval_id"])
         assert "params" not in record and record["binding"]["params_hash"]
+        missing_target = gate.evaluate(
+            image, "image_edit", {"prompt": "buat latar biru"},
+            grants, grants, grants, "task-no-target", 1,
+        )
+        assert missing_target["decision"] == "denied"
+        print("[PASS] aksi tulis/heavy wajib memiliki target eksplisit")
+
         print("[PASS] aksi R3 meminta approval dan ledger hanya menyimpan hash params")
 
         ledger.decide(request["approval_id"], "approve")
@@ -114,7 +126,7 @@ def main():
             raise AssertionError("approval expired should be rejected")
         print("[PASS] approval kedaluwarsa ditolak")
 
-    print("SUMMARY: 9 checks (not executed in this change).")
+    print("SUMMARY: 10 checks (not executed in this change).")
     return 0
 
 
