@@ -1,65 +1,86 @@
-# Free Local AI Creative Studio
+# Creative Studio — Free Local AI Media Workspace
+
+[English](README.md) | [Bahasa Indonesia](README.id.md)
 
 [![CI](https://github.com/hoomantch/creative-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/hoomantch/creative-studio/actions/workflows/ci.yml)
 
-Studio kreatif AI yang berjalan **100% lokal dan gratis** di satu mesin Windows — tanpa API berbayar, tanpa langganan, tanpa kredit, tanpa upload media ke cloud.
+Creative Studio is a Windows-first, local-first workspace for AI-assisted image editing, video processing, and motion graphics. It combines a local web interface with existing media tools and a resource manager.
 
-## Kemampuan utama
+> **Project status:** This repository is under active development. Some components are implemented, some are foundations for planned workflows, and some roadmap items are not implemented yet. Read the documentation and current code before relying on a capability.
 
-1. **Edit gambar berbasis teks** — ComfyUI 0.50.0 + Qwen-Image-Edit-2511 (GGUF), opsional LoRA Lightning untuk draft cepat; ditambah penyesuaian gambar lokal (crop/rotasi/flip + 7 slider, Pillow).
-2. **Pemrosesan video** — FFmpeg untuk analisis, clip, extract frame, deteksi scene, highlight, concat, speed, transisi, warna, volume, rasio, subtitle, dan audio.
-3. **Motion graphics** — HyperFrames untuk render komposisi HTML ke MP4 1080p, dengan template starter (judul, kutipan, promo, sosial).
-4. **Web UI lokal** — `http://127.0.0.1:8765`, lima layar (Beranda, Edit Gambar, Video, Motion Graphics, Sistem), dwibahasa ID/EN, tema dark/light/auto.
-5. **Resource Manager** — menjeda model LLM selama job berat agar VRAM penuh, lalu menyalakannya kembali otomatis.
-6. **Pengendali agent** — OpenCode + Qwen4-35B-A3B lokal via Strata, dengan tiga mode model (Local AI, OpenCode Free, Manual).
+## What it contains
 
-## Prasyarat
+- **Image editing:** ComfyUI workflows built around Qwen-Image-Edit, plus local image adjustments.
+- **Video tools:** FFmpeg-based operations for clips, scene detection, transitions, audio, subtitles, and related processing.
+- **Motion graphics:** HyperFrames-based project scaffolding and rendering.
+- **Local web UI:** A browser interface served on `127.0.0.1:8765`, with Indonesian and English UI strings.
+- **Resource management:** A controlled path for resource-intensive jobs, designed to coordinate with the local AI runtime.
+- **Agent foundations:** Registry, task, policy, and tool-gateway components are being developed toward supervised multi-agent workflows. Do not assume a complete autonomous pipeline is available.
 
-| Komponen | Nilai |
-|---|---|
-| OS | Windows 11 |
-| Hardware | i5-12400F, RTX 4060 8 GB, RAM 32 GB, NVMe 1 TB (referensi mesin pengembang) |
-| Python | 3.12 (venv di `ai\venv`) |
-| Node.js | untuk build/audit UI |
-| Strata | proxy model lokal `http://127.0.0.1:47900` |
+## Requirements and environment
 
-> Aset besar (ComfyUI, venv, model diffusi ±16 GB, FFmpeg, HyperFrames, hasil render) **tidak ikut di repo** — dikecualikan lewat `.gitignore` dan disiapkan lokal di mesin masing-masing.
+The project targets **Windows 11**. Python and Node.js are used by different parts of the project. Exact versions, local asset paths, and optional runtime requirements can change; consult [Architecture and Operations](documentation/ARSITEKTUR-DAN-OPERASI.md) and the relevant setup scripts.
 
-## Mulai cepat
+Large runtime assets—such as model weights, ComfyUI environments, FFmpeg distributions, HyperFrames dependencies, generated media, and user projects—are not intended to be committed to Git.
+
+## Quick start
+
+From the repository root:
 
 ```bat
-:: cek kesehatan ringan
+:: Run the lightweight project self-test
 scripts\selftest.cmd
 
-:: jalankan Web UI
+:: Start the local Studio web UI
 scripts\studio-ui.cmd
-:: buka http://127.0.0.1:8765
 ```
 
-Job berat (inference ComfyUI, render 1080p, benchmark) wajib lewat Resource Manager:
+Then open:
 
-```bat
-python core\resource_manager.py run --profile heavy -- <perintah>
+```
+http://127.0.0.1:8765
 ```
 
-## Dokumentasi
+These commands do not install missing models or runtime dependencies. Review the setup and operational documentation before running resource-intensive jobs.
 
-Semua dokumentasi aktif ada di [`documentation/`](documentation/):
+## Documentation
 
-| Dokumen | Isi |
-|---|---|
-| `README.md` | Ringkasan dokumentasi + fakta singkat |
-| `ARSITEKTUR-DAN-OPERASI.md` | Hardware, komponen, struktur folder, Resource Manager, alur kerja, Web UI + API, troubleshooting |
-| `HASIL-UJI-DAN-BENCHMARK.md` | Angka uji terukur, verifikasi, batasan |
-| `API-DAN-KONTRAK-DATA.md` | Endpoint, bentuk data job, kontrak orkestrator |
-| `RENCANA-PENGEMBANGAN.md` | Rencana pengembangan bertahap |
-| `Master-Audit-dan-Roadmap.md` | Master audit, tabel GAP, roadmap |
+| Topic | English | Bahasa Indonesia |
+|---|---|---|
+| Documentation index | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
+| Architecture and operations | In progress | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
+| API and data contracts | In progress | [API dan kontrak data](documentation/API-DAN-KONTRAK-DATA.md) |
+| Test results and benchmarks | In progress | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
+| Development plan | In progress | [Rencana pengembangan](documentation/RENCANA-PENGEMBANGAN.md) |
+| Master audit and roadmap | In progress | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
+| Visual references | In progress | [Referensi visual](documentation/REFERENSI-VISUAL.md) |
+| Multi-agent architecture | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) | Planned |
+| Multi-agent audit | [English](documentation/MULTI-AGENT-AUDIT.md) | Planned |
+| Multi-agent roadmap | [English](documentation/MULTI-AGENT-ROADMAP.md) | Planned |
+| Multi-agent security | [English](documentation/MULTI-AGENT-SECURITY.md) | Planned |
+| Multi-agent test plan | [English](documentation/MULTI-AGENT-TEST-PLAN.md) | Planned |
 
-## Status
+The language labels describe the current state of each document, not a promise that an unfinished translation is complete. The documentation index tracks the translation work.
 
-- Self-test ringan 13/13 PASS; suite verifikasi backend 202/202 PASS; audit UI penuh 60 state PASS.
-- Repo ini memuat kode sumber, script, template, dan dokumentasi. Riwayat commit dimulai dari finalisasi Tahap 6+7 (subtitle Whisper + narasi Supertonic).
+## Safety and privacy principles
 
-## Lisensi
+- Local processing is the preferred path.
+- Do not send prompts, files, or project context to an external provider unless the user explicitly approves that data transfer.
+- Resource-intensive jobs must follow the project's Resource Manager workflow.
+- Do not stop, restart, pause, or unload a running local model as an incidental part of a test.
+- Do not overwrite source media by default; keep generated outputs separate.
+- Treat the agent policy and tool gateway as enforcement boundaries. A model-generated plan is not authorization to execute an action.
 
-[MIT](LICENSE) — bebas digunakan, dimodifikasi, dan didistribusikan.
+See [Multi-Agent Security](documentation/MULTI-AGENT-SECURITY.md) for the intended agent safety model.
+
+## Development
+
+- Keep changes small and reviewable.
+- Verify behavior against the current source code; do not treat mockups or roadmap entries as implemented features.
+- Prefer static checks and isolated tests before runtime integration tests.
+- Do not run GPU-heavy benchmarks or interrupt an active local model without explicit approval.
+- Submit changes through a branch and pull request. Do not bypass repository branch protection.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
