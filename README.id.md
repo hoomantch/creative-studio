@@ -48,7 +48,7 @@ Perintah tersebut tidak menginstal model atau dependensi runtime yang belum ters
 | Topik | English | Bahasa Indonesia |
 |---|---|---|
 | Indeks dokumentasi | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
-| Arsitektur dan operasi | Dalam pengerjaan | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
+| Arsitektur dan operasi | [English](documentation/ARSITEKTUR-DAN-OPERASI.en.md) | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
 | API dan kontrak data | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
 | Hasil uji dan benchmark | Dalam pengerjaan | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
 | Rencana pengembangan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
