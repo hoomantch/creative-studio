@@ -101,7 +101,7 @@ def main():
 
         expired = ledger.request({
             "task_id": "task-exp", "task_revision": 1, "profile_id": "image",
-            "intent": "image_edit", "params_hash": "abc", "target_ref": None,
+            "intent": "image_edit", "params_hash": policy.params_fingerprint({}), "target_ref": None,
             "risk_class": "R3", "policy_version": policy.POLICY_VERSION,
         }, ttl=30)
         ledger.decide(expired["approval_id"], "approve", now=expired["created_at"] + 1)
