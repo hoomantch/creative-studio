@@ -8,7 +8,7 @@ Folder ini berisi dokumentasi teknis proyek. Dokumen harus membedakan implementa
 
 | Dokumen | Bahasa saat ini | Cakupan |
 |---|---|---|
-| [Arsitektur dan Operasi](ARSITEKTUR-DAN-OPERASI.md) | Indonesia; terjemahan Inggris direncanakan | Arsitektur runtime, setup lokal, aturan operasi, Resource Manager, workflow, UI, troubleshooting |
+| [Arsitektur dan Operasi](ARSITEKTUR-DAN-OPERASI.md) / [English](ARSITEKTUR-DAN-OPERASI.en.md) | Indonesia + Inggris | Arsitektur runtime, setup lokal, aturan operasi, Resource Manager, workflow, UI, troubleshooting |
 | [Hasil Uji dan Benchmark](HASIL-UJI-DAN-BENCHMARK.md) | Indonesia; terjemahan Inggris direncanakan | Hasil tes tercatat, bukti benchmark, batasan, riwayat verifikasi |
 | [API dan Kontrak Data](API-DAN-KONTRAK-DATA.md) / [English](API-DAN-KONTRAK-DATA.en.md) | Indonesia + Inggris | Endpoint HTTP, skema job, data persisten, kontrak orchestrator |
 | [Rencana Pengembangan](RENCANA-PENGEMBANGAN.md) / [English](RENCANA-PENGEMBANGAN.en.md) | Indonesia + Inggris | Tahap pengembangan produk, kesenjangan fitur, gerbang kualitas |
