@@ -239,7 +239,7 @@ class AgentPolicyGate:
     def evaluate(self, profile, intent, params, user_intents, lead_intents,
                  task_intents, task_id, task_revision, target_ref=None,
                  provider_id="strata", approval_id=None, now=None):
-        if (not isinstance(profile, dict) or not profile.get("enabled")
+        if (not isinstance(profile, dict) or profile.get("enabled") is not True
                 or not isinstance(profile.get("id"), str) or not profile.get("id")):
             return {"decision": "denied", "reason": "profile-disabled-or-invalid"}
         if profile.get("provider_policy") != "local-only" or provider_id != "strata":
@@ -275,6 +275,8 @@ class AgentPolicyGate:
         if not isinstance(profile_risk, str) or profile_risk not in RISK_ORDER:
             return {"decision": "denied", "reason": "invalid-profile-risk"}
         risk_class = max((action_risk, profile_risk), key=lambda value: RISK_ORDER[value])
+        if RISK_ORDER[risk_class] >= 2 and not target_ref:
+            return {"decision": "denied", "reason": "explicit-target-required", "risk_class": risk_class}
         binding = _binding(task_id, task_revision, profile.get("id"), intent,
                            digest, target_ref, risk_class)
         if RISK_ORDER[risk_class] < 2:
