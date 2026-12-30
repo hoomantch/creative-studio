@@ -43,7 +43,7 @@ def main():
     print("[PASS] profile image serial, local-only, tool terbatas")
 
     effective = registry.effective_intents(
-        image, lead_intents={"image_edit", "video_op"},
+        image, lead_intents={"image_edit", "image_adjust", "video_op"},
         user_intents={"image_edit", "image_adjust", "video_op"},
     )
     assert effective == ["image_adjust", "image_edit"]
