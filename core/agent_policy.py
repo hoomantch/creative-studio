@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import os
 import threading
 import time
@@ -58,6 +59,28 @@ def params_fingerprint(params):
     return hashlib.sha256(raw).hexdigest()
 
 
+def _validate_binding(binding):
+    required = {"task_id", "task_revision", "profile_id", "intent", "params_hash",
+                "target_ref", "risk_class", "policy_version"}
+    if not isinstance(binding, dict) or set(binding) != required:
+        raise AgentPolicyError("binding approval tidak valid")
+    _text(binding["task_id"], "task_id", limit=80)
+    _text(binding["profile_id"], "profile_id", limit=40)
+    _text(binding["intent"], "intent", limit=80)
+    if (isinstance(binding["task_revision"], bool)
+            or not isinstance(binding["task_revision"], int) or binding["task_revision"] < 1):
+        raise AgentPolicyError("task_revision tidak valid")
+    digest = binding["params_hash"]
+    if (not isinstance(digest, str) or len(digest) != 64
+            or any(char not in "0123456789abcdef" for char in digest.lower())):
+        raise AgentPolicyError("params_hash tidak valid")
+    _text(binding["target_ref"], "target_ref", optional=True)
+    if not isinstance(binding["risk_class"], str) or binding["risk_class"] not in RISK_ORDER:
+        raise AgentPolicyError("risk_class tidak valid")
+    if isinstance(binding["policy_version"], bool) or binding["policy_version"] != POLICY_VERSION:
+        raise AgentPolicyError("policy_version tidak didukung")
+
+
 def _binding(task_id, task_revision, profile_id, intent, params_hash, target_ref, risk_class):
     return {
         "task_id": task_id,
@@ -99,17 +122,15 @@ class AgentApprovalLedger:
             ids.append(record["approval_id"])
             if record.get("status") not in {"pending", "approved", "denied", "expired", "used"}:
                 raise AgentPolicyError("status approval tidak valid")
-            binding = record.get("binding")
-            if (not isinstance(binding, dict)
-                    or not isinstance(binding.get("task_id"), str)
-                    or isinstance(binding.get("task_revision"), bool)
-                    or not isinstance(binding.get("task_revision"), int)
-                    or not isinstance(binding.get("params_hash"), str)
-                    or len(binding["params_hash"]) != 64
-                    or not isinstance(record.get("nonce"), str)
+            _validate_binding(record.get("binding"))
+            if (not isinstance(record.get("nonce"), str) or len(record["nonce"]) != 32
+                    or isinstance(record.get("created_at"), bool)
+                    or not isinstance(record.get("created_at"), (int, float))
+                    or not math.isfinite(record["created_at"])
                     or isinstance(record.get("expires_at"), bool)
-                    or not isinstance(record.get("expires_at"), (int, float))):
-                raise AgentPolicyError("binding approval tidak valid")
+                    or not isinstance(record.get("expires_at"), (int, float))
+                    or not math.isfinite(record["expires_at"])):
+                raise AgentPolicyError("metadata approval tidak valid")
         if len(ids) != len(set(ids)):
             raise AgentPolicyError("approval ID duplikat")
         return records
@@ -133,6 +154,7 @@ class AgentApprovalLedger:
                 pass
 
     def request(self, binding, ttl=None):
+        _validate_binding(binding)
         with self._lock:
             now = time.time()
             for record in reversed(self._records):
@@ -161,6 +183,8 @@ class AgentApprovalLedger:
         with self._lock:
             record = self._find(approval_id)
             current = time.time() if now is None else float(now)
+            if not math.isfinite(current):
+                raise AgentPolicyError("timestamp keputusan tidak valid")
             if record["status"] != "pending":
                 raise AgentPolicyError("approval bukan pending atau sudah digunakan")
             if record["expires_at"] <= current:
@@ -179,6 +203,9 @@ class AgentApprovalLedger:
         with self._lock:
             record = self._find(approval_id)
             current = time.time() if now is None else float(now)
+            if not math.isfinite(current):
+                raise AgentPolicyError("timestamp konsumsi tidak valid")
+            _validate_binding(expected_binding)
             if record["status"] != "approved":
                 raise AgentPolicyError("approval belum disetujui atau sudah digunakan")
             if record["expires_at"] <= current:
