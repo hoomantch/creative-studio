@@ -13,6 +13,7 @@ Folder ini berisi dokumentasi teknis proyek. Dokumen harus membedakan implementa
 | [API dan Kontrak Data](API-DAN-KONTRAK-DATA.md) / [English](API-DAN-KONTRAK-DATA.en.md) | Indonesia + Inggris | Endpoint HTTP, skema job, data persisten, kontrak orchestrator |
 | [Rencana Pengembangan](RENCANA-PENGEMBANGAN.md) / [English](RENCANA-PENGEMBANGAN.en.md) | Indonesia + Inggris | Tahap pengembangan produk, kesenjangan fitur, gerbang kualitas |
 | [Master Audit dan Roadmap](Master-Audit-dan-Roadmap.md) / [English](Master-Audit-dan-Roadmap.en.md) | Indonesia + Inggris | Audit repository, gap terverifikasi, roadmap bertahap |
+| [Inventaris Model AI](MODEL-INVENTORY.md) / [English](MODEL-INVENTORY.en.md) | Indonesia + Inggris | Peran model, format, status integrasi, komponen pendukung, dan model rencana |
 | [Referensi Visual](REFERENSI-VISUAL.md) / [English](REFERENSI-VISUAL.en.md) | Indonesia + Inggris | Perbandingan mockup referensi dengan UI yang diterapkan |
 | [Arsitektur Multi-Agent](MULTI-AGENT-ARCHITECTURE.id.md) / [English](MULTI-AGENT-ARCHITECTURE.md) | Indonesia + Inggris | Arsitektur target; bukan klaim bahwa implementasi lengkap sudah tersedia |
 | [Audit Multi-Agent](MULTI-AGENT-AUDIT.id.md) / [English](MULTI-AGENT-AUDIT.md) | Indonesia + Inggris | Audit baseline fondasi multi-agent |
