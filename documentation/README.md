@@ -9,16 +9,16 @@ This directory contains the project's technical documentation. The documents dis
 | Document | Current language | Coverage |
 |---|---|---|
 | [Architecture and Operations](ARSITEKTUR-DAN-OPERASI.en.md) / [Indonesian](ARSITEKTUR-DAN-OPERASI.md) | English + Indonesian | Runtime architecture, local setup, operating rules, Resource Manager, workflows, UI, troubleshooting |
-| [Test Results and Benchmarks](HASIL-UJI-DAN-BENCHMARK.md) | Indonesian; English translation planned | Recorded test results, benchmark evidence, limitations, verification history |
+| [Test Results and Benchmarks](HASIL-UJI-DAN-BENCHMARK.en.md) / [Indonesian](HASIL-UJI-DAN-BENCHMARK.md) | English + Indonesian | Recorded test results, benchmark evidence, limitations, verification history |
 | [API and Data Contracts](API-DAN-KONTRAK-DATA.en.md) / [Indonesian](API-DAN-KONTRAK-DATA.md) | English + Indonesian | HTTP endpoints, job schemas, persistent data, orchestrator contract |
 | [Development Plan](RENCANA-PENGEMBANGAN.en.md) / [Indonesian](RENCANA-PENGEMBANGAN.md) | English + Indonesian | Product development phases, feature gaps, quality gates |
-| [Master Audit and Roadmap](Master-Audit-dan-Roadmap.md) | Indonesian; English translation planned | Repository audit, verified gaps, staged roadmap |
+| [Master Audit and Roadmap](Master-Audit-dan-Roadmap.en.md) / [Indonesian](Master-Audit-dan-Roadmap.md) | English + Indonesian | Repository audit, verified gaps, staged roadmap |
 | [Visual References](REFERENSI-VISUAL.en.md) / [Indonesian](REFERENSI-VISUAL.md) | English + Indonesian | Reference mockups compared with the implemented UI |
-| [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md) | English | Target architecture; not a claim of a complete implementation |
-| [Multi-Agent Audit](MULTI-AGENT-AUDIT.md) | English | Baseline audit of multi-agent foundations |
-| [Multi-Agent Roadmap](MULTI-AGENT-ROADMAP.md) | English | Incremental implementation stages and acceptance criteria |
-| [Multi-Agent Security](MULTI-AGENT-SECURITY.md) | English | Least privilege, approval, consent, tool and resource safety |
-| [Multi-Agent Test Plan](MULTI-AGENT-TEST-PLAN.md) | English | Static, unit, mock integration, API/UI, and opt-in runtime test levels |
+| [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md) / [Indonesian](MULTI-AGENT-ARCHITECTURE.id.md) | English + Indonesian | Target architecture; not a claim of a complete implementation |
+| [Multi-Agent Audit](MULTI-AGENT-AUDIT.md) / [Indonesian](MULTI-AGENT-AUDIT.id.md) | English + Indonesian | Baseline audit of multi-agent foundations |
+| [Multi-Agent Roadmap](MULTI-AGENT-ROADMAP.md) / [Indonesian](MULTI-AGENT-ROADMAP.id.md) | English + Indonesian | Incremental implementation stages and acceptance criteria |
+| [Multi-Agent Security](MULTI-AGENT-SECURITY.md) / [Indonesian](MULTI-AGENT-SECURITY.id.md) | English + Indonesian | Least privilege, approval, consent, tool and resource safety |
+| [Multi-Agent Test Plan](MULTI-AGENT-TEST-PLAN.md) / [Indonesian](MULTI-AGENT-TEST-PLAN.id.md) | English + Indonesian | Static, unit, mock integration, API/UI, and opt-in runtime test levels |
 | [Reference Pack](references/PACK-README.md) | English | Design reference pack contents and usage |
 | [Visual Reference Guide](references/VISUAL_REFERENCE_GUIDE.md) | English | Visual principles and mockup interpretation |
 
