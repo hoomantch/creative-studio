@@ -21,7 +21,6 @@ TASK_STATUSES = {
     "completed", "failed", "cancelled", "needs_revision",
     "needs_reconciliation",
 }
-TERMINAL_STATUSES = {"completed", "cancelled"}
 ALLOWED_TRANSITIONS = {
     "draft": {"ready", "blocked", "cancelled"},
     "ready": {"running", "blocked", "cancelled"},
@@ -80,9 +79,13 @@ class TaskStore:
             raise TaskStoreError("format task store tidak valid")
         if len(state["tasks"]) > TASK_LIMIT or len(state["events"]) > EVENT_LIMIT:
             raise TaskStoreError("task store melewati batas kapasitas")
-        ids = [t.get("task_id") for t in state["tasks"] if isinstance(t, dict)]
-        if len(ids) != len(state["tasks"]) or len(ids) != len(set(ids)):
-            raise TaskStoreError("task store memiliki record/ID yang tidak valid")
+        ids = []
+        for task in state["tasks"]:
+            if not isinstance(task, dict) or not isinstance(task.get("task_id"), str):
+                raise TaskStoreError("task store memiliki record/ID yang tidak valid")
+            ids.append(task["task_id"])
+        if len(ids) != len(set(ids)):
+            raise TaskStoreError("task store memiliki ID duplikat")
         for task in state["tasks"]:
             if task.get("status") not in TASK_STATUSES or task.get("agent_id") not in self.agent_ids:
                 raise TaskStoreError("task store memiliki status atau agent yang tidak valid")
@@ -120,7 +123,9 @@ class TaskStore:
             visiting.add(task_id)
             task = by_id[task_id]
             deps = task.get("depends_on", [])
-            if not isinstance(deps, list) or len(deps) != len(set(deps)):
+            if (not isinstance(deps, list)
+                    or any(not isinstance(dep, str) or not dep for dep in deps)
+                    or len(deps) != len(set(deps))):
                 raise TaskStoreError("depends_on tidak valid")
             for dep_id in deps:
                 if dep_id not in by_id:
@@ -168,8 +173,8 @@ class TaskStore:
             existing = {t["task_id"] for t in self._state["tasks"]}
             if any(dep not in existing for dep in deps):
                 raise TaskStoreError("semua dependency harus sudah ada")
-            if parent_task_id is not None and parent_task_id not in existing:
-                raise TaskStoreError("parent_task_id tidak ditemukan")
+            if parent_task_id is not None and (not isinstance(parent_task_id, str) or parent_task_id not in existing):
+                raise TaskStoreError("parent_task_id tidak ditemukan/tidak valid")
             now = _now()
             task_id = uuid.uuid4().hex
             parent = next((t for t in self._state["tasks"] if t["task_id"] == parent_task_id), None)
@@ -208,7 +213,8 @@ class TaskStore:
             task = self._find(task_id)
             if task["status"] != "draft":
                 raise TaskStoreError("dependency hanya dapat diubah saat task draft")
-            if task_id == dependency_id or dependency_id not in {t["task_id"] for t in self._state["tasks"]}:
+            if (not isinstance(dependency_id, str) or task_id == dependency_id
+                    or dependency_id not in {t["task_id"] for t in self._state["tasks"]}):
                 raise TaskStoreError("dependency tidak valid")
             if dependency_id in task["depends_on"]:
                 return copy.deepcopy(task)
@@ -228,7 +234,7 @@ class TaskStore:
         with self._lock:
             task = self._find(task_id)
             old_status = task["status"]
-            if new_status not in TASK_STATUSES or new_status not in ALLOWED_TRANSITIONS[old_status]:
+            if not isinstance(new_status, str) or new_status not in TASK_STATUSES or new_status not in ALLOWED_TRANSITIONS[old_status]:
                 raise TaskStoreError(f"transisi tidak diizinkan: {old_status} -> {new_status}")
             if old_status == "ready" and new_status == "running":
                 self._require_dependencies_completed(task)
