@@ -51,7 +51,7 @@ def main():
             service.evaluate_policy(task["task_id"], "image_edit", params,
                                     grants, grants, grants, "asset:photo-01")
         except Exception as exc:
-            assert "status ready" not in str(exc)
+            assert "status ready" in str(exc)
         else:
             raise AssertionError("task draft tidak boleh dievaluasi policy")
 
