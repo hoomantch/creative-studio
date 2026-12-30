@@ -17,10 +17,15 @@ KNOWN_INTENTS = {
     "system_status",
 }
 
+KNOWN_TOOLS = {
+    "image.edit", "image.adjust", "video.analyze", "video.clip",
+    "video.extract", "video.scenes", "video.operation",
+}
+
 
 def main():
     raw = json.loads((ROOT / "core" / "agent_profiles.json").read_text(encoding="utf-8"))
-    profiles = registry.validate_registry(raw, known_intents=KNOWN_INTENTS)
+    profiles = registry.validate_registry(raw, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS)
     image = registry.get_profile(profiles, "image")
     video = registry.get_profile(profiles, "video")
 
