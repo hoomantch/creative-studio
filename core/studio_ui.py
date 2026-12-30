@@ -40,6 +40,7 @@ import image_adjust  # penyesuaian gambar Pillow (Cahaya/Warna/Detail)
 import orchestrator as orch  # Adaptive AI Orchestrator (rencana + validasi + approval)
 import download_models as dm  # inventaris model yang bisa diunduh (MODELS + log SHA256)
 import agent_task_api as agent_tasks  # Task Store API; metadata only
+import agent_task_executor as agent_executor
 
 UI_DIR = PROJECT_ROOT / "ui"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "test-image"
@@ -1061,6 +1062,11 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         elif parsed.path.startswith("/api/agent/task/") and parsed.path.endswith("/dependencies"):
             task_id = parsed.path.split("/")[-2]
             self.handle_agent_task_dependency(task_id)
+        elif parsed.path.startswith("/api/agent/task/") and parsed.path.endswith("/execute-image-adjust"):
+            task_id = parsed.path.split("/")[-2]
+            self.handle_agent_task_execute(task_id)
+        elif parsed.path == "/api/agent/approval":
+            self.handle_agent_approval()
         elif parsed.path == "/api/mode":
             self.handle_set_mode()
         else:
@@ -2705,6 +2711,87 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"ok": False, "error": str(exc)}, status)
         except Exception as exc:
             self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
+
+
+    def handle_agent_task_execute(self, task_id):
+        """Jalankan satu tool image.adjust melalui policy + approval agent."""
+        payload = self.read_params()
+        params = payload.get("params", {})
+        approval_id = payload.get("approval_id")
+        service = _agent_task_service()
+        executor = agent_executor.AgentTaskExecutor(
+            service, user_intents={"image_adjust"}, lead_intents={"image_adjust"}
+        )
+
+        def validate(intent, proposed):
+            if intent != "image_adjust" or not isinstance(proposed, dict):
+                raise ValueError("proposal image.adjust tidak valid")
+            allowed_fields = {
+                "source", "brightness", "contrast", "saturation", "warmth",
+                "sharpness", "shadow", "highlight", "rotate", "flipH",
+                "flipV", "crop", "format",
+            }
+            if set(proposed) - allowed_fields:
+                raise ValueError("parameter image.adjust tidak diizinkan")
+            root = PROJECT_ROOT.resolve()
+            src = (PROJECT_ROOT / proposed["source"]).resolve()
+            allowed_roots = (
+                (root / "output").resolve(), PROJECTS_DIR.resolve(),
+                TEST_IMAGES_DIR.resolve(),
+            )
+            if not any(src.is_relative_to(folder) for folder in allowed_roots):
+                raise ValueError("input_ref berada di luar folder gambar yang diizinkan")
+            if not src.is_file():
+                raise ValueError("gambar input tidak ditemukan")
+            sliders, geometry = image_adjust.parse_adjust(proposed)
+            fmt = str(proposed.get("format", "png") or "png").strip().lower()
+            if fmt == "jpeg":
+                fmt = "jpg"
+            if fmt not in {"png", "jpg"}:
+                raise ValueError("format harus png atau jpg")
+            return {
+                "source": src.relative_to(root).as_posix(),
+                "sliders": sliders, "geometry": geometry, "format": fmt,
+            }
+
+        def dispatch(handler, normalized):
+            if handler != "image_adjust":
+                raise ValueError("handler agent tidak dikenal")
+            src = PROJECT_ROOT / normalized["source"]
+            out_rel = f"output/ui/agent-adjust-{uuid.uuid4().hex[:10]}.{normalized['format']}"
+            out_path = PROJECT_ROOT / out_rel
+            info = image_adjust.adjust_image(
+                src, out_path, **normalized["sliders"],
+                geometry=normalized["geometry"],
+            )
+            make_thumbnail(out_path)
+            return {"output_ref": out_rel, "width": info["width"], "height": info["height"]}
+
+        try:
+            result = executor.execute_image_adjust(
+                task_id, params, validate, dispatch, approval_id=approval_id
+            )
+            status = 202 if result.get("decision") == "requires_approval" else (
+                403 if result.get("decision") in {"denied", "dispatch_failed"} else 200
+            )
+            self.send_json({"ok": result.get("decision") in {"executed", "requires_approval"}, **result}, status)
+        except (agent_tasks.AgentTaskAPIError, agent_tasks.TaskStoreError,
+                agent_executor.AgentTaskExecutionError, ValueError) as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Eksekusi agent gagal: {exc}"}, 500)
+
+    def handle_agent_approval(self):
+        payload = self.read_params()
+        try:
+            record = _agent_task_service().decide_approval(
+                payload.get("approval_id"), payload.get("decision")
+            )
+            self.send_json({"ok": True, "approval": {
+                "approval_id": record["approval_id"], "status": record["status"]
+            }})
+        except (agent_tasks.AgentTaskAPIError, agent_tasks.TaskStoreError) as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
 
     # --------------------------------------------------- API orkestrator --
 
