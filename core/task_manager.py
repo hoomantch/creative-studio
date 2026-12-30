@@ -149,13 +149,20 @@ class TaskStore:
     def create_task(self, agent_id, title, workflow_id=None, parent_task_id=None,
                     depends_on=None, input_ref=None, provider_id=None, model_id=None):
         with self._lock:
-            if agent_id not in self.agent_ids:
+            if not isinstance(agent_id, str) or agent_id not in self.agent_ids:
                 raise TaskStoreError(f"agent tidak dikenal: {agent_id}")
             if not isinstance(title, str) or not title.strip() or len(title) > 240:
                 raise TaskStoreError("title harus berupa teks 1-240 karakter")
             if len(self._state["tasks"]) >= TASK_LIMIT:
                 raise TaskStoreError("task store penuh")
-            deps = list(depends_on or [])
+            if depends_on is None:
+                deps = []
+            elif isinstance(depends_on, (list, tuple)):
+                deps = list(depends_on)
+            else:
+                raise TaskStoreError("depends_on harus berupa daftar ID task")
+            if any(not isinstance(dep, str) or not dep for dep in deps):
+                raise TaskStoreError("dependency ID tidak valid")
             if len(deps) != len(set(deps)):
                 raise TaskStoreError("dependency duplikat")
             existing = {t["task_id"] for t in self._state["tasks"]}
@@ -166,9 +173,11 @@ class TaskStore:
             now = _now()
             task_id = uuid.uuid4().hex
             parent = next((t for t in self._state["tasks"] if t["task_id"] == parent_task_id), None)
+            workflow_value = workflow_id if workflow_id is not None else (parent or {}).get("workflow_id") or uuid.uuid4().hex
+            workflow_value = _safe_ref(workflow_value, "workflow_id")
             task = {
                 "task_id": task_id,
-                "workflow_id": str(workflow_id or (parent or {}).get("workflow_id") or uuid.uuid4().hex),
+                "workflow_id": workflow_value,
                 "parent_task_id": parent_task_id,
                 "depends_on": deps,
                 "agent_id": agent_id,
@@ -240,6 +249,8 @@ class TaskStore:
             for key, value in updates.items():
                 normalized[key] = _safe_ref(value, key)
             task.update(normalized)
+            if old_status == "ready" and new_status == "running":
+                task["attempt_count"] += 1
             task["status"] = new_status
             task["revision"] += 1
             task["updated_at"] = _now()
