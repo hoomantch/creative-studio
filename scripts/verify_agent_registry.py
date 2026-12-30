@@ -64,22 +64,22 @@ def main():
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["allowed_tools"] = ["shell.exec"]
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "tool yang tidak terdaftar ditolak")
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["system_prompt_ref"] = "prompts/agents/../../secrets.md"
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "path prompt traversal ditolak")
 
     bad = copy.deepcopy(data)
     bad["profiles"][0]["max_concurrency"] = 6
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "konkurensi lebih dari satu ditolak")
 
     bad = copy.deepcopy(data)
     bad["profiles"].pop()
-    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS),
+    expect_error(lambda: registry.validate_registry(bad, known_intents=KNOWN_INTENTS, known_tools=KNOWN_TOOLS),
                  "jumlah spesialis wajib tepat enam")
 
     disabled = copy.deepcopy(valid)
