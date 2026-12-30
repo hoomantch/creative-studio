@@ -10,8 +10,43 @@
       "provider_policy": "local-only",
       "allowed_tools": [],
       "allowed_intents": [],
-      "input_schema": {"type": "object", "required": ["task"], "properties": {"task": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["status", "summary", "artifacts", "notes"], "properties": {"status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array"}, "notes": {"type": "array"}}},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "artifacts",
+          "notes"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          }
+        }
+      },
       "risk_class": "R1",
       "timeout_seconds": 180,
       "max_retries": 0,
@@ -27,8 +62,43 @@
       "provider_policy": "local-only",
       "allowed_tools": [],
       "allowed_intents": [],
-      "input_schema": {"type": "object", "required": ["task"], "properties": {"task": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["status", "summary", "artifacts", "notes"], "properties": {"status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array"}, "notes": {"type": "array"}}},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "artifacts",
+          "notes"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          }
+        }
+      },
       "risk_class": "R1",
       "timeout_seconds": 180,
       "max_retries": 0,
@@ -42,10 +112,51 @@
       "description": "Membuat brief visual, prompt, dan spesifikasi tugas gambar tanpa menjalankan renderer.",
       "system_prompt_ref": "prompts/agents/image.md",
       "provider_policy": "local-only",
-      "allowed_tools": [],
-      "allowed_intents": ["image_edit", "image_adjust"],
-      "input_schema": {"type": "object", "required": ["task"], "properties": {"task": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["status", "summary", "artifacts", "notes"], "properties": {"status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array"}, "notes": {"type": "array"}}},
+      "allowed_tools": [
+        "image.edit",
+        "image.adjust"
+      ],
+      "allowed_intents": [
+        "image_edit",
+        "image_adjust"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "artifacts",
+          "notes"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          }
+        }
+      },
       "risk_class": "R1",
       "timeout_seconds": 180,
       "max_retries": 0,
@@ -59,10 +170,57 @@
       "description": "Menyusun edit plan dan EDL; tidak menjalankan FFmpeg atau render secara langsung.",
       "system_prompt_ref": "prompts/agents/video.md",
       "provider_policy": "local-only",
-      "allowed_tools": [],
-      "allowed_intents": ["video_analyze", "video_clip", "video_extract", "video_scenes", "video_op"],
-      "input_schema": {"type": "object", "required": ["task"], "properties": {"task": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["status", "summary", "artifacts", "notes"], "properties": {"status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array"}, "notes": {"type": "array"}}},
+      "allowed_tools": [
+        "video.analyze",
+        "video.clip",
+        "video.extract",
+        "video.scenes",
+        "video.operation"
+      ],
+      "allowed_intents": [
+        "video_analyze",
+        "video_clip",
+        "video_extract",
+        "video_scenes",
+        "video_op"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "artifacts",
+          "notes"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          }
+        }
+      },
       "risk_class": "R1",
       "timeout_seconds": 180,
       "max_retries": 0,
@@ -78,8 +236,43 @@
       "provider_policy": "local-only",
       "allowed_tools": [],
       "allowed_intents": [],
-      "input_schema": {"type": "object", "required": ["task"], "properties": {"task": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["status", "summary", "artifacts", "notes"], "properties": {"status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array"}, "notes": {"type": "array"}}},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "artifacts",
+          "notes"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          }
+        }
+      },
       "risk_class": "R1",
       "timeout_seconds": 180,
       "max_retries": 0,
@@ -95,8 +288,43 @@
       "provider_policy": "local-only",
       "allowed_tools": [],
       "allowed_intents": [],
-      "input_schema": {"type": "object", "required": ["task"], "properties": {"task": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["status", "summary", "artifacts", "notes"], "properties": {"status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array"}, "notes": {"type": "array"}}},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "artifacts",
+          "notes"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          }
+        }
+      },
       "risk_class": "R1",
       "timeout_seconds": 180,
       "max_retries": 0,
