@@ -15,7 +15,7 @@
   "strata_control_dir": "C:\\AI\\Strata\\control",
   "strata_control_python": "C:\\AI\\Strata\\control\\python\\python.exe",
   "strata_proxy_api": "http://127.0.0.1:47900",
-  "strata_control_api": "http://127.0.0.1:18500",
+  "strata_control_api": "http://127.0.0.1:18502",
   "strata_models_dir": "C:\\AI\\Models",
   "python_version": "3.12.16",
   "uv_version": "0.14.0"

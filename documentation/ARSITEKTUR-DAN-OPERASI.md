@@ -19,7 +19,7 @@ Dokumen ini menggabungkan arsitektur, operasi, Web UI + desain UI, serta versi/l
 
 | Komponen | Versi | Lokasi / akses |
 |---|---|---|
-| Qwen4-35B-A3B abliterated (UD-IQ4_XS) | Strata 0.1.93 | Model di `C:\AI\Models`; proxy OpenAI-compatible `http://127.0.0.1:47900` (dikelola aplikasi Strata); control API `http://127.0.0.1:18500`; management bridge `C:\AI\Strata\control\python\python.exe -m strata_control.management` (cwd `C:\AI\Strata\control`, profil `autoload`) |
+| Qwen4-35B-A3B abliterated (UD-IQ4_XS) | Strata 0.1.93 | Model di `C:\AI\Models`; proxy OpenAI-compatible `http://127.0.0.1:47900` (dikelola aplikasi Strata); API engine dari `api_url` runtime status (18502 saat engine di-start proxy, 18500/18501 saat desktop); management bridge `C:\AI\Strata\control\python\python.exe -m strata_control.management` (cwd `C:\AI\Strata\control`, profil bersama `app-1`) |
 | OpenCode | — | Pengendali; config lokal `opencode.json` dari template bersama `opencode.example.json` (provider `strata`, model `qwen4-35b`) |
 | ComfyUI | 0.50.0 (commit `934c2c68a64a`) + ComfyUI-GGUF (commit `6ea2651e7df6`) | `ai\ComfyUI`, dijalankan hanya via `scripts\comfyui.cmd` di `http://127.0.0.1:8188` |
 | Model gambar | Qwen-Image-Edit-2511 Q3_K_S + Qwen2.5-VL-7B-Instruct Q4_K_M + mmproj F16 + VAE + LoRA Lightning 8step | `models\` (dipetakan ke ComfyUI lewat `ai\ComfyUI\extra_model_paths.yaml`) |
@@ -106,9 +106,11 @@ Kebijakan (`core\resource_policy.json`):
 - Lock `heavy.lock` dibuat atomik (`O_CREAT|O_EXCL`) berisi JSON `{"pid", "created", "created_iso"}`. Lock dianggap basi/yatim bila PID pemiliknya sudah tidak hidup (dibersihkan langsung) atau umurnya melewati `timeout_seconds + 300` (= 3900 s untuk heavy). Lock milik PID hidup dalam batas umur selalu ditolak. File lock kosong berumur < 5 s dianggap sedang dibuat proses lain. Release hanya menghapus lock milik PID sendiri.
 - Gate `qwen4.hold` ditulis dengan JSON `{"pid", "created"}` (PID hidup, umur < 7200 s) untuk menandai Qwen4 sedang di-pause. Proxy autoload membaca gate ini dan menolak request `/v1/*` non-GET dengan HTTP 503 + pesan "Qwen4 sedang di-pause untuk job berat Creative Studio" selama gate aktif. Gate dibersihkan sebelum warmup (di `do_resume`) dan di `finally` job berat.
 - `stop_wait_seconds: 180`, `start_wait_seconds: 600`, `shutdown_timeout_seconds: 30`.
+- `strata_profile: app-1` (slot bersama proxy autoload dan Strata desktop). URL health engine diambil dari `api_url` runtime status; `strata_control_api` (18502) hanya fallback. State `stale` (host mati tanpa stop bersih) tidak dianggap selesai: `do_pause` memanggil `runtime.stop` tanpa preconditions untuk mengakhiri sisa engine sebelum job berat berjalan.
 
 Perilaku Strata yang perlu diketahui:
 
+- Profil bersama `app-1` dipakai proxy dan desktop (satu engine pada satu waktu); port API engine mengikuti siapa yang menyalakannya.
 - Proxy `strata-autoload` di port 47900 me-restart engine otomatis bila ada request inferensi saat engine mati.
 - Proxy dikelola aplikasi Strata sendiri; RM hanya bisa mengontrol engine lewat bridge.
 - Bila `runtime.start` mengembalikan "already has a live managed runtime", RM memperlakukannya sebagai WARN dan memverifikasi engine lewat `/health`.

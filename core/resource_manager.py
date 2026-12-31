@@ -3,10 +3,13 @@
 
 Strata replaces the old llama-swap stack:
 - Proxy strata-autoload (OpenAI-compatible) at http://127.0.0.1:47900
-- Engine control API at http://127.0.0.1:18500
+- Shared runtime profile "app-1" (proxy and Strata desktop use the same slot)
+- Engine API resolved from runtime status `api_url` (18502 when the proxy
+  started the engine, 18500/18501 when the desktop started it), falling back
+  to strata_control_api in the policy
 - Owner-local management bridge: python -m strata_control.management
   (one JSON request on stdin, one JSON response on stdout), run from the
-  Strata control dir with saved profile "autoload".
+  Strata control dir.
 
 Pause  = runtime.stop  (drains in-flight requests, frees ~6.3 GB VRAM).
 Resume = runtime.start (only when the engine is stopped), wait for engine
@@ -108,10 +111,23 @@ def proxy_health(policy):
         return False
 
 
-def engine_health(policy):
+def engine_api_url(policy, status=None):
+    """Engine base URL for the running profile: runtime status `api_url`
+    when the engine is up, else the policy fallback."""
+    st = status if status is not None else {}
+    url = st.get("api_url") or policy.get("strata_control_api") or ""
+    return str(url).rstrip("/")
+
+
+def engine_health(policy, status=None):
     """Engine /health is open (no api key). Returns dict or None."""
+    if status is not None and status.get("state") == "stopped":
+        return None  # this profile has no engine; do not probe a fallback port
+    base = engine_api_url(policy, status)
+    if not base:
+        return None
     try:
-        return http_json(policy["strata_control_api"] + "/health", timeout=5)
+        return http_json(base + "/health", timeout=5)
     except Exception:
         return None
 
@@ -133,7 +149,8 @@ def vram_mib():
 def wait_engine_loaded(policy, max_wait):
     deadline = time.time() + max_wait
     while time.time() < deadline:
-        h = engine_health(policy)
+        st = runtime_status(policy)
+        h = engine_health(policy, st)
         if h and h.get("status") == "ok" and h.get("loaded"):
             return True
         time.sleep(5)
@@ -166,35 +183,42 @@ def do_pause(policy):
     if state == "stopped":
         log("Qwen4 already stopped (paused)")
         return True
-    if state == "stale":
-        # The runtime host died without a clean stop; the engine holds little
-        # VRAM, so treat it as already paused and let the job proceed.
-        log("Qwen4 state=stale (host not live); treating as already paused")
-        return True
     if not state:
         log("runtime.status unavailable, cannot verify state", "ERROR")
         return False
 
     vram_before = vram_mib()
-    log(f"Pausing Qwen4 via runtime.stop (state={state}, VRAM {vram_before} MiB)")
-
-    plan = bridge(policy, "runtime.stop.plan", {})
-    p = plan.get("plan", {})
-    owner = p.get("owner_id")
-    instance = p.get("instance_id")
-    if not owner:
-        log("runtime.stop.plan returned no owner_id", "ERROR")
-        return False
-
     stop_wait = policy.get("stop_wait_seconds", 180)
-    res = bridge(
-        policy, "runtime.stop",
-        {"wait_s": stop_wait, "if_owner_id": owner, "if_instance_id": instance},
-        timeout=stop_wait + 120,
-    )
-    if not res.get("ok"):
-        log(f"runtime.stop failed: {res.get('error')}", "ERROR")
-        return False
+
+    if state == "stale":
+        # The runtime host died without a clean stop; the engine may still be
+        # alive. runtime.stop without identity preconditions ends the recorded
+        # leftovers (re-checked by PID/start time/command line) and clears state.
+        log(f"Qwen4 state=stale (host not live); ending leftover runtime, VRAM {vram_before} MiB")
+        res = bridge(policy, "runtime.stop", {"wait_s": stop_wait},
+                     timeout=stop_wait + 120)
+        if not res.get("ok"):
+            log(f"runtime.stop (stale) failed: {res.get('error')}", "ERROR")
+            return False
+    else:
+        log(f"Pausing Qwen4 via runtime.stop (state={state}, VRAM {vram_before} MiB)")
+
+        plan = bridge(policy, "runtime.stop.plan", {})
+        p = plan.get("plan", {})
+        owner = p.get("owner_id")
+        instance = p.get("instance_id")
+        if not owner:
+            log("runtime.stop.plan returned no owner_id", "ERROR")
+            return False
+
+        res = bridge(
+            policy, "runtime.stop",
+            {"wait_s": stop_wait, "if_owner_id": owner, "if_instance_id": instance},
+            timeout=stop_wait + 120,
+        )
+        if not res.get("ok"):
+            log(f"runtime.stop failed: {res.get('error')}", "ERROR")
+            return False
 
     # Confirm the engine is really down.
     deadline = time.time() + 30
@@ -680,8 +704,8 @@ def run_heavy_job(command, policy):
 
 def print_status(policy):
     proxy_ok = proxy_health(policy)
-    h = engine_health(policy)
     st = runtime_status(policy)
+    h = engine_health(policy, st)
     log(
         f"proxy={'UP' if proxy_ok else 'DOWN'} "
         f"engine={'loaded' if h and h.get('loaded') else ('up' if h else 'down')} "

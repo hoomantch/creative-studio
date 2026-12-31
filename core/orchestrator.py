@@ -31,6 +31,7 @@ PROJECT_ROOT = CORE_DIR.parent
 if str(CORE_DIR) not in sys.path:
     sys.path.insert(0, str(CORE_DIR))
 import image_adjust  # noqa: E402  (Pillow, dipakai studio_ui juga)
+import resource_manager as rm  # noqa: E402
 import video_tools as vt_ops  # noqa: E402
 
 MODE_FILE = CORE_DIR / "mode.json"
@@ -151,12 +152,25 @@ class QwenClient:
 
     def __init__(self, policy=None):
         p = policy if policy is not None else load_policy()
+        self.policy = p
         self.proxy_url = str(p.get("strata_proxy_api") or "http://127.0.0.1:47900").rstrip("/")
-        self.control_url = str(p.get("strata_control_api") or "http://127.0.0.1:18500").rstrip("/")
+        self.control_url = str(p.get("strata_control_api") or "http://127.0.0.1:18502").rstrip("/")
         self.model = str(p.get("qwen4_model_name") or "qwen4-35b")
         gate = str((p.get("heavy_profile") or {}).get("gate_file") or "workflows\\queue\\qwen4.hold")
         gp = Path(gate)
         self.gate_file = gp if gp.is_absolute() else (PROJECT_ROOT / gp)
+
+    def _health(self, base_url):
+        """GET /health engine. (True|False|None, alasan); None = tak terjangkau."""
+        try:
+            req = urllib.request.Request(base_url + "/health", method="GET")
+            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_SHORT) as r:
+                data = json.loads(r.read().decode("utf-8", "replace") or "{}")
+        except Exception:
+            return None, "offline"
+        if not isinstance(data, dict) or not data.get("loaded"):
+            return False, "not-loaded"
+        return True, "ok"
 
     def preflight(self):
         """(ok, alasan). Cek hold file dulu, lalu health engine (GET, tanpa inferensi)."""
@@ -165,15 +179,19 @@ class QwenClient:
                 return False, "hold"
         except OSError:
             return False, "offline"
+        ok, why = self._health(self.control_url)
+        if ok is not None:
+            return ok, why
+        # Policy port is only a fallback: the engine API port follows whoever
+        # started the shared "app-1" runtime (proxy 18502, desktop 18500/18501).
         try:
-            req = urllib.request.Request(self.control_url + "/health", method="GET")
-            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_SHORT) as r:
-                data = json.loads(r.read().decode("utf-8", "replace") or "{}")
-            if not isinstance(data, dict) or not data.get("loaded"):
-                return False, "not-loaded"
+            api = rm.engine_api_url(self.policy, rm.runtime_status(self.policy))
         except Exception:
             return False, "offline"
-        return True, "ok"
+        if not api or api == self.control_url:
+            return False, "offline"
+        ok, why = self._health(api)
+        return (ok, why) if ok is not None else (False, "offline")
 
     def chat(self, messages, timeout=CHAT_TIMEOUT_SECONDS, temperature=0.1, max_tokens=1200):
         body = json.dumps({
