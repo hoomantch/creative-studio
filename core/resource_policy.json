@@ -1,11 +1,11 @@
 {
   "runtime": "strata",
-  "strata_profile": "autoload",
+  "strata_profile": "app-1",
   "strata_control_dir": "C:\\AI\\Strata\\control",
   "strata_control_python": "C:\\AI\\Strata\\control\\python\\python.exe",
   "strata_bridge_module": "strata_control.management",
   "strata_proxy_api": "http://127.0.0.1:47900",
-  "strata_control_api": "http://127.0.0.1:18500",
+  "strata_control_api": "http://127.0.0.1:18502",
   "qwen4_model_name": "qwen4-35b",
   "stop_wait_seconds": 180,
   "start_wait_seconds": 600,

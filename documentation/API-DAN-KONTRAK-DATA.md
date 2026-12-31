@@ -86,7 +86,7 @@ Aturan lifecycle (terverifikasi): job dibuat via `create_job` → thread → `su
 
 ## 6. Prasyarat runtime
 
-- Port: 47900 (Strata), 18500 (proxy internal), 8765 (Studio UI), 8188 (ComfyUI — on-demand via `scripts\comfyui.cmd`).
+- Port: 47900 (proxy Strata), API engine dari `api_url` runtime status (18502 saat proxy start, 18500/18501 saat desktop), 8765 (Studio UI), 8188 (ComfyUI — on-demand via `scripts\comfyui.cmd`).
 - Job berat selalu lewat `python core\resource_manager.py run --profile heavy -- <perintah>`; RM pause/resume Qwen4 otomatis.
 - HyperFrames hanya via `scripts\hf.cmd` (gate `scripts\hf_path_check.py`).
 - Semua string UI lewat `tr(key)` (ID+EN paralel); UI built dari `ui\src\*` via `scripts\build_ui.py` — `ui\index.html` jangan diedit tangan.

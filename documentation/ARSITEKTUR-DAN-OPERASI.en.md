@@ -21,7 +21,7 @@ This document covers architecture, operations, Web UI design, versions, and lice
 
 | Component | Version | Location / access |
 |---|---|---|
-| Qwen4-35B-A3B abliterated (UD-IQ4_XS) | Strata 0.1.93 | Model in `C:\AI\Models`; OpenAI-compatible proxy at `http://127.0.0.1:47900` (managed by Strata); control API at `http://127.0.0.1:18500`; management bridge: `C:\AI\Strata\control\python\python.exe -m strata_control.management` (cwd `C:\AI\Strata\control`, profile `autoload`) |
+| Qwen4-35B-A3B abliterated (UD-IQ4_XS) | Strata 0.1.93 | Model in `C:\AI\Models`; OpenAI-compatible proxy at `http://127.0.0.1:47900` (managed by Strata); engine API from runtime status `api_url` (18502 when the proxy started the engine, 18500/18501 when the desktop did); management bridge: `C:\AI\Strata\control\python\python.exe -m strata_control.management` (cwd `C:\AI\Strata\control`, shared profile `app-1`) |
 | OpenCode | — | Controller; local `opencode.json` based on shared `opencode.example.json` template (provider `strata`, model `qwen4-35b`) |
 | ComfyUI | 0.50.0 (commit `934c2c68a64a`) + ComfyUI-GGUF (commit `6ea2651e7df6`) | `ai\ComfyUI`, launched only through `scripts\comfyui.cmd` at `http://127.0.0.1:8188` |
 | Image models | Qwen-Image-Edit-2511 Q3_K_S + Qwen2.5-VL-7B-Instruct Q4_K_M + mmproj F16 + VAE + Lightning 8-step LoRA | `models\` (mapped into ComfyUI through `ai\ComfyUI\extra_model_paths.yaml`) |
@@ -108,9 +108,11 @@ Heavy/light job timeouts call `taskkill /F /T /PID` on Windows (POSIX fallback: 
 - `heavy.lock` is created atomically (`O_CREAT|O_EXCL`) with JSON `{"pid","created","created_iso"}`. It is stale/orphaned if its owner PID is no longer alive (cleaned immediately) or its age exceeds `timeout_seconds + 300` (= 3900 s for heavy). A live owner within the age limit is always rejected. An empty lock younger than 5 s is treated as being created by another process. Release removes only a lock owned by the current PID.
 - `qwen4.hold` is written with JSON `{"pid","created"}` (live PID, age < 7200 s) to indicate Qwen4 is paused. The autoload proxy reads this gate and rejects non-GET `/v1/*` requests with HTTP 503 and the message above while active. The gate is cleared before warmup (in `do_resume`) and in the heavy job's `finally` block.
 - `stop_wait_seconds: 180`, `start_wait_seconds: 600`, `shutdown_timeout_seconds: 30`.
+- `strata_profile: app-1` (the shared slot for the autoload proxy and the Strata desktop app). The engine health URL comes from runtime status `api_url`; `strata_control_api` (18502) is only a fallback. A `stale` state (host died without a clean stop) is not treated as done: `do_pause` calls `runtime.stop` without preconditions to end leftover engine processes before a heavy job runs.
 
 ### Strata behavior noted at the time
 
+- The shared profile `app-1` is used by both the proxy and the desktop app (one engine at a time); the engine API port depends on who started it.
 - The `strata-autoload` proxy on port 47900 automatically restarts the engine if an inference request arrives while the engine is down.
 - The proxy is managed by the Strata application; Resource Manager controls only the engine through the bridge.
 - If `runtime.start` returns `already has a live managed runtime`, Resource Manager treats it as WARN and verifies the engine through `/health`.

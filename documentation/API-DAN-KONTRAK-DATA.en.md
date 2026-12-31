@@ -88,7 +88,7 @@ Verified lifecycle behavior: a job is created through `create_job` â†’ thread â†
 
 ## 6. Runtime prerequisites
 
-- Ports: 47900 (Strata), 18500 (internal proxy), 8765 (Studio UI), 8188 (ComfyUI, on demand via `scripts\\comfyui.cmd`).
+- Ports: 47900 (Strata proxy), engine API from runtime status `api_url` (18502 when proxy-started, 18500/18501 when desktop-started), 8765 (Studio UI), 8188 (ComfyUI, on demand via `scripts\\comfyui.cmd`).
 - Heavy jobs must run through `python core\\resource_manager.py run --profile heavy -- <command>`; the Resource Manager pauses/resumes Qwen4 automatically according to its protocol.
 - HyperFrames must be invoked only through `scripts\\hf.cmd` (guard: `scripts\\hf_path_check.py`).
 - All UI strings go through `tr(key)` (parallel ID+EN translations). The UI is built from `ui\\src\\*` using `scripts\\build_ui.py`; do not edit `ui\\index.html` manually.
