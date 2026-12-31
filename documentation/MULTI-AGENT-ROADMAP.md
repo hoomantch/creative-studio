@@ -107,7 +107,9 @@ Acceptance:
 - satu workflow dapat di-pause, dilanjutkan, dibatalkan, dan diaudit;
 - Qwen4 tidak pernah di-pause oleh planner; hanya Resource Manager untuk job heavy.
 
-## Tahap 6 — UI operasi
+## Tahap 6 — UI operasi (Task Board, Activity Feed, Approval Center, Agent Inspector selesai; Office view belum)
+
+Status: tab **Agent** di Web UI (`ui\src\screens\agent.html` + `ui\src\ext\agent.js`) menampilkan papan task, riwayat event per task, pusat persetujuan (tanpa `nonce`), eksekusi `image.adjust` terawasi dengan approval tertunda, dan inspector profil registry read-only lewat endpoint `/api/agent/*`. Office view belum dibuat.
 
 Bangun Task Board, Activity Feed, Approval Center, Agent Inspector, dan Office view dari API state backend. UI tidak boleh menjadi tempat enforcement policy.
 

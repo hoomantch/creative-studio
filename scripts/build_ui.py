@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "ui" / "src"
 OUT = ROOT / "ui" / "index.html"
 
-SCREENS = ["home", "image", "video", "motion", "system"]
+SCREENS = ["home", "image", "video", "motion", "agent", "system"]
 
 
 def read(rel):
@@ -50,12 +50,13 @@ def build():
     parts.append("\n" + read("app/core.js"))
     parts.append(
         "\nfunction applyUiExt(base, I18N){\n"
-        "  const names = ['home','image','video','motion','system'];\n"
+        "  const names = ['home','image','video','motion','agent','system'];\n"
         "  for (const n of names){\n"
         "    const fn = {home:typeof homeExt==='function'?homeExt:null,"
         "image:typeof imageExt==='function'?imageExt:null,"
         "video:typeof videoExt==='function'?videoExt:null,"
         "motion:typeof motionExt==='function'?motionExt:null,"
+        "agent:typeof agentExt==='function'?agentExt:null,"
         "system:typeof systemExt==='function'?systemExt:null}[n];\n"
         "    if (!fn) continue;\n"
         "    const ext = fn(I18N);\n"

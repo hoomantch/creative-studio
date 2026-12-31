@@ -139,7 +139,25 @@ Narration produced an 8.92 s, 44.1 kHz WAV in 3.3 s. Transcription produced two 
 
 Fixes included HTTP 416 resume handling in the downloader, NumPy duration handling in Supertonic, pinning av==18.1.0 because PyAV 19 removed metadata_errors used by faster-whisper 1.2.1, adding cu12 CUDA DLL packages for ctranslate2, and per-field nvidia-smi sampling.
 
-## 9. Known limitations
+## 9. Agent Task & Approval UI (Stage 6, 2026-12-31)
+
+The **Agent** tab was added to the Web UI (`ui\src\screens\agent.html` + `ui\src\ext\agent.js`) with supporting read-only endpoints `GET /api/agent/profiles` (registry metadata without `system_prompt_ref`) and `GET /api/agent/approvals` (agent approval ledger without `nonce`).
+
+| Check | Result |
+|---|---|
+| `ai\venv\Scripts\python.exe scripts\verify_agent_task_api.py` | **19/19 PASS** (including profiles, approvals without nonce, draft-only policy) |
+| `ai\venv\Scripts\python.exe scripts\verify_agent_task_executor.py` | **5/5 PASS** (pending approval, changed parameters rejected, single use, wrong agent rejected) |
+| `ai\venv\Scripts\python.exe core\selftest.py --ci` | **8 PASS, 0 WARN, 0 FAIL** |
+| `python scripts\build_ui.py --check` | OK (`ui\index.html` in sync with `ui\src`) |
+| `node scripts\audit_ui.mjs` (full) | **72/72 states PASS**, zero console/page errors, failed requests, overflow, dead buttons, or terminology violations |
+| `scripts\verify_agent_policy.py`, `verify_agent_registry.py`, `verify_tool_gateway.py`, `verify_task_manager.py`, `verify_orchestrator.py` | PASS |
+| Live server smoke `GET /api/agent/profiles` & `GET /api/agent/approvals` | 200 JSON |
+
+Supervised UI flow: a `ready` `image` task with an `input_ref` → seven sliders/geometry/format panel → approval request (202) → pending approval shown → "Approve & run" reuses the same `approval_id` → `output_ref` preview. The UI only displays backend state; enforcement stays in the Policy Gate/Tool Gateway.
+
+Note: `scripts\gen_ui_css.py --check` still fails on baseline component classes styled inline in `ui\src\shell_head.html` (not part of CI); the new `agent-*` classes are mapped in `gen_ui_css.py` and `ui\static\app.css` was regenerated.
+
+## 10. Known limitations
 
 1. Image processing speed was about 20–28 minutes/MP, far above the 1–5 minute target, due to 32 GB RAM and 8 GB VRAM constraints.
 2. nvidia-smi power.draw returned [N/A] on this GPU; per-field parsing was fixed.
@@ -151,7 +169,7 @@ Fixes included HTTP 416 resume handling in the downloader, NumPy duration handli
 8. Free model terms in OpenCode Free mode depend on external provider policies.
 9. Whisper transcribe supports 31 languages including Indonesian. TTS recall can be reduced if shortest mix truncates narration; non-speech tones can cause hallucinated segments. vad_filter is enabled. Dependencies were pinned to av==18.1.0 plus nvidia-cublas-cu12 and nvidia-cudnn-cu12 for CUDA.
 
-## 10. Brief history
+## 11. Brief history
 
 - 2026-12-25: Former-stack audit and backup; project foundation and initial Resource Manager.
 - 2026-12-26: Strata integration replacing llama.cpp/llama-swap; FFmpeg, HyperFrames, ComfyUI, models and benchmarks; OpenCode modes; E2E; Lightning LoRA; Resource Manager hardening and self-test.
@@ -162,3 +180,4 @@ Fixes included HTTP 416 resume handling in the downloader, NumPy duration handli
 - 2026-12-28: Adaptive AI Orchestrator, model modes, video projects, audio-aware scoring and compile controls; 39/39 auto-compile checks and 60/60 UI states passed.
 - 2026-12-28: Audit reference pack, Home aggregate cards, System Model Catalog, thumbnail race fixes.
 - 2026-12-29: Whisper transcription and Supertonic narration; bilingual UI; heavy RM wrapper; E2E speech benchmark; 103/103 video checks; downloader, PyAV, and CUDA DLL fixes.
+- 2026-12-31: Stage 6 Agent UI (task board, approval center, supervised `image.adjust`, profile inspector) plus `GET /api/agent/profiles` & `/api/agent/approvals`; 19/19 API checks; 72/72 UI audit states; 8 self-test passes.

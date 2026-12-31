@@ -26,6 +26,10 @@ Semua kontrak di bawah dibaca langsung dari `core\studio_ui.py`, `core\orchestra
 | `/api/mode` | — | `{mode, modes[]}` — mode aktif + daftar mode tersedia |
 | `/api/approvals` | — | Approval aktif (`ApprovalStore`, TTL 300 s) |
 | `/api/frames` | — | Frame tangan untuk analisis |
+| `/api/agent/tasks?workflow_id=` | `handle_agent_task_list` | Daftar task agent (`output\ui\tasks.json`), urut `updated_at` terbaru; filter workflow opsional |
+| `/api/agent/task/<id>` | `handle_agent_task_detail` | `{task, events}`; 404 bila task tidak ada |
+| `/api/agent/profiles` | `handle_agent_profiles` | Metadata profil registry (`id`, `name`, `role`, `description`, `allowed_tools`, `allowed_intents`, `risk_class`, `provider_policy`, `timeout_seconds`, `enabled`); `system_prompt_ref` tidak diekspos |
+| `/api/agent/approvals?limit=` | `handle_agent_approvals` | Approval ledger agent (`output\ui\agent-approvals.json`), terbaru dulu; field internal `nonce` tidak pernah dikirim ke UI |
 
 ## 2. Bentuk data job
 
@@ -60,6 +64,11 @@ Aturan lifecycle (terverifikasi): job dibuat via `create_job` → thread → `su
 | `/api/delete` | — | Hapus file/hasil (+ tandai job di history, atomik) |
 | `/api/orchestrate` | — | Prompt → rencana tervalidasi (`orch.orchestrate`); **tidak membuat job** |
 | `/api/approval` | `handle_approval` | Putuskan approval: validasi ulang params tersimpan (`validate_plan` + kecocokan handler) → dispatch `edit_image`/`image_adjust`/`video`/`motion_scaffold` |
+| `/api/agent/tasks` | `handle_agent_task_create` | Buat task agent berstatus `draft`; field client dibatasi (`agent_id`, `title`, `workflow_id`, `parent_task_id`, `depends_on`, `input_ref`); provider selalu dipatok `strata` |
+| `/api/agent/task/<id>/status` | `handle_agent_task_transition` | Transisi aman oleh pengguna: `ready`, `blocked`, atau `cancelled` |
+| `/api/agent/task/<id>/dependencies` | `handle_agent_task_dependency` | Tambah dependency (`dependency_id`), tolak siklus |
+| `/api/agent/task/<id>/execute-image-adjust` | `handle_agent_task_execute` | Jalankan `image.adjust` terawasi untuk task `image` berstatus `ready`; body JSON `{params, approval_id?}`. Respons 202 `{decision:"requires_approval", approval_id}` bila butuh approval, 200 `{decision:"executed", result:{output_ref,...}}` setelah approval valid, 403 bila ditolak |
+| `/api/agent/approval` | `handle_agent_approval` | Putuskan approval agent (`approval_id`, `decision`: `approve`/`deny`) pada ledger yang sama dengan Policy Gate |
 | `/api/mode` | — | Ganti mode AI (`local-ai`/`free`/`manual`; tulis `core\mode.json`) |
 
 ## 4. File data persisten
@@ -68,6 +77,8 @@ Aturan lifecycle (terverifikasi): job dibuat via `create_job` → thread → `su
 |---|---|---|
 | `output\ui\history.json` | `studio_ui.py` | Riwayat job (dipangkas `HISTORY_MAX`), tulis atomik `_atomic_write_json` |
 | `output\ui\approvals.json` | `orch.ApprovalStore` | Approval pending; TTL 300 s, sekali pakai |
+| `output\ui\tasks.json` | `task_manager.TaskStore` | Task agent + event log (state machine, dependency graph, tulis atomik) |
+| `output\ui\agent-approvals.json` | `agent_policy.AgentApprovalLedger` | Ledger approval agent terikat task/params/target; TTL 300 s, sekali pakai; `nonce` internal tidak diekspos |
 | `core\mode.json` | `orch.load_mode/save_mode` | `{mode, updated}`; saat audit = `free` |
 | `projects\projects.json` | `studio_ui.py` | Metadata proyek video; proyek bawaan selalu dipulihkan |
 | `projects\<id>\` | — | Media per proyek video |

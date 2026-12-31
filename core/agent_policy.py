@@ -229,6 +229,19 @@ class AgentApprovalLedger:
         with self._lock:
             return copy.deepcopy(self._find(approval_id))
 
+    def list_records(self, limit=200):
+        """Read-only view for the UI; the internal nonce never leaves the ledger."""
+        try:
+            limit = max(1, min(int(limit), MAX_APPROVALS))
+        except (TypeError, ValueError):
+            limit = 200
+        with self._lock:
+            records = self._records[-limit:]
+            return [
+                {key: copy.deepcopy(value) for key, value in record.items() if key != "nonce"}
+                for record in reversed(records)
+            ]
+
 
 class AgentPolicyGate:
     """Compute least-privilege decisions; never execute a permitted proposal."""

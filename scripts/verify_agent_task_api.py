@@ -47,8 +47,9 @@ def main():
 
         grants = {"image_edit", "image_adjust"}
         params = {"prompt": "buat latar biru", "width": 1024}
+        draft_only = service.create_task({"agent_id": "image", "title": "Cek draft"})
         try:
-            service.evaluate_policy(task["task_id"], "image_edit", params,
+            service.evaluate_policy(draft_only["task_id"], "image_edit", params,
                                     grants, grants, grants, "asset:photo-01")
         except Exception as exc:
             assert "status ready" in str(exc)
@@ -92,7 +93,15 @@ def main():
             pass
         else:
             raise AssertionError("dependency cycle harus ditolak")
-    print("SUMMARY: 17 checks passed")
+
+        profiles = {item["id"]: item for item in service.list_profiles()}
+        assert set(profiles) == {"research", "script", "image", "video", "audio", "quality"}
+        assert "image.adjust" in profiles["image"]["allowed_tools"]
+        assert all("system_prompt_ref" not in item for item in profiles.values())
+        approvals = service.list_approvals()
+        assert approvals and all("nonce" not in record for record in approvals)
+        assert approvals[0]["approval_id"] == request["approval_id"]
+    print("SUMMARY: 19 checks passed")
     return 0
 
 

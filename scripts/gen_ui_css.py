@@ -131,6 +131,9 @@ BASE = {
     "chip", "c-queued", "c-running", "c-completed", "c-failed", "c-cancelled",
     "field", "nav-item", "side-status", "label", "muted", "panel", "toast", "alert-err",
     "empty-state", "empty-thumb", "ic", "compare-range", "f", "tbl", "group",
+    # agent operations screen
+    "agent-task", "agent-task-on", "agent-row", "agent-meta", "agent-ev", "agent-ev-head",
+    "agent-sliders", "agent-num", "agent-act", "agent-check",
     # shell (mockup 2026-12-27): topbar, rail, status bar, mobile bottom nav
     "topbar", "topbar-left", "topbar-right", "topbar-brand", "topbar-sep",
     "topbar-screen", "topbar-btn", "tb-on", "tb-dim", "brand-mark", "shell",
@@ -327,6 +330,23 @@ kbd{font-family:inherit;}
 .orch-steps li{display:flex;align-items:flex-start;gap:.5rem;}
 .orch-stepnum{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.1rem;height:1.1rem;
   border-radius:9999px;background:var(--accent);color:var(--on-accent);font-size:.625rem;font-weight:700;}
+
+/* --- agent operations screen (task board, approval center, inspector) --- */
+.agent-task{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);
+  padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:column;gap:.3rem;cursor:pointer;text-align:left;width:100%;}
+.agent-task:hover{border-color:var(--accent);}
+.agent-task:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;}
+.agent-task-on{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring);}
+.agent-row{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);
+  padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:column;gap:.35rem;min-width:0;}
+.agent-meta{font-size:var(--fs-xs);color:var(--muted);overflow-wrap:anywhere;}
+.agent-ev{border-left:2px solid var(--border);padding-left:.55rem;font-size:var(--fs-xs);display:flex;flex-direction:column;gap:.15rem;}
+.agent-ev-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;}
+.agent-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+@media(min-width:768px){.agent-sliders{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.agent-num{display:flex;flex-direction:column;gap:.2rem;font-size:var(--fs-xs);color:var(--muted);min-width:0;}
+.agent-act{min-height:1.75rem;padding:0 .55rem;font-size:var(--fs-xs);}
+.agent-check{display:flex;align-items:center;gap:.35rem;font-size:var(--fs-xs);color:var(--text);}
 """
 
 

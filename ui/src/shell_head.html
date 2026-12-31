@@ -409,7 +409,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <!-- ============ SIDEBAR: narrow icon rail (mockup §1) ============ -->
   <nav class="rail" role="navigation" :aria-label="tr('navMainAria')">
     <template x-for="t in tabs" :key="t.id">
-      <button class="rail-item" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="tab=t.id;saveSettings()" :title="tr(t.labelKey)">
+      <button class="rail-item" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)" :title="tr(t.labelKey)">
         <span x-html="t.icon"></span>
         <span class="rail-label" x-text="tr(t.navKey)"></span>
       </button>

@@ -1005,6 +1005,10 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_list_approvals()
         elif parsed.path == "/api/agent/tasks":
             self.handle_agent_task_list(parsed)
+        elif parsed.path == "/api/agent/profiles":
+            self.handle_agent_profiles()
+        elif parsed.path == "/api/agent/approvals":
+            self.handle_agent_approvals()
         elif parsed.path.startswith("/api/agent/task/"):
             task_id = parsed.path.split("/")[-1]
             self.handle_agent_task_detail(task_id)
@@ -2667,6 +2671,22 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"ok": False, "error": str(exc)}, 400)
         except Exception as exc:
             self.send_json({"ok": False, "error": f"Task API gagal: {exc}"}, 500)
+
+    def handle_agent_profiles(self):
+        try:
+            self.send_json({"profiles": _agent_task_service().list_profiles()})
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Profil agent gagal dimuat: {exc}"}, 500)
+
+    def handle_agent_approvals(self):
+        try:
+            query = parse_qs(urlparse(self.path).query)
+            limit = (query.get("limit") or [200])[0]
+            self.send_json({"approvals": _agent_task_service().list_approvals(limit=limit)})
+        except (ValueError, agent_tasks.TaskStoreError) as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+        except Exception as exc:
+            self.send_json({"ok": False, "error": f"Approval agent gagal dimuat: {exc}"}, 500)
 
     def handle_agent_task_detail(self, task_id):
         if not task_id or "/" in task_id:

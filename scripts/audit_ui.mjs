@@ -739,7 +739,7 @@ if (!tabIds.length) {
   killEdge();
   process.exit(1);
 }
-if (tabIds.length !== 5) console.error('audit_ui: WARN expected 5 tabs, found ' + tabIds.length + ': ' + tabIds.join(','));
+if (tabIds.length !== 6) console.error('audit_ui: WARN expected 6 tabs, found ' + tabIds.length + ': ' + tabIds.join(','));
 
 // ---------- matrix ----------
 function stateName(combo) {

@@ -33,6 +33,22 @@ class AgentTaskService:
         )
         self.policy_gate = policy_gate or AgentPolicyGate()
 
+    def list_profiles(self):
+        """Expose registry metadata for the Agent Inspector (read-only)."""
+        fields = (
+            "id", "name", "role", "description", "allowed_tools",
+            "allowed_intents", "risk_class", "provider_policy",
+            "timeout_seconds", "enabled",
+        )
+        return [
+            {key: profile.get(key) for key in fields}
+            for profile in self.registry.get("profiles", [])
+        ]
+
+    def list_approvals(self, limit=200):
+        """List approval records without internal nonces (read-only)."""
+        return self.policy_gate.ledger.list_records(limit=limit)
+
     def list_tasks(self, workflow_id=None, limit=500):
         if workflow_id is not None:
             if not isinstance(workflow_id, str) or not workflow_id.strip() or len(workflow_id) > 512:

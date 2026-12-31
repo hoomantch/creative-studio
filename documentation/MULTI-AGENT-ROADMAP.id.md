@@ -62,7 +62,9 @@ Pekerjaan: hubungkan gateway ke handler yang ada; validasi ulang tool call dan p
 
 Acceptance: workflow dapat dijeda, dilanjutkan, dibatalkan, dan diaudit; planner tidak pernah mem-pause Qwen4, hanya Resource Manager yang mengatur job heavy.
 
-## Tahap 6 — UI Operasional
+## Tahap 6 — UI Operasional (Task Board, Activity Feed, Approval Center, Agent Inspector selesai; Office view belum)
+
+Status: tab **Agent** di Web UI (`ui\src\screens\agent.html` + `ui\src\ext\agent.js`) menampilkan papan task, riwayat event per task, pusat persetujuan (tanpa `nonce`), eksekusi `image.adjust` terawasi dengan approval tertunda, dan inspector profil registry read-only lewat endpoint `/api/agent/*`. Office view belum dibuat.
 
 Bangun Task Board, Activity Feed, Approval Center, Agent Inspector, dan Office view dari API state backend. UI bukan tempat enforcement policy.
 
