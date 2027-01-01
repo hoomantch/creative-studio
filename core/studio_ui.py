@@ -112,6 +112,28 @@ _MOTION_PLACEHOLDER_RE = re.compile(r"\{\{([A-Z_]+)\}\}")
 MOTION_DURATION_MIN = 3
 MOTION_DURATION_MAX = 120
 MOTION_STYLE_MAX = 120
+# Rasio video sebagai parameter scaffold (template tetap rasio-netral).
+MOTION_RATIOS = {"16:9": (1920, 1080), "9:16": (1080, 1920),
+                 "1:1": (1080, 1080), "4:5": (1080, 1350)}
+
+
+def _motion_apply_ratio(html, w0, h0, w, h):
+    """Skalakan kanvas template (w0×h0 px) agar mengisi frame rasio target.
+
+    Cover-crop terpusat: konten tetap utuh di tengah, tepi terpotong simetris.
+    Mengembalikan HTML dengan data-width/height, meta viewport, dan CSS fit.
+    """
+    scale = max(w / w0, h / h0)
+    tx = round((w - w0 * scale) / 2, 2)
+    ty = round((h - h0 * scale) / 2, 2)
+    html = re.sub(r'(content="width=)\d+(,\s*height=)\d+(")',
+                  lambda m: f"{m.group(1)}{w}{m.group(2)}{h}{m.group(3)}", html, count=1)
+    html = re.sub(r'(data-width=")\d+("\s+data-height=")\d+(")',
+                  lambda m: f"{m.group(1)}{w}{m.group(2)}{h}{m.group(3)}", html, count=1)
+    fit = (f'<style id="motion-ratio-fit">html,body{{width:{w}px;height:{h}px}}'
+           f'body>.stage{{width:{w0}px;height:{h0}px;transform-origin:0 0;'
+           f'transform:translate({tx}px,{ty}px) scale({round(scale, 4)})}}</style>')
+    return html.replace("</head>", fit + "</head>", 1)
 # Preflight HyperFrames: lint cepat (tanpa browser) + check penuh (Chrome).
 HF_LINT_CMD = ["scripts\\hf.cmd", "lint"]
 HF_CHECK_CMD = ["scripts\\hf.cmd", "check"]
@@ -167,6 +189,21 @@ APPROVALS_FILE = UI_OUTPUT_DIR / "approvals.json"
 def _orch_client():
     """Klien Qwen4 untuk orkestrator (di-mock pada skrip verifikasi)."""
     return orch.QwenClient()
+
+
+def _parse_json_obj(text):
+    """Ambil objek JSON pertama dari teks respons model (dengan/tanpa code fence)."""
+    t = str(text or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z]*\s*", "", t)
+        t = re.sub(r"\s*```$", "", t)
+    start, end = t.find("{"), t.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("objek JSON tidak ditemukan dalam respons")
+    data = json.loads(t[start:end + 1])
+    if not isinstance(data, dict):
+        raise ValueError("respons bukan objek JSON")
+    return data
 
 
 def _approval_store():
@@ -253,6 +290,43 @@ _status_cache = {"at": 0.0, "data": None}
 _stats_cache = {"at": 0.0, "data": None}
 _STATUS_TTL = 5.0
 _MAX_UPLOAD_B64 = 20 * 1024 * 1024  # ~15 MB raw
+_WAN_RESOLUTION_CONFIGS = {
+    "16:9": {
+        "480p": (832, 480),
+        "720p": (1280, 704),
+    },
+    "9:16": {
+        "480p": (480, 832),
+        "720p": (704, 1280),
+    },
+    "1:1": {
+        "480p": (480, 480),
+        "720p": (704, 704),
+    },
+}
+_WAN_PRESET_STEPS = {
+    "short": (17, 20),
+    "standard": (41, 30),
+}
+_WAN_LEGACY_PRESETS = {
+    "short": (512, 320, 17, 20),
+    "standard": (832, 480, 41, 30),
+}
+
+
+def _wan_preset_name(settings, ratio="", resolution="", preset=""):
+    if ratio:
+        ratio_resolutions = _WAN_RESOLUTION_CONFIGS.get(ratio)
+        if preset not in _WAN_PRESET_STEPS:
+            preset = next((name for name, frame_steps in _WAN_PRESET_STEPS.items()
+                           if settings[2:] == frame_steps), "")
+        if (not ratio_resolutions
+                or ratio_resolutions.get(resolution) != settings[:2]
+                or _WAN_PRESET_STEPS.get(preset) != settings[2:]):
+            return None
+        return preset
+    return next((name for name, config in _WAN_LEGACY_PRESETS.items()
+                 if config == settings), None)
 
 
 def _kill_tree(pid):
@@ -1254,6 +1328,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_motion_scaffold()
         elif parsed.path == "/api/motion-preflight":
             self.handle_motion_preflight()
+        elif parsed.path == "/api/motion-draft":
+            self.handle_motion_draft()
         elif parsed.path == "/api/system":
             self.handle_system()
         elif parsed.path == "/api/cancel":
@@ -2272,13 +2348,17 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                     "height": height, "action": action,
                     "negative": negative, "seed": seed}
         else:
-            if (width, height, frames, steps) not in (
-                    (512, 320, 17, 20), (832, 480, 41, 30)):
-                self.send_json({"error": "Preset Wan yang didukung: 512×320/17 frame/20 langkah atau 832×480/41 frame/30 langkah"}, 400)
+            ratio = str(params.get("ratio") or "").strip()
+            resolution = str(params.get("resolution") or "").strip()
+            preset = str(params.get("preset") or "").strip()
+            settings = (width, height, frames, steps)
+            preset = _wan_preset_name(settings, ratio, resolution, preset)
+            if not preset:
+                self.send_json({"error": "Preset Wan tidak cocok dengan rasio yang dipilih"}, 400)
                 return
             image_mode = bool(image_data)
-            if not image_mode and (width, height, frames, steps) != (832, 480, 41, 30):
-                self.send_json({"error": "Mode teks ke video memakai preset 832×480, 41 frame, 30 langkah"}, 400)
+            if not image_mode and preset != "standard":
+                self.send_json({"error": "Mode teks ke video memakai preset Standar"}, 400)
                 return
             if image_mode and len(image_data) > _MAX_UPLOAD_B64 + 128:
                 self.send_json({"error": "Gambar terlalu besar (maksimal sekitar 15 MB)"}, 400)
@@ -2321,6 +2401,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "generation": model, "op": "generate", "action": action,
                 "prompt": prompt, "width": width, "height": height,
                 "frames": frames, "steps": steps,
+                "ratio": ratio or None, "resolution": resolution or None,
+                "preset": preset,
                 "source_image_name": str(params.get("image_name", ""))[:120] if image_mode else "",
             }
 
@@ -2368,7 +2450,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         video = params.get("video", "")
         is_op = action in vt_ops.VIDEO_OPS
         is_compile = action == "compile"
-        if not is_op and not is_compile and not video:
+        is_edl = action == "render_edl"
+        if not is_op and not is_compile and not is_edl and not video:
             self.send_json({"error": "Video belum dipilih"}, 400)
             return
         video_path = (PROJECT_ROOT / video) if video else None
@@ -2383,8 +2466,31 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         meta_op = None
         meta_inputs = []
         meta_params = {}
+        source_temp = None
 
-        if is_compile:
+        if is_edl:
+            raw_edl = params.get("edl")
+            try:
+                edl = json.loads(raw_edl) if isinstance(raw_edl, str) else raw_edl
+                normalized = vt_ops.validate_manual_edl(edl, PROJECT_ROOT)
+            except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                self.send_json({"error": f"EDL tidak valid: {exc}"}, 400)
+                return
+            meta_inputs = normalized["sources"]
+            video = meta_inputs[0]
+            stem = Path(video).stem or "timeline"
+            out = f"output/ui/{stem}-timeline-{uuid.uuid4().hex[:6]}.mp4"
+            manifest_dir = PROJECT_ROOT / "output" / ".work"
+            manifest_dir.mkdir(parents=True, exist_ok=True)
+            source_temp = manifest_dir / f"manual-edl-{uuid.uuid4().hex}.json"
+            source_temp.write_text(json.dumps(normalized, ensure_ascii=False), encoding="utf-8")
+            cmd = [PY, vt, "render-edl", str(source_temp), "--output", out]
+            meta_action = f"render timeline ({len(normalized['entries'])} cuts)"
+            meta_out = out
+            meta_op = "render_edl"
+            meta_params = {"entries": len(normalized["entries"]),
+                           "duration": normalized["total_duration"]}
+        elif is_compile:
             vids_raw = params.get("videos", "").strip() or video
             vids = [v.strip() for v in vids_raw.split(",") if v.strip()]
             if not vids:
@@ -2582,7 +2688,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                     p["results"] = (list(p.get("results", [])) + [meta_out])[-500:]
                     break
             _save_projects(_pdata)
-        job_id = self.create_job("video", cmd, meta)
+        job_id = self.create_job("video", cmd, meta, source_temp=source_temp)
         self.send_json({"job_id": job_id, "status": "queued"})
 
     @staticmethod
@@ -2828,6 +2934,11 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             tpl["duration"] if raw_dur in (None, "") else raw_dur,
             tpl["duration"])
         style = " ".join(str(params.get("style", "") or "").split())[:MOTION_STYLE_MAX]
+        ratio = str(params.get("ratio", "") or "").strip()
+        if ratio and ratio not in MOTION_RATIOS:
+            self.send_json({"error": "Rasio tidak dikenal: gunakan 16:9, 9:16, 1:1, atau 4:5"}, 400)
+            return
+        w, h = MOTION_RATIOS.get(ratio) or (tpl["width"], tpl["height"])
         accent = str(params.get("accent", "") or "").strip() or "#C4122F"
         if not _MOTION_ACCENT_RE.match(accent):
             self.send_json({"error": "Warna aksen harus format hex #RRGGBB"}, 400)
@@ -2909,6 +3020,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         # ikut diganti lagi. Teks user sudah di-escape (aman dari tag HTML).
         rendered = _MOTION_PLACEHOLDER_RE.sub(
             lambda m: values.get(m.group(1), m.group(0)), template_html)
+        if (w, h) != (tpl["width"], tpl["height"]):
+            rendered = _motion_apply_ratio(rendered, tpl["width"], tpl["height"], w, h)
         created_at = _now_iso()
         files = {
             "index.html": rendered,
@@ -2945,8 +3058,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "brief": brief,
                 "style": style,
                 "duration": duration,
-                "width": tpl["width"],
-                "height": tpl["height"],
+                "ratio": ratio or None,
+                "width": w,
+                "height": h,
                 "accent": accent,
                 "composition_id": comp_id,
                 "assets": brief_assets,
@@ -2976,8 +3090,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             "template": tid,
             "composition_id": comp_id,
             "default_output": f"output/ui/{slug}-render.mp4",
-            "width": tpl["width"],
-            "height": tpl["height"],
+            "width": w,
+            "height": h,
+            "ratio": ratio or None,
             "duration": duration,
             "style": style,
             "assets": len(brief_assets),
@@ -3007,6 +3122,122 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(result, 502)
             return
         self.send_json(result)
+
+    def handle_motion_draft(self):
+        """Draf AI per langkah wizard motion. UI menampilkan draf untuk direview;
+        barulah pengguna menyetujui dan langkah berikutnya berjalan."""
+        params = self.read_params()
+        step = str(params.get("step", "") or "").strip().lower()
+        payload = params.get("payload")
+        if not isinstance(payload, dict):
+            payload = {}
+        try:
+            if step == "brief":
+                idea = str(payload.get("idea", "") or "").strip()
+                if not idea:
+                    self.send_json({"ok": False, "error": "Tulis ide singkat video dulu"}, 400)
+                    return
+                client = _orch_client()
+                raw = client.chat([
+                    {"role": "system", "content": (
+                        "Anda penulis brief motion graphics untuk video pendek 10-30 detik. "
+                        "Kembangkan ide pengguna menjadi brief video yang jelas dan siap produksi. "
+                        "Balas HANYA dengan JSON valid (tanpa teks lain) dengan kunci: "
+                        "title (maks 8 kata), subtitle (opsional, maks 10 kata), "
+                        "brief (2-3 kalimat instruksi visual/pesan yang konkret), "
+                        "style (salah satu dari: \"\", \"Collage Explainer\", \"Finance Explainer\", "
+                        "\"Animated Science\", \"3D Brand\", \"3D True Crime\"). "
+                        "Ikuti bahasa ide pengguna.")},
+                    {"role": "user", "content": idea},
+                ], temperature=0.4, max_tokens=700)
+                draft = _parse_json_obj(raw)
+                draft = {
+                    "title": str(draft.get("title", "") or "").strip()[:120],
+                    "subtitle": str(draft.get("subtitle", "") or "").strip()[:160],
+                    "brief": str(draft.get("brief", "") or "").strip()[:2000],
+                    "style": str(draft.get("style", "") or "").strip(),
+                }
+                if not (draft["title"] or draft["brief"]):
+                    raise ValueError("respons AI tidak memuat title/brief")
+                self.send_json({"ok": True, "step": step, "draft": draft})
+                return
+            if step == "direction":
+                templates = payload.get("templates") or []
+                if not isinstance(templates, list) or not templates:
+                    self.send_json({"ok": False, "error": "Daftar template kosong"}, 400)
+                    return
+                ids = [str(t.get("id", "")) for t in templates if isinstance(t, dict) and t.get("id")]
+                if not ids:
+                    self.send_json({"ok": False, "error": "Daftar template kosong"}, 400)
+                    return
+                brief = str(payload.get("brief", "") or payload.get("title", "") or "").strip()
+                client = _orch_client()
+                raw = client.chat([
+                    {"role": "system", "content": (
+                        "Anda memilih template motion graphics sebagai dasar video. "
+                        "Balas HANYA dengan JSON valid: {\"template\": \"<id dari daftar>\", "
+                        "\"reason\": \"<satu kalimat alasan>\"}. "
+                        "Id template harus salah satu dari id yang diberikan. "
+                        "Alasan mengikuti bahasa brief.")},
+                    {"role": "user", "content": json.dumps({
+                        "brief": brief,
+                        "templates": [
+                            {"id": t.get("id"), "name": t.get("name") or t.get("id"),
+                             "ratio": t.get("ratio"), "duration": t.get("duration")}
+                            for t in templates if isinstance(t, dict)]}, ensure_ascii=False)},
+                ], temperature=0.2, max_tokens=300)
+                draft = _parse_json_obj(raw)
+                tpl = str(draft.get("template", "") or "").strip()
+                if tpl not in ids:
+                    tpl = ids[0]
+                self.send_json({"ok": True, "step": step,
+                                "draft": {"template": tpl,
+                                          "reason": str(draft.get("reason", "") or "").strip()[:300]}})
+                return
+            if step == "compose":
+                try:
+                    dur = max(4, min(120, int(payload.get("dur"))))
+                except (TypeError, ValueError):
+                    dur = 15
+                title = str(payload.get("title", "") or "").strip()
+                brief = str(payload.get("brief", "") or "").strip()
+                client = _orch_client()
+                raw = client.chat([
+                    {"role": "system", "content": (
+                        "Anda memecah video pendek menjadi adegan (storyboard). "
+                        "Balas HANYA dengan JSON valid: {\"scenes\": [{\"title\": \"<nama adegan>\", "
+                        "\"duration\": <bilangan detik>, \"visual\": \"<visual/aksi konkret>\"}]}. "
+                        "2-6 adegan; jumlah durasi HARUS tepat sama dengan target_duration; "
+                        "visual harus konkret agar mudah dirender. Ikuti bahasa brief.")},
+                    {"role": "user", "content": json.dumps(
+                        {"title": title, "brief": brief, "target_duration": dur},
+                        ensure_ascii=False)},
+                ], temperature=0.3, max_tokens=900)
+                draft = _parse_json_obj(raw)
+                scenes = []
+                for s in (draft.get("scenes") or [])[:6]:
+                    if not isinstance(s, dict):
+                        continue
+                    try:
+                        d = max(1, min(120, int(s.get("duration"))))
+                    except (TypeError, ValueError):
+                        d = 4
+                    scenes.append({"title": str(s.get("title", "") or "").strip()[:80],
+                                   "duration": d,
+                                   "visual": str(s.get("visual", "") or "").strip()[:400]})
+                if not scenes:
+                    raise ValueError("AI tidak mengembalikan adegan")
+                total = sum(s["duration"] for s in scenes)
+                scenes[-1]["duration"] = max(1, scenes[-1]["duration"] + (dur - total))
+                self.send_json({"ok": True, "step": step, "draft": {"scenes": scenes}})
+                return
+            self.send_json({"ok": False, "error": "Langkah tidak dikenal"}, 400)
+        except orch.QwenUnavailable as e:
+            self.send_json({"ok": False, "error": f"Model lokal tidak tersedia: {e}"}, 503)
+        except ValueError as e:
+            self.send_json({"ok": False, "error": f"Respons AI tidak valid: {e}"}, 502)
+        except Exception as e:
+            self.send_json({"ok": False, "error": f"Draf AI gagal: {e}"}, 500)
 
     def handle_render(self):
         params = self.read_params()

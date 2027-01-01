@@ -1,0 +1,12 @@
+{
+  "id": "jadwal",
+  "name_id": "Jadwal / Timeline",
+  "name_en": "Timeline",
+  "category": "penjelasan",
+  "desc_id": "Garis waktu dengan tonggak berurutan — untuk rencana dan proses.",
+  "desc_en": "Timeline with sequential milestones — for plans and processes.",
+  "duration": 8,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · garis waktu · titik milestone"
+}

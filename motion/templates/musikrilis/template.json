@@ -1,0 +1,12 @@
+{
+  "id": "musikrilis",
+  "name_id": "Rilis Musik",
+  "name_en": "Music Release",
+  "category": "hiburan",
+  "desc_id": "Kartu rilis musik dengan sampul dan judul lagu — untuk promo lagu.",
+  "desc_en": "Music release card with cover art and song title — for song promos.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · sampul album · judul lagu"
+}

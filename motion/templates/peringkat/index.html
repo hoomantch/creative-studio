@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{TITLE}}</title>
+<style>
+  :root { --ground: #0c0e12; --ink: #f6f7f2; --muted: #c2c8c0; --accent: {{ACCENT}}; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); }
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(circle at 80% 15%, #161d26 0%, #0c0e12 58%); }
+  .glow { position: absolute; left: -180px; bottom: -180px; width: 640px; height: 640px;
+    border-radius: 50%; background: radial-gradient(circle, var(--accent) 0%, transparent 60%); opacity: 0.13; }
+  h1 { position: absolute; left: 116px; top: 84px; max-width: 1100px; font-size: 66px; line-height: 1.08;
+    font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .big-num { position: absolute; right: 120px; top: 96px; font-size: 300px; line-height: 0.9;
+    font-weight: 900; color: var(--accent); letter-spacing: -0.04em; }
+  .list { position: absolute; left: 116px; top: 356px; width: 1000px; display: flex;
+    flex-direction: column; gap: 30px; }
+  .row { display: flex; align-items: center; gap: 26px; }
+  .row-num { flex: none; width: 92px; height: 92px; border-radius: 24px; display: flex;
+    align-items: center; justify-content: center; border: 3px solid var(--accent);
+    font-size: 44px; font-weight: 800; color: var(--accent); background: rgba(0, 0, 0, 0.3); }
+  .row-text { font-size: 40px; font-weight: 600; overflow-wrap: anywhere; }
+  .subtitle { position: absolute; left: 116px; bottom: 96px; max-width: 1300px;
+    font-size: 28px; color: var(--muted); overflow-wrap: anywhere; }
+  .media-slot { position: absolute; right: 116px; bottom: 84px; width: 400px; height: 224px;
+    border-radius: 24px; overflow: hidden; border: 2px solid rgba(246, 247, 242, 0.16); background: #14161a; }
+  .media-slot:empty { display: none; }
+  .media-slot .asset-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(246, 247, 242, 0.1); }
+  .progress-fill { width: 100%; height: 8px; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+</style>
+</head>
+<body>
+<div class="stage" id="root" data-composition-id="{{COMP_ID}}" data-width="1920" data-height="1080" data-duration="{{DURATION}}" data-style="{{STYLE}}">
+  <div class="glow" id="glow"></div>
+  <h1 id="title">{{TITLE}}</h1>
+  <div class="big-num" id="bignum">3</div>
+  <div class="list">
+    <div class="row" id="row3"><div class="row-num">3</div><div class="row-text">Poin ketiga — isi lewat Agent.</div></div>
+    <div class="row" id="row2"><div class="row-num">2</div><div class="row-text">Poin kedua — isi lewat Agent.</div></div>
+    <div class="row" id="row1"><div class="row-num">1</div><div class="row-text">Poin utama — isi lewat Agent.</div></div>
+  </div>
+  <div class="subtitle" id="subtitle">{{SUBTITLE}}</div>
+  <div class="media-slot">{{MEDIA}}</div>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  {{AUDIO}}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  (function () {
+    var root = document.getElementById('root');
+    var comp = root.getAttribute('data-composition-id');
+    var D = Math.max(4, parseFloat(root.getAttribute('data-duration')) || 8);
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+    var step = Math.min(2.0, Math.max(1.0, (D - 2.4) / 3));
+    tl.to('#glow', { scale: 1.15, opacity: 0.2, duration: D, ease: 'sine.inOut' }, 0)
+      .to('#progress', { scaleX: 1, duration: D, ease: 'none' }, 0)
+      .from('#title', { opacity: 0, y: 44, duration: 0.7 }, 0.15)
+      .from('#bignum', { opacity: 0, scale: 1.5, duration: 0.6, ease: 'back.out(1.6)' }, 0.4)
+      .from('#row3', { opacity: 0, x: -56, duration: 0.5 }, 0.8)
+      .from('#row2', { opacity: 0, x: -56, duration: 0.5 }, 0.8 + step)
+      .from('#row1', { opacity: 0, x: -56, duration: 0.5 }, 0.8 + step * 2)
+      .to('#bignum', { innerText: 1, duration: 0.01 }, 0.8 + step * 2)
+      .from('#subtitle', { opacity: 0, y: 22, duration: 0.5 }, 1.1 + step * 2)
+      .from('.media-slot', { opacity: 0, y: 24, duration: 0.5 }, 1.3 + step * 2);
+    window.__timelines[comp] = tl;
+  })();
+</script>
+</body>
+</html>

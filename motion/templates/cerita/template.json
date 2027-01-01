@@ -1,0 +1,12 @@
+{
+  "id": "cerita",
+  "name_id": "Bercerita",
+  "name_en": "Storytelling",
+  "category": "cerita",
+  "desc_id": "Kartu bab dramatis dengan kutipan besar — cocok untuk narasi dan kisah.",
+  "desc_en": "Dramatic chapter cards with big quotes — for narrative and story videos.",
+  "duration": 8,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · kartu bab · teks besar terarah"
+}

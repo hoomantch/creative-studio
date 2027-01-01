@@ -1,0 +1,12 @@
+{
+  "id": "testimoni",
+  "name_id": "Testimoni",
+  "name_en": "Testimonial",
+  "category": "sosial",
+  "desc_id": "Kutipan pengguna dengan bintang — untuk ulasan dan bukti sosial.",
+  "desc_en": "User quote with stars — for reviews and social proof.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · kartu kutipan · bintang"
+}

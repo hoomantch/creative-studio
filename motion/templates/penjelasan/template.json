@@ -1,0 +1,12 @@
+{
+  "id": "penjelasan",
+  "name_id": "Penjelasan Bertahap",
+  "name_en": "Step Explainer",
+  "category": "penjelasan",
+  "desc_id": "Langkah-langkah bernomor muncul berurutan — cocok untuk tutorial dan proses.",
+  "desc_en": "Numbered steps appear in sequence — ideal for tutorials and processes.",
+  "duration": 8,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · daftar langkah bernomor · reveal berurutan"
+}

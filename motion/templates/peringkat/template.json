@@ -1,0 +1,12 @@
+{
+  "id": "peringkat",
+  "name_id": "Peringkat / Hitung Mundur",
+  "name_en": "Ranked Countdown",
+  "category": "penjelasan",
+  "desc_id": "Daftar peringkat dengan hitung mundur besar — cocok untuk top-list dan tips.",
+  "desc_en": "Ranked list with big countdown numbers — for top lists and tips.",
+  "duration": 8,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · angka besar 3-2-1 · daftar poin"
+}

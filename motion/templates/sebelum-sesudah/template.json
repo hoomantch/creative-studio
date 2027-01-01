@@ -1,0 +1,12 @@
+{
+  "id": "sebelum-sesudah",
+  "name_id": "Sebelum / Sesudah",
+  "name_en": "Before / After",
+  "category": "penjelasan",
+  "desc_id": "Panel sebelum dan sesudah dengan garis penyapu — untuk transformasi.",
+  "desc_en": "Before and after panels with a sweeping divider — for transformations.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · dua panel · garis geser"
+}

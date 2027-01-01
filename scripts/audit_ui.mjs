@@ -5,17 +5,18 @@
 //   node scripts/audit_ui.mjs [--url http://127.0.0.1:8765] [--out output/ui-audit] [--port 9340] [--quick]
 //
 // Drives the real UI in headless Microsoft Edge over raw CDP (no npm installs):
-//   full  : 1920x1080, 960x900, 390x844 -> dark+light x id+en all tabs (60 states)
-//   --quick: 1920x1080 dark+id all tabs + 390x844 dark+id all tabs (10 states)
+//   full  : 1920x1080, 960x900, 390x844 -> dark+light x id+en all tabs (72 states)
+//   --quick: 1920x1080 dark+id all tabs + 390x844 dark+id all tabs (12 states)
 // One PNG per state into --out (old PNGs wiped), checks in --out/audit-report.json.
 // Exit 0 only when there are no console errors, no page errors, no failed requests (status >= 400),
 // no horizontal overflow, and no harness state failures. Info checks (ellipsis, clipped text,
 // terminology, dead buttons) are report-only.
 
-import { writeFileSync, mkdirSync, readdirSync, unlinkSync, rmSync, existsSync } from 'fs';
+import { writeFileSync, readFileSync, mkdirSync, readdirSync, unlinkSync, rmSync, existsSync } from 'fs';
 import path from 'path';
 import os from 'os';
 import { spawn, execSync } from 'child_process';
+import { createServer } from 'net';
 
 const T0 = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -24,7 +25,7 @@ const EDGE_CANDIDATES = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
 ];
-const DEFAULTS = { url: 'http://127.0.0.1:8765', out: 'output/ui-audit', port: 9340, quick: false };
+const DEFAULTS = { url: 'http://127.0.0.1:8765', out: 'output/ui-audit', port: 9340, portExplicit: false, quick: false };
 const VIEWPORTS = [
   { label: '1920x1080', width: 1920, height: 1080 },
   { label: '960x900', width: 960, height: 900 },
@@ -37,7 +38,7 @@ function usage() {
     'Usage: node scripts/audit_ui.mjs [options]',
     '  --url <url>     Studio UI base URL (default ' + DEFAULTS.url + ')',
     '  --out <dir>     Screenshot + report directory (default ' + DEFAULTS.out + ')',
-    '  --port <n>      CDP debugging port for headless Edge (default ' + DEFAULTS.port + ')',
+    '  --port <n>      Preferred CDP port; default falls back if busy (' + DEFAULTS.port + ')',
     '  --quick         1920 dark ID all tabs + 390 dark ID all tabs only',
     '  -h, --help      Show this help',
   ].join('\n');
@@ -57,9 +58,16 @@ function parseArgs(argv) {
     else if (a.startsWith('--url=')) args.url = a.slice(6);
     else if (a === '--out') args.out = need(++i, a);
     else if (a.startsWith('--out=')) args.out = a.slice(6);
-    else if (a === '--port' || a === '--cdp-port') args.port = parseInt(need(++i, a), 10);
-    else if (a.startsWith('--port=')) args.port = parseInt(a.slice(7), 10);
-    else if (a.startsWith('--cdp-port=')) args.port = parseInt(a.slice(11), 10);
+    else if (a === '--port' || a === '--cdp-port') {
+      args.port = parseInt(need(++i, a), 10);
+      args.portExplicit = true;
+    } else if (a.startsWith('--port=')) {
+      args.port = parseInt(a.slice(7), 10);
+      args.portExplicit = true;
+    } else if (a.startsWith('--cdp-port=')) {
+      args.port = parseInt(a.slice(11), 10);
+      args.portExplicit = true;
+    }
     else throw new Error('unknown option: ' + a);
   }
   if (!/^https?:\/\//i.test(args.url)) throw new Error('--url must start with http:// or https://');
@@ -122,15 +130,93 @@ function writeReport() {
 }
 
 // ---------- output dir ----------
+const LOCK_PATH = path.join(OUT_DIR, '.audit.lock');
+let auditLockHeld = false;
+
+function auditPidIsAlive(pid) {
+  if (!Number.isInteger(pid) || pid < 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e && e.code === 'EPERM';
+  }
+}
+
+function acquireAuditLock() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      writeFileSync(LOCK_PATH, JSON.stringify({ pid: process.pid, startedAt: report.startedAt }), { flag: 'wx' });
+      auditLockHeld = true;
+      return;
+    } catch (e) {
+      if (!e || e.code !== 'EEXIST') throw e;
+      let owner = null;
+      try { owner = JSON.parse(readFileSync(LOCK_PATH, 'utf8')); } catch {}
+      if (owner && auditPidIsAlive(Number(owner.pid))) {
+        throw new Error('another UI audit is already running (pid ' + owner.pid + ')');
+      }
+      try { unlinkSync(LOCK_PATH); } catch {}
+    }
+  }
+  throw new Error('could not acquire audit output lock');
+}
+
+function releaseAuditLock() {
+  if (!auditLockHeld) return;
+  try { unlinkSync(LOCK_PATH); } catch {}
+  auditLockHeld = false;
+}
+
+async function portIsAvailable(port) {
+  return await new Promise((resolve) => {
+    const server = createServer();
+    server.once('error', () => resolve(false));
+    server.listen(port, '127.0.0.1', () => server.close(() => resolve(true)));
+  });
+}
+
+async function allocatePort() {
+  return await new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      server.close((err) => err ? reject(err) : resolve(address.port));
+    });
+  });
+}
+
 try {
   mkdirSync(OUT_DIR, { recursive: true });
+  acquireAuditLock();
+  process.once('exit', releaseAuditLock);
+} catch (e) {
+  console.error('audit_ui: cannot acquire output lock in ' + OUT_DIR + ': ' + e.message);
+  process.exit(1);
+}
+
+try {
+  if (!(await portIsAvailable(args.port))) {
+    if (args.portExplicit) throw new Error('CDP port ' + args.port + ' is already in use');
+    const preferred = args.port;
+    args.port = await allocatePort();
+    report.cdpPort = args.port;
+    console.error('audit_ui: preferred CDP port ' + preferred + ' is busy; using ' + args.port);
+  }
+} catch (e) {
+  console.error('audit_ui: cannot use CDP port: ' + e.message);
+  process.exit(1);
+}
+
+try {
   for (const f of readdirSync(OUT_DIR)) {
     if (/\.png$/i.test(f)) {
       try { unlinkSync(path.join(OUT_DIR, f)); } catch {}
     }
   }
 } catch (e) {
-  console.error('audit_ui: cannot prepare output dir ' + OUT_DIR + ': ' + e.message);
+  console.error('audit_ui: cannot clear screenshots in ' + OUT_DIR + ': ' + e.message);
   process.exit(1);
 }
 
@@ -155,31 +241,6 @@ if (!EDGE) {
 }
 
 // ---------- Edge process ----------
-async function freeDebugPort(port) {
-  try {
-    const out = execSync('netstat -ano -p tcp', { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
-    const pids = new Set();
-    const re = new RegExp('[:.]' + port + '\\s+.*LISTENING\\s+(\\d+)\\s*$', 'i');
-    for (const line of out.split(/\r?\n/)) {
-      const m = line.match(re);
-      if (m) pids.add(m[1]);
-    }
-    for (const pid of pids) {
-      if (!pid || pid === '0') continue;
-      let img = '';
-      try { img = execSync('tasklist /fi "PID eq ' + pid + '" /fo csv /nh', { stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch {}
-      if (/msedge\.exe/i.test(img)) {
-        console.error('audit_ui: killing leftover msedge on port ' + port + ' (pid ' + pid + ')');
-        try { execSync('taskkill /pid ' + pid + ' /t /f', { stdio: 'ignore' }); } catch {}
-      } else {
-        console.error('audit_ui: port ' + port + ' is held by non-Edge pid ' + pid + '; rerun with --port <free port>');
-      }
-    }
-    if (pids.size) await sleep(600);
-  } catch {}
-}
-
-await freeDebugPort(args.port);
 try { rmSync(PROFILE_DIR, { recursive: true, force: true }); } catch {}
 
 const edge = spawn(EDGE, [
@@ -198,20 +259,6 @@ const edge = spawn(EDGE, [
 function killEdge() {
   try { execSync('taskkill /pid ' + edge.pid + ' /t /f', { stdio: 'ignore' }); } catch {}
   try { edge.kill(); } catch {}
-  // belt & braces: the spawned msedge.exe may be a stub that exited; the real browser
-  // process holds the CDP port, so kill whatever still listens on it (orphans).
-  try {
-    const out = execSync('netstat -ano -p tcp', { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
-    const re = new RegExp('[:.]' + args.port + '\\s+.*LISTENING\\s+(\\d+)\\s*$', 'i');
-    const pids = new Set();
-    for (const line of out.split(/\r?\n/)) {
-      const m = line.match(re);
-      if (m && m[1] && m[1] !== '0') pids.add(m[1]);
-    }
-    for (const pid of pids) {
-      try { execSync('taskkill /pid ' + pid + ' /t /f', { stdio: 'ignore' }); } catch {}
-    }
-  } catch {}
 }
 
 let wsUrl = null;

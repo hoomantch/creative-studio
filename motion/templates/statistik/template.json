@@ -1,0 +1,12 @@
+{
+  "id": "statistik",
+  "name_id": "Statistik Angka",
+  "name_en": "Big Statistics",
+  "category": "data",
+  "desc_id": "Angka besar yang muncul berurutan — untuk data, hasil, dan laporan.",
+  "desc_en": "Big numbers appearing in sequence — for data, results, and reports.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · angka besar · reveal berurutan"
+}

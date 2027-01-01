@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{TITLE}}</title>
+<style>
+  :root{--ground:#0b0d10;--ink:#f6f7f2;--muted:#c2c8c0;--accent:{{ACCENT}};--accent2:#3d7bfd}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+  .stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(circle at 50% -10%,#161c24 0%,#0b0d10 58%)}
+  h1{position:absolute;left:0;right:0;top:88px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .plans{position:absolute;left:150px;right:150px;top:300px;display:flex;gap:36px}
+  .plan{flex:1;border:1px solid rgba(246,247,242,.13);border-radius:26px;background:linear-gradient(170deg,#151a21,#101318);padding:46px 40px;display:flex;flex-direction:column;gap:22px}
+  .plan.hot{border:2px solid var(--accent);background:linear-gradient(170deg,#1b2028,#12151b);transform-origin:center}
+  .plan-name{font-size:30px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .plan.hot .plan-name{color:var(--accent)}
+  .plan-price{font-size:76px;font-weight:900;letter-spacing:-.02em}
+  .plan-desc{font-size:24px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+  .tag-hot{position:absolute;top:-24px;left:50%;transform:translateX(-50%);padding:10px 34px;border-radius:999px;background:var(--accent);color:#0b0d10;font-size:22px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+  .plan{position:relative}
+</style>
+</head>
+<body>
+<div class="stage" id="root" data-composition-id="{{COMP_ID}}" data-width="1920" data-height="1080" data-duration="{{DURATION}}" data-style="{{STYLE}}">
+  <h1 id="title">{{TITLE}}</h1>
+  <div class="plans">
+    <div class="plan" id="p1"><div class="plan-name">Dasar</div><div class="plan-price">Rp0</div><div class="plan-desc">Isi keunggulan paket — lewat Agent.</div></div>
+    <div class="plan hot" id="p2"><div class="tag-hot" id="tagHot">Paling populer</div><div class="plan-name">Pro</div><div class="plan-price">Rp99k</div><div class="plan-desc">Isi keunggulan paket — lewat Agent.</div></div>
+    <div class="plan" id="p3"><div class="plan-name">Tim</div><div class="plan-price">Rp249k</div><div class="plan-desc">Isi keunggulan paket — lewat Agent.</div></div>
+  </div>
+  {{AUDIO}}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  (function(){
+    var root=document.getElementById('root');
+    var comp=root.getAttribute('data-composition-id');
+    var D=Math.max(4,parseFloat(root.getAttribute('data-duration'))||8);
+    var step=Math.min(1.4,Math.max(.8,(D-2.4)/3));
+    window.__timelines=window.__timelines||{};
+    var tl=gsap.timeline({paused:true,defaults:{ease:'power3.out'}});
+    tl.from('#title',{opacity:0,y:34,duration:.7},.15)
+      .from('#p1',{opacity:0,y:60,duration:.6},.7)
+      .from('#p2',{opacity:0,y:60,duration:.6},.7+step)
+      .from('#tagHot',{opacity:0,scale:.5,duration:.5,ease:'back.out(2)'},1.05+step)
+      .from('#p3',{opacity:0,y:60,duration:.6},.7+step*2)
+      .from('#p2',{scale:1.05,duration:.5,ease:'back.out(1.6)'},1.5+step);
+    window.__timelines[comp]=tl;
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "perbandingan",
+  "name_id": "Perbandingan",
+  "name_en": "Comparison",
+  "category": "data",
+  "desc_id": "Layar terbagi A vs B — untuk perbandingan produk dan pilihan.",
+  "desc_en": "Split screen A vs B — for product comparisons and choices.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · dua panel · badge VS"
+}

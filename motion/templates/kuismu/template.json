@@ -1,0 +1,12 @@
+{
+  "id": "kuismu",
+  "name_id": "Kuis / Pertanyaan",
+  "name_en": "Quiz / Question",
+  "category": "sosial",
+  "desc_id": "Pertanyaan besar dengan pilihan opsional — untuk Engagement video.",
+  "desc_en": "Big question with optional options — for engagement videos.",
+  "duration": 5,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · pertanyaan besar · tanda tanya"
+}

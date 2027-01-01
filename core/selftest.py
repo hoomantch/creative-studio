@@ -485,6 +485,93 @@ def check_video_tool_logic():
     return "timeout/error ffmpeg ditangani; ekstensi EDL non-overlap"
 
 
+def check_manual_edl_logic():
+    spec = importlib.util.spec_from_file_location(
+        "video_tools_edl_selftest", PROJECT_ROOT / "core" / "video_tools.py"
+    )
+    vt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vt)
+    with tempfile.TemporaryDirectory() as temp_dir:
+        root = Path(temp_dir)
+        output_dir = root / "output"
+        output_dir.mkdir()
+        (root / "one.mp4").write_bytes(b"source")
+        (root / "two.mp4").write_bytes(b"source")
+        edl = {
+            "schema_version": 1,
+            "type": "manual_timeline",
+            "project": "selftest",
+            "entries": [
+                {"source": "one.mp4", "source_start": 1, "source_end": 3},
+                {"source": "two.mp4", "source_start": 0.5, "source_end": 2.5},
+                {"source": "one.mp4", "source_start": 4, "source_end": 5.2},
+            ],
+        }
+        normalized = vt.validate_manual_edl(edl, root)
+        require(normalized["sources"] == ["one.mp4", "two.mp4"], "sumber EDL tidak stabil")
+        require([e["source_index"] for e in normalized["entries"]] == [0, 1, 0],
+                "index sumber EDL salah")
+        require([e["order"] for e in normalized["entries"]] == [1, 2, 3],
+                "urutan EDL berubah")
+        require(abs(normalized["total_duration"] - 5.2) < 0.001, "durasi EDL salah")
+
+        outside = {**edl, "entries": [{**edl["entries"][0], "source": "../outside.mp4"}]}
+        try:
+            vt.validate_manual_edl(outside, root)
+            raise CheckFailure("path EDL di luar proyek diterima")
+        except ValueError as exc:
+            require("luar proyek" in str(exc), f"pesan path EDL tidak jelas: {exc}")
+
+        invalid_range = {**edl, "entries": [{**edl["entries"][0], "source_end": 1}]}
+        try:
+            vt.validate_manual_edl(invalid_range, root)
+            raise CheckFailure("rentang EDL kosong diterima")
+        except ValueError as exc:
+            require("In/Out" in str(exc), f"pesan rentang EDL tidak jelas: {exc}")
+
+        with patch.object(vt, "_probe_media", side_effect=lambda path, paths: (
+            20.0, Path(path).name == "one.mp4", 1280, 720
+        )), patch.object(vt, "get_ffmpeg_path", return_value="ffmpeg-test"):
+            command = vt.build_manual_edl_command(
+                edl, output_dir / "rendered.mp4",
+                paths={"core_dir": str(root)}, project_root=root
+            )
+        graph = command[command.index("-filter_complex") + 1]
+        require("concat=n=3:v=1:a=1" in graph, "perintah render tidak menjaga urutan potongan")
+        require("anullsrc=" in graph, "sumber tanpa audio tidak diberi audio hening")
+        require(command[1] == "-n", "perintah render boleh menimpa output lama")
+        require(command[-1] == str((output_dir / "rendered.mp4").resolve()),
+                "path output render tidak sesuai")
+
+        outside_output = {**edl, "entries": [{**edl["entries"][0]}]}
+        with patch.object(vt, "_probe_media", return_value=(20.0, True, 1280, 720)):
+            try:
+                vt.build_manual_edl_command(
+                    outside_output, root / "outside.mp4",
+                    paths={"core_dir": str(root)}, project_root=root
+                )
+                raise CheckFailure("output EDL di luar output/ diterima")
+            except ValueError as exc:
+                require("folder output" in str(exc), f"pesan path output EDL tidak jelas: {exc}")
+
+        protected_source = output_dir / "protected.mp4"
+        protected_source.write_bytes(b"source")
+        overwrite_edl = {**edl, "entries": [
+            {"source": "output/protected.mp4", "source_start": 0, "source_end": 1}
+        ]}
+        with patch.object(vt, "_probe_media", return_value=(20.0, True, 1280, 720)):
+            try:
+                vt.build_manual_edl_command(
+                    overwrite_edl, protected_source,
+                    paths={"core_dir": str(root)}, project_root=root
+                )
+                raise CheckFailure("render EDL diizinkan menimpa video sumber")
+            except ValueError as exc:
+                require("menimpa video sumber" in str(exc),
+                        f"pesan proteksi sumber EDL tidak jelas: {exc}")
+    return "path/rentang, urutan, audio hening, graph FFmpeg, dan proteksi output lulus"
+
+
 def check_hf_gate():
     script = PROJECT_ROOT / "scripts" / "hf_path_check.py"
     internal = run_cmd(
@@ -622,6 +709,7 @@ def main():
     run_check("Sinkronisasi resume Qwen4 dengan Strata UI", check_resume_sync)
     run_check("Eksekusi agent gambar dengan approval", check_agent_task_executor)
     run_check("Logika tool video (timeout & EDL)", check_video_tool_logic)
+    run_check("Logika EDL manual (validasi & graph)", check_manual_edl_logic)
     run_check("Gate path HyperFrames", check_hf_gate)
     if not args.ci:
         run_check("HyperFrames CLI (hf.cmd --help)", check_hf_cli)

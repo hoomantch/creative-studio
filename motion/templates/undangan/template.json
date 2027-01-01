@@ -1,0 +1,12 @@
+{
+  "id": "undangan",
+  "name_id": "Undangan Acara",
+  "name_en": "Event Invitation",
+  "category": "info",
+  "desc_id": "Kartu undangan elegan dengan bingkai — untuk acara dan pertemuan.",
+  "desc_en": "Elegant invitation card with a frame — for events and meetups.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · kartu bingkai · tipografi halus"
+}

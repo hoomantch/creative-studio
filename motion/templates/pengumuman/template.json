@@ -1,0 +1,12 @@
+{
+  "id": "pengumuman",
+  "name_id": "Pengumuman",
+  "name_en": "Announcement",
+  "category": "info",
+  "desc_id": "Banner pengumuman tegas dengan pita aksen — untuk kabar penting.",
+  "desc_en": "Bold announcement banner with accent ribbon — for important news.",
+  "duration": 5,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · pita aksen · teks besar"
+}

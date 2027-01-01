@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{TITLE}}</title>
+<style>
+  :root { --ground: #0b0d10; --ink: #f6f7f2; --muted: #c2c8c0; --accent: {{ACCENT}}; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); }
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(circle at 25% 20%, #141a20 0%, #0b0d10 60%); }
+  .glow { position: absolute; right: -160px; top: -160px; width: 720px; height: 720px;
+    border-radius: 50%; background: radial-gradient(circle, var(--accent) 0%, transparent 62%); opacity: 0.14; }
+  .head { position: absolute; left: 116px; top: 92px; right: 116px; display: flex;
+    align-items: center; gap: 18px; }
+  .brand-dot { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); flex: none; }
+  .logo-slot:empty { display: none; }
+  .logo-slot .asset-logo { display: block; height: 44px; width: auto; max-width: 180px; object-fit: contain; }
+  .brand { font-size: 26px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  h1 { position: absolute; left: 116px; top: 176px; max-width: 1200px; font-size: 78px; line-height: 1.06;
+    font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .steps { position: absolute; left: 116px; top: 372px; width: 1688px; display: flex;
+    flex-direction: column; gap: 26px; }
+  .step { display: flex; align-items: center; gap: 30px; padding: 26px 34px;
+    border: 1px solid rgba(246, 247, 242, 0.12); border-radius: 22px;
+    background: linear-gradient(160deg, #151a20 0%, #101318 100%); }
+  .step-num { flex: none; width: 76px; height: 76px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #0b0d10; font-size: 38px; font-weight: 800; }
+  .step-body { min-width: 0; }
+  .step-title { font-size: 34px; font-weight: 700; overflow-wrap: anywhere; }
+  .step-sub { font-size: 24px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+  .subtitle { position: absolute; left: 116px; bottom: 96px; max-width: 1400px;
+    font-size: 30px; color: var(--muted); overflow-wrap: anywhere; }
+  .media-slot { position: absolute; right: 116px; bottom: 76px; width: 420px; height: 236px;
+    border-radius: 24px; overflow: hidden; border: 2px solid rgba(246, 247, 242, 0.16); background: #14161a; }
+  .media-slot:empty { display: none; }
+  .media-slot .asset-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(246, 247, 242, 0.1); }
+  .progress-fill { width: 100%; height: 8px; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+</style>
+</head>
+<body>
+<div class="stage" id="root" data-composition-id="{{COMP_ID}}" data-width="1920" data-height="1080" data-duration="{{DURATION}}" data-style="{{STYLE}}">
+  <div class="glow" id="glow"></div>
+  <div class="head"><span class="brand-dot"></span><span class="logo-slot">{{LOGO}}</span><span class="brand">Creative Studio</span></div>
+  <h1 id="title">{{TITLE}}</h1>
+  <div class="steps">
+    <div class="step" id="step1"><div class="step-num">1</div><div class="step-body"><div class="step-title">Persiapan</div><div class="step-sub">Siapkan alat dan material yang dibutuhkan.</div></div></div>
+    <div class="step" id="step2"><div class="step-num">2</div><div class="step-body"><div class="step-title">Proses inti</div><div class="step-sub">Lakukan langkah utama secara bertahap.</div></div></div>
+    <div class="step" id="step3"><div class="step-num">3</div><div class="step-body"><div class="step-title">Hasil akhir</div><div class="step-sub">Periksa hasil dan rapikan.</div></div></div>
+  </div>
+  <div class="subtitle" id="subtitle">{{SUBTITLE}}</div>
+  <div class="media-slot">{{MEDIA}}</div>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  {{AUDIO}}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  (function () {
+    var root = document.getElementById('root');
+    var comp = root.getAttribute('data-composition-id');
+    var D = Math.max(4, parseFloat(root.getAttribute('data-duration')) || 8);
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+    var stepDur = Math.min(2.2, Math.max(1.1, (D - 2) / 3));
+    tl.to('#glow', { scale: 1.14, opacity: 0.22, duration: D, ease: 'sine.inOut' }, 0)
+      .to('#progress', { scaleX: 1, duration: D, ease: 'none' }, 0)
+      .from('.head', { opacity: 0, y: -20, duration: 0.5 }, 0.1)
+      .from('#title', { opacity: 0, y: 46, duration: 0.7 }, 0.25)
+      .from('#step1', { opacity: 0, x: -60, duration: 0.55 }, 0.7)
+      .from('#step2', { opacity: 0, x: -60, duration: 0.55 }, 0.7 + stepDur)
+      .from('#step3', { opacity: 0, x: -60, duration: 0.55 }, 0.7 + stepDur * 2)
+      .from('#subtitle', { opacity: 0, y: 24, duration: 0.55 }, 1.0 + stepDur * 2)
+      .from('.media-slot', { opacity: 0, y: 26, duration: 0.55 }, 1.2 + stepDur * 2);
+    window.__timelines[comp] = tl;
+  })();
+</script>
+</body>
+</html>
