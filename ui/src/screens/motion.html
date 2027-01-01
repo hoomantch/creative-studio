@@ -188,6 +188,7 @@
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div><span class="label" x-text="tr('mvStoryboard')"></span><p class="text-xs muted mt-1" x-text="tr('mvStoryboardHint')"></p></div>
                 <span class="chip" x-text="tr('mvSceneTotal',{n:motionSceneDurationTotal()})"></span>
+              <p x-show="motionSceneDurationTotal()!==Number(motionDur)" class="text-xs" style="color:var(--warn)" x-text="tr('mvSceneDurationMismatch')"></p>
               </div>
               <template x-for="(scene,i) in motionScenes" :key="i">
                 <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
