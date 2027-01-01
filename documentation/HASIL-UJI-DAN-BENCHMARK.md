@@ -192,7 +192,21 @@ Alur terawasi di UI: task `image` berstatus `ready` + `input_ref` → panel 7 sl
 
 Catatan: `scripts\gen_ui_css.py --check` masih gagal karena kelas komponen baseline yang ditata inline di `ui\src\shell_head.html` (bukan bagian CI); kelas `agent-*` baru sudah dipetakan di `gen_ui_css.py` dan `ui\static\app.css` sudah diregenerasi.
 
-## 10. Batasan yang diketahui
+## 10. Verifikasi alur Motion (2027-01-01)
+
+Perbaikan menyeluruh alur Motion: template starter ditulis ulang sebagai komposisi GSAP 3.14.2 dengan timeline `paused` (`window.__timelines[comp] = tl`), placeholder durasi/gaya/subtitle/materi brand; backend menyimpan `duration`/`style`/`subtitle`/`brief`/`assets` di `brief.json`, menyuntikkan logo/media/musik ke komposisi, dan menyediakan `POST /api/motion-preflight` (`lint`/`check`) serta gate lint sinkron di `POST /api/render` (422 tanpa job); UI menyusun ulang wizard 5 langkah, peringatan konfigurasi berubah, pratinjau terikat proyek, panel job render, dan panel katalog blok.
+
+| Verifikasi | Hasil |
+|---|---|
+| `scripts\verify_motion_backend.py` | **74/74 PASS, exit 0** — placeholder + penanda GSAP 4 template, durasi/gaya/brief tersimpan, clamp durasi, markup logo/media/musik, preflight `lint`/`check`/mode invalid, proyek rusak, gate render 422 tanpa job, kontrak cmd/meta RM heavy, tanpa job RM nyata |
+| Template starter (4) | `hf lint --json` 0 error/0 warning/0 info; `hf check --json` `ok: true` dengan 0 error/0 warning di lint/runtime/layout/motion/contrast/craft (audio `infoCount` 1); layout `sosial` masuk safe area 9:16 |
+| API live (`127.0.0.1:8765`) | Scaffold `duration=7.5`, `style="3D Brand"` -> `data-duration="7.5"`, `data-style="3D Brand"`, timeline & field `brief.json` benar; unggah logo/media/musik -> scaffold menyuntikkan `asset-logo`, `asset-media`, `<audio src="assets/...">`, ketiga file pindah ke `assets/`; preflight `lint` `ok:true` 0/0/0, `check` `ok:true` 0/0 (sections lint/runtime/layout/motion/contrast/craft/audio) |
+| Render nyata via RM heavy | Proyek `promo` 3 dtk + logo + media + MP3 440 Hz nyata: render **8,0 dtk**; output 1920x1080 30 fps H.264 + **AAC 48 kHz stereo**, durasi 3,000 dtk, 781.919 byte; audio terukur mean -24,1 dB / max -19,7 dB (tidak hening); frame 0,4/1,5/2,7 dtk menampilkan logo, media, dan subtitle; Qwen4 di-resume + warmup; artefak uji dibersihkan |
+| UI live (CDP headless Edge) | Wizard Brief tanpa tombol buat proyek; 4 kartu template + auto-pilih; scaffold dari UI membuat 1 proyek; buat ulang tanpa perubahan tidak menambah proyek; perubahan konfigurasi memunculkan peringatan; katalog 24 item dari 452; preflight `lint`/`check` dari UI; Pratinjau proyek baru menampilkan status kosong, proyek `animasi-10-detik` menampilkan job `bda30cde`; klik riwayat menyinkronkan proyek; rasio video intrinsik (`aspect-ratio: auto`); 0 error CDP |
+| Audit UI penuh (`node scripts\audit_ui.mjs`) | **72/72 state PASS, exit 0** — 0 error console/halaman, 0 request gagal, 0 overflow, 0 state error, 0 dead button, 0 pelanggaran terminologi (info report-only: 32 ellipsis, 32 clipped text) |
+| Build & self-test | `scripts\build_ui.py --check` OK (365.510 byte); `core\selftest.py --ci` **8 PASS, 0 WARN, 0 FAIL** |
+
+## 11. Batasan yang diketahui
 
 1. Kecepatan gambar ±20-28 menit per MP, jauh di atas target ideal 1-5 menit. Batasan RAM 32 GB (offload paksa) dan GPU 8 GB.
 2. `power.draw` nvidia-smi mengembalikan `[N/A]` di GPU ini; parser metrik sudah diperbaiki per-field.
@@ -204,7 +218,7 @@ Catatan: `scripts\gen_ui_css.py --check` masih gagal karena kelas komponen basel
 8. Syarat pemakaian model gratis di mode OpenCode Free mengikuti kebijakan provider eksternal.
 9. Subtitle otomatis Whisper tersedia (op `transcribe`, 31 bahasa incl. `id`). Batasan: word recall pada audio narasi TTS ±67% bila mix `-shortest` memotong ekor narasi; nada tanpa ucapan bisa memunculkan segmen halusinasi; `vad_filter` aktif reducing false positives. Dependensi ter-pin: `av==18.1.0` (PyAV 19 menghapus `metadata_errors` yang dipakai faster-whisper 1.2.1) dan `nvidia-cublas-cu12`/`nvidia-cudnn-cu12` untuk jalur CUDA (torch venv build cu13).
 
-## 11. Riwayat singkat
+## 12. Riwayat singkat
 
 - 2026-12-25: audit stack lama + backup; fondasi proyek + Resource Manager awal.
 - 2026-12-26: adaptasi Strata (menggantikan llama.cpp/llama-swap); FFmpeg + HyperFrames; ComfyUI + model + benchmark; integrasi OpenCode dan tiga mode model; E2E; LoRA Lightning; audit final dan hardening Resource Manager (abort pause gagal, kill process tree, lock atomik PID); self-test `scripts\selftest.cmd`.
@@ -216,3 +230,4 @@ Catatan: `scripts\gen_ui_css.py --check` masih gagal karena kelas komponen basel
 - 2026-12-28: paket referensi audit + kartu agregat Home + Katalog Model di System; perbaikan race thumbnail job (commit `8824062`, `a9b1d7b`).
 - 2026-12-29: Tahap 6+7 — op `transcribe` (Whisper large-v3-turbo → SRT) + `narrate` (Supertonic 3 → WAV) di registry video, panel Web UI i18n ID+EN, RM heavy wrap jalur UI; benchmark E2E `bench-4` (§8): narrate 3,3 s CPU, transcribe CUDA 4,0 s, VRAM puncak 2,6 GB; verify_video_ops 103/103 PASS; selftest 13/13; fix downloader 416-truncate, pin `av==18.1.0`, DLL cu12 untuk ctranslate2.
 - 2026-12-31: Tahap 6 UI Agent (tab Agent: papan task, pusat persetujuan, eksekusi `image.adjust` terawasi, inspector profil) + endpoint `GET /api/agent/profiles` & `/api/agent/approvals`; verify_agent_task_api 19/19 PASS; audit UI 72/72 state PASS; selftest 8 PASS.
+- 2027-01-01: Perbaikan menyeluruh alur Motion — 4 template GSAP siap render, durasi/gaya/subtitle/materi brand tersimpan dan tersuntik, preflight `lint`/`check` + gate render 422, wizard 5 langkah dengan peringatan konfigurasi berubah, pratinjau terikat proyek, panel job render, katalog blok; verify_motion_backend 74/74 PASS; render RM heavy 3 dtk dengan musik+logo+media terverifikasi; audit UI 72/72 PASS; selftest 8 PASS.

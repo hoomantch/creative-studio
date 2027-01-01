@@ -18,17 +18,15 @@
                 <span class="text-xs muted truncate" x-text="motionPreviewMeta()"></span>
               </div>
               <div x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" x-cloak class="mt-2">
-                <video controls preload="metadata" class="w-full rounded-lg" style="border:1px solid var(--border);aspect-ratio:16/9;max-height:calc(100vh - 19rem)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
+                <video controls preload="metadata" class="w-full rounded-lg motion-video" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
                 <div class="flex items-center gap-1.5 mt-1.5">
                   <a :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="motionView='create';motionStep=3" x-text="tr('mvGoPreview')"></button>
                 </div>
               </div>
-              <div x-show="motionPreviewUrl&&broken['mp'+motionPreviewUrl]" x-cloak class="empty-state motion-stage mt-2">
-                <span class="text-xs muted" x-text="tr('videoResultUnavailable')"></span>
-              </div>
-              <div x-show="!motionPreviewUrl" x-cloak class="empty-state motion-stage mt-2">
-                <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
-                <span class="text-xs" x-text="tr('pickProjectRender')"></span>
+              <div x-show="!(motionPreviewUrl&&!broken['mp'+motionPreviewUrl])" x-cloak class="empty-state motion-stage mt-2">
+                <span class="text-xs muted" x-text="selectedProject?(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject')):tr('pickProjectRender')"></span>
+                <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionView='create';motionStep=4" x-text="tr('mvGoRender')"></button>
               </div>
             </div>
 
@@ -47,7 +45,7 @@
               <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1" x-show="filteredJobs('render').length">
                 <template x-for="job in visibleRenderJobs" :key="job.job_id">
                   <div class="flex items-center justify-between gap-2 p-2 rounded-lg" style="background:var(--panel-2)">
-                    <button class="min-w-0 text-left flex-1" @click="viewJob(job)">
+                    <button class="min-w-0 text-left flex-1" @click="viewRenderJob(job)">
                       <p class="text-xs font-medium truncate" x-text="baseName(job.meta&&job.meta.project)"></p>
                       <p class="text-xs muted truncate" x-text="baseName(job.meta&&job.meta.output)"></p>
                       <p class="text-xs muted" x-text="fmtWhen(job)"></p>
@@ -68,6 +66,7 @@
                 <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
               <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
               <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionView='create';motionStep=3" x-text="tr('mvJobDoneLink')"></button>
               <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
@@ -85,14 +84,14 @@
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="flex flex-wrap gap-1.5"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="(t.width&&t.height)?(t.height>t.width?'9:16':'16:9'):'HD'"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
 </div>
             <!-- Render proyek yang ada -->
             <div class="panel p-3 space-y-2">
               <span class="label" x-text="tr('projects')"></span>
-              <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')">
+              <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
                 <option value="" x-text="tr('pickProject')"></option>
                 <template x-for="p in hfProjects" :key="p"><option :value="p" x-text="projectLabel(p)"></option></template>
               </select>
@@ -103,6 +102,35 @@
                 <span x-show="!isProcessing" x-text="tr('render1080')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
               </button>
               <p x-show="!selectedProject&&!isProcessing" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
+            </div>
+            <!-- Katalog blok -->
+            <div class="panel p-3 space-y-2">
+              <div class="flex justify-between gap-2"><span class="label" x-text="tr('mvCatalog')"></span><span class="text-xs muted" x-show="hfCatalogTotal" x-text="tr('mvCatalogTotal',{shown:hfCatalogItems.length,total:hfCatalogTotal,catalog:hfCatalogCatalogTotal})"></span></div>
+              <div class="flex gap-1.5">
+                <input type="text" x-model="hfCatalogQuery" @keydown.enter="loadHfCatalog()" class="field px-3 py-1.5 text-xs min-w-0 flex-1" :placeholder="tr('mvCatalogSearchPh')" :aria-label="tr('mvCatalogSearchPh')">
+                <select x-model="hfCatalogType" @change="loadHfCatalog()" class="field text-xs px-2 py-1.5" style="width:auto" :aria-label="tr('mvCatalogType')">
+                  <option value="all" x-text="tr('mvCatalogAll')"></option>
+                  <option value="block" x-text="tr('mvCatalogBlock')"></option>
+                  <option value="component" x-text="tr('mvCatalogComponent')"></option>
+                </select>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1.5" @click="loadHfCatalog()" :disabled="hfCatalogLoading" x-text="hfCatalogLoading?tr('processing'):tr('mvCatalogSearch')"></button>
+              </div>
+              <p class="text-xs muted" x-text="tr('mvCatalogHint')"></p>
+              <p x-show="hfCatalogErr" class="text-xs alert-err p-2" x-text="tr('mvCatalogErr',{error:hfCatalogErr})"></p>
+              <p x-show="!hfCatalogLoading&&!hfCatalogErr&&!hfCatalogItems.length" class="text-xs muted" x-text="tr('mvCatalogEmpty')"></p>
+              <div x-show="hfCatalogItems.length" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                <template x-for="it in hfCatalogItems" :key="it.type+':'+it.name">
+                  <div class="p-2 rounded-lg space-y-1" style="background:var(--panel-2)">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-medium truncate" x-text="it.title||it.name"></span>
+                      <span class="chip shrink-0" x-text="it.type"></span>
+                    </div>
+                    <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="it.name"></p>
+                    <p class="text-xs muted" x-show="it.description" style="overflow-wrap:anywhere" x-text="it.description"></p>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="copyCatalogName(it)" x-text="tr('mvCatalogCopy')"></button>
+                  </div>
+                </template>
+              </div>
             </div>
           </div>
         </div>
@@ -115,7 +143,8 @@
           <div x-show="motionStep===0" class="panel p-3 motion-brief">
             <div class="motion-brief-col">
             <label class="f"><span class="label" x-text="tr('motionTitleLbl')"></span><input type="text" x-model="motionTitle" class="field px-3 py-1.5" :placeholder="tr('motionTitlePh')"></label>
-            <label class="f motion-grow"><span class="label" x-text="tr('mvAbout')"></span><textarea x-model="motionBrief" rows="3" class="field px-3 py-2 resize-none" :placeholder="tr('motionBriefPh')"></textarea></label>
+            <label class="f"><span class="label" x-text="tr('mvSubtitle')"></span><input type="text" x-model="motionSubtitle" class="field px-3 py-1.5" :placeholder="tr('mvSubtitlePh')"></label>
+            <label class="f motion-grow"><span class="label" x-text="tr('motionBriefLbl')"></span><textarea x-model="motionBrief" rows="3" class="field px-3 py-2 resize-none" :placeholder="tr('motionBriefPh')"></textarea></label>
             </div>
             <div class="motion-brief-col">
             <span class="label" x-text="tr('mvDur')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in [10,15,20,30]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionDur===o?'btn-primary':'btn-soft'" :aria-pressed="motionDur===o" @click="motionDur=o" x-text="o"></button></template></div>
@@ -133,7 +162,7 @@
               </template>
             </div>
             <p class="text-xs muted" x-text="tr('mvAssetsHint')"></p>
-            <div class="flex justify-end mt-auto"><button type="button" class="btn btn-primary px-4 py-2" @click="createFromBrief()" :disabled="motionBusy||!motionBrief.trim()" x-text="motionBusy?tr('processing'):tr('mvMake')"></button></div>
+            <p class="text-xs muted" x-text="tr('motionScaffoldHint')"></p>
             </div>
           </div>
 
@@ -143,39 +172,139 @@
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="flex flex-wrap gap-1.5"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="(t.width&&t.height)?(t.height>t.width?'9:16':'16:9'):'HD'"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
 </div>
           </div>
 
           <div x-show="motionStep===2" class="panel p-3 space-y-2">
-            <p class="text-sm muted" x-text="selectedProject?tr('mvComposeHint'):tr('mvNoProject')"></p>
-            <textarea readonly rows="7" class="field px-3 py-2 text-xs" :value="motionAgentPrompt()" x-show="selectedProject"></textarea>
-            <button type="button" class="btn btn-primary px-4 py-2" x-show="selectedProject" @click="copyAgentPrompt()" x-text="tr('mvCopy')"></button>
+            <div class="flex items-center justify-between gap-2">
+              <span class="label" x-text="tr('mvSummary')"></span>
+              <span class="text-xs muted truncate" x-show="selectedProject" x-text="tr('mvCurrentProject',{name:baseName(selectedProject)})"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+              <p><span class="muted" x-text="tr('mvTemplate')+': '"></span><span x-text="tplName(motionSelectedTemplateData)||'-'"></span></p>
+              <p><span class="muted" x-text="tr('mvDur')+': '"></span><span x-text="motionDur+' '+tr('sec')"></span></p>
+              <p><span class="muted" x-text="tr('mvStyle')+': '"></span><span x-text="motionStyle||tr('mvFree')"></span></p>
+              <p><span class="muted" x-text="tr('mvSubtitleShort')+': '"></span><span x-text="motionSubtitle||'-'"></span></p>
+              <p><span class="muted" x-text="tr('mvBrand')+': '"></span><span x-text="tr('mvAssetsCount',{n:motionAssets.length})"></span></p>
+            </div>
+            <div x-show="motionConfigDirty" x-cloak class="p-2 rounded-lg text-xs" style="background:var(--panel-2);border:1px solid var(--accent)" x-text="tr('mvConfigChanged')"></div>
+            <button type="button" class="btn btn-primary w-full py-2" @click="createMotionProject()" :disabled="!!(motionBusy||!selectedTemplate||(selectedProject&&motionCreatedProject===selectedProject&&!motionConfigDirty))">
+              <span x-show="!motionBusy" x-text="!selectedProject?tr('mvMake'):((motionCreatedProject===selectedProject&&!motionConfigDirty)?tr('mvCreatedBtn'):tr('mvMakeNew'))"></span>
+              <span x-show="motionBusy" x-cloak x-text="tr('processing')"></span>
+            </button>
+            <p x-show="!selectedTemplate" class="text-xs muted" x-text="tr('needTpl')"></p>
+            <p x-show="selectedProject&&motionCreatedProject===selectedProject&&!motionConfigDirty" class="text-xs muted" x-text="tr('mvCreatedOk')"></p>
+            <p x-show="!selectedProject" class="text-sm muted" x-text="tr('mvNoProject')"></p>
+            <div x-show="selectedProject" class="space-y-2">
+              <label class="f"><span class="label" x-text="tr('mvComposeHint')"></span>
+                <textarea readonly rows="7" class="field px-3 py-2 text-xs" :value="motionAgentPrompt()"></textarea></label>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="btn btn-primary px-4 py-2" @click="copyAgentPrompt()" x-text="tr('mvCopy')"></button>
+                <button type="button" class="btn btn-soft px-4 py-2" @click="tab='agent';saveSettings()" x-text="tr('mvOpenAgent')"></button>
+              </div>
+            </div>
+            <!-- Katalog blok -->
+            <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
+              <div class="flex justify-between gap-2"><span class="label" x-text="tr('mvCatalog')"></span><span class="text-xs muted" x-show="hfCatalogTotal" x-text="tr('mvCatalogTotal',{shown:hfCatalogItems.length,total:hfCatalogTotal,catalog:hfCatalogCatalogTotal})"></span></div>
+              <div class="flex gap-1.5">
+                <input type="text" x-model="hfCatalogQuery" @keydown.enter="loadHfCatalog()" class="field px-3 py-1.5 text-xs min-w-0 flex-1" :placeholder="tr('mvCatalogSearchPh')" :aria-label="tr('mvCatalogSearchPh')">
+                <select x-model="hfCatalogType" @change="loadHfCatalog()" class="field text-xs px-2 py-1.5" style="width:auto" :aria-label="tr('mvCatalogType')">
+                  <option value="all" x-text="tr('mvCatalogAll')"></option>
+                  <option value="block" x-text="tr('mvCatalogBlock')"></option>
+                  <option value="component" x-text="tr('mvCatalogComponent')"></option>
+                </select>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1.5" @click="loadHfCatalog()" :disabled="hfCatalogLoading" x-text="hfCatalogLoading?tr('processing'):tr('mvCatalogSearch')"></button>
+              </div>
+              <p class="text-xs muted" x-text="tr('mvCatalogHint')"></p>
+              <p x-show="hfCatalogErr" class="text-xs alert-err p-2" x-text="tr('mvCatalogErr',{error:hfCatalogErr})"></p>
+              <div x-show="hfCatalogItems.length" class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                <template x-for="it in hfCatalogItems" :key="'w:'+it.type+':'+it.name">
+                  <div class="p-2 rounded-lg space-y-1" style="background:var(--panel-2)">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-medium truncate" x-text="it.title||it.name"></span>
+                      <span class="chip shrink-0" x-text="it.type"></span>
+                    </div>
+                    <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="it.name"></p>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="copyCatalogName(it)" x-text="tr('mvCatalogCopy')"></button>
+                  </div>
+                </template>
+              </div>
+            </div>
           </div>
 
-          <div x-show="motionStep===3" class="panel p-3">
-            <video controls preload="metadata" class="w-full rounded-lg motion-stage" x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
-            <p x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" class="text-xs muted mt-1" x-text="motionPreviewMeta()"></p>
-            <div x-show="!motionPreviewUrl||broken['mp'+motionPreviewUrl]" class="empty-state motion-stage text-xs" x-text="motionPreviewUrl?tr('videoResultUnavailable'):tr('pickProjectRender')"></div>
+          <div x-show="motionStep===3" class="panel p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="label" x-text="tr('renderPreview')"></span>
+              <span class="text-xs muted truncate" x-text="motionPreviewMeta()"></span>
+            </div>
+            <video controls preload="metadata" class="w-full rounded-lg motion-video" x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
+            <div x-show="!motionPreviewUrl||broken['mp'+motionPreviewUrl]" class="empty-state motion-stage text-xs" x-text="!selectedProject?tr('mvPickProjectPreview'):(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject'))"></div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" x-show="!selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionStep=2" x-text="tr('mvCompose')"></button>
+              <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionStep=4" x-text="tr('mvGoRender')"></button>
+              <a x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
+            </div>
           </div>
 
           <div x-show="motionStep===4" class="space-y-3">
             <!-- Render proyek yang ada -->
             <div class="panel p-3 space-y-2">
               <span class="label" x-text="tr('projects')"></span>
-              <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')">
+              <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
                 <option value="" x-text="tr('pickProject')"></option>
                 <template x-for="p in hfProjects" :key="p"><option :value="p" x-text="projectLabel(p)"></option></template>
               </select>
               <label class="f"><span class="label" x-text="tr('outputFileLabel')"></span>
                 <input type="text" x-model="renderOutput" class="field px-3 py-2" :placeholder="tr('outputPlaceholder')"></label>
               <p class="text-xs muted" x-text="tr('renderHint')"></p>
-              <button class="btn btn-primary w-full py-2" @click="startRender()" :disabled="!selectedProject||isProcessing">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="btn btn-soft px-3 py-2 text-sm" @click="checkMotionComposition('lint')" :disabled="!selectedProject||motionPreflightBusy" x-text="tr('mvQuickLint')"></button>
+                <button type="button" class="btn btn-soft px-3 py-2 text-sm" @click="checkMotionComposition('check')" :disabled="!selectedProject||motionPreflightBusy" x-text="motionPreflightBusy?tr('mvChecking'):tr('mvCheck')"></button>
+              </div>
+              <p class="text-xs muted" x-text="tr('mvCheckHint')"></p>
+              <div x-show="motionPreflight" x-cloak class="p-2 rounded-lg text-xs space-y-1.5" style="background:var(--panel-2);border:1px solid var(--border)">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium" :style="motionPreflight&&motionPreflight.ok?'color:var(--ok)':'color:var(--err)'" x-text="motionPreflightSummary()"></span>
+                  <span class="text-xs muted" x-show="motionPreflight&&motionPreflight.mode" x-text="motionPreflight&&motionPreflight.mode"></span>
+                </div>
+                <div class="space-y-1 max-h-40 overflow-y-auto" x-show="motionPreflightFindings.length">
+                  <template x-for="(f,i) in motionPreflightFindings" :key="i">
+                    <div class="flex items-start gap-1.5">
+                      <span class="chip shrink-0" :class="sevChip(f.severity)" x-text="f.severity"></span>
+                      <span class="min-w-0" style="overflow-wrap:anywhere"><span x-show="f.area" x-text="f.area+': '"></span><span x-show="f.code" x-text="f.code+' — '"></span><span x-text="f.message"></span><span x-show="f.selector" class="muted" x-text="' ('+f.selector+')'"></span></span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+              <div x-show="motionRenderErr" x-cloak class="alert-err p-2 space-y-1">
+                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('mvRenderError')"></span>
+                <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="motionRenderErr"></p>
+              </div>
+              <button type="button" class="btn btn-primary w-full py-2" @click="startRender()" :disabled="!selectedProject||isProcessing">
                 <span x-show="!isProcessing" x-text="tr('render1080')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
               </button>
               <p x-show="!selectedProject&&!isProcessing" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionStep=3" x-text="tr('mvGoPreview')"></button>
+            </div>
+            <!-- Job saat ini -->
+            <div x-show="currentJob.job_id&&(!currentJob.type||currentJob.type==='render')" x-cloak class="panel p-3 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
+                <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
+              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
+              <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob&&currentJob.status==='completed'" @click="motionStep=3" x-text="tr('mvJobDoneLink')"></button>
+              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
+                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
+                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
+                <div class="flex items-center gap-1.5">
+                  <button class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
+                  <button class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
+                </div>
+                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
+              </div>
             </div>
           </div>
 

@@ -168,15 +168,18 @@ def main():
         folder = studio_ui.MOTION_TEMPLATES_DIR / t["id"]
         raw_html = (folder / "index.html").read_text(encoding="utf-8")
         if not all(tok in raw_html for tok in
-                   ("{{TITLE}}", "{{SUBTITLE}}", "{{ACCENT}}", "{{COMP_ID}}")):
+                   ("{{TITLE}}", "{{SUBTITLE}}", "{{ACCENT}}", "{{COMP_ID}}",
+                    "{{DURATION}}", "{{STYLE}}", "{{LOGO}}", "{{MEDIA}}", "{{AUDIO}}")):
             placeholders_ok = False
             layout_detail += f"{t['id']}: placeholder kurang; "
         checks = [
             ('data-composition-id="{{COMP_ID}}"', 'data-composition-id="{{COMP_ID}}"'),
             (f'data-width="{t["width"]}"', f'data-width="{t["width"]}"'),
             (f'data-height="{t["height"]}"', f'data-height="{t["height"]}"'),
-            (f'data-duration="{t["duration"]}"', f'data-duration="{t["duration"]}"'),
-            ("window.__timelines['{{COMP_ID}}']", "window.__timelines['{{COMP_ID}}']"),
+            ('data-duration="{{DURATION}}"', 'data-duration="{{DURATION}}"'),
+            ('data-style="{{STYLE}}"', 'data-style="{{STYLE}}"'),
+            ("gsap.timeline({ paused: true", "GSAP timeline paused"),
+            ("window.__timelines[comp] = tl", "window.__timelines[comp] = tl"),
         ]
         for needle, label in checks:
             if needle not in raw_html:
@@ -223,6 +226,11 @@ def main():
           studio_ui._motion_slug("..\\..\\Evil Title!!") == "evil-title")
     check("_motion_slug: simbol saja -> string kosong (memicu fallback)",
           studio_ui._motion_slug("../../..") == "")
+    check("_motion_normalize_duration: clamp 3..120 + fallback default",
+          studio_ui._motion_normalize_duration("abc", 5) == 5
+          and studio_ui._motion_normalize_duration(1, 5) == 3
+          and studio_ui._motion_normalize_duration(999, 5) == 120
+          and studio_ui._motion_normalize_duration("7.5", 5) == 7.5)
 
     # Probe CLI sekali di luar HTTP untuk tahu apakah manifest lokal hidup.
     probe, probe_err = studio_ui._hf_catalog_fetch("title", "all", "")
@@ -353,6 +361,7 @@ def main():
     status, body = http_post("/api/motion-scaffold", {
         "template": "judul", "title": xss_title, "subtitle": xss_sub,
         "brief": "Brief uji gerakan pembuka", "accent": "#00AAFF",
+        "duration": 20, "style": "  3D   Brand  ",
     })
     proj_rel = body.get("project", "") if isinstance(body, dict) else ""
     proj_dir = PROJECT_ROOT / proj_rel if proj_rel else None
@@ -379,12 +388,13 @@ def main():
         comp_id = f"motion-{slug}"
         check("scaffold: aksen #00aaff dipakai & composition id cocok dengan slug",
               "#00aaff" in htm and f'data-composition-id="{comp_id}"' in htm
-              and f"window.__timelines['{comp_id}']" in htm
+              and "window.__timelines[comp] = tl" in htm
               and body.get("composition_id") == comp_id,
               f"comp_id={comp_id}")
-        check("scaffold: data-width/height/duration = 1920x1080x5",
+        check("scaffold: data-width/height/duration/style = 1920x1080x20 / 3D Brand",
               'data-width="1920"' in htm and 'data-height="1080"' in htm
-              and 'data-duration="5"' in htm)
+              and 'data-duration="20"' in htm and 'data-style="3D Brand"' in htm
+              and body.get("duration") == 20 and body.get("style") == "3D Brand")
         bref = None
         try:
             bref = json.loads((proj_dir / "brief.json").read_text(encoding="utf-8"))
@@ -395,6 +405,11 @@ def main():
               and bref.get("title") == xss_title and bref.get("subtitle") == xss_sub
               and bref.get("brief") == "Brief uji gerakan pembuka"
               and bool(bref.get("created_at")), str(bref)[:160])
+        check("scaffold: brief.json menyimpan duration/style/width/height",
+              isinstance(bref, dict) and bref.get("duration") == 20
+              and bref.get("style") == "3D Brand"
+              and bref.get("width") == 1920 and bref.get("height") == 1080,
+              str(bref)[:200] if isinstance(bref, dict) else str(bref))
         meta_ok = False
         try:
             mj = json.loads((proj_dir / "meta.json").read_text(encoding="utf-8"))
@@ -474,7 +489,7 @@ def main():
         created_projects.append(fb_dir)
         htm = (fb_dir / "index.html").read_text(encoding="utf-8")
         check("scaffold: judul kosong memakai teks bawaan 'Judul Baru'",
-              "<h1>Judul Baru</h1>" in htm)
+              'id="title">Judul Baru</h1>' in htm)
 
     status, body = http_post("/api/motion-scaffold", {
         "template": "judul", "title": "..\\..\\..\\Keluar", "subtitle": "Traversal"})
@@ -508,10 +523,34 @@ def main():
           status == 400 and "format" in str(body.get("error", "")).lower(),
           f"status={status} body={str(body)[:120]}")
 
+    status, body_music = http_post_multipart(
+        "/api/upload-motion-asset?kind=music", "musik-uji.mp3",
+        b"ID3" + bytes(64))
+    check("POST /api/upload-motion-asset?kind=music (MP3) -> 200",
+          status == 200 and body_music.get("name") == "musik-uji.mp3",
+          f"status={status} body={str(body_music)[:120]}")
+    status, body_media = http_post_multipart(
+        "/api/upload-motion-asset?kind=media", "foto-uji.png", png)
+    check("POST /api/upload-motion-asset?kind=media (PNG) -> 200",
+          status == 200 and body_media.get("name") == "foto-uji.png",
+          f"status={status} body={str(body_media)[:120]}")
+
+    markup = studio_ui._motion_asset_markup(
+        {"logo": ["logo uji.png"], "media": ["klip.mp4"], "music": ["lagu.mp3"]}, 12)
+    check("_motion_asset_markup: logo/media video/audio terpasang dengan atribut waktu",
+          "asset-logo" in markup[0] and "logo%20uji.png" in markup[0]
+          and '<video class="asset-media"' in markup[1] and "muted" in markup[1]
+          and 'data-duration="12"' in markup[1] and 'src="assets/lagu.mp3"' in markup[2]
+          and 'data-start="0"' in markup[2] and 'data-duration="12"' in markup[2]
+          and 'data-volume="0.8"' in markup[2] and 'data-fade-in="0.4"' in markup[2],
+          str(markup)[:240])
+
     # scaffold dengan materi: file staging pindah ke <proyek>/assets/ + brief.json
     status, body = http_post("/api/motion-scaffold", {
         "template": "judul", "title": "Proksi Materi", "subtitle": "M",
         "assets": json.dumps([{"kind": "logo", "file": "logo-uji.png"},
+                              {"kind": "media", "file": "foto-uji.png"},
+                              {"kind": "music", "file": "musik-uji.mp3"},
                               {"kind": "music", "file": "tidak-ada.mp3"}]),
     }, as_json=False)
     as_rel = body.get("project", "") if isinstance(body, dict) else ""
@@ -523,7 +562,9 @@ def main():
         created_projects.append(as_dir)
         asset_file = as_dir / "assets" / "logo-uji.png"
         check("scaffold: materi pindah ke <proyek>/assets/ dan hilang dari staging",
-              asset_file.is_file() and not staged.exists())
+              asset_file.is_file() and not staged.exists()
+              and (as_dir / "assets" / "musik-uji.mp3").is_file()
+              and (as_dir / "assets" / "foto-uji.png").is_file())
         bref2 = None
         try:
             bref2 = json.loads((as_dir / "brief.json").read_text(encoding="utf-8"))
@@ -531,10 +572,22 @@ def main():
             pass
         check("scaffold: brief.json mencatat assets yang benar (file hilang diabaikan)",
               isinstance(bref2, dict)
-              and bref2.get("assets") == [{"kind": "logo", "path": "assets/logo-uji.png"}],
-              str(bref2.get("assets") if isinstance(bref2, dict) else bref2)[:160])
+              and bref2.get("assets") == [
+                  {"kind": "logo", "path": "assets/logo-uji.png"},
+                  {"kind": "media", "path": "assets/foto-uji.png"},
+                  {"kind": "music", "path": "assets/musik-uji.mp3"},
+              ],
+              str(bref2.get("assets") if isinstance(bref2, dict) else bref2)[:200])
+        htm_as = (as_dir / "index.html").read_text(encoding="utf-8")
+        check("scaffold: logo/media/audio masuk ke HTML komposisi",
+              '<img class="asset-logo" src="assets/logo-uji.png" alt="">' in htm_as
+              and '<img class="asset-media" src="assets/foto-uji.png" alt="">' in htm_as
+              and '<audio id="bgm" src="assets/musik-uji.mp3" data-start="0" '
+                  'data-duration="5" data-volume="0.8" data-fade-in="0.4" '
+                  'data-fade-out="0.6" preload="auto"></audio>' in htm_as,
+              htm_as[htm_as.find("asset-logo") - 20:][:200] if "asset-logo" in htm_as else "no asset-logo")
         check("scaffold: respons melaporkan jumlah materi",
-              body.get("assets") == 1, str(body)[:120])
+              body.get("assets") == 3, str(body)[:120])
 
     # scaffold tanpa materi -> brief.json tetap punya kunci assets []
     status, body = http_post("/api/motion-scaffold", {
@@ -552,6 +605,62 @@ def main():
           f"status={status}")
     if nm_dir is not None and nm_dir.is_dir():
         created_projects.append(nm_dir)
+
+    # --------------------------------------- 5c. preflight + lint gate ----
+    pre_rel = (created_projects[0].relative_to(PROJECT_ROOT.resolve()).as_posix()
+               if created_projects else "")
+    if pre_rel:
+        status, body = http_post("/api/motion-preflight",
+                                 {"project": pre_rel, "mode": "lint"})
+        check("POST /api/motion-preflight mode=lint proyek valid -> 200 ok",
+              status == 200 and body.get("ok") is True and body.get("mode") == "lint"
+              and body.get("errorCount") == 0
+              and isinstance(body.get("findings"), list)
+              and isinstance(body.get("elapsed_ms"), int),
+              f"status={status} body={str(body)[:180]}")
+        status, body = http_post("/api/motion-preflight",
+                                 {"project": pre_rel, "mode": "check"})
+        secs = body.get("sections") if isinstance(body, dict) else None
+        check("POST /api/motion-preflight mode=check proyek valid -> ok + sections",
+              status == 200 and body.get("ok") is True and body.get("mode") == "check"
+              and isinstance(secs, dict) and "lint" in secs and "contrast" in secs
+              and "runtime" in secs,
+              f"status={status} body={str(body)[:220]}")
+    else:
+        skip("POST /api/motion-preflight", "tidak ada proyek scaffold")
+
+    status, body = http_post("/api/motion-preflight",
+                             {"project": pre_rel or "output/ui/motion/x",
+                              "mode": "bogus"})
+    check("POST /api/motion-preflight mode tak dikenal -> 400",
+          status == 400 and bool(body.get("error")),
+          f"status={status} body={str(body)[:120]}")
+
+    broken_dir = studio_ui.MOTION_OUT_DIR / ("_rusak_" + uuid.uuid4().hex[:6])
+    broken_dir.mkdir(parents=True, exist_ok=True)
+    (broken_dir / "index.html").write_text(
+        "<!DOCTYPE html><html><body><div id=\"root\"><h1>Rusak</h1></div></body></html>",
+        encoding="utf-8")
+    created_projects.append(broken_dir)
+    broken_rel = broken_dir.relative_to(PROJECT_ROOT.resolve()).as_posix()
+    status, body = http_post("/api/motion-preflight",
+                             {"project": broken_rel, "mode": "lint"})
+    check("POST /api/motion-preflight lint proyek rusak -> ok false + error",
+          status == 200 and body.get("ok") is False
+          and int(body.get("errorCount") or 0) > 0
+          and any(f.get("severity") == "error" for f in body.get("findings", [])),
+          f"status={status} body={str(body)[:220]}")
+    with studio_ui._jobs_lock:
+        jobs_broken_before = set(studio_ui.jobs.keys())
+    status, body = http_post("/api/render", {
+        "project": broken_rel, "output": "output/ui/rusak.mp4"})
+    with studio_ui._jobs_lock:
+        jobs_broken_after = set(studio_ui.jobs.keys())
+    check("POST /api/render proyek lint error -> 422 + lint, tanpa job",
+          status == 422 and isinstance(body.get("lint"), dict)
+          and int(body["lint"].get("errorCount") or 0) > 0
+          and jobs_broken_before == jobs_broken_after,
+          f"status={status} body={str(body)[:200]}")
 
     # ------------------------------------------------ 6. render wiring ----
     with studio_ui._jobs_lock:
@@ -618,6 +727,19 @@ def main():
     legacy_created = not legacy_dir.exists()
     if legacy_created:
         legacy_dir.mkdir(parents=True, exist_ok=True)
+        (legacy_dir / "index.html").write_text(
+            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
+            "html,body{margin:0;width:640px;height:360px;overflow:hidden;"
+            "background:#111;color:#fff}</style></head><body>"
+            "<div id=\"root\" data-composition-id=\"legacy-proj\" "
+            "data-width=\"640\" data-height=\"360\" data-duration=\"3\">"
+            "<h1 style=\"font-size:48px;padding:40px\">Lama</h1>"
+            "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js\"></script>"
+            "<script>window.__timelines=window.__timelines||{};"
+            "var tl=gsap.timeline({paused:true});"
+            "tl.to('#root',{opacity:0.99,duration:3});"
+            "window.__timelines['legacy-proj']=tl;</script>"
+            "</div></body></html>", encoding="utf-8")
     fake3 = FakeHandler({"project": "output/test-video/hf-project",
                          "output": "output/ui/lama.mp4", "brief": "  "})
     fake3.handle_render()

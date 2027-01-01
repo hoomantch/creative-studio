@@ -8,8 +8,8 @@ function motionExt(I18N){
     catJudul:'Judul',catKutipan:'Kutipan',catPromo:'Promo',catSosial:'Sosial',catUmum:'Umum',
     motionTitleLbl:'Judul video',motionTitlePh:'mis. Promo Akhir Tahun',
     motionBriefLbl:'Ceritakan isi videonya (opsional)',motionBriefPh:'Gaya, pesan, atau detail produk…',
-    motionNewVideo:'Buat video baru',motionScaffoldHint:'Membuat proyek starter dari template yang dipilih, lalu tekan Render 1080p.',
-    needTpl:'Pilih template terlebih dahulu.',tplCreated:'Proyek dibuat',tplCreatedMsg:'Proyek {name} siap dirender.',
+    motionNewVideo:'Buat video baru',motionScaffoldHint:'Pilih template di langkah Arah cerita. Proyek dibuat di langkah Susun, lalu cek komposisi sebelum render.',
+    needTpl:'Pilih template terlebih dahulu.',tplCreated:'Proyek dibuat',tplCreatedMsg:'Proyek {name} dibuat. Periksa komposisi sebelum render.',
     videoResultUnavailable:'Video hasil tidak tersedia (file sudah dihapus).',
   });
   Object.assign(I18N.en,{
@@ -17,20 +17,64 @@ function motionExt(I18N){
     catJudul:'Title',catKutipan:'Quote',catPromo:'Promo',catSosial:'Social',catUmum:'General',
     motionTitleLbl:'Video title',motionTitlePh:'e.g. Year-End Promo',
     motionBriefLbl:'Describe the video (optional)',motionBriefPh:'Style, message, or product details…',
-    motionNewVideo:'Create new video',motionScaffoldHint:'Creates a starter project from the selected template, then press Render 1080p.',
-    needTpl:'Pick a template first.',tplCreated:'Project created',tplCreatedMsg:'Project {name} is ready to render.',
+    motionNewVideo:'Create new video',motionScaffoldHint:'Pick a template in Direction. The project is created in Compose, then check the composition before rendering.',
+    needTpl:'Pick a template first.',tplCreated:'Project created',tplCreatedMsg:'Project {name} created. Check the composition before rendering.',
     videoResultUnavailable:'Result video unavailable (file was deleted).',
   });
-  Object.assign(I18N.id,{mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Pratinjau',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat tombol Buat video ditekan.',mvMake:'Buat video',mvStoryHint:'Pilih template sebagai dasar. Jika tidak dipilih, template pertama dipakai.',mvNoProject:'Buat proyek dari tab Brief dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
-  Object.assign(I18N.en,{mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Preview',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when you press Create video.',mvMake:'Create video',mvStoryHint:'Pick a base template. If none is picked, the first one is used.',mvNoProject:'Create a project from the Brief tab first.',mvComposeHint:'Starter project created. Copy this into Claude or opencode to compose the scenes.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
+  Object.assign(I18N.id,{mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Pratinjau',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
+  Object.assign(I18N.en,{mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Preview',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
+  Object.assign(I18N.id,{
+    mvSubtitle:'Subjudul / keterangan (opsional)',mvSubtitlePh:'mis. Creative Studio · 2026',
+    mvMakeNew:'Buat proyek baru dari konfigurasi ini',mvCreatedBtn:'Proyek sudah dibuat',
+    mvConfigChanged:'Konfigurasi berubah setelah proyek dibuat. Proyek lama tidak ikut berubah; buat proyek baru untuk menerapkan konfigurasi ini.',
+    mvCreatedOk:'Proyek dibuat. Salin instruksi atau buka Agent untuk menyusun adegannya.',
+    mvCurrentProject:'Proyek terpilih: {name}',mvSummary:'Ringkasan konfigurasi',mvTemplate:'Template',mvSubtitleShort:'Subjudul',mvAssetsCount:'{n} materi',
+    mvOpenAgent:'Buka papan Agent',
+    mvNoRenderForProject:'Belum ada render selesai untuk proyek ini. Buka langkah Render untuk mulai.',
+    mvPickProjectPreview:'Pilih proyek dulu di langkah Susun atau Render.',
+    mvGoRender:'Ke langkah Render',mvGoPreview:'Lihat pratinjau',
+    mvQuickLint:'Lint cepat',mvCheck:'Cek komposisi',mvChecking:'Memeriksa komposisi…',
+    mvCheckHint:'Cek komposisi menjalankan HyperFrames check (lint, runtime, layout, kontras) sebelum render.',
+    mvCheckOk:'Komposisi lolos pengecekan.',mvCheckIssues:'{errors} error, {warnings} peringatan.',
+    mvCheckFail:'Pemeriksaan gagal: {error}',
+    mvCatalog:'Katalog blok HyperFrames',mvCatalogSearch:'Cari',mvCatalogSearchPh:'Cari blok/komponen…',
+    mvCatalogType:'Jenis katalog',mvCatalogAll:'Semua',mvCatalogBlock:'Blok',mvCatalogComponent:'Komponen',
+    mvCatalogTotal:'{shown}/{total} · total katalog {catalog}',mvCatalogHint:'Blok siap pakai dari registry lokal. Salin nama blok ke prompt Agent.',
+    mvCatalogEmpty:'Tidak ada blok yang cocok.',mvCatalogErr:'Katalog gagal dimuat: {error}',mvCatalogCopy:'Salin nama',mvCatalogCopied:'Nama blok disalin.',
+    mvRenderError:'Render tidak dijalankan',mvJobDoneLink:'Render selesai — lihat pratinjau',
+  });
+  Object.assign(I18N.en,{
+    mvSubtitle:'Subtitle / caption (optional)',mvSubtitlePh:'e.g. Creative Studio · 2026',
+    mvMakeNew:'Create new project from this config',mvCreatedBtn:'Project already created',
+    mvConfigChanged:'Configuration changed after the project was created. The existing project is unchanged; create a new project to apply this config.',
+    mvCreatedOk:'Project created. Copy the instructions or open Agent to compose its scenes.',
+    mvCurrentProject:'Selected project: {name}',mvSummary:'Configuration summary',mvTemplate:'Template',mvSubtitleShort:'Subtitle',mvAssetsCount:'{n} assets',
+    mvOpenAgent:'Open Agent board',
+    mvNoRenderForProject:'No completed render for this project yet. Open the Render step to start.',
+    mvPickProjectPreview:'Pick a project in the Compose or Render step first.',
+    mvGoRender:'Go to Render step',mvGoPreview:'View preview',
+    mvQuickLint:'Quick lint',mvCheck:'Check composition',mvChecking:'Checking composition…',
+    mvCheckHint:'Check composition runs HyperFrames check (lint, runtime, layout, contrast) before rendering.',
+    mvCheckOk:'Composition passed the check.',mvCheckIssues:'{errors} errors, {warnings} warnings.',
+    mvCheckFail:'Check failed: {error}',
+    mvCatalog:'HyperFrames block catalog',mvCatalogSearch:'Search',mvCatalogSearchPh:'Search blocks/components…',
+    mvCatalogType:'Catalog type',mvCatalogAll:'All',mvCatalogBlock:'Blocks',mvCatalogComponent:'Components',
+    mvCatalogTotal:'{shown}/{total} · catalog total {catalog}',mvCatalogHint:'Ready-made blocks from the local registry. Copy a block name into the Agent prompt.',
+    mvCatalogEmpty:'No matching blocks.',mvCatalogErr:'Failed to load catalog: {error}',mvCatalogCopy:'Copy name',mvCatalogCopied:'Block name copied.',
+    mvRenderError:'Render was not started',mvJobDoneLink:'Render done — view preview',
+  });
   const CAT={judul:'catJudul',kutipan:'catKutipan',promo:'catPromo',sosial:'catSosial',umum:'catUmum'};
   const ASSET_ACCEPT={logo:'.png,.jpg,.jpeg,.webp,.svg,.gif',
     media:'.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.mkv,.avi',
     music:'.mp3,.wav,.m4a,.aac,.ogg,.flac'};
   return {
-    motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionBrief:'', motionBusy:false,
+    motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
     motionView:'gallery', motionStep:0, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
+    motionCreatedProject:'', motionProjectSig:'',
+    motionPreflight:null, motionPreflightBusy:false, motionRenderErr:'',
+    hfCatalogItems:[], hfCatalogQuery:'', hfCatalogType:'all', hfCatalogLoading:false,
+    hfCatalogTotal:0, hfCatalogCatalogTotal:0, hfCatalogErr:'',
     motionAssetAccept(){ return ASSET_ACCEPT[this.motionAssetKind]||''; },
     fmtAssetSize(n){ n=Number(n)||0; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; },
     async uploadMotionAsset(input){
@@ -49,19 +93,37 @@ function motionExt(I18N){
     },
     removeMotionAsset(i){ this.motionAssets.splice(i,1); },
     motionAssetPayload(){ return JSON.stringify(this.motionAssets.map(a=>({kind:a.kind,file:a.name}))); },
+    motionProjectConfig(){
+      return JSON.stringify({
+        template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
+        brief:this.motionBrief,duration:this.motionDur,style:this.motionStyle,
+        accent:this.motionAccent,assets:(this.motionAssets||[]).map(a=>a.kind+':'+a.name),
+      });
+    },
+    get motionConfigDirty(){
+      return !!(this.selectedProject&&this.motionCreatedProject===this.selectedProject
+        &&this.motionProjectSig&&this.motionProjectConfig()!==this.motionProjectSig);
+    },
+    get motionSelectedTemplateData(){
+      return (this.motionTemplates||[]).find(t=>t&&t.id===this.selectedTemplate)||null;
+    },
     motionFullBrief(){
-      return [this.motionBrief.trim(),'Durasi: '+this.motionDur+' detik',this.motionStyle&&'Gaya: '+this.motionStyle].filter(Boolean).join('\n');
+      return [
+        this.motionBrief.trim(),
+        'Durasi: '+this.motionDur+' detik',
+        this.motionSubtitle.trim()&&'Subjudul: '+this.motionSubtitle.trim(),
+        this.motionStyle&&'Gaya: '+this.motionStyle,
+      ].filter(Boolean).join('\n');
     },
     motionAgentPrompt(){
-      return 'Susun video HyperFrames di folder '+this.selectedProject+' sesuai brief.json. Sesuaikan durasi komposisi, lalu cek sebelum render.\n\n'+this.motionFullBrief();
+      const tpl=this.motionSelectedTemplateData;
+      return 'Susun video HyperFrames di folder '+(this.selectedProject||'-')+' sesuai brief.json'
+        +(tpl?' (template '+tpl.id+')':'')+'. Katalog blok lokal tersedia lewat /api/hf-catalog. '
+        +'Setelah selesai, jalankan Cek komposisi lalu Render 1080p.\n\n'+this.motionFullBrief();
     },
     async copyAgentPrompt(){
       try{ await navigator.clipboard.writeText(this.motionAgentPrompt()); this.notify('✅',this.tr('mvCopied'),''); }
       catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
-    },
-    async createFromBrief(){
-      if(!this.selectedTemplate&&this.motionTemplates.length)this.selectedTemplate=this.motionTemplates[0].id;
-      if(await this.createMotionProject())this.motionStep=2;
     },
 
     get motionTplCats(){
@@ -79,11 +141,14 @@ function motionExt(I18N){
       });
     },
     get motionPreviewJob(){
-      const hasOut=x=>!!(x&&x.type==='render'&&x.status==='completed'&&(x.output_path||(x.meta&&x.meta.output)));
+      const proj=String(this.selectedProject||'').replace(/\\/g,'/');
+      if(!proj)return null;
+      const match=x=>!!(x&&x.type==='render'&&x.status==='completed'&&x.meta
+        &&String(x.meta.project||'').replace(/\\/g,'/')===proj
+        &&(x.output_path||(x.meta&&x.meta.output)));
       const j=this.currentJob;
-      if(hasOut(j))return j;
-      return (this.jobs||[])
-        .filter(hasOut)
+      if(match(j))return j;
+      return (this.jobs||[]).filter(match)
         .sort((a,b)=>(b.completed_at||b.started_at||0)-(a.completed_at||a.started_at||0))[0]||null;
     },
     get motionPreviewUrl(){
@@ -101,30 +166,151 @@ function motionExt(I18N){
     tplName(t){ if(!t)return ''; return (this.lang==='en'?(t.name_en||t.name_id):t.name_id)||t.id||''; },
     tplDesc(t){ if(!t)return ''; return (this.lang==='en'?(t.desc_en||t.desc_id):t.desc_id)||''; },
     tplBadge(t){ if(!t)return ''; return (t.width||'?')+'×'+(t.height||'?')+' px · '+(t.duration||'?')+' '+this.tr('sec'); },
+    tplRatio(t){
+      if(!t||!t.width||!t.height)return 'HD';
+      if(Number(t.width)===Number(t.height))return '1:1';
+      return Number(t.height)>Number(t.width)?'9:16':'16:9';
+    },
 
-    // Override: muat daftar proyek HF sekaligus galeri template motion.
+    // Override: muat daftar proyek HF, galeri template motion, dan katalog blok.
     async loadHfProjects(){
       try{ this.hfProjects=await (await fetch('/api/hf-projects')).json(); }catch{}
-      try{ const d=await (await fetch('/api/motion-templates')).json(); this.motionTemplates=(d&&d.templates)||[]; }
-      catch{ this.motionTemplates=[]; }
+      try{
+        const d=await (await fetch('/api/motion-templates')).json();
+        this.motionTemplates=(d&&d.templates)||[];
+        if(this.motionTemplates.length&&!this.motionTemplates.some(t=>t&&t.id===this.selectedTemplate)){
+          this.selectedTemplate=this.motionTemplates[0].id;
+        }
+      }catch{ this.motionTemplates=[]; }
+      if(!this.hfCatalogItems.length&&!this.hfCatalogLoading)this.loadHfCatalog();
+    },
+
+    async loadHfCatalog(){
+      if(this.hfCatalogLoading)return;
+      this.hfCatalogLoading=true; this.hfCatalogErr='';
+      try{
+        const q=new URLSearchParams();
+        const term=(this.hfCatalogQuery||'').trim();
+        if(term)q.set('q',term);
+        if(this.hfCatalogType&&this.hfCatalogType!=='all')q.set('type',this.hfCatalogType);
+        q.set('limit','24');
+        const r=await fetch('/api/hf-catalog?'+q.toString());
+        const d=await r.json().catch(()=>({}));
+        if(r.ok&&Array.isArray(d.items)){
+          this.hfCatalogItems=d.items;
+          this.hfCatalogTotal=Number(d.total)||0;
+          this.hfCatalogCatalogTotal=Number(d.catalog_total)||0;
+        }else{
+          this.hfCatalogItems=[]; this.hfCatalogTotal=0;
+          this.hfCatalogErr=(d&&d.error)||('HTTP '+r.status);
+        }
+      }catch(e){
+        this.hfCatalogItems=[]; this.hfCatalogTotal=0; this.hfCatalogErr=e.message;
+      }finally{ this.hfCatalogLoading=false; }
+    },
+    async copyCatalogName(it){
+      if(!it||!it.name)return;
+      try{ await navigator.clipboard.writeText(it.name); this.notify('✅',this.tr('mvCatalogCopied'),it.name); }
+      catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+    },
+
+    motionPickProject(){
+      this.motionCreatedProject='';
+      this.motionPreflight=null;
+      this.motionRenderErr='';
+    },
+    syncRenderSelection(job){
+      if(!job||job.type!=='render')return;
+      const m=job.meta||{};
+      if(m.project)this.selectedProject=m.project;
+      if(m.output)this.renderOutput=this.baseName(m.output).replace(/\.mp4$/i,'');
+      this.motionPickProject();
+    },
+    viewRenderJob(job){
+      this.syncRenderSelection(job);
+      this.viewJob(job);
+    },
+    openJob(job){
+      if(!job)return;
+      if(job.type==='render')this.syncRenderSelection(job);
+      this.tab={image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image';
+      this.saveSettings();
+      this.viewJob(job);
     },
 
     async createMotionProject(){
-      if(this.motionBusy)return;
-      if(!this.selectedTemplate){ this.notify('ℹ️',this.tr('needInput'),this.tr('needTpl')); return; }
+      if(this.motionBusy)return false;
+      if(this.selectedProject&&this.motionCreatedProject===this.selectedProject&&!this.motionConfigDirty){
+        this.notify('ℹ️',this.tr('mvCreatedBtn'),'');
+        return true;
+      }
+      if(!this.selectedTemplate){ this.notify('ℹ️',this.tr('needInput'),this.tr('needTpl')); return false; }
       this.motionBusy=true;
       try{
-        const d=await this.post('/api/motion-scaffold',{template:this.selectedTemplate,title:this.motionTitle,brief:this.motionFullBrief(),accent:this.motionAccent,assets:this.motionAssetPayload()});
+        const d=await this.post('/api/motion-scaffold',{
+          template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
+          brief:this.motionBrief.trim(),duration:this.motionDur,style:this.motionStyle,
+          accent:this.motionAccent,assets:this.motionAssetPayload(),
+        });
         if(d&&d.project){
           this.notify('✅',this.tr('tplCreated'),this.tr('tplCreatedMsg',{name:d.slug||this.baseName(d.project)}));
           this.motionAssets=[];
           await this.loadHfProjects();
           this.selectedProject=d.project;
           this.renderOutput=d.default_output?this.baseName(d.default_output).replace(/\.mp4$/i,''):'';
+          this.motionCreatedProject=d.project;
+          this.motionProjectSig=this.motionProjectConfig();
+          this.motionPreflight=null;
+          this.motionRenderErr='';
           return true;
         } else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
       finally{ this.motionBusy=false; }
+      return false;
+    },
+
+    async checkMotionComposition(mode){
+      if(!this.selectedProject||this.motionPreflightBusy)return;
+      this.motionPreflightBusy=true;
+      this.motionPreflight=null;
+      try{
+        const d=await this.post('/api/motion-preflight',{project:this.selectedProject,mode:mode||'check'});
+        this.motionPreflight=d&&typeof d==='object'?d:{ok:false,error:'Respons preflight tidak valid'};
+      }catch(e){
+        this.motionPreflight={ok:false,error:e.message,findings:[],errorCount:0,warningCount:0};
+      }finally{ this.motionPreflightBusy=false; }
+    },
+    get motionPreflightFindings(){
+      const p=this.motionPreflight;
+      return p&&Array.isArray(p.findings)?p.findings.slice(0,12):[];
+    },
+    motionPreflightSummary(){
+      const p=this.motionPreflight; if(!p)return '';
+      if(p.toolError||p.error)return this.tr('mvCheckFail',{error:p.toolError||p.error});
+      if(p.ok)return this.tr('mvCheckOk');
+      return this.tr('mvCheckIssues',{errors:p.errorCount||0,warnings:p.warningCount||0});
+    },
+    sevChip(sev){
+      return sev==='error'?'c-failed':sev==='warning'?'c-queued':sev==='info'?'c-running':'c-queued';
+    },
+
+    // Override: render dengan gate lint server; error ditampilkan di panel Render.
+    async startRender(){
+      if(!this.selectedProject||this.isProcessing)return;
+      this.isProcessing=true;
+      this.motionRenderErr='';
+      try{
+        const d=await this.post('/api/render',{project:this.selectedProject,output:this.renderOutput});
+        if(d.job_id){ this.trackJob(d.job_id); await this.loadHistory(); }
+        else if(d.error){
+          this.motionRenderErr=d.error;
+          if(d.lint)this.motionPreflight=Object.assign({mode:'lint'},d.lint);
+          this.notify('⚠️',this.tr('notifyFailed'),d.error);
+        }
+      }catch(e){
+        this.motionRenderErr=e.message;
+        this.notify('⚠️',this.tr('notifyFailed'),e.message);
+      }finally{ this.isProcessing=false; }
     },
   };
 }

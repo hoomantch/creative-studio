@@ -57,8 +57,9 @@ Aturan lifecycle (terverifikasi): job dibuat via `create_job` → thread → `su
 | `/api/video` | `handle_video` | Job op FFmpeg (opsi RM heavy) |
 | `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset` | — | Upload media/aset proyek |
 | `/api/projects` | — | Buat/rename/hapus proyek video |
-| `/api/render` | `handle_render` | Render proyek HyperFrames via `scripts\hf.cmd` (RM heavy); validasi: proyek wajib ada (400/404), output polos → `output\ui\<nama>.mp4`; respons selalu `{job_id, status:"queued"}` |
-| `/api/motion-scaffold` | `handle_motion_scaffold` | Scaffold proyek motion + `brief.json` |
+| `/api/render` | `handle_render` | Render proyek HyperFrames via `scripts\hf.cmd` (RM heavy); validasi: proyek wajib ada (400/404), gate `hf lint` sinkron (error -> 422 `{error, lint}` tanpa job; tool error -> 502), output polos -> `output\ui\<nama>.mp4`; respons sukses selalu `{job_id, status:"queued"}` |
+| `/api/motion-scaffold` | `handle_motion_scaffold` | Scaffold proyek motion + `brief.json`; validasi `duration` (3-120), `style` (maks 120), `subtitle` (maks 300), `brief` (opsional, maks 4000), `accent` (`#RRGGBB`), dan `assets` JSON `[{kind,file}]`; materi brand dipindah ke `<proyek>\assets\` dan disuntikkan ke `index.html`; respons `{project, slug, template, composition_id, default_output, width, height, duration, style, assets, files}` |
+| `/api/motion-preflight` | `handle_motion_preflight` | Preflight sinkron proyek motion: `mode=lint` (`hf lint --json`, timeout 30 dtk) atau `mode=check` (`hf check --json --no-cache --budget 60s --no-browser-gpu --no-faces --no-craft`, timeout 100 dtk); respons `{ok, mode, errorCount, warningCount, infoCount, findings, sections?, elapsed_ms}`; mode lain 400, proyek tidak ada 404, tool error 502 |
 | `/api/system` | — | Aksi sistem (status/pause/resume/recover RM, selftest, `benchmark` → `image\bench_run.py`) |
 | `/api/cancel` | — | Batalkan job berjalan |
 | `/api/delete` | — | Hapus file/hasil (+ tandai job di history, atomik) |
@@ -82,7 +83,7 @@ Aturan lifecycle (terverifikasi): job dibuat via `create_job` → thread → `su
 | `core\mode.json` | `orch.load_mode/save_mode` | `{mode, updated}`; saat audit = `free` |
 | `projects\projects.json` | `studio_ui.py` | Metadata proyek video; proyek bawaan selalu dipulihkan |
 | `projects\<id>\` | — | Media per proyek video |
-| `motion\<proyek>\brief.json` | scaffold | `{template, title, subtitle, brief, created_at, assets[]}` |
+| `output\ui\motion\<proyek>\brief.json` | scaffold | `{template, title, subtitle, brief, style, duration, width, height, accent, composition_id, assets:[{kind,path}], created_at}` |
 | `image\bench-results\*.json` | `bench_run.py` | Hasil benchmark (waktu/RAM/VRAM) |
 | `logs\model-downloads.json` | `download_models.py` | Inventaris model + SHA256 |
 | `workflows\queue\` | RM | Lock runtime saja: `heavy.lock`, `qwen4.hold(.tmp)` — **belum ada antrean job persisten** (gap #16; Tahap 4 roadmap) |
