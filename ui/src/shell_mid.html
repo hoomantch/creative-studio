@@ -40,4 +40,55 @@
 </dialog>
 </template>
 
+<template x-if="settingsOpen">
+<dialog class="confirm-dialog settings-dialog" role="dialog" aria-labelledby="settings-title"
+        x-init="$nextTick(() => $el.showModal())"
+        @cancel.prevent="$el.close(); settingsOpen=false" @click.self="$el.close(); settingsOpen=false">
+  <div class="panel p-4">
+    <h2 id="settings-title" class="text-sm font-semibold" x-text="tr('settingsTitle')"></h2>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('langName')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="lang==='id'?'color:var(--text);border-color:var(--accent)':''" @click="setLang('id')" :aria-pressed="String(lang==='id')" x-text="tr('langId')"></button>
+        <button type="button" class="dash-chip" :style="lang==='en'?'color:var(--text);border-color:var(--accent)':''" @click="setLang('en')" :aria-pressed="String(lang==='en')" x-text="tr('langEn')"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('themeLbl')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="theme==='auto'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('auto')" :aria-pressed="String(theme==='auto')" x-text="tr('themeTargetAuto')"></button>
+        <button type="button" class="dash-chip" :style="theme==='light'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('light')" :aria-pressed="String(theme==='light')" x-text="tr('themeTargetLight')"></button>
+        <button type="button" class="dash-chip" :style="theme==='dark'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('dark')" :aria-pressed="String(theme==='dark')" x-text="tr('themeTargetDark')"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('navMainAria')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="sidebarIcons?'color:var(--text);border-color:var(--accent)':''" @click="toggleSidebar()" :aria-pressed="String(sidebarIcons)" x-text="tr('sidebarIconsLbl')"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('settingsImageDefaults')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="String(resolution===768)" x-text="tr('res768')"></button>
+        <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="String(resolution===1024)" x-text="tr('res1024')"></button>
+        <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="String(fastMode)" x-text="tr('fastChip')"></button>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center gap-2 mt-4">
+      <span class="text-xs muted" x-text="tr('settingsStored')"></span>
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-ghost text-xs px-3 py-1.5" @click="resetSettings()" x-text="tr('resetDefaults')"></button>
+        <button type="button" autofocus class="btn btn-primary text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); settingsOpen=false" x-text="tr('close')"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+</template>
+
 <script>
