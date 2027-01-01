@@ -138,8 +138,8 @@
         <div x-show="motionView==='create'" x-cloak class="space-y-3">
           <nav class="motion-stepper" :aria-label="tr('mvProgress')" role="navigation">
             <template x-for="(k,i) in ['mvBrief','mvStory','mvCompose','mvPreview','mvRender']" :key="k">
-              <button type="button" class="motion-step" :class="motionStep===i?'motion-step-active':(motionStep>i?'motion-step-done':'')" :aria-current="motionStep===i?'step':null" :aria-disabled="!motionStepAllowed(i)" :disabled="!motionStepAllowed(i)" @click="motionGoStep(i)">
-                <span class="motion-step-num" x-text="motionStep>i?'✓':(i+1)"></span>
+              <button type="button" class="motion-step" :class="{'motion-step-active':motionStep===i}" :aria-current="motionStep===i?'step':null" :disabled="!motionStepAllowed(i)" @click="motionGoStep(i)">
+                <span class="motion-step-num" aria-hidden="true" x-text="i+1"></span>
                 <span class="motion-step-name" x-text="tr(k)"></span>
               </button>
             </template>
@@ -187,19 +187,21 @@
             <div class="panel p-3 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div><span class="label" x-text="tr('mvStoryboard')"></span><p class="text-xs muted mt-1" x-text="tr('mvStoryboardHint')"></p></div>
-                <span class="chip" x-text="tr('mvSceneTotal',{n:motionSceneDurationTotal()})"></span>
-              <p x-show="motionSceneDurationTotal()!==Number(motionDur)" class="text-xs" style="color:var(--warn)" x-text="tr('mvSceneDurationMismatch')"></p>
+                <span class="chip" x-text="tr('mvSceneTotal',{n:motionSceneDurationTotal(),target:motionDur})"></span>
               </div>
+              <p x-show="motionSceneDurationTotal()!==Number(motionDur)" class="text-xs" style="color:var(--warn)" x-text="tr('mvSceneDurationMismatch')"></p>
+              <div class="motion-storyboard">
               <template x-for="(scene,i) in motionScenes" :key="i">
-                <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
-                  <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold" x-text="tr('mvScene')+' '+(i+1)"></span><button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="motionRemoveScene(i)" :disabled="motionScenes.length<=1" :aria-label="tr('mvRemoveScene')">✕</button></div>
-                  <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                <div class="motion-scene space-y-2" role="group" :aria-label="tr('mvScene')+' '+(i+1)">
+                  <div class="flex items-center justify-between gap-2"><span class="text-sm font-semibold" x-text="tr('mvScene')+' '+(i+1)"></span><button type="button" class="btn btn-ghost motion-scene-remove" @click="motionRemoveScene(i)" :disabled="motionScenes.length<=1" :aria-label="tr('mvRemoveScene')+' '+(i+1)">✕</button></div>
+                  <div class="motion-scene-fields">
                     <label class="f"><span class="label" x-text="tr('mvSceneTitle')"></span><input class="field px-2 py-1.5" type="text" maxlength="100" x-model="scene.title"></label>
                     <label class="f"><span class="label" x-text="tr('mvSceneDuration')"></span><input class="field px-2 py-1.5" type="number" min="1" max="120" step="1" x-model.number="scene.duration"></label>
                   </div>
                   <label class="f"><span class="label" x-text="tr('mvSceneVisual')"></span><textarea class="field px-2 py-1.5" rows="2" maxlength="500" x-model="scene.visual"></textarea></label>
                 </div>
               </template>
+              </div>
               <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="motionAddScene()" :disabled="motionScenes.length>=12">＋ <span x-text="tr('mvAddScene')"></span></button>
             </div>
             <div class="panel p-3 space-y-2">
@@ -222,7 +224,6 @@
             </button>
             <p x-show="!selectedTemplate" class="text-xs muted" x-text="tr('needTpl')"></p>
             <p x-show="selectedProject&&motionCreatedProject===selectedProject&&!motionConfigDirty" class="text-xs muted" x-text="tr('mvCreatedOk')"></p>
-            <p x-show="!selectedProject" class="text-sm muted" x-text="tr('mvNoProject')"></p>
             <div x-show="selectedProject" class="space-y-2">
               <label class="f"><span class="label" x-text="tr('mvComposeHint')"></span>
                 <textarea readonly rows="7" class="field px-3 py-2 text-xs" :value="motionAgentPrompt()"></textarea></label>
@@ -336,8 +337,8 @@
 
           <div class="motion-wizard-nav">
             <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===0" @click="motionGoStep(motionStep-1)" x-text="'← '+tr('mvPrev')"></button>
-            <span class="text-xs muted" x-text="(motionStep+1)+' / 5'"></span>
-            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===4||!motionStepAllowed(motionStep+1)" @click="motionGoStep(motionStep+1)" x-text="tr('mvNext')+' →'"></button>
+            <button type="button" x-show="motionStep<4" class="btn btn-primary text-sm px-3 py-1.5" :disabled="!motionStepAllowed(motionStep+1)" @click="motionGoStep(motionStep+1)" x-text="tr(motionStep===1?'mvGoCompose':'mvNext')+' →'"></button>
           </div>
+          <p x-show="motionStep===2&&!selectedProject" class="text-xs muted text-right" x-text="tr('mvCreateBeforePreview')"></p>
         </div>
       </section>
