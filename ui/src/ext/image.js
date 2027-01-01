@@ -10,11 +10,16 @@ function imageExt(I18N){
     presetReset:'Reset',presetWarm:'Hangat',presetCine:'Sinematik',presetProduct:'Produk',
     tabBasic:'Dasar',tabAdjust:'Penyesuaian',cropLbl:'Rasio crop',cropFree:'Bebas',
     rotL:'Putar 90\u00b0 kiri',rotR:'Putar 90\u00b0 kanan',flipH:'Balik horizontal',flipV:'Balik vertikal',geomReset:'Reset transform',
-      imageHistoryOpen:'Riwayat',
-     clearImgLbl:'Bersihkan',
-       imageModeEdit:'Edit foto',imageModeGenerate:'Buat dari teks',imageModeHeading:'Pilih mode',imageRunEdit:'Jalankan edit',imageRunGenerate:'Buat gambar',
-       imagePromptEditLabel:'Instruksi edit foto',imagePromptGenerateLabel:'Deskripsikan gambar',
+        imageHistoryOpen:'Riwayat',
+      clearImgLbl:'Bersihkan',
+        imageModeEdit:'Edit gambar',imageModeGenerate:'Buat gambar',imageModeHeading:'Pilih mode',imageRunEdit:'Jalankan edit',imageRunGenerate:'Buat gambar',
+        imagePanelTabs:'Panel gambar',imagePromptTab:'Instruksi AI',
+        imageMetaResolution:'Resolusi',imageMetaFormat:'Format',imageMetaSize:'Ukuran file',imageMetaCompleted:'Selesai',
+        imageZoomLabel:'Zoom',imageZoomOut:'Perkecil',imageZoomIn:'Perbesar',imageZoomFit:'Pas',
+        imagePromptEditLabel:'Instruksi edit foto',imagePromptGenerateLabel:'Deskripsikan gambar',
        imagePromptExamples:'Contoh instruksi',imageEditOptions:'Opsi edit',imageGenerateOptions:'Ukuran gambar',
+       imageFooterTip1:'Hasil beserta detailnya (resolusi, format, ukuran file) muncul di sini setelah proses selesai.',
+       imageFooterTip2:'Buka tombol "Riwayat" di kanan atas untuk memakai hasil sebelumnya.',
        imageSourceLabel:'Foto sumber',imageResultLabel:'Pratinjau hasil',
        zImagePromptPh:'Jelaskan gambar yang ingin dibuat…',res512:'512×512 px',
        zImageHint:'Perkiraan puncak RAM: 26 GB.',zImageEmpty:'Hasil gambar muncul di sini.',
@@ -28,9 +33,14 @@ function imageExt(I18N){
     rotL:'Rotate 90\u00b0 left',rotR:'Rotate 90\u00b0 right',flipH:'Flip horizontal',flipV:'Flip vertical',geomReset:'Reset transform',
       imageHistoryOpen:'History',
      clearImgLbl:'Clear',
-       imageModeEdit:'Edit a photo',imageModeGenerate:'Create from text',imageModeHeading:'Choose a mode',imageRunEdit:'Run edit',imageRunGenerate:'Create image',
-       imagePromptEditLabel:'Photo edit instructions',imagePromptGenerateLabel:'Describe the image',
+         imageModeEdit:'Edit image',imageModeGenerate:'Create image',imageModeHeading:'Choose a mode',imageRunEdit:'Run edit',imageRunGenerate:'Create image',
+        imagePanelTabs:'Image panel',imagePromptTab:'AI instructions',
+        imageMetaResolution:'Resolution',imageMetaFormat:'Format',imageMetaSize:'File size',imageMetaCompleted:'Completed',
+        imageZoomLabel:'Zoom',imageZoomOut:'Zoom out',imageZoomIn:'Zoom in',imageZoomFit:'Fit',
+        imagePromptEditLabel:'Photo edit instructions',imagePromptGenerateLabel:'Describe the image',
        imagePromptExamples:'Prompt ideas',imageEditOptions:'Edit options',imageGenerateOptions:'Image size',
+       imageFooterTip1:'Results and their details (resolution, format, file size) appear here once processing completes.',
+       imageFooterTip2:'Open the "History" button at the top right to reuse a previous result.',
        imageSourceLabel:'Source photo',imageResultLabel:'Result preview',
        zImagePromptPh:'Describe the image to create…',res512:'512×512 px',
        zImageHint:'Estimated peak RAM: 26 GB.',zImageEmpty:'Your image appears here.',
@@ -54,7 +64,7 @@ function imageExt(I18N){
     produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15},
   };
   return {
-    imageMode:'edit', imageGenPrompt:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
+    imageMode:'edit', imagePanelTab:'prompt', imageGenPrompt:'', imageZoom:100, imageRefinePreviewPath:'', imageRefinePreviewJobId:'', imageOutputSizeBytes:0, imageOutputSizePath:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
     adjTab:'basic', geom:{rotate:0,flipH:false,flipV:false,crop:''}, geomRatios:GEOM_RATIOS,
     openImageHistory(){
       const dialog=this.$refs.imageHistoryDialog;
@@ -62,25 +72,76 @@ function imageExt(I18N){
       dialog.showModal();
       this.loadHistory();
     },
-    get adjCanRun(){ return !!(this.adjSource()&&!this.isProcessing); },
+    get adjCanRun(){ return !!(this.adjSource()&&!this.isProcessing&&!this.imgJobActive); },
     get canSubmit(){ return this.imageMode==='generate'?!!(this.imageGenPrompt.trim()&&!this.isProcessing):!!(this.prompt.trim()&&!this.isProcessing&&(this.selectedImage||this.selectedTestImage)); },
     get adjHint(){ return this.adjSource()?this.tr('adjHint'):this.tr('adjNeedImg'); },
+    get imageCanRefine(){ return !!((this.imageOutputVisible||(this.imageMode==='edit'&&this.selectedImage))&&!this.imgJobActive); },
     get imageOutputVisible(){
       const j=this.currentJob||{}, isGenerated=!!(j.meta&&j.meta.generation==='z-image');
+      if(j.type==='adjust')return !!this.imgResultView;
       return !!(this.imgResultView&&((this.imageMode==='generate')===isGenerated));
     },
     get imageCanvasSrc(){
-      if(this.imageMode==='generate')return this.imageOutputVisible?this.outputUrl(this.currentJob.output_path):'';
+      if(this.imageOutputVisible)return this.outputUrl(this.currentJob.output_path);
       const j=this.currentJob||{};
+      if(this.imageRefinePreviewPath&&j.job_id===this.imageRefinePreviewJobId&&['queued','running','failed','cancelled'].includes(j.status))return this.outputUrl(this.imageRefinePreviewPath);
+      if(this.imageMode==='generate')return '';
       if(this.imgResultView&&j.meta&&j.meta.generation==='z-image')return this.selectedImage||'';
       return this.canvasSrc;
+    },
+    get imageResultResolution(){
+      const meta=(this.currentJob&&this.currentJob.meta)||{}, img=this.$refs.imageCanvas;
+      const width=Number(meta.width)||Number(img&&img.naturalWidth), height=Number(meta.height)||Number(img&&img.naturalHeight)||width;
+      return width&&height?`${width}×${height} px`:'—';
+    },
+    get imageResultFormat(){
+      const meta=(this.currentJob&&this.currentJob.meta)||{}, path=String((this.currentJob&&this.currentJob.output_path)||'');
+      const ext=(path.match(/\.([a-z0-9]+)$/i)||[])[1];
+      return String(meta.format||ext||'—').toUpperCase();
+    },
+    get imageResultSize(){
+      const size=Number(this.imageOutputSizeBytes)||0;
+      return size>=1048576?`${(size/1048576).toFixed(1)} MB`:size?`${Math.max(1,Math.round(size/1024))} KB`:'—';
+    },
+    get imageResultCompleted(){ return this.fmtWhen(this.currentJob)||'—'; },
+    zoomImage(delta){
+      this.imageZoom=Math.max(50,Math.min(200,this.imageZoom+delta));
+      this.$nextTick(()=>this.centerImagePreview());
+    },
+    resetImageZoom(){
+      this.imageZoom=100;
+      this.$nextTick(()=>this.centerImagePreview());
+    },
+    centerImagePreview(){
+      const viewport=this.$refs.imagePreviewViewport;
+      if(!viewport)return;
+      viewport.scrollLeft=Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2);
+      viewport.scrollTop=Math.max(0,(viewport.scrollHeight-viewport.clientHeight)/2);
+    },
+    onImagePreviewLoad(){
+      this.resetImageZoom();
+      this.loadImageOutputSize();
+    },
+    async loadImageOutputSize(){
+      const job=this.currentJob||{}, path=job.output_path;
+      if(!this.imageOutputVisible||!path||(this.imageOutputSizePath===path&&this.imageOutputSizeBytes))return;
+      this.imageOutputSizePath=path; this.imageOutputSizeBytes=0;
+      try{
+        const response=await fetch(this.outputUrl(path),{headers:{Range:'bytes=0-0'}});
+        const contentRange=response.headers.get('Content-Range')||'';
+        const size=Number((contentRange.match(/\/(\d+)$/)||[])[1]||response.headers.get('Content-Length')||0);
+        if(response.ok&&Number.isFinite(size)&&size>0)this.imageOutputSizeBytes=size;
+        if(response.body)await response.body.cancel();
+      }catch{}
     },
     setImageMode(mode){
       if(!['edit','generate'].includes(mode))return;
       if(this.imageMode===mode)return;
-      this.imageMode=mode; this.compareView=false;
-      if(mode==='generate')this.showSamples=false;
+      this.imageMode=mode; this.imagePanelTab='prompt'; this.compareView=false;
       this.saveSettings();
+    },
+    setImagePanelTab(tab){
+      if(tab==='prompt'||(tab==='refine'&&this.imageCanRefine))this.imagePanelTab=tab;
     },
     get adjShownGroups(){ return this.adjTab==='basic'?ADJ_BASIC:this.adjGroups; },
     get geomDirty(){ return !!(this.geom.rotate||this.geom.flipH||this.geom.flipV||this.geom.crop); },
@@ -97,13 +158,14 @@ function imageExt(I18N){
     resetGeom(){ this.geom={rotate:0,flipH:false,flipV:false,crop:''}; },
     clearImage(){
       this.selectedImage=''; this.selectedImageName=''; this.selectedImageFile=null;
-      this.selectedTestImage=null; this.viewingResult=false; this.compareView=false;
+      this.selectedTestImage=null; this.viewingResult=false; this.compareView=false; this.imagePanelTab='prompt';
       this.resetGeom(); this.applyPreset('reset');
     },
     get adjDirty(){ return ADJ_KEYS.some(k=>this.adj[k]!==0)||this.geomDirty; },
     applyPreset(name){ Object.assign(this.adj,ADJ_PRESETS[name]||ADJ_PRESETS.reset); },
     async runImageGeneration(){
       if(!this.imageGenPrompt.trim()||this.isProcessing)return;
+      this.imageRefinePreviewPath=''; this.imageRefinePreviewJobId='';
       this.isProcessing=true;
       try{
         const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution});
@@ -131,16 +193,23 @@ function imageExt(I18N){
     // Map the current canvas image back to something /api/image-adjust accepts:
     // uploaded file -> base64; test image / stored output -> project-relative source path.
     adjSource(){
+      const job=this.currentJob||{};
+      if(this.imageOutputVisible){
+        const output=this.outputUrl(job.output_path);
+        if(output.startsWith('/ui-output/'))return {source:'output/ui/'+decodeURIComponent(output.slice(11))};
+        if(output.startsWith('/output/'))return {source:'output/test-image/'+decodeURIComponent(output.slice(8))};
+      }
       const s=this.selectedImage||'';
       if(!s)return null;
       if(s.startsWith('data:'))return {data:s,name:this.selectedImageName||'upload.png'};
       if(s.startsWith('/static/'))return {source:'image/test-images/'+decodeURIComponent(s.slice(8))};
       if(s.startsWith('/ui-output/'))return {source:'output/ui/'+decodeURIComponent(s.slice(12))};
-      if(s.startsWith('/output/'))return {source:'output/'+decodeURIComponent(s.slice(8))};
+      if(s.startsWith('/output/'))return {source:'output/test-image/'+decodeURIComponent(s.slice(8))};
       return null;
     },
     async runAdjust(){
       if(this.isProcessing)return;
+      const previewPath=this.imageOutputVisible?this.currentJob.output_path:'';
       const src=this.adjSource();
       if(!src){ this.notify('⚠️',this.tr('notifyFailed'),this.tr('adjNeedImg')); return; }
       this.isProcessing=true;
@@ -156,7 +225,7 @@ function imageExt(I18N){
       else params.source=src.source;
       try{
         const d=await this.post('/api/image-adjust',params);
-        if(d.job_id){ this.trackJob(d.job_id); await this.loadHistory(); }
+        if(d.job_id){ this.trackJob(d.job_id); this.imageRefinePreviewPath=previewPath; this.imageRefinePreviewJobId=previewPath?d.job_id:''; await this.loadHistory(); }
         else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
       finally{ this.isProcessing=false; }

@@ -4,7 +4,7 @@
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function systemExt(I18N){
   Object.assign(I18N.id,{
-    subSystem:'Status mesin, kontrol Qwen4, dan benchmark gambar',
+    subSystem:'Status mesin, kontrol model lokal, dan benchmark gambar',
     statCpu:'CPU',statMem:'RAM',statGpu:'GPU',statVram:'VRAM',
     sysGrpAi:'Layanan AI',sysGrpHw:'Detail perangkat',
     sysCpuModel:'Prosesor',sysGpuModel:'GPU',sysGpuTemp:'Suhu GPU',sysGpuFan:'Kipas GPU',
@@ -12,7 +12,7 @@ function systemExt(I18N){
     sysDisk:'Disk proyek',sysDiskFree:'{used} / {total} GB ({free} GB kosong)',
     sysOs:'Sistem operasi',sysUptime:'Waktu aktif',
     sysCores:'{n} thread',sysCoresDetail:'{p} inti · {n} thread',
-    qwenControlHint:'Jeda menghentikan Qwen4 sementara; Lanjutkan menyalakannya kembali. Uji cepat hanya mengecek tanpa beban berat; uji lengkap memakai GPU/RAM besar.',
+    qwenControlHint:'Jeda menghentikan model lokal sementara; Lanjutkan menyalakannya kembali. Uji cepat hanya mengecek tanpa beban berat; uji lengkap memakai GPU/RAM besar.',
     selftestLight:'Uji cepat',selftestHeavy:'Uji lengkap',
     clearCacheBtn:'Bersihkan cache…',
     confirmClearTitle:'Bersihkan cache?',
@@ -21,7 +21,7 @@ function systemExt(I18N){
     cacheClearedMsg:'{n} file dihapus · {mb} MB dibebaskan',
     cacheAlready:'Cache sudah bersih',
     aiModeTitle:'Mode model pengendali',
-    aiModeHint:'Pilih cara Beranda menyusun rencana. Local AI memakai Qwen4 lokal. Manual menyusun rencana tanpa panggilan AI.',
+    aiModeHint:'Pilih cara Beranda menyusun rencana. Local AI memakai model lokal. Manual menyusun rencana tanpa panggilan AI.',
     'aiMode_local-ai':'Local AI',
     aiMode_free:'OpenCode Free',
     aiMode_manual:'Manual',
@@ -38,7 +38,7 @@ function systemExt(I18N){
     modelCatFolder:'Folder: {folder} · {target}',
   });
   Object.assign(I18N.en,{
-    subSystem:'Machine status, Qwen4 control, and image benchmark',
+    subSystem:'Machine status, local model control, and image benchmark',
     statCpu:'CPU',statMem:'RAM',statGpu:'GPU',statVram:'VRAM',
     sysGrpAi:'AI services',sysGrpHw:'Device details',
     sysCpuModel:'Processor',sysGpuModel:'GPU',sysGpuTemp:'GPU temp',sysGpuFan:'GPU fan',
@@ -46,7 +46,7 @@ function systemExt(I18N){
     sysDisk:'Project disk',sysDiskFree:'{used} / {total} GB ({free} GB free)',
     sysOs:'Operating system',sysUptime:'Uptime',
     sysCores:'{n} threads',sysCoresDetail:'{p} cores · {n} threads',
-    qwenControlHint:'Pause stops Qwen4 temporarily; Resume turns it back on. Quick test only checks without heavy load; full test uses a lot of GPU/RAM.',
+    qwenControlHint:'Pause stops the local model temporarily; Resume turns it back on. Quick test only checks without heavy load; full test uses a lot of GPU/RAM.',
     selftestLight:'Quick test',selftestHeavy:'Full test',
     clearCacheBtn:'Clear cache…',
     confirmClearTitle:'Clear cache?',
@@ -55,7 +55,7 @@ function systemExt(I18N){
     cacheClearedMsg:'{n} files removed · {mb} MB freed',
     cacheAlready:'Cache already clean',
     aiModeTitle:'Controller model mode',
-    aiModeHint:'Choose how Home builds plans. Local AI uses Qwen4 locally. Manual builds plans without AI calls.',
+    aiModeHint:'Choose how Home builds plans. Local AI uses the local model. Manual builds plans without AI calls.',
     'aiMode_local-ai':'Local AI',
     aiMode_free:'OpenCode Free',
     aiMode_manual:'Manual',

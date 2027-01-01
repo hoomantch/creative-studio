@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,15 +61,40 @@
 .img-fill .img-main>div{min-height:0}
 .img-canvas-panel{flex:1;display:flex;flex-direction:column;min-height:0}
 .img-canvas-panel .img-canvas-wrap{flex:none;width:min(100%,106.6667vh);aspect-ratio:16/9;align-self:center;min-height:0}
+.img-canvas-panel .image-canvas-footer,.img-canvas-panel .image-result-meta,.img-canvas-panel .image-tips-panel{align-self:center;width:min(100%,106.6667vh)}
+.img-canvas-panel .image-tips-panel{flex:1;min-height:0}
+.image-canvas-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
+.image-canvas-heading-tools{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;min-width:0}
+.image-zoom-controls{display:flex;align-items:center;gap:.2rem;white-space:nowrap}
+.image-zoom-value{min-width:3.25rem;justify-content:center}
+.image-preview-viewport{display:flex;flex:1;min-width:0;min-height:0;width:100%;overflow:auto}
+.image-preview-stage{display:flex;flex:none;align-items:center;justify-content:center;margin:auto}
+.image-preview-img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center}
+.image-canvas-footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;min-width:0}
+.image-canvas-footer>span{flex:1;min-width:0}
+.image-result-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.image-job-progress .img-prog{width:100%}
+.image-job-status{display:flex;align-items:center;gap:.4rem;min-width:0;max-width:75%}
+.image-job-status-text{min-width:0;max-width:24rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-xs)}
+.image-panel-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;flex:none}
+.image-panel-tab{min-width:0;min-height:2.4rem;padding:.35rem .5rem;font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.image-refine-panel{min-height:0}
 .inspector{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .image-controls{display:flex;flex-direction:column;gap:.5rem;min-width:0}
-.image-workflow-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
-.image-top-actions,.image-top-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:.4rem;flex-wrap:wrap;min-width:0}
+.image-workflow-layout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.75rem}
+.image-workflow-brand{min-width:0}
+.image-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:.4rem;flex-wrap:wrap;min-width:0}
+.image-top-actions>.btn{display:inline-flex;align-items:center;justify-content:center;height:2.75rem;min-height:2.75rem;padding-block:.45rem;white-space:nowrap}
+.image-header-action{min-width:7.25rem}
 .image-prompt-panel{display:flex;flex-direction:column;min-width:0}
 .image-prompt-compose{display:flex;flex:1;flex-direction:column;gap:.5rem;min-height:0}
 .image-prompt-input{flex:1;width:100%;min-height:10rem}
-.image-mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.image-mode-option{appearance:none;display:flex;align-items:center;gap:.65rem;width:100%;min-width:0;padding:.7rem .8rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.image-result-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.5rem 0 0;padding:.55rem .65rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2)}
+.image-result-meta-item{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.image-result-meta-label{font-size:var(--fs-xs);color:var(--muted)}
+.image-result-meta-value{margin:0;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.image-mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:clamp(20rem,34vw,27rem);justify-self:center}
+.image-mode-option{appearance:none;display:flex;align-items:center;gap:.65rem;width:100%;height:2.75rem;min-height:2.75rem;min-width:0;padding:.45rem .7rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
 .image-mode-option:hover{border-color:var(--accent)}
 .image-mode-option:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .image-mode-selected{border-color:var(--accent);background:var(--ring)}
@@ -77,10 +102,14 @@
 .image-mode-icon .ic{width:1rem;height:1rem}
 .image-mode-copy{display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .image-mode-title{font-size:var(--fs-sm);font-weight:700;line-height:1.25}
-@media(min-width:768px){.image-controls{min-height:0;overflow-y:auto;padding-right:2px}.image-prompt-panel{flex:1}}
+@media(min-width:768px){.image-controls{min-height:0;overflow-y:auto;padding-right:2px}.image-prompt-panel,.image-refine-panel{flex:1}}
 @media(max-width:767px){.img-main.image-main-generate .image-controls{order:-1}.image-prompt-compose{flex:none}.image-prompt-input{min-height:8rem}}
-@media(max-width:560px){.image-workflow-heading{align-items:flex-start;flex-direction:column}.image-top-actions{width:100%;justify-content:flex-start}}
+@media(max-width:1020px){.image-workflow-layout{grid-template-columns:minmax(0,1fr) auto;row-gap:.65rem}.image-workflow-brand{grid-column:1}.image-top-actions{grid-column:2;grid-row:1}.image-mode-picker{grid-column:1/-1;grid-row:2;width:min(100%,28rem)}}
+@media(max-width:560px){.image-workflow-layout{grid-template-columns:1fr}.image-top-actions{grid-column:1;grid-row:auto;justify-content:flex-start}.image-mode-picker{grid-column:1;grid-row:auto;width:100%}}
+@media(max-width:560px){.image-canvas-heading{flex-wrap:wrap}.image-canvas-heading-tools{justify-content:flex-start;width:100%}.image-job-status{max-width:100%}}
 @media(max-width:520px){.image-mode-picker{grid-template-columns:1fr}}
+@media(max-width:520px){.image-job-status{max-width:72%}.image-job-status-text{max-width:7.5rem}}
+@media(max-width:640px){.image-result-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* slider penyesuaian gambar */
 .adj-grp-title{margin:.4rem 0 .3rem;font-size:var(--fs-label);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .adj-row{display:grid;grid-template-columns:6.75rem 1fr 2.4rem;align-items:center;gap:.5rem;margin:.2rem 0}
@@ -178,6 +207,9 @@ html.light .c-running{color:var(--accent)}
 .img-hist-prompt{overflow-wrap:anywhere}
 .confirm-dialog{position:fixed;inset:0;width:min(24rem,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:0;border-radius:var(--radius-lg);background:transparent;color:var(--text)}
 .confirm-dialog::backdrop{background:rgba(0,0,0,.45)}
+.settings-dialog{overflow-y:auto}
+.settings-section{margin-top:.75rem}
+.settings-section .dash-chip{cursor:pointer}
 .image-history-dialog{position:fixed;inset:0;width:min(72rem,calc(100% - 2rem));max-width:72rem;height:min(82vh,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
 .image-history-dialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
 .image-history-content{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
@@ -447,10 +479,12 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
       <span :class="lang==='id'?'tb-on':'tb-dim'">ID</span><span class="tb-dim" aria-hidden="true"> / </span><span :class="lang==='en'?'tb-on':'tb-dim'">EN</span>
     </button>
     <button class="topbar-btn" @click="toggleTheme()" :aria-label="tr('themeAria')" :title="tr('themeAria')+': '+themeLabel">
-      <svg x-show="theme==='auto'" class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      <svg x-show="theme==='light'" class="ic" viewBox="0 0 24 24"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>
-      <svg x-show="theme==='dark'" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      <svg x-show="effectiveTheme==='light'" class="ic" viewBox="0 0 24 24"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>
+      <svg x-show="effectiveTheme==='dark'" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
       <span x-text="themeLabel"></span>
+    </button>
+    <button class="topbar-btn" @click="openSettings()" :aria-label="tr('settingsAria')" :title="tr('settingsAria')">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
 </header>
@@ -645,71 +679,70 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
       </section>
       <!-- ===== STUDIO GAMBAR: pilih alur, masukkan sumber/prompt, atur opsi, lalu tinjau hasil ===== -->
       <section x-show="tab==='image'" x-cloak x-transition.opacity class="img-fill">
-        <section class="panel p-2.5 image-workflow-picker" aria-labelledby="screen-title-image">
-          <div class="image-workflow-heading mb-2">
-            <h2 id="screen-title-image" tabindex="-1" class="label" x-text="tr('imageModeHeading')"></h2>
-            <div class="image-top-actions">
-              <input type="file" x-ref="fileInput" @change="handleFileSelect($event)" accept="image/*" class="hidden">
-              <div x-show="imageMode==='edit'" x-cloak class="image-top-edit-actions">
-                <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="$refs.fileInput.click()" x-text="tr('btnOpen')"></button>
-                <button type="button" class="btn text-sm px-3 py-1.5" :class="showSamples?'btn-primary':'btn-soft'" @click="showSamples=!showSamples" :aria-pressed="showSamples" x-text="tr('startFromPhoto')"></button>
-                <button type="button" class="btn text-sm px-3 py-1.5" x-show="imageOutputVisible" @click="compareView=!compareView" :aria-pressed="compareView" x-text="tr('compareLbl')"></button>
-                <button type="button" class="btn btn-ghost text-sm px-2.5 py-1.5" x-show="imageCanvasSrc" x-cloak @click="clearImage()" x-text="tr('clearImgLbl')"></button>
-              </div>
-              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="openImageHistory()" :aria-label="tr('imageHistoryOpen')">
-                <span x-text="tr('imageHistoryOpen')"></span>
-                <span class="chip" x-text="filteredJobs('image').length"></span>
+        <section class="p-2.5 image-workflow-picker">
+          <div class="image-workflow-layout">
+            <div class="image-workflow-brand">
+              <h2 id="screen-title-image" tabindex="-1" class="img-screen-title" x-text="tr('tabImage')"></h2>
+              <p class="img-screen-sub" x-text="tr('subImage')"></p>
+            </div>
+            <div class="image-mode-picker" role="group" :aria-label="tr('imageModeHeading')">
+              <button type="button" class="image-mode-option" :class="imageMode==='generate'?'image-mode-selected':''" @click="setImageMode('generate')" :aria-pressed="imageMode==='generate'">
+                <span class="image-mode-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3 1.9 5.9L20 11l-6.1 2.1L12 19l-1.9-5.9L4 11l6.1-2.1L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span>
+                <span class="image-mode-copy"><span class="image-mode-title" x-text="tr('imageModeGenerate')"></span></span>
+              </button>
+              <button type="button" class="image-mode-option" :class="imageMode==='edit'?'image-mode-selected':''" @click="setImageMode('edit')" :aria-pressed="imageMode==='edit'">
+                <span class="image-mode-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
+                <span class="image-mode-copy"><span class="image-mode-title" x-text="tr('imageModeEdit')"></span></span>
               </button>
             </div>
-          </div>
-          <div class="image-mode-picker" role="group" :aria-label="tr('imageModeHeading')">
-            <button type="button" class="image-mode-option" :class="imageMode==='generate'?'image-mode-selected':''" @click="setImageMode('generate')" :aria-pressed="imageMode==='generate'">
-              <span class="image-mode-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3 1.9 5.9L20 11l-6.1 2.1L12 19l-1.9-5.9L4 11l6.1-2.1L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span>
-              <span class="image-mode-copy"><span class="image-mode-title" x-text="tr('imageModeGenerate')"></span></span>
-            </button>
-            <button type="button" class="image-mode-option" :class="imageMode==='edit'?'image-mode-selected':''" @click="setImageMode('edit')" :aria-pressed="imageMode==='edit'">
-              <span class="image-mode-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
-              <span class="image-mode-copy"><span class="image-mode-title" x-text="tr('imageModeEdit')"></span></span>
-            </button>
+            <div class="image-top-actions">
+              <input type="file" x-ref="fileInput" @change="handleFileSelect($event)" accept="image/*" class="hidden">
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5 image-header-action" @click="openImageHistory()" :aria-label="tr('imageHistoryOpen')" x-text="tr('imageHistoryOpen')"></button>
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5 image-header-action" x-show="imageMode==='edit'" x-cloak @click="$refs.fileInput.click()" x-text="tr('btnOpen')"></button>
+              <button type="button" class="btn text-sm px-3 py-1.5" x-show="imageMode==='edit'&&imageOutputVisible" x-cloak @click="compareView=!compareView" :aria-pressed="compareView" x-text="tr('compareLbl')"></button>
+              <button type="button" class="btn btn-ghost text-sm px-2.5 py-1.5" x-show="imageMode==='edit'&&imageCanvasSrc" x-cloak @click="clearImage()" x-text="tr('clearImgLbl')"></button>
+            </div>
           </div>
         </section>
-
-        <!-- Strip: mulai dari foto contoh -->
-        <div x-show="imageMode==='edit'&&showSamples" x-cloak class="panel p-3">
-          <p class="text-xs muted mb-1.5" x-text="tr('orPickSample')"></p>
-          <p x-show="listStatus.testImages==='loading'" role="status" class="text-xs muted" x-text="tr('listLoading')"></p>
-          <div x-show="listStatus.testImages==='error'" class="alert-err p-2 text-xs">
-            <p role="status" x-text="tr('listLoadFailed')"></p>
-            <button type="button" class="btn btn-soft text-xs mt-1 px-2" @click="loadTestImages()" x-text="tr('listRetry')"></button>
-          </div>
-          <p x-show="listStatus.testImages==='ready'&&!testImages.length" class="empty-state text-xs" x-text="tr('sampleEmpty')"></p>
-          <div class="flex gap-2 overflow-x-auto">
-            <template x-for="img in testImages" :key="img.name">
-              <button type="button" class="shrink-0 img-sample rounded-lg overflow-hidden text-left" :style="selectedTestImage===img.name?'outline:2px solid var(--accent)':''" @click="selectTestImage(img)" :aria-label="tr('pickSample',{name:img.name})">
-                <img :src="'/static/'+img.name" :alt="img.name" loading="lazy" decoding="async">
-                <span class="block text-xs muted px-1 py-0.5 truncate" x-text="testImageLabel(img.name)"></span>
-              </button>
-            </template>
-          </div>
-        </div>
 
         <div class="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-3 img-main" :class="imageMode==='generate'?'image-main-generate':''">
           <!-- Kanvas dan job aktif -->
           <div class="flex flex-col gap-2 min-w-0 min-h-0 image-workspace-flow">
             <div class="panel p-3 img-canvas-panel">
-              <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="image-canvas-heading mb-2">
                 <span class="label" x-text="imageMode==='generate'||imageOutputVisible?tr('imageResultLabel'):tr('imageSourceLabel')"></span>
+                <div class="image-canvas-heading-tools">
+                  <div x-show="imageCanvasSrc&&!compareView" x-cloak class="image-zoom-controls" role="group" :aria-label="tr('imageZoomLabel')">
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="zoomImage(-25)" :disabled="imageZoom<=50" :aria-label="tr('imageZoomOut')">−</button>
+                    <span class="chip image-zoom-value" x-text="imageZoom+'%'"></span>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="zoomImage(25)" :disabled="imageZoom>=200" :aria-label="tr('imageZoomIn')">+</button>
+                    <button type="button" class="btn btn-ghost text-xs px-2 py-0.5" @click="resetImageZoom()" x-text="tr('imageZoomFit')"></button>
+                  </div>
+                  <div x-show="currentJob.job_id&&['image','adjust'].includes(currentJob.type)" x-cloak class="image-job-status">
+                    <span class="chip shrink-0" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
+                    <span x-show="imgJobActive" class="muted image-job-status-text" x-text="currentJob.status==='queued'?(tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})):(tr('runningElapsed',{t:fmtElapsed(currentJob)})+(etaLeftText?' · '+etaLeftText:''))"></span>
+                    <button type="button" x-show="imgJobActive" class="btn btn-ghost text-xs px-1.5 py-0.5 shrink-0" @click="cancelJob()" x-text="tr('cancel')"></button>
+                  </div>
+                </div>
+              </div>
+              <div x-show="imgJobActive" x-cloak class="image-job-progress mb-2">
+                <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
               </div>
               <div class="relative rounded-lg overflow-hidden flex flex-col justify-center img-canvas-wrap"
-                   :style="'border:1px solid var(--border);background:var(--panel-2)'+(dragOver?';border:2px dashed var(--accent)':'')"
+                   :style="'border:1px solid var(--border);background:var(--panel-2)'+(dragOver?';border:2px dashed var(--accent)':'')+(imageMode==='edit'&&!imageCanvasSrc?';cursor:pointer':'')"
+                   @click="imageMode==='edit'&&!imageCanvasSrc&&$refs.fileInput.click()"
                    @dragover.prevent="if(imageMode==='edit')dragOver=true" @dragleave="dragOver=false" @drop.prevent="if(imageMode==='edit')handleDrop($event)">
                 <!-- State: kosong -->
-                <div x-show="!imageCanvasSrc" class="empty-state" style="min-height:6rem">
+                <div x-show="!imageCanvasSrc" class="empty-state" style="min-height:6rem;align-self:center;width:min(100%,26rem)">
                   <svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 3 3-3 6 5"/></svg>
                   <p class="text-xs muted px-4 text-center" x-text="tr(imageMode==='generate'?'zImageEmpty':'emptyImgDrop')"></p>
                 </div>
                 <!-- Sumber / hasil (pratinjau crop/rotasi/flip via CSS transform) -->
-                <img x-show="imageCanvasSrc&&!compareView" :src="imageCanvasSrc" class="w-full object-contain" style="max-height:60vh" :style="imageMode==='edit'&&geomTransform!=='none'?';transform:'+geomTransform:''" :alt="tr('previewAlt')" @error="imgFail($event,'m'+imageCanvasSrc,'')" decoding="async">
+                  <div x-show="imageCanvasSrc&&!compareView" x-cloak x-ref="imagePreviewViewport" class="image-preview-viewport">
+                    <div class="image-preview-stage" :style="'width:'+imageZoom+'%;height:'+imageZoom+'%'">
+                      <img x-ref="imageCanvas" :src="imageCanvasSrc" class="image-preview-img" :style="imageMode==='edit'&&geomTransform!=='none'?'transform:'+geomTransform:''" :alt="tr('previewAlt')" @load="onImagePreviewLoad()" @error="imgFail($event,'m'+imageCanvasSrc,'')" decoding="async">
+                    </div>
+                  </div>
                 <div x-show="imageMode==='edit'&&imageCanvasSrc&&geom.crop&&!compareView" x-cloak class="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
                   <div class="rounded-sm" :style="`aspect-ratio:${geom.crop.replace(':','/')};max-width:100%;max-height:100%;border:1.5px dashed var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.25)`"></div>
                 </div>
@@ -726,34 +759,45 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <input type="range" min="0" max="100" x-model.number="comparePos" class="compare-range w-full mt-1.5" :aria-label="tr('compareAria')">
                   <div class="flex justify-between text-xs muted"><span x-text="tr('before')"></span><span x-text="tr('after')"></span></div>
                 </div>
-                <!-- State: selesai — aksi hasil -->
-                <div x-show="imageOutputVisible&&!compareView" x-cloak class="absolute bottom-0 img-bar flex items-center gap-1.5 p-2" style="background:var(--panel);border-top:1px solid var(--border)">
-                  <a :href="outputUrl(currentJob.output_path)" download class="btn btn-primary text-xs px-2 py-1" x-text="tr('download')"></a>
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="rerunAndGo(currentJob)" x-text="tr('rerun')"></button>
+              </div>
+              <div class="image-canvas-footer mt-2">
+                <span class="text-xs muted truncate" x-show="imageMode==='generate'?imageOutputVisible:!!selectedImageName" x-text="imageMode==='generate'?tr('imageResultLabel'):(selectedImageName||tr('noImageYet'))"></span>
+                <div x-show="imageOutputVisible&&!compareView" x-cloak class="image-result-actions">
+                  <a :href="outputUrl(currentJob.output_path)" download class="btn btn-primary text-xs px-3 py-1.5" x-text="tr('download')"></a>
+                  <button type="button" class="btn btn-soft text-xs px-3 py-1.5" @click="rerunAndGo(currentJob)" x-text="tr('rerun')"></button>
                 </div>
-                <!-- State: antre / memproses -->
-                <div x-show="imgJobActive" x-cloak class="absolute bottom-0 img-bar p-2 space-y-1.5" style="background:var(--panel);border-top:1px solid var(--border)">
-                  <div class="flex items-center gap-2 text-xs">
-                    <span class="chip shrink-0" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
-                    <span class="muted min-w-0 flex-1 truncate" x-text="currentJob.status==='queued'?(tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})):(tr('runningElapsed',{t:fmtElapsed(currentJob)})+(etaLeftText?' · '+etaLeftText:''))"></span>
-                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 shrink-0" @click="cancelJob()" x-text="tr('cancel')"></button>
+              </div>
+              <div x-show="!imageOutputVisible&&!imgJobActive" x-cloak class="panel p-2.5 mt-2 image-tips-panel">
+                <div class="flex items-start gap-2">
+                  <svg class="ic shrink-0" style="width:15px;height:15px;margin-top:1px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
+                  <div class="min-w-0 space-y-0.5">
+                    <p class="text-xs muted" x-text="tr('imageFooterTip1')"></p>
+                    <p class="text-xs muted" x-text="tr('imageFooterTip2')"></p>
                   </div>
-                  <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2 mt-2">
-                <span class="text-xs muted truncate" x-text="imageMode==='generate'?(imageOutputVisible?tr('imageResultLabel'):tr('noImageYet')):(selectedImageName||tr('noImageYet'))"></span>
-                <span class="chip shrink-0" x-show="imgJobActive" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
-              </div>
+              <dl x-show="imageOutputVisible" x-cloak class="image-result-meta">
+                <div class="image-result-meta-item">
+                  <dt class="image-result-meta-label" x-text="tr('imageMetaResolution')"></dt>
+                  <dd class="image-result-meta-value" x-text="imageResultResolution"></dd>
+                </div>
+                <div class="image-result-meta-item">
+                  <dt class="image-result-meta-label" x-text="tr('imageMetaFormat')"></dt>
+                  <dd class="image-result-meta-value" x-text="imageResultFormat"></dd>
+                </div>
+                <div class="image-result-meta-item">
+                  <dt class="image-result-meta-label" x-text="tr('imageMetaSize')"></dt>
+                  <dd class="image-result-meta-value" x-text="imageResultSize"></dd>
+                </div>
+                <div class="image-result-meta-item">
+                  <dt class="image-result-meta-label" x-text="tr('imageMetaCompleted')"></dt>
+                  <dd class="image-result-meta-value" x-text="imageResultCompleted"></dd>
+                </div>
+              </dl>
             </div>
 
-            <!-- Job aktif (status/error/ulang) -->
-            <div x-show="currentJob.job_id&&['image','adjust'].includes(currentJob.type)" x-cloak class="panel p-3 space-y-1.5 image-job-panel">
-              <span class="label" x-text="tr('currentJob')"></span>
-              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
-              <p x-show="currentJob.status==='queued'" x-cloak class="text-xs muted" x-text="tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})"></p>
-              <p x-show="currentJob.status==='running'" class="text-xs muted" x-text="tr('runningElapsed',{t:fmtElapsed(currentJob)})+(etaLeftText?' · '+etaLeftText:'')"></p>
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
+            <div x-show="currentJob.job_id&&['image','adjust'].includes(currentJob.type)&&currentJob.error" x-cloak class="panel p-3 space-y-1.5 image-job-panel">
+              <div class="alert-err space-y-1.5 p-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
                 <div class="flex items-center justify-center gap-1.5">
@@ -766,8 +810,28 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 
           </div>
           <div class="image-controls">
+            <div class="image-panel-tabs" role="tablist" :aria-label="tr('imagePanelTabs')">
+              <button type="button" id="image-ai-tab" role="tab" aria-controls="image-ai-panel" class="btn image-panel-tab" :class="imagePanelTab==='prompt'?'btn-primary':'btn-soft'" :aria-selected="imagePanelTab==='prompt'" @click="setImagePanelTab('prompt')" x-text="tr('imagePromptTab')"></button>
+              <button type="button" id="image-refine-tab" role="tab" aria-controls="image-refine-panel" class="btn image-panel-tab" :class="imagePanelTab==='refine'?'btn-primary':'btn-soft'" :aria-selected="imagePanelTab==='refine'" :disabled="!imageCanRefine" @click="setImagePanelTab('refine')" x-text="tr('adjLbl')"></button>
+            </div>
             <!-- Prompt dan opsi utama mengikuti alur yang dipilih. -->
-            <div class="panel p-3 image-prompt-panel">
+            <div id="image-ai-panel" role="tabpanel" aria-labelledby="image-ai-tab" x-show="imagePanelTab==='prompt'" x-cloak class="panel p-3 image-prompt-panel">
+              <div x-show="imageMode==='edit'" x-cloak class="mb-2">
+                <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')"></span>
+                <div class="flex items-center gap-1.5 img-chips">
+                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
+                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                  <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
+                </div>
+              </div>
+              <div x-show="imageMode==='generate'" x-cloak class="mb-2">
+                <span class="text-xs muted block mb-1" x-text="tr('imageGenerateOptions')"></span>
+                <div class="flex items-center gap-1.5 img-chips overflow-x-auto">
+                  <button type="button" class="dash-chip" :style="resolution===512?'color:var(--text);border-color:var(--accent)':''" @click="resolution=512;saveSettings()" :aria-pressed="resolution===512" x-text="tr('res512')"></button>
+                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
+                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                </div>
+              </div>
               <span class="label block mb-1.5" x-text="tr(imageMode==='generate'?'imagePromptGenerateLabel':'imagePromptEditLabel')"></span>
               <div class="image-prompt-compose">
                 <textarea x-show="imageMode==='edit'" x-cloak x-model="prompt" x-ref="promptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('promptPlaceholder')" :aria-label="tr('imagePromptEditLabel')"></textarea>
@@ -781,35 +845,19 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <p x-show="imageMode==='edit'&&canSubmit&&!isProcessing" x-cloak class="text-xs muted mt-1.5" x-text="etaMain"></p>
               <div x-show="imageMode==='edit'" x-cloak class="mt-2">
                 <span class="text-xs muted block mb-1" x-text="tr('imagePromptExamples')"></span>
-                <div class="flex items-center gap-1.5 img-chips overflow-x-auto">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <button type="button" class="dash-chip" @click="applyChip('chipRemoveObj')" x-text="tr('chipRemoveObj')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipChangeBg')" x-text="tr('chipChangeBg')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipChangeStyle')" x-text="tr('chipChangeStyle')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipFixLight')" x-text="tr('chipFixLight')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipWarmTone')" x-text="tr('chipWarmTone')"></button>
                 </div>
-                <div class="mt-2">
-                  <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')"></span>
-                  <div class="flex items-center gap-1.5 img-chips">
-                    <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
-                    <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
-                    <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
-                  </div>
-                </div>
-              </div>
-              <div x-show="imageMode==='generate'" x-cloak class="mt-2">
-                <span class="text-xs muted block mb-1" x-text="tr('imageGenerateOptions')"></span>
-                <div class="flex items-center gap-1.5 img-chips overflow-x-auto">
-                  <button type="button" class="dash-chip" :style="resolution===512?'color:var(--text);border-color:var(--accent)':''" @click="resolution=512;saveSettings()" :aria-pressed="resolution===512" x-text="tr('res512')"></button>
-                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
-                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
-                </div>
               </div>
             </div>
 
           <!-- Inspector kanan: tab Dasar (crop/rotasi/flip + 3 slider) & Penyesuaian
                (preset + 7 slider) — POST /api/image-adjust, engine Pillow -->
-          <aside x-show="imageMode==='edit'&&selectedImage" x-cloak class="panel p-2.5 inspector">
+          <aside id="image-refine-panel" role="tabpanel" aria-labelledby="image-refine-tab" x-show="imagePanelTab==='refine'&&imageCanRefine" x-cloak class="panel p-2.5 inspector image-refine-panel">
             <span class="label" x-text="tr('adjLbl')"></span>
             <div class="flex gap-1 mt-1.5" role="tablist" :aria-label="tr('adjLbl')">
               <button type="button" role="tab" class="btn text-xs px-2 py-1 flex-1" :class="adjTab==='basic'?'btn-primary':'btn-soft'" @click="adjTab='basic'" :aria-selected="adjTab==='basic'" x-text="tr('tabBasic')"></button>
@@ -2162,7 +2210,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           </div>
         </div>
       </section>
-      <!-- ===== SYSTEM (mockup hal. 6: kartu CPU/memori/GPU, kontrol Qwen4, benchmark bar) ===== -->
+      <!-- ===== SYSTEM (mockup hal. 6: kartu CPU/memori/GPU, kontrol model lokal, benchmark bar, katalog model) ===== -->
       <section x-show="tab==='system'" x-cloak x-transition.opacity class="space-y-3 sys-screen">
         <!-- Header layar -->
         <div class="flex flex-wrap items-center gap-2">
@@ -2200,28 +2248,6 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </select>
             <button type="button" class="btn btn-primary text-sm px-3 py-1.5" :disabled="aiModeBusy||!aiModeDraft||aiModeDraft===aiMode" @click="saveAiMode()" x-text="tr('aiModeSave')"></button>
           </div>
-        </div>
-
-        <!-- Katalog model lokal (GET /api/models -> catalog): status terpasang per file
-             + SHA256 dari logs/model-downloads.json. Sumber daftar: core/download_models.py. -->
-        <div class="panel p-3 sys-panel" x-show="tab==='system'">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="label" x-text="tr('modelCatTitle')"></span>
-            <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="refreshStatus()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
-          </div>
-          <p class="text-xs muted" x-text="tr('modelCatHint')"></p>
-          <div class="sys-rows" x-show="modelCatalogRows.length">
-            <template x-for="m in modelCatalogRows" :key="m.name">
-              <div class="sys-row">
-                <span class="truncate" :title="m.tip" x-text="m.label"></span>
-                <span class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-xs muted" x-show="m.sha8" x-text="m.sha8" :title="tr('modelCatHash',{sha:m.shaFull})"></span>
-                  <span class="chip" :class="m.installed?'c-completed':'c-queued'" x-text="m.installed?tr('modelInstalled'):tr('modelMissing')"></span>
-                </span>
-              </div>
-            </template>
-          </div>
-          <div x-show="!modelCatalogRows.length" class="empty-state py-3 text-xs" x-text="tr('modelCatEmpty')"></div>
         </div>
 
         <div class="sys-cols">
@@ -2276,6 +2302,27 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             <button type="button" class="btn btn-primary w-full py-2" @click="startBenchmark()" :disabled="isProcessing" x-text="tr('runBenchmark')"></button>
           </div>
         </div>
+        <!-- Katalog model lokal (GET /api/models -> catalog): status terpasang per file
+             + SHA256 dari logs/model-downloads.json. Sumber daftar: core/download_models.py. -->
+        <div class="panel p-3 sys-panel" x-show="tab==='system'">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="label" x-text="tr('modelCatTitle')"></span>
+            <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="refreshStatus()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
+          </div>
+          <p class="text-xs muted" x-text="tr('modelCatHint')"></p>
+          <div class="sys-rows" x-show="modelCatalogRows.length">
+            <template x-for="m in modelCatalogRows" :key="m.name">
+              <div class="sys-row">
+                <span class="truncate" :title="m.tip" x-text="m.label"></span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-xs muted" x-show="m.sha8" x-text="m.sha8" :title="tr('modelCatHash',{sha:m.shaFull})"></span>
+                  <span class="chip" :class="m.installed?'c-completed':'c-queued'" x-text="m.installed?tr('modelInstalled'):tr('modelMissing')"></span>
+                </span>
+              </div>
+            </template>
+          </div>
+          <div x-show="!modelCatalogRows.length" class="empty-state py-3 text-xs" x-text="tr('modelCatEmpty')"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -2319,6 +2366,57 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 </dialog>
 </template>
 
+<template x-if="settingsOpen">
+<dialog class="confirm-dialog settings-dialog" role="dialog" aria-labelledby="settings-title"
+        x-init="$nextTick(() => $el.showModal())"
+        @cancel.prevent="$el.close(); settingsOpen=false" @click.self="$el.close(); settingsOpen=false">
+  <div class="panel p-4">
+    <h2 id="settings-title" class="text-sm font-semibold" x-text="tr('settingsTitle')"></h2>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('langName')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="lang==='id'?'color:var(--text);border-color:var(--accent)':''" @click="setLang('id')" :aria-pressed="String(lang==='id')" x-text="tr('langId')"></button>
+        <button type="button" class="dash-chip" :style="lang==='en'?'color:var(--text);border-color:var(--accent)':''" @click="setLang('en')" :aria-pressed="String(lang==='en')" x-text="tr('langEn')"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('themeLbl')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="theme==='auto'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('auto')" :aria-pressed="String(theme==='auto')" x-text="tr('themeTargetAuto')"></button>
+        <button type="button" class="dash-chip" :style="theme==='light'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('light')" :aria-pressed="String(theme==='light')" x-text="tr('themeTargetLight')"></button>
+        <button type="button" class="dash-chip" :style="theme==='dark'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('dark')" :aria-pressed="String(theme==='dark')" x-text="tr('themeTargetDark')"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('navMainAria')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="sidebarIcons?'color:var(--text);border-color:var(--accent)':''" @click="toggleSidebar()" :aria-pressed="String(sidebarIcons)" x-text="tr('sidebarIconsLbl')"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="text-xs muted" x-text="tr('settingsImageDefaults')"></div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="String(resolution===768)" x-text="tr('res768')"></button>
+        <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="String(resolution===1024)" x-text="tr('res1024')"></button>
+        <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="String(fastMode)" x-text="tr('fastChip')"></button>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center gap-2 mt-4">
+      <span class="text-xs muted" x-text="tr('settingsStored')"></span>
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-ghost text-xs px-3 py-1.5" @click="resetSettings()" x-text="tr('resetDefaults')"></button>
+        <button type="button" autofocus class="btn btn-primary text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); settingsOpen=false" x-text="tr('close')"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+</template>
+
 <script>
 /* ---- ui/src/ext/home.js ---- */
 /* ext/home.js — screen extension for the home screen (unit work area).
@@ -2344,14 +2442,14 @@ function homeExt(I18N){
     orchDoneProject:'Proyek dibuat: {name}.',
     orchDoneOk:'Selesai.',
     orchFbSummary:'{label} — rencana deterministik ({mode}).',
-    orchSrcQwen:'Qwen4 lokal',
+    orchSrcQwen:'Model lokal',
     orchSrcFreeOff:'Mode free: AI eksternal belum terintegrasi (tidak ada data keluar)',
     orchSrcManual:'Mode manual: AI tidak dipanggil',
     orchSrcFallback:'Fallback deterministik ({why})',
-    orchWhy_hold:'Qwen4 ditahan job heavy',orchWhy_offline:'Qwen4 tidak merespons',
-    'orchWhy_not-loaded':'mesin Qwen4 belum aktif',orchWhy_unavailable:'Qwen4 tidak tersedia',
+    orchWhy_hold:'Model lokal ditahan job heavy',orchWhy_offline:'Model lokal tidak merespons',
+    'orchWhy_not-loaded':'mesin model lokal belum aktif',orchWhy_unavailable:'Model lokal tidak tersedia',
     'orchWhy_bad-json':'jawaban AI tidak valid',orchWhy_error:'kesalahan orkestrator',
-    orchWhy_heavy:'job heavy (Qwen4 di-pause sementara oleh Resource Manager)',
+    orchWhy_heavy:'job heavy (model lokal di-pause sementara oleh Resource Manager)',
     orchWhy_overwrite:'menimpa file yang sudah ada',
     'orchMode_local-ai':'Mode Local AI',orchMode_free:'Mode OpenCode Free',orchMode_manual:'Mode Manual',
     orchIntent_image_edit:'Edit gambar (AI)',orchIntent_image_adjust:'Penyesuaian gambar',
@@ -2409,14 +2507,14 @@ function homeExt(I18N){
     orchDoneProject:'Project created: {name}.',
     orchDoneOk:'Done.',
     orchFbSummary:'{label} — deterministic plan ({mode}).',
-    orchSrcQwen:'Local Qwen4',
+    orchSrcQwen:'Local model',
     orchSrcFreeOff:'Free mode: external AI not integrated yet (no data leaves)',
     orchSrcManual:'Manual mode: no AI call',
     orchSrcFallback:'Deterministic fallback ({why})',
-    orchWhy_hold:'Qwen4 held by a heavy job',orchWhy_offline:'Qwen4 not responding',
-    'orchWhy_not-loaded':'Qwen4 engine not loaded',orchWhy_unavailable:'Qwen4 unavailable',
+    orchWhy_hold:'Local model held by a heavy job',orchWhy_offline:'Local model not responding',
+    'orchWhy_not-loaded':'Local model engine not loaded',orchWhy_unavailable:'Local model unavailable',
     'orchWhy_bad-json':'AI answer invalid',orchWhy_error:'orchestrator error',
-    orchWhy_heavy:'heavy job (Qwen4 is paused briefly by Resource Manager)',
+    orchWhy_heavy:'heavy job (local model is paused briefly by Resource Manager)',
     orchWhy_overwrite:'overwrites an existing file',
     'orchMode_local-ai':'Local AI mode',orchMode_free:'OpenCode Free mode',orchMode_manual:'Manual mode',
     orchIntent_image_edit:'Image edit (AI)',orchIntent_image_adjust:'Image adjust',
@@ -2634,11 +2732,16 @@ function imageExt(I18N){
     presetReset:'Reset',presetWarm:'Hangat',presetCine:'Sinematik',presetProduct:'Produk',
     tabBasic:'Dasar',tabAdjust:'Penyesuaian',cropLbl:'Rasio crop',cropFree:'Bebas',
     rotL:'Putar 90\u00b0 kiri',rotR:'Putar 90\u00b0 kanan',flipH:'Balik horizontal',flipV:'Balik vertikal',geomReset:'Reset transform',
-      imageHistoryOpen:'Riwayat',
-     clearImgLbl:'Bersihkan',
-       imageModeEdit:'Edit foto',imageModeGenerate:'Buat dari teks',imageModeHeading:'Pilih mode',imageRunEdit:'Jalankan edit',imageRunGenerate:'Buat gambar',
-       imagePromptEditLabel:'Instruksi edit foto',imagePromptGenerateLabel:'Deskripsikan gambar',
+        imageHistoryOpen:'Riwayat',
+      clearImgLbl:'Bersihkan',
+        imageModeEdit:'Edit gambar',imageModeGenerate:'Buat gambar',imageModeHeading:'Pilih mode',imageRunEdit:'Jalankan edit',imageRunGenerate:'Buat gambar',
+        imagePanelTabs:'Panel gambar',imagePromptTab:'Instruksi AI',
+        imageMetaResolution:'Resolusi',imageMetaFormat:'Format',imageMetaSize:'Ukuran file',imageMetaCompleted:'Selesai',
+        imageZoomLabel:'Zoom',imageZoomOut:'Perkecil',imageZoomIn:'Perbesar',imageZoomFit:'Pas',
+        imagePromptEditLabel:'Instruksi edit foto',imagePromptGenerateLabel:'Deskripsikan gambar',
        imagePromptExamples:'Contoh instruksi',imageEditOptions:'Opsi edit',imageGenerateOptions:'Ukuran gambar',
+       imageFooterTip1:'Hasil beserta detailnya (resolusi, format, ukuran file) muncul di sini setelah proses selesai.',
+       imageFooterTip2:'Buka tombol "Riwayat" di kanan atas untuk memakai hasil sebelumnya.',
        imageSourceLabel:'Foto sumber',imageResultLabel:'Pratinjau hasil',
        zImagePromptPh:'Jelaskan gambar yang ingin dibuat…',res512:'512×512 px',
        zImageHint:'Perkiraan puncak RAM: 26 GB.',zImageEmpty:'Hasil gambar muncul di sini.',
@@ -2652,9 +2755,14 @@ function imageExt(I18N){
     rotL:'Rotate 90\u00b0 left',rotR:'Rotate 90\u00b0 right',flipH:'Flip horizontal',flipV:'Flip vertical',geomReset:'Reset transform',
       imageHistoryOpen:'History',
      clearImgLbl:'Clear',
-       imageModeEdit:'Edit a photo',imageModeGenerate:'Create from text',imageModeHeading:'Choose a mode',imageRunEdit:'Run edit',imageRunGenerate:'Create image',
-       imagePromptEditLabel:'Photo edit instructions',imagePromptGenerateLabel:'Describe the image',
+         imageModeEdit:'Edit image',imageModeGenerate:'Create image',imageModeHeading:'Choose a mode',imageRunEdit:'Run edit',imageRunGenerate:'Create image',
+        imagePanelTabs:'Image panel',imagePromptTab:'AI instructions',
+        imageMetaResolution:'Resolution',imageMetaFormat:'Format',imageMetaSize:'File size',imageMetaCompleted:'Completed',
+        imageZoomLabel:'Zoom',imageZoomOut:'Zoom out',imageZoomIn:'Zoom in',imageZoomFit:'Fit',
+        imagePromptEditLabel:'Photo edit instructions',imagePromptGenerateLabel:'Describe the image',
        imagePromptExamples:'Prompt ideas',imageEditOptions:'Edit options',imageGenerateOptions:'Image size',
+       imageFooterTip1:'Results and their details (resolution, format, file size) appear here once processing completes.',
+       imageFooterTip2:'Open the "History" button at the top right to reuse a previous result.',
        imageSourceLabel:'Source photo',imageResultLabel:'Result preview',
        zImagePromptPh:'Describe the image to create…',res512:'512×512 px',
        zImageHint:'Estimated peak RAM: 26 GB.',zImageEmpty:'Your image appears here.',
@@ -2678,7 +2786,7 @@ function imageExt(I18N){
     produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15},
   };
   return {
-    imageMode:'edit', imageGenPrompt:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
+    imageMode:'edit', imagePanelTab:'prompt', imageGenPrompt:'', imageZoom:100, imageRefinePreviewPath:'', imageRefinePreviewJobId:'', imageOutputSizeBytes:0, imageOutputSizePath:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
     adjTab:'basic', geom:{rotate:0,flipH:false,flipV:false,crop:''}, geomRatios:GEOM_RATIOS,
     openImageHistory(){
       const dialog=this.$refs.imageHistoryDialog;
@@ -2686,25 +2794,76 @@ function imageExt(I18N){
       dialog.showModal();
       this.loadHistory();
     },
-    get adjCanRun(){ return !!(this.adjSource()&&!this.isProcessing); },
+    get adjCanRun(){ return !!(this.adjSource()&&!this.isProcessing&&!this.imgJobActive); },
     get canSubmit(){ return this.imageMode==='generate'?!!(this.imageGenPrompt.trim()&&!this.isProcessing):!!(this.prompt.trim()&&!this.isProcessing&&(this.selectedImage||this.selectedTestImage)); },
     get adjHint(){ return this.adjSource()?this.tr('adjHint'):this.tr('adjNeedImg'); },
+    get imageCanRefine(){ return !!((this.imageOutputVisible||(this.imageMode==='edit'&&this.selectedImage))&&!this.imgJobActive); },
     get imageOutputVisible(){
       const j=this.currentJob||{}, isGenerated=!!(j.meta&&j.meta.generation==='z-image');
+      if(j.type==='adjust')return !!this.imgResultView;
       return !!(this.imgResultView&&((this.imageMode==='generate')===isGenerated));
     },
     get imageCanvasSrc(){
-      if(this.imageMode==='generate')return this.imageOutputVisible?this.outputUrl(this.currentJob.output_path):'';
+      if(this.imageOutputVisible)return this.outputUrl(this.currentJob.output_path);
       const j=this.currentJob||{};
+      if(this.imageRefinePreviewPath&&j.job_id===this.imageRefinePreviewJobId&&['queued','running','failed','cancelled'].includes(j.status))return this.outputUrl(this.imageRefinePreviewPath);
+      if(this.imageMode==='generate')return '';
       if(this.imgResultView&&j.meta&&j.meta.generation==='z-image')return this.selectedImage||'';
       return this.canvasSrc;
+    },
+    get imageResultResolution(){
+      const meta=(this.currentJob&&this.currentJob.meta)||{}, img=this.$refs.imageCanvas;
+      const width=Number(meta.width)||Number(img&&img.naturalWidth), height=Number(meta.height)||Number(img&&img.naturalHeight)||width;
+      return width&&height?`${width}×${height} px`:'—';
+    },
+    get imageResultFormat(){
+      const meta=(this.currentJob&&this.currentJob.meta)||{}, path=String((this.currentJob&&this.currentJob.output_path)||'');
+      const ext=(path.match(/\.([a-z0-9]+)$/i)||[])[1];
+      return String(meta.format||ext||'—').toUpperCase();
+    },
+    get imageResultSize(){
+      const size=Number(this.imageOutputSizeBytes)||0;
+      return size>=1048576?`${(size/1048576).toFixed(1)} MB`:size?`${Math.max(1,Math.round(size/1024))} KB`:'—';
+    },
+    get imageResultCompleted(){ return this.fmtWhen(this.currentJob)||'—'; },
+    zoomImage(delta){
+      this.imageZoom=Math.max(50,Math.min(200,this.imageZoom+delta));
+      this.$nextTick(()=>this.centerImagePreview());
+    },
+    resetImageZoom(){
+      this.imageZoom=100;
+      this.$nextTick(()=>this.centerImagePreview());
+    },
+    centerImagePreview(){
+      const viewport=this.$refs.imagePreviewViewport;
+      if(!viewport)return;
+      viewport.scrollLeft=Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2);
+      viewport.scrollTop=Math.max(0,(viewport.scrollHeight-viewport.clientHeight)/2);
+    },
+    onImagePreviewLoad(){
+      this.resetImageZoom();
+      this.loadImageOutputSize();
+    },
+    async loadImageOutputSize(){
+      const job=this.currentJob||{}, path=job.output_path;
+      if(!this.imageOutputVisible||!path||(this.imageOutputSizePath===path&&this.imageOutputSizeBytes))return;
+      this.imageOutputSizePath=path; this.imageOutputSizeBytes=0;
+      try{
+        const response=await fetch(this.outputUrl(path),{headers:{Range:'bytes=0-0'}});
+        const contentRange=response.headers.get('Content-Range')||'';
+        const size=Number((contentRange.match(/\/(\d+)$/)||[])[1]||response.headers.get('Content-Length')||0);
+        if(response.ok&&Number.isFinite(size)&&size>0)this.imageOutputSizeBytes=size;
+        if(response.body)await response.body.cancel();
+      }catch{}
     },
     setImageMode(mode){
       if(!['edit','generate'].includes(mode))return;
       if(this.imageMode===mode)return;
-      this.imageMode=mode; this.compareView=false;
-      if(mode==='generate')this.showSamples=false;
+      this.imageMode=mode; this.imagePanelTab='prompt'; this.compareView=false;
       this.saveSettings();
+    },
+    setImagePanelTab(tab){
+      if(tab==='prompt'||(tab==='refine'&&this.imageCanRefine))this.imagePanelTab=tab;
     },
     get adjShownGroups(){ return this.adjTab==='basic'?ADJ_BASIC:this.adjGroups; },
     get geomDirty(){ return !!(this.geom.rotate||this.geom.flipH||this.geom.flipV||this.geom.crop); },
@@ -2721,13 +2880,14 @@ function imageExt(I18N){
     resetGeom(){ this.geom={rotate:0,flipH:false,flipV:false,crop:''}; },
     clearImage(){
       this.selectedImage=''; this.selectedImageName=''; this.selectedImageFile=null;
-      this.selectedTestImage=null; this.viewingResult=false; this.compareView=false;
+      this.selectedTestImage=null; this.viewingResult=false; this.compareView=false; this.imagePanelTab='prompt';
       this.resetGeom(); this.applyPreset('reset');
     },
     get adjDirty(){ return ADJ_KEYS.some(k=>this.adj[k]!==0)||this.geomDirty; },
     applyPreset(name){ Object.assign(this.adj,ADJ_PRESETS[name]||ADJ_PRESETS.reset); },
     async runImageGeneration(){
       if(!this.imageGenPrompt.trim()||this.isProcessing)return;
+      this.imageRefinePreviewPath=''; this.imageRefinePreviewJobId='';
       this.isProcessing=true;
       try{
         const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution});
@@ -2755,16 +2915,23 @@ function imageExt(I18N){
     // Map the current canvas image back to something /api/image-adjust accepts:
     // uploaded file -> base64; test image / stored output -> project-relative source path.
     adjSource(){
+      const job=this.currentJob||{};
+      if(this.imageOutputVisible){
+        const output=this.outputUrl(job.output_path);
+        if(output.startsWith('/ui-output/'))return {source:'output/ui/'+decodeURIComponent(output.slice(11))};
+        if(output.startsWith('/output/'))return {source:'output/test-image/'+decodeURIComponent(output.slice(8))};
+      }
       const s=this.selectedImage||'';
       if(!s)return null;
       if(s.startsWith('data:'))return {data:s,name:this.selectedImageName||'upload.png'};
       if(s.startsWith('/static/'))return {source:'image/test-images/'+decodeURIComponent(s.slice(8))};
       if(s.startsWith('/ui-output/'))return {source:'output/ui/'+decodeURIComponent(s.slice(12))};
-      if(s.startsWith('/output/'))return {source:'output/'+decodeURIComponent(s.slice(8))};
+      if(s.startsWith('/output/'))return {source:'output/test-image/'+decodeURIComponent(s.slice(8))};
       return null;
     },
     async runAdjust(){
       if(this.isProcessing)return;
+      const previewPath=this.imageOutputVisible?this.currentJob.output_path:'';
       const src=this.adjSource();
       if(!src){ this.notify('⚠️',this.tr('notifyFailed'),this.tr('adjNeedImg')); return; }
       this.isProcessing=true;
@@ -2780,7 +2947,7 @@ function imageExt(I18N){
       else params.source=src.source;
       try{
         const d=await this.post('/api/image-adjust',params);
-        if(d.job_id){ this.trackJob(d.job_id); await this.loadHistory(); }
+        if(d.job_id){ this.trackJob(d.job_id); this.imageRefinePreviewPath=previewPath; this.imageRefinePreviewJobId=previewPath?d.job_id:''; await this.loadHistory(); }
         else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
       finally{ this.isProcessing=false; }
@@ -2867,7 +3034,7 @@ function videoExt(I18N){
      genPromptPh:'Jelaskan video yang ingin dibuat…',genImagePick:'Pilih gambar awal',genImageClear:'Hapus gambar',
      genPresetLbl:'Resolusi & durasi',genPresetShort:'Singkat · 512×320 · 17 frame · 20 langkah',
      genPresetStandard:'Standar · 832×480 · 41 frame · 30 langkah',
-     genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda Qwen4 sementara.',
+     genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda model lokal sementara.',
      genNeedPrompt:'Tulis prompt untuk membuat video.',genNeedSource:'Pilih gambar awal untuk mode gambar ke video.',
      genImageTooBig:'Gambar awal terlalu besar (maksimal 15 MB).',
      genImageType:'Gunakan gambar PNG, JPEG, atau WebP.',
@@ -2946,7 +3113,7 @@ function videoExt(I18N){
      genPromptPh:'Describe the video to create…',genImagePick:'Choose starting image',genImageClear:'Clear image',
      genPresetLbl:'Resolution & length',genPresetShort:'Short · 512×320 · 17 frames · 20 steps',
      genPresetStandard:'Standard · 832×480 · 41 frames · 30 steps',
-     genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause Qwen4 temporarily.',
+     genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause the local model temporarily.',
      genNeedPrompt:'Write a prompt to generate a video.',genNeedSource:'Choose a starting image for image-to-video.',
      genImageTooBig:'Starting image is too large (maximum 15 MB).',
      genImageType:'Use a PNG, JPEG, or WebP image.',
@@ -4429,7 +4596,7 @@ function agentExt(I18N){
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function systemExt(I18N){
   Object.assign(I18N.id,{
-    subSystem:'Status mesin, kontrol Qwen4, dan benchmark gambar',
+    subSystem:'Status mesin, kontrol model lokal, dan benchmark gambar',
     statCpu:'CPU',statMem:'RAM',statGpu:'GPU',statVram:'VRAM',
     sysGrpAi:'Layanan AI',sysGrpHw:'Detail perangkat',
     sysCpuModel:'Prosesor',sysGpuModel:'GPU',sysGpuTemp:'Suhu GPU',sysGpuFan:'Kipas GPU',
@@ -4437,7 +4604,7 @@ function systemExt(I18N){
     sysDisk:'Disk proyek',sysDiskFree:'{used} / {total} GB ({free} GB kosong)',
     sysOs:'Sistem operasi',sysUptime:'Waktu aktif',
     sysCores:'{n} thread',sysCoresDetail:'{p} inti · {n} thread',
-    qwenControlHint:'Jeda menghentikan Qwen4 sementara; Lanjutkan menyalakannya kembali. Uji cepat hanya mengecek tanpa beban berat; uji lengkap memakai GPU/RAM besar.',
+    qwenControlHint:'Jeda menghentikan model lokal sementara; Lanjutkan menyalakannya kembali. Uji cepat hanya mengecek tanpa beban berat; uji lengkap memakai GPU/RAM besar.',
     selftestLight:'Uji cepat',selftestHeavy:'Uji lengkap',
     clearCacheBtn:'Bersihkan cache…',
     confirmClearTitle:'Bersihkan cache?',
@@ -4446,7 +4613,7 @@ function systemExt(I18N){
     cacheClearedMsg:'{n} file dihapus · {mb} MB dibebaskan',
     cacheAlready:'Cache sudah bersih',
     aiModeTitle:'Mode model pengendali',
-    aiModeHint:'Pilih cara Beranda menyusun rencana. Local AI memakai Qwen4 lokal. Manual menyusun rencana tanpa panggilan AI.',
+    aiModeHint:'Pilih cara Beranda menyusun rencana. Local AI memakai model lokal. Manual menyusun rencana tanpa panggilan AI.',
     'aiMode_local-ai':'Local AI',
     aiMode_free:'OpenCode Free',
     aiMode_manual:'Manual',
@@ -4463,7 +4630,7 @@ function systemExt(I18N){
     modelCatFolder:'Folder: {folder} · {target}',
   });
   Object.assign(I18N.en,{
-    subSystem:'Machine status, Qwen4 control, and image benchmark',
+    subSystem:'Machine status, local model control, and image benchmark',
     statCpu:'CPU',statMem:'RAM',statGpu:'GPU',statVram:'VRAM',
     sysGrpAi:'AI services',sysGrpHw:'Device details',
     sysCpuModel:'Processor',sysGpuModel:'GPU',sysGpuTemp:'GPU temp',sysGpuFan:'GPU fan',
@@ -4471,7 +4638,7 @@ function systemExt(I18N){
     sysDisk:'Project disk',sysDiskFree:'{used} / {total} GB ({free} GB free)',
     sysOs:'Operating system',sysUptime:'Uptime',
     sysCores:'{n} threads',sysCoresDetail:'{p} cores · {n} threads',
-    qwenControlHint:'Pause stops Qwen4 temporarily; Resume turns it back on. Quick test only checks without heavy load; full test uses a lot of GPU/RAM.',
+    qwenControlHint:'Pause stops the local model temporarily; Resume turns it back on. Quick test only checks without heavy load; full test uses a lot of GPU/RAM.',
     selftestLight:'Quick test',selftestHeavy:'Full test',
     clearCacheBtn:'Clear cache…',
     confirmClearTitle:'Clear cache?',
@@ -4480,7 +4647,7 @@ function systemExt(I18N){
     cacheClearedMsg:'{n} files removed · {mb} MB freed',
     cacheAlready:'Cache already clean',
     aiModeTitle:'Controller model mode',
-    aiModeHint:'Choose how Home builds plans. Local AI uses Qwen4 locally. Manual builds plans without AI calls.',
+    aiModeHint:'Choose how Home builds plans. Local AI uses the local model. Manual builds plans without AI calls.',
     'aiMode_local-ai':'Local AI',
     aiMode_free:'OpenCode Free',
     aiMode_manual:'Manual',
@@ -4682,8 +4849,8 @@ function studioApp(){
       tabHome:'Beranda',tabImage:'Gambar',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'Sistem',
       subHome:'Ringkasan workspace dan pekerjaan terbaru',subImage:'Buat gambar atau edit foto.',
       subVideo:'Analisis, potong, simpan frame, deteksi scene',subMotion:'Render motion graphics 1080p (HyperFrames)',
-      subSystem:'Status mesin, kontrol Qwen4, dan benchmark gambar',
-      cardImage:'Buat gambar atau edit foto',cardVideo:'Potong, frame, analisis',cardMotion:'Render 1080p lokal',cardSystem:'Qwen4 & benchmark',
+      subSystem:'Status mesin, kontrol model lokal, dan benchmark gambar',
+      cardImage:'Buat gambar atau edit foto',cardVideo:'Potong, frame, analisis',cardMotion:'Render 1080p lokal',cardSystem:'Model lokal & benchmark',
       sidebarToggle:'Ganti mode sidebar: penuh atau ikon saja',
       serverOnline:'Server online',serverChecking:'Memeriksa server…',serverOffline:'Server offline',
       offlineBanner:'Server UI tidak dapat dihubungi. Pastikan jendela Creative Studio masih berjalan.',
@@ -4702,14 +4869,13 @@ function studioApp(){
       resultUnavailable:'Gambar hasil tidak tersedia (file sudah dihapus).',unavailable:'Tidak tersedia',
       history:'Riwayat',filterImageProj:'Filter proyek gambar',allProjects:'Semua proyek',
       reloadHistory:'Muat ulang riwayat',noImageHistory:'Belum ada hasil.',
-      listLoading:'Sedang memuat…',listLoadFailed:'Daftar gagal dimuat.',listRetry:'Coba muat lagi',sampleEmpty:'Belum ada foto contoh.',
+       listLoading:'Sedang memuat…',listLoadFailed:'Daftar gagal dimuat.',listRetry:'Coba muat lagi',
       openResult:'Buka {name}',rerunPrompt:'Pakai ulang prompt & pengaturan',rerun:'Ulangi',
       showLess:'Tampilkan lebih sedikit',showAll:'Lihat semua ({n})',
       currentJob:'Job saat ini',cancel:'Batalkan',statusRow:'Status',runningRow:'Berjalan',download:'Download',
       jobFailed:'Job gagal',hideDetail:'Sembunyikan detail',techDetail:'Detail teknis',
-      input:'Input',upload:'Upload',orDragDrop:'atau drag-drop',orPickSample:'Atau pilih gambar contoh:',
-      pickSample:'Pilih {name}',promptPlaceholder:'Tulis instruksi edit…',
-      btnOpen:'Buka foto',startFromPhoto:'Mulai dari foto',compareLbl:'Sebelum/Sesudah',
+       input:'Input',upload:'Upload',orDragDrop:'atau drag-drop',promptPlaceholder:'Tulis instruksi edit…',
+       btnOpen:'Buka foto',compareLbl:'Sebelum/Sesudah',
       emptyImgDrop:'Pilih atau seret foto ke sini.',
       historyResults:'Riwayat hasil',queueWait:'Menunggu giliran',queuePos:'Antrean posisi {n}',
       runningElapsed:'Berjalan · {t}',etaLeft:'sisa ~{t}',
@@ -4742,11 +4908,11 @@ function studioApp(){
       checking:'Memeriksa…',connected:'Terhubung',disconnected:'Terputus',ready:'Siap',notReady:'Belum siap',
       starting:'Menyala…',waiting:'Menunggu',
       defaultImageSettings:'Pengaturan default Edit Gambar',resolusiLbl:'Resolusi',modeLbl:'Mode',
-      modeFast:'Cepat',modeQuality:'Kualitas',settingsStored:'Disimpan di browser. Tema diatur lewat tombol di sidebar.',
-      qwenControl:'Kontrol Qwen4',
-      qwenControlHint:'Jeda menghentikan Qwen4 sementara; Lanjutkan menyalakannya kembali. Uji cepat hanya mengecek tanpa beban berat; uji lengkap memakai GPU/RAM besar.',
-      pauseQwen:'Jeda Qwen4',resumeQwen:'Lanjutkan Qwen4',selftestLight:'Uji cepat',selftestHeavy:'Uji lengkap',
-      pauseTitle:'Menghentikan Qwen4 sementara',resumeTitle:'Menyalakan Qwen4 kembali',
+      modeFast:'Cepat',modeQuality:'Kualitas',settingsStored:'Semua setelan tersimpan di browser ini.',
+      qwenControl:'Kontrol model lokal',rmLocalModel:'Model lokal',
+      qwenControlHint:'Jeda menghentikan model lokal sementara; Lanjutkan menyalakannya kembali. Uji cepat hanya mengecek tanpa beban berat; uji lengkap memakai GPU/RAM besar.',
+      pauseQwen:'Jeda model',resumeQwen:'Lanjutkan model',selftestLight:'Uji cepat',selftestHeavy:'Uji lengkap',
+      pauseTitle:'Menghentikan model lokal sementara',resumeTitle:'Menyalakan model lokal kembali',
       lightTitle:'Pengecekan ringan tanpa beban GPU besar',heavyTitle:'Pengecekan berat dengan GPU/RAM besar',
       benchTitle:'Benchmark gambar',benchHint:'Mengukur waktu proses di mesin ini untuk estimasi waktu Generate.',
       widthPx:'Lebar (px)',heightPx:'Tinggi (px)',stepsLbl:'Langkah',loraLightning:'LoRA Lightning',runBenchmark:'Jalankan benchmark',
@@ -4772,10 +4938,10 @@ function studioApp(){
       upTooBig:'File terlalu besar (maks 4 GB)',upEmpty:'File kosong',
       upOk:'Berhasil diunggah',upRenamed:' (nama disesuaikan: {name})',upFailed:'Upload gagal (HTTP {code})',
       upConnLost:'Upload gagal: koneksi terputus',upManyOk:'{n} video berhasil diunggah',upSomeFailed:'{n} gagal: {detail}',
-      confirmPauseTitle:'Jeda Qwen4?',
-      confirmPauseBody:'Qwen4 akan dihentikan sementara sampai Anda menekan "Lanjutkan Qwen4". Selama dijeda, chat Qwen4 tidak merespons.',
+      confirmPauseTitle:'Jeda model lokal?',
+      confirmPauseBody:'Model lokal akan dihentikan sementara sampai Anda menekan "Lanjutkan model". Selama dijeda, chat lokal tidak merespons.',
       confirmHeavyTitle:'Jalankan uji lengkap?',
-      confirmHeavyBody:'Proses ini memakai GPU/RAM besar dan dapat mengganggu Qwen4. Selesaikan atau batalkan pekerjaan lain lebih dulu.',
+      confirmHeavyBody:'Proses ini memakai GPU/RAM besar dan dapat mengganggu model lokal. Selesaikan atau batalkan pekerjaan lain lebih dulu.',
       actionProcessed:'{name} diproses.',
       etaSamples:'{n} sampel',noSamples:'tanpa sampel',
       etaNoData:'{res} {mode}: belum ada sampel benchmark untuk konfigurasi ini.',
@@ -4793,14 +4959,17 @@ function studioApp(){
       noProject:'Tanpa proyek',
       langAria:'Ganti bahasa',langName:'Bahasa',
       themeAria:'Ganti tema',themeTargetAuto:'Auto',themeTargetLight:'Terang',themeTargetDark:'Gelap',
+      settingsAria:'Buka setelan',settingsTitle:'Setelan',themeLbl:'Tema',langId:'Indonesia',langEn:'English',
+      sidebarIconsLbl:'Sidebar ikon saja',settingsImageDefaults:'Default gambar',
+      resetDefaults:'Reset ke default',settingsResetDone:'Setelan dikembalikan ke default',
       navHome:'Beranda',navImage:'Gambar',navVideo:'Video',navMotion:'Motion',navAgent:'Agent',navSystem:'Sistem',navMainAria:'Navigasi utama',
     },
     en:{
       tabHome:'Home',tabImage:'Images',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'System',
       subHome:'Workspace overview and recent work',subImage:'Create an image or edit a photo.',
       subVideo:'Analyze, clip, extract frames, detect scenes',subMotion:'Render 1080p motion graphics (HyperFrames)',
-      subSystem:'Machine status, Qwen4 control, and image benchmark',
-      cardImage:'Create an image or edit a photo',cardVideo:'Clip, frames, analysis',cardMotion:'Local 1080p render',cardSystem:'Qwen4 & benchmark',
+      subSystem:'Machine status, local model control, and image benchmark',
+      cardImage:'Create an image or edit a photo',cardVideo:'Clip, frames, analysis',cardMotion:'Local 1080p render',cardSystem:'Local model & benchmark',
       sidebarToggle:'Switch sidebar mode: full or icons only',
       serverOnline:'Server online',serverChecking:'Checking server…',serverOffline:'Server offline',
       offlineBanner:'UI server unreachable. Make sure the Creative Studio window is still running.',
@@ -4819,14 +4988,13 @@ function studioApp(){
       resultUnavailable:'Result image unavailable (file was deleted).',unavailable:'Unavailable',
       history:'History',filterImageProj:'Filter image projects',allProjects:'All projects',
       reloadHistory:'Reload history',noImageHistory:'No results yet.',
-      listLoading:'Loading…',listLoadFailed:'Could not load this list.',listRetry:'Try loading again',sampleEmpty:'No sample photos yet.',
+       listLoading:'Loading…',listLoadFailed:'Could not load this list.',listRetry:'Try loading again',
       openResult:'Open {name}',rerunPrompt:'Reuse prompt & settings',rerun:'Rerun',
       showLess:'Show less',showAll:'Show all ({n})',
       currentJob:'Current job',cancel:'Cancel',statusRow:'Status',runningRow:'Running',download:'Download',
       jobFailed:'Job failed',hideDetail:'Hide details',techDetail:'Technical details',
-      input:'Input',upload:'Upload',orDragDrop:'or drag-drop',orPickSample:'Or pick a sample image:',
-      pickSample:'Pick {name}',promptPlaceholder:'Write an edit instruction…',
-      btnOpen:'Open photo',startFromPhoto:'Start from photo',compareLbl:'Before/After',
+       input:'Input',upload:'Upload',orDragDrop:'or drag-drop',promptPlaceholder:'Write an edit instruction…',
+       btnOpen:'Open photo',compareLbl:'Before/After',
       emptyImgDrop:'Choose or drop a photo here.',
       historyResults:'Result history',queueWait:'Waiting for its turn',queuePos:'Queue position {n}',
       runningElapsed:'Running · {t}',etaLeft:'~{t} left',
@@ -4859,11 +5027,11 @@ function studioApp(){
       checking:'Checking…',connected:'Connected',disconnected:'Disconnected',ready:'Ready',notReady:'Not ready',
       starting:'Starting…',waiting:'Waiting',
       defaultImageSettings:'Default Image Edit settings',resolusiLbl:'Resolution',modeLbl:'Mode',
-      modeFast:'Fast',modeQuality:'Quality',settingsStored:'Stored in the browser. Theme is set via the sidebar button.',
-      qwenControl:'Qwen4 control',
-      qwenControlHint:'Pause stops Qwen4 temporarily; Resume turns it back on. Quick test only checks without heavy load; full test uses a lot of GPU/RAM.',
-      pauseQwen:'Pause Qwen4',resumeQwen:'Resume Qwen4',selftestLight:'Quick test',selftestHeavy:'Full test',
-      pauseTitle:'Temporarily stop Qwen4',resumeTitle:'Turn Qwen4 back on',
+      modeFast:'Fast',modeQuality:'Quality',settingsStored:'All settings are stored in this browser.',
+      qwenControl:'Local model control',rmLocalModel:'Local model',
+      qwenControlHint:'Pause stops the local model temporarily; Resume turns it back on. Quick test only checks without heavy load; full test uses a lot of GPU/RAM.',
+      pauseQwen:'Pause model',resumeQwen:'Resume model',selftestLight:'Quick test',selftestHeavy:'Full test',
+      pauseTitle:'Temporarily stop the local model',resumeTitle:'Turn the local model back on',
       lightTitle:'Light check without heavy GPU load',heavyTitle:'Heavy check with large GPU/RAM',
       benchTitle:'Image benchmark',benchHint:'Measures processing time on this machine to estimate Generate time.',
       widthPx:'Width (px)',heightPx:'Height (px)',stepsLbl:'Steps',loraLightning:'LoRA Lightning',runBenchmark:'Run benchmark',
@@ -4889,10 +5057,10 @@ function studioApp(){
       upTooBig:'File too large (max 4 GB)',upEmpty:'Empty file',
       upOk:'Uploaded',upRenamed:' (name adjusted: {name})',upFailed:'Upload failed (HTTP {code})',
       upConnLost:'Upload failed: connection lost',upManyOk:'{n} videos uploaded',upSomeFailed:'{n} failed: {detail}',
-      confirmPauseTitle:'Pause Qwen4?',
-      confirmPauseBody:'Qwen4 will be stopped temporarily until you press "Resume Qwen4". While paused, Qwen4 chat does not respond.',
+      confirmPauseTitle:'Pause local model?',
+      confirmPauseBody:'The local model will be stopped temporarily until you press "Resume model". While paused, local chat does not respond.',
       confirmHeavyTitle:'Run full test?',
-      confirmHeavyBody:'This process uses a lot of GPU/RAM and may disturb Qwen4. Finish or cancel other jobs first.',
+      confirmHeavyBody:'This process uses a lot of GPU/RAM and may disturb the local model. Finish or cancel other jobs first.',
       actionProcessed:'{name} processed.',
       etaSamples:'{n} samples',noSamples:'no samples',
       etaNoData:'{res} {mode}: no benchmark samples for this configuration yet.',
@@ -4910,6 +5078,9 @@ function studioApp(){
       noProject:'No project',
       langAria:'Change language',langName:'Language',
       themeAria:'Change theme',themeTargetAuto:'Auto',themeTargetLight:'Light',themeTargetDark:'Dark',
+      settingsAria:'Open settings',settingsTitle:'Settings',themeLbl:'Theme',langId:'Indonesia',langEn:'English',
+      sidebarIconsLbl:'Icons-only sidebar',settingsImageDefaults:'Image defaults',
+      resetDefaults:'Reset to defaults',settingsResetDone:'Settings reset to defaults',
       navHome:'Home',navImage:'Image',navVideo:'Video',navMotion:'Motion',navAgent:'Agent',navSystem:'System',navMainAria:'Main navigation',
     },
   };
@@ -4922,12 +5093,12 @@ function studioApp(){
       {id:'agent',group:'operate',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
       {id:'system',group:'operate',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
-    tab:'home', theme:'auto', lang:'id', sidebarIcons:false, serverStatus:'checking', rmStatus:null,
+    tab:'home', theme:'auto', lang:'en', sidebarIcons:false, settingsOpen:false, serverStatus:'checking', rmStatus:null,
     toasts:[], comparePos:50, filterImage:'',filterVideo:'',filterRender:'', showAllImage:false, showAllVideo:false, showAllRender:false, showSystemDetail:false,
     dashShowAll:false,
     dragOver:false, selectedImage:'', selectedImageName:'', selectedImageFile:null, selectedTestImage:null,
     testImages:[], prompt:'', orchPrompt:'', resolution:1024, fastMode:true, isProcessing:false,
-    compareView:false, showSamples:false, viewingResult:false,
+     compareView:false, viewingResult:false,
     models:{loras:[],diffusion:[]}, lora:'',
     videos:[], selectedVideo:'', videoAction:'analyze', clipStart:0, clipDuration:5, extractFps:1, sceneTarget:10, sceneThreshold:0.3, frames:[],
     hfProjects:[], selectedProject:'', renderOutput:'',
@@ -5048,7 +5219,8 @@ function studioApp(){
     },
     get videoStem(){ return this.selectedVideo?this.selectedVideo.split('/').pop().replace(/\.mp4$/,''):''; },
     get pageTitle(){ return this.tr(this.tabs.find(t=>t.id===this.tab)?.labelKey||'tabHome'); },
-    get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
+    get themeLabel(){ return this.tr(this.effectiveTheme==='dark'?'themeTargetDark':'themeTargetLight'); },
+    get effectiveTheme(){ return this.theme==='auto'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):this.theme; },
     get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),agent:this.tr('subAgent'),system:this.tr('subSystem')}[this.tab]; },
     toggleSidebar(){ this.sidebarIcons=!this.sidebarIcons; this.saveSettings(); },
     selectTab(id,{focus=true}={}){
@@ -5147,7 +5319,7 @@ function studioApp(){
       try{document.documentElement.lang=this.lang;}catch{}
       this.applyTheme(); try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(this.theme==='auto')this.applyTheme();});}catch(e){} },
      saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
-    toggleTheme(){ const o=['auto','light','dark']; this.theme=o[(o.indexOf(this.theme)+1)%3]; this.applyTheme(); this.saveSettings(); },
+    toggleTheme(){ this.setTheme(this.effectiveTheme==='light'?'dark':'light'); },
     applyTheme(){ const light=this.theme==='light'||(this.theme==='auto'&&window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light',light); },
     tr(key,params){
       const d=I18N[this.lang]||I18N.id; let s=d[key]; if(s==null)s=I18N.id[key]; if(s==null)return key;
@@ -5155,6 +5327,12 @@ function studioApp(){
       return s;
     },
     setLang(l){ this.lang=(l==='en')?'en':'id'; try{document.documentElement.lang=this.lang;}catch{} this.saveSettings(); },
+    setTheme(t){ if(['auto','light','dark'].includes(t)){ this.theme=t; this.applyTheme(); this.saveSettings(); } },
+    openSettings(){ this.settingsOpen=true; },
+    resetSettings(){ this.theme='auto';this.lang='en';this.sidebarIcons=false;this.resolution=1024;this.fastMode=true;
+      this.prompt='';this.imageGenPrompt='';this.orchPrompt='';this.imageMode='edit';
+      try{document.documentElement.lang=this.lang;}catch{} this.applyTheme(); this.saveSettings();
+      this.settingsOpen=false; this.notify('✓',this.tr('settingsResetDone')); },
 
     async checkServer(){ try{const r=await fetch('/api/test-images');this.serverStatus=r.ok?'online':'offline';}catch{this.serverStatus='offline';} },
     async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online'){ const agentLoad=typeof this.loadAgentData==='function'?this.loadAgentData():Promise.resolve(); await Promise.all([this.loadHistory(),this.refreshStatus(),agentLoad]); } },
@@ -5195,7 +5373,7 @@ function studioApp(){
       if(!this.rmStatus)return '…';
       const st=(this.rmStatus.runtime||'').split('/')[0];
       const map={ready:'chipAktif',starting:'chipMenyalakan',loading:'chipMemuat',stopped:'chipNonaktif',stale:'chipNonaktif'};
-      return 'Qwen4 '+(map[st]?this.tr(map[st]):(st||'?'));
+      return this.tr('rmLocalModel')+' '+(map[st]?this.tr(map[st]):(st||'?'));
     },
 
     jobTypeLabel(t){ return {image:this.tr('jobImage'),adjust:this.tr('jobAdjust'),video:this.tr('jobVideo'),render:this.tr('jobRender'),system:this.tr('jobSystem')}[t]||t||this.tr('jobGeneric'); },
