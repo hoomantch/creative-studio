@@ -3403,6 +3403,7 @@ function motionExt(I18N){
       return (this.motionTemplates||[]).find(t=>t&&t.id===this.selectedTemplate)||null;
     },
     motionAddScene(){
+      if((this.motionScenes||[]).length>=12)return;
       const n=(this.motionScenes||[]).length+1;
       this.motionScenes.push({title:'Adegan '+n,duration:3,visual:''});
     },
@@ -3559,7 +3560,7 @@ function motionExt(I18N){
       try{
         const d=await this.post('/api/motion-scaffold',{
           template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
-          brief:this.motionBrief.trim(),duration:this.motionDur,style:this.motionStyle,
+          brief:this.motionFullBrief(),duration:this.motionDur,style:this.motionStyle,
           accent:this.motionAccent,assets:this.motionAssetPayload(),
         });
         if(d&&d.project){
