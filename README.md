@@ -19,7 +19,7 @@ Creative Studio is a Windows-first, local-first workspace for AI-assisted image 
 
 ## Requirements and environment
 
-The project targets **Windows 11**. Python and Node.js are used by different parts of the project. Exact versions, local asset paths, and optional runtime requirements can change; consult [Architecture and Operations](documentation/ARSITEKTUR-DAN-OPERASI.md) and the relevant setup scripts.
+The project targets **Windows 11**. See [Architecture and operations](documentation/ARSITEKTUR-DAN-OPERASI.en.md) for runtime versions, local asset paths, and setup scripts.
 
 Large runtime assets—such as model weights, ComfyUI environments, FFmpeg distributions, HyperFrames dependencies, generated media, and user projects—are not intended to be committed to Git.
 
@@ -45,22 +45,7 @@ These commands do not install missing models or runtime dependencies. Review the
 
 ## Documentation
 
-| Topic | English | Bahasa Indonesia |
-|---|---|---|
-| Documentation index | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
-| Architecture and operations | [English](documentation/ARSITEKTUR-DAN-OPERASI.en.md) | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
-| API and data contracts | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
-| Test results and benchmarks | [English](documentation/HASIL-UJI-DAN-BENCHMARK.en.md) | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
-| Development plan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
-| Master audit and roadmap | [English](documentation/Master-Audit-dan-Roadmap.en.md) | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
-| Visual references | [English](documentation/REFERENSI-VISUAL.en.md) | [Bahasa Indonesia](documentation/REFERENSI-VISUAL.md) |
-| Multi-agent architecture | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-ARCHITECTURE.id.md) |
-| Multi-agent audit | [English](documentation/MULTI-AGENT-AUDIT.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-AUDIT.id.md) |
-| Multi-agent roadmap | [English](documentation/MULTI-AGENT-ROADMAP.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-ROADMAP.id.md) |
-| Multi-agent security | [English](documentation/MULTI-AGENT-SECURITY.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-SECURITY.id.md) |
-| Multi-agent test plan | [English](documentation/MULTI-AGENT-TEST-PLAN.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-TEST-PLAN.id.md) |
-
-The language labels describe the current state of each document, not a promise that an unfinished translation is complete. The documentation index tracks the translation work.
+See the [documentation index](documentation/README.md) for operations, API contracts, models, tests, and planned work. Check the [feature status](documentation/STATUS-FITUR.md) for what the UI supports today.
 
 ## Safety and privacy principles
 

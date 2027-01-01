@@ -47,7 +47,7 @@ Config global OpenCode tidak diubah. `opencode.example.json` hanya berisi setela
 | Web UI | `core\studio_ui.py` + `ui\src\*` -> `ui\index.html`; CSS `ui\static\app.css`; server `http://127.0.0.1:8765` |
 | Skrip UI/verifikasi | `scripts\build_ui.py`, `scripts\gen_ui_css.py`, `scripts\audit_ui.mjs`, `scripts\verify_video_ops.py`, `scripts\verify_motion_backend.py`, `scripts\verify_image_adjust.py` |
 | Unduhan model | `core\download_models.py`, log `logs\model-downloads.json` |
-| Dokumentasi | `documentation\` (README, ARSITEKTUR-DAN-OPERASI, HASIL-UJI-DAN-BENCHMARK) |
+| Dokumentasi | [Indeks](documentation/README.id.md) dan [status fitur](documentation/STATUS-FITUR.md) |
 
 ## Alur kerja standar
 
