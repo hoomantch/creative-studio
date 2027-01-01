@@ -53,8 +53,8 @@ C:\AI\Creative-Studio\
   skills\        studio\  hyperframes\  hyperframes-cli\  local-media\
   ui\            index.html  logo.svg
                  src\shell_head.html  shell_mid.html  shell_tail.html
-                 src\screens\{home,image,video,motion,system}.html
-                 src\app\core.js  src\ext\{home,image,video,motion,system}.js
+                 src\screens\{home,image,video,motion,agent,system}.html
+                 src\app\core.js  src\ext\{home,image,video,motion,agent,system}.js
                  static\app.css  alpine.min.js  photo-1024.jpg  photo-768.jpg
   workflows\     queue\.gitkeep  (lock/gate runtime Resource Manager)
   logs\          model-downloads.json  resource_manager.log  studio_ui.log  video_tools.log
@@ -175,12 +175,13 @@ Layar:
 - **Edit Gambar**: pilih/unggah foto, prompt, resolusi 768/1024, mode cepat, riwayat hasil, sebelum/sesudah, panel sempurnakan (geometri + 7 slider Pillow), unduh hasil.
 - **Video** (editor ala CapCut): sistem proyek sederhana — buat/pilih/ubah nama/hapus proyek di header, media yang diimpor dan hasil job dicatat per proyek (folder `projects/<id>/`, metadata `projects/projects.json`); panel Media dengan satu kontrol impor (klik/tarik-lepas, banyak file), filter sumber (Semua/Proyek/Hasil) + pencarian, pengelompokan per proyek atau Proyek vs Hasil render, riwayat tab Hasil ikut difilter sesuai proyek terpilih, multi-pilih untuk kompilasi/gabung/transisi, pratinjau dengan kontrol putar/jeda, timecode, seek, lompat ±5 detik, layar penuh, serta toggle Sumber/Hasil; timeline dengan playhead yang bisa diklik untuk seek + susun-urutan klip interaktif (tambah/hapus/geser/drag & drop) yang dikompilasi sesuai urutan, preset ekspor per proyek (rasio/target/transisi), dan pratinjau storyboard urutan dengan transisi per-klip; inspector bertab kontekstual (Klip, Momen, Transisi, Warna, Teks, Audio) untuk aksi analisis/clip/extract/scenes + operasi registry (`concat`, `speed`, `transition`, `color`, `volume`, `ratio`, `subtitle`, `audio`, `watermark`) dan kompilasi momen (durasi akhir, ambang deteksi, ukuran segmen, porsi maks per video, transisi); riwayat/Hasil dan ekspor MP4.
 - **Motion Graphics**: galeri 4 template + pencarian/filter, alur Buat video (Brief → Arah cerita → Susun → Pratinjau → Render), unggah materi brand, render 1080p via RM heavy.
+- **Agent**: papan task (buat task, transisi aman `ready`/`blocked`/`cancelled`, dependency, detail + riwayat event), pusat persetujuan (approval ledger tanpa `nonce`, setujui/tolak, setujui & jalankan), eksekusi `image.adjust` terawasi (7 slider + geometri + format; minta approval lalu jalankan dengan approval tertunda dan pratinjau hasil), serta inspector profil registry read-only (tool/intent/risiko/provider). UI hanya menampilkan state backend; enforcement tetap di Policy Gate/Tool Gateway.
 - **Sistem**: kartu CPU/RAM/GPU/VRAM, kontrol Qwen4 (jeda/lanjut, uji cepat/lengkap), status layanan AI, detail perangkat, bersihkan cache, lihat log, benchmark gambar beserta bar perbandingan. Nilai `null` dari API ditampilkan `—`/baris disembunyikan (bukan 0).
 
 API:
 
-- GET: `/api/test-images`, `/api/videos`, `/api/frames`, `/api/hf-projects`, `/api/hf-catalog`, `/api/motion-templates`, `/api/status`, `/api/stats`, `/api/logs`, `/api/log`, `/api/video-ops`, `/api/cache-info`, `/api/jobs`, `/api/job/<id>`, `/api/benchmarks`, `/api/models`; file hasil lewat `/output/<file>` (folder `output/test-image`), `/output-root/<file>` (akar `output/`, termasuk video CLI) dan `/ui-output/<file>` (`output/ui/`). Penyajian file mendukung `Range` (206 Partial Content) dan streaming per 64 KB agar pratinjau/seeking video besar tidak memuat seluruh file ke memori.
-- POST: `/api/edit-image`, `/api/image-adjust`, `/api/video`, `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset?kind=logo|media|music`, `/api/render`, `/api/motion-scaffold`, `/api/system` (aksi `pause`, `resume`, `selftest`, `selftest-heavy`, `clearcache`, `benchmark`), `/api/cancel`, `/api/delete`.
+- GET: `/api/test-images`, `/api/videos`, `/api/frames`, `/api/hf-projects`, `/api/hf-catalog`, `/api/motion-templates`, `/api/status`, `/api/stats`, `/api/logs`, `/api/log`, `/api/video-ops`, `/api/cache-info`, `/api/jobs`, `/api/job/<id>`, `/api/benchmarks`, `/api/models`, `/api/agent/tasks`, `/api/agent/task/<id>`, `/api/agent/profiles`, `/api/agent/approvals`; file hasil lewat `/output/<file>` (folder `output/test-image`), `/output-root/<file>` (akar `output/`, termasuk video CLI) dan `/ui-output/<file>` (`output/ui/`). Penyajian file mendukung `Range` (206 Partial Content) dan streaming per 64 KB agar pratinjau/seeking video besar tidak memuat seluruh file ke memori.
+- POST: `/api/edit-image`, `/api/image-adjust`, `/api/video`, `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset?kind=logo|media|music`, `/api/render`, `/api/motion-scaffold`, `/api/system` (aksi `pause`, `resume`, `selftest`, `selftest-heavy`, `clearcache`, `benchmark`), `/api/cancel`, `/api/delete`, `/api/agent/tasks`, `/api/agent/task/<id>/status`, `/api/agent/task/<id>/dependencies`, `/api/agent/task/<id>/execute-image-adjust`, `/api/agent/approval`.
 - Job berjalan di background thread; UI mem-poll `/api/jobs` tiap ±2 detik. `run_workflow.py` otomatis menyalakan ComfyUI bila belum serving (`ensure_comfyui`).
 - `/api/stats` mengembalikan CPU (`cpu`, `cpu_cores`, `cpu_physical`, `cpu_name`, `cpu_temp`), RAM (`mem`, `mem_used_gb`, `mem_total_gb`), GPU (`gpu`, `gpu_mem`, `gpu_mem_total`, `gpu_mem_pct`, `gpu_temp`, `gpu_power`, `gpu_power_limit`, `gpu_fan`, `gpu_name`), disk (`disk_*`), `uptime_sec`, `os_name`. `cpu_temp` hanya terisi bila sensor OS tersedia; di Windows tanpa driver sensor nilainya `null`.
 
@@ -190,7 +191,7 @@ Build dan verifikasi UI:
 python scripts\build_ui.py            # rakit ui\index.html dari ui\src
 python scripts\build_ui.py --check    # gagal bila ui\index.html basi
 python scripts\gen_ui_css.py          # hasilkan ui\static\app.css setelah token/kelas berubah
-node scripts\audit_ui.mjs             # audit UI 60 state via headless Edge (butuh server hidup)
+node scripts\audit_ui.mjs             # audit UI 72 state via headless Edge (butuh server hidup)
 ```
 
 Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\src\*` / `scripts\gen_ui_css.py`, lalu build ulang.
@@ -222,7 +223,7 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 - Sumber tampilan: fragmen di `ui\src\` dirakit menjadi `ui\index.html` oleh `scripts\build_ui.py`. Jangan edit `ui\index.html` langsung.
 - Palet aksen: lime `#D1FE17` (dark) / `#4D6600` (light), dengan token `--on-accent` untuk teks di atas aksen.
 - Token status: `--ok`, `--warn`, `--err`; permukaan: `--bg`, `--panel`, `--border`, `--text`, `--muted`.
-- Breakpoint: desktop ≥768px (rail ikon + label; panel dua kolom Video pada ≥1280px), mobile ≤767px (rail ikon, bottom nav 5 tab).
+- Breakpoint: desktop ≥768px (rail ikon + label; panel dua kolom Video pada ≥1280px), mobile ≤767px (rail ikon, bottom nav 6 tab).
 - Ikon: SVG inline stroke 1.6, kelas `.ic` ukuran 16×16.
 - Alpine.js disajikan lokal dari `ui\static\alpine.min.js`; tidak ada dependensi npm untuk UI.
 
@@ -231,9 +232,9 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 | Elemen | Perilaku |
 |---|---|
 | Topbar | Logo + "Creative Studio" + judul layar aktif; toggle ID/EN; toggle tema (label menunjukkan tema tujuan: Terang/Gelap/Auto) |
-| Sidebar rail | 5 item ikon: Beranda, Gambar, Video, Motion, Sistem. Item aktif disorot aksen; tombol collapse ke ikon-saja |
+| Sidebar rail | 6 item ikon: Beranda, Gambar, Video, Motion, Agent, Sistem. Item aktif disorot aksen; tombol collapse ke ikon-saja |
 | Status bar bawah (desktop) | Server online/offline, status Qwen4, VRAM terpakai, alamat lokal `127.0.0.1` |
-| Bottom nav (≤767px) | 5 tab dengan ikon + label; item aktif disorot aksen |
+| Bottom nav (≤767px) | 6 tab dengan ikon + label; item aktif disorot aksen |
 | Notifikasi | Toast ringan untuk sukses/gagal; modal konfirmasi untuk aksi destruktif (hapus, bersihkan cache, uji lengkap) |
 | Shortcut keyboard | Tidak ada; dialog bantuan pintasan sudah dihapus |
 
@@ -261,6 +262,12 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 - Alur **Buat video** 5 langkah: Brief → Arah cerita → Susun → Pratinjau → Render; brief disimpan dan proyek starter dibuat lewat `POST /api/motion-scaffold`.
 - Materi brand opsional: warna aksen, logo, gambar/footage, musik (unggah ke staging lalu dipindah ke folder proyek saat scaffold).
 - Render 1080p lewat HyperFrames + Resource Manager heavy; riwayat render dengan status, ulangi, dan batal.
+
+**Agent**
+- Ringkasan jumlah task, task aktif, approval tertunda, dan task selesai; tombol muat ulang memanggil `/api/agent/tasks`, `/api/agent/profiles`, dan `/api/agent/approvals`.
+- Formulir **Buat task agent** (pilih profil, judul, workflow opsional, referensi input opsional) membuat task `draft`; papan task menampilkan chip status, agent, workflow, input/output, serta aksi transisi aman (`Siapkan`, `Blokir`, `Batalkan`) dan detail + riwayat event per task.
+- Panel detail mengizinkan tambah dependency saat `draft`; untuk task `image` berstatus `ready` dengan `input_ref`, panel **Jalankan `image.adjust` (terawasi)** menyediakan 7 slider, rotasi, crop, flip, format, lalu meminta approval (202) dan menampilkan approval tertunda untuk disetujui dan dijalankan ulang dengan `approval_id`, berakhir dengan pratinjau `output_ref`.
+- **Pusat persetujuan** mencantumkan approval terbaru (intent, status, target, risiko, kedaluwarsa) dengan tombol setujui/tolak dan setujui & jalankan untuk approval tertunda milik task aktif; **Inspector agent** menampilkan profil registry read-only (tool/intent yang diizinkan, risiko, provider).
 
 **Sistem**
 - Empat kartu statistik: CPU, RAM, GPU, VRAM, masing-masing persen + bar; nilai `null` dari API ditampilkan `—` (bukan 0) dan bar kosong.
@@ -293,8 +300,8 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 
 `scripts\audit_ui.mjs` menjalankan UI nyata di headless Microsoft Edge lewat CDP tanpa dependensi npm:
 
-- **Penuh:** 3 viewport (1920×1080, 960×900, 390×844) × 2 tema (dark/light) × 2 bahasa (id/en) × 5 tab = 60 state.
-- **Cepat (`--quick`):** 1920×1080 dark/id + 390×844 dark/id = 10 state.
+- **Penuh:** 3 viewport (1920×1080, 960×900, 390×844) × 2 tema (dark/light) × 2 bahasa (id/en) × 6 tab = 72 state.
+- **Cepat (`--quick`):** 1920×1080 dark/id + 390×844 dark/id = 12 state.
 - Lulus bila: 0 error console, 0 error halaman, 0 request gagal (status ≥400), 0 overflow horizontal, dan 0 kegagalan state harness. Pemeriksaan info (teks terpotong, tombol mati, terminologi) masuk laporan.
 - Hasil terbaru dan verifikasi backend ada di `HASIL-UJI-DAN-BENCHMARK.md` §6.
 

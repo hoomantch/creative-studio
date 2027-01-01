@@ -1,0 +1,276 @@
+      <!-- ===== AGENT: papan task, pusat persetujuan, inspector agent terawasi ===== -->
+      <section x-show="tab==='agent'" x-cloak x-transition.opacity class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="img-head">
+            <h2 class="img-screen-title" x-text="tr('tabAgent')"></h2>
+            <p class="img-screen-sub" x-text="tr('subAgent')"></p>
+          </div>
+          <button type="button" class="btn btn-soft text-sm px-3 py-1.5 ml-auto" @click="reloadAgentData()" :disabled="agentLoading" x-text="tr('agentRefresh')"></button>
+        </div>
+
+        <div x-show="agentError" class="alert-err px-3 py-2 text-xs" role="alert" x-text="agentError"></div>
+        <div x-show="agentNotice" class="panel px-3 py-2 text-xs" role="status" x-text="agentNotice"></div>
+
+        <!-- Ringkasan -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <template x-for="s in agentStats" :key="s.key">
+            <div class="panel p-2.5">
+              <div class="label" x-text="s.label"></div>
+              <div class="text-xl font-bold" x-text="s.value"></div>
+            </div>
+          </template>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="space-y-3 min-w-0">
+            <!-- Buat task -->
+            <div class="panel p-3 space-y-2">
+              <span class="label" x-text="tr('agentCreateTitle')"></span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentAgent')"></span>
+                  <select class="field px-2 py-1" x-model="agentForm.agent_id" :aria-label="tr('agentAgent')">
+                    <template x-for="p in agentProfilesEnabled" :key="p.id">
+                      <option :value="p.id" x-text="(p.name||p.id)+(p.role?' - '+p.role:'')"></option>
+                    </template>
+                  </select>
+                </label>
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentTitle')"></span>
+                  <input class="field px-2 py-1" type="text" maxlength="240" :placeholder="tr('agentTitle')" x-model="agentForm.title">
+                </label>
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentWorkflow')"></span>
+                  <input class="field px-2 py-1" type="text" maxlength="512" :placeholder="tr('agentWorkflow')" x-model="agentForm.workflow_id">
+                </label>
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentInputRef')"></span>
+                  <input class="field px-2 py-1" type="text" maxlength="512" list="agent-sample-refs" :placeholder="tr('agentInputRef')" x-model="agentForm.input_ref">
+                  <datalist id="agent-sample-refs">
+                    <template x-for="r in agentSampleRefs" :key="r"><option :value="r"></option></template>
+                  </datalist>
+                </label>
+              </div>
+              <p class="text-xs muted" x-text="tr('agentInputHint')"></p>
+              <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="createAgentTask()" :disabled="agentBusy||!agentForm.title.trim()" x-text="tr('agentCreate')"></button>
+            </div>
+
+            <!-- Pusat persetujuan -->
+            <div class="panel p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="label" x-text="tr('agentApprovalTitle')"></span>
+                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="reloadAgentData()" :disabled="agentLoading" :title="tr('agentRefresh')" :aria-label="tr('agentRefresh')">&#8635;</button>
+              </div>
+              <div x-show="!agentApprovalsView.length" class="empty-state py-3 text-xs" x-text="tr('agentApprovalEmpty')"></div>
+              <div class="space-y-2" x-show="agentApprovalsView.length">
+                <template x-for="a in agentApprovalsView" :key="a.approval_id">
+                  <div class="agent-row">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="text-xs font-semibold" x-text="agentApprovalIntent(a)"></span>
+                      <span class="chip" :class="agentApprovalChip(a)" x-text="agentApprovalLabel(a)"></span>
+                    </div>
+                    <p class="agent-meta" x-text="tr('agentTarget')+': '+(a.binding.target_ref||'-')+' - '+tr('agentRisk')+': '+a.binding.risk_class"></p>
+                    <p class="agent-meta" x-text="tr('agentExpires')+': '+agentExpiryText(a)"></p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <template x-if="agentApprovalState(a)==='pending'">
+                        <button type="button" class="btn btn-primary agent-act" @click="decideAgentApproval(a.approval_id,'approve')" :disabled="agentBusy" x-text="tr('agentApprove')"></button>
+                      </template>
+                      <template x-if="agentApprovalState(a)==='pending'">
+                        <button type="button" class="btn btn-soft agent-act" @click="decideAgentApproval(a.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
+                      </template>
+                      <template x-if="agentApprovalState(a)==='approved' && agentPendingApproval && agentPendingApproval.approval_id===a.approval_id">
+                        <button type="button" class="btn btn-primary agent-act" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Papan task -->
+          <div class="panel p-3 space-y-2 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="label" x-text="tr('agentTaskBoard')"></span>
+              <span class="text-xs muted" x-text="agentTasks.length"></span>
+            </div>
+            <div x-show="!agentTasks.length" class="empty-state py-4 text-xs" x-text="tr('agentTasksEmpty')"></div>
+            <div class="space-y-2" x-show="agentTasks.length">
+              <template x-for="t in agentTasks" :key="t.task_id">
+                <div class="agent-task" :class="agentSelTask===t.task_id?'agent-task-on':''" role="button" tabindex="0" @click="selectAgentTask(t.task_id)" @keydown.enter.prevent="selectAgentTask(t.task_id)" @keydown.space.prevent="selectAgentTask(t.task_id)">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="chip" :class="agentStatusChip(t.status)" x-text="agentStatusLabel(t.status)"></span>
+                        <span class="text-xs muted" x-text="agentProfileName(t.agent_id)"></span>
+                      </div>
+                      <p class="text-sm font-medium" x-text="t.title"></p>
+                    </div>
+                    <span class="text-xs muted shrink-0" x-text="agentFmtTime(t.updated_at)"></span>
+                  </div>
+                  <p class="agent-meta" x-text="tr('agentWorkflowId')+': '+t.workflow_id"></p>
+                  <p class="agent-meta" x-show="t.input_ref" x-text="tr('agentInput')+': '+t.input_ref"></p>
+                  <p class="agent-meta" x-show="t.output_ref" x-text="tr('agentOutput')+': '+t.output_ref"></p>
+                  <div class="flex flex-wrap gap-1.5" x-show="agentTaskTransitions(t).length">
+                    <template x-for="act in agentTaskTransitions(t)" :key="act.to">
+                      <button type="button" class="btn agent-act" :class="act.cls" @click.stop="transitionAgentTask(t.task_id,act.to)" :disabled="agentBusy" x-text="tr(act.labelKey)"></button>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail task + eksekusi image.adjust -->
+        <template x-if="agentDetail && agentDetail.task">
+          <div class="panel p-3 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="label" x-text="tr('agentTaskDetail')"></span>
+              <span class="chip" :class="agentStatusChip(agentDetail.task.status)" x-text="agentStatusLabel(agentDetail.task.status)"></span>
+            </div>
+            <p class="text-sm font-semibold" x-text="agentDetail.task.title"></p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="space-y-2 min-w-0">
+                <div class="agent-row">
+                  <p class="agent-meta" x-text="'ID: '+agentDetail.task.task_id"></p>
+                  <p class="agent-meta" x-text="tr('agentAgentLabel')+': '+agentProfileName(agentDetail.task.agent_id)"></p>
+                  <p class="agent-meta" x-text="tr('agentProvider')+': '+(agentDetail.task.provider_id||'-')"></p>
+                  <p class="agent-meta" x-text="tr('agentWorkflowId')+': '+agentDetail.task.workflow_id"></p>
+                  <p class="agent-meta" x-text="tr('agentInput')+': '+(agentDetail.task.input_ref||'-')"></p>
+                  <p class="agent-meta" x-text="tr('agentOutput')+': '+(agentDetail.task.output_ref||'-')"></p>
+                  <p class="agent-meta" x-text="tr('agentRevision')+': '+agentDetail.task.revision+' - '+tr('agentAttempts')+': '+(agentDetail.task.attempt_count||0)"></p>
+                  <p class="agent-meta" x-text="tr('agentDepends')+': '+((agentDetail.task.depends_on||[]).join(', ')||'-')"></p>
+
+                  <p class="agent-meta" x-text="tr('agentCreatedAt')+': '+agentFmtTime(agentDetail.task.created_at)"></p>
+                  <p class="agent-meta" x-text="tr('agentUpdated')+': '+agentFmtTime(agentDetail.task.updated_at)"></p>
+                </div>
+                <div class="flex flex-wrap gap-1.5" x-show="agentTaskTransitions(agentDetail.task).length">
+                  <template x-for="act in agentTaskTransitions(agentDetail.task)" :key="'d-'+act.to">
+                    <button type="button" class="btn agent-act" :class="act.cls" @click="transitionAgentTask(agentDetail.task.task_id,act.to)" :disabled="agentBusy" x-text="tr(act.labelKey)"></button>
+                  </template>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap" x-show="agentDetail.task.status==='draft'">
+                  <input class="field px-2 py-1 flex-1" type="text" maxlength="80" :placeholder="tr('agentDepPlaceholder')" :aria-label="tr('agentDepPlaceholder')" x-model="agentDepId">
+                  <button type="button" class="btn btn-soft agent-act" @click="addAgentDependency()" :disabled="agentBusy||!agentDepId.trim()" x-text="tr('agentAddDep')"></button>
+                </div>
+              </div>
+              <div class="space-y-1.5 min-w-0">
+                <span class="label" x-text="tr('agentEvents')"></span>
+                <div x-show="!agentDetail.events.length" class="empty-state py-3 text-xs" x-text="tr('agentNoEvents')"></div>
+                <div class="space-y-1.5" x-show="agentDetail.events.length">
+                  <template x-for="ev in agentDetail.events.slice().reverse()" :key="ev.event_id">
+                    <div class="agent-ev">
+                      <div class="agent-ev-head">
+                        <span class="font-medium" x-text="ev.type"></span>
+                        <span class="muted" x-text="agentFmtTime(ev.at)"></span>
+                      </div>
+                      <span class="agent-meta" x-text="[ev.actor,ev.from_status&&ev.to_status?(ev.from_status+' -> '+ev.to_status):'',ev.detail||''].filter(Boolean).join(' - ')"></span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <!-- image.adjust terawasi -->
+            <div class="panel p-3 space-y-2" x-show="agentImageReady">
+              <span class="label" x-text="tr('agentImageTitle')"></span>
+              <p class="text-xs muted" x-text="tr('agentImageHint')"></p>
+              <template x-if="!agentDetail.task.input_ref">
+                <p class="text-xs" style="color:var(--warn)" x-text="tr('agentNoSource')"></p>
+              </template>
+              <template x-if="agentDetail.task.input_ref">
+                <div class="space-y-2">
+                  <p class="agent-meta" x-text="tr('agentSource')+': '+agentDetail.task.input_ref"></p>
+                  <div class="agent-sliders">
+                    <template x-for="k in agentSliders" :key="k.key">
+                      <label class="agent-num">
+                        <span x-text="tr(k.labelKey)"></span>
+                        <input class="field px-2 py-1" type="number" min="-100" max="100" step="1" x-model.number="agentAdj[k.key]" :aria-label="tr(k.labelKey)">
+                      </label>
+                    </template>
+                  </div>
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <label class="agent-num">
+                      <span x-text="tr('agentRotate')"></span>
+                      <select class="field px-2 py-1" x-model.number="agentAdj.rotate" :aria-label="tr('agentRotate')">
+                        <option :value="0">0</option><option :value="90">90</option>
+                        <option :value="180">180</option><option :value="270">270</option>
+                      </select>
+                    </label>
+                    <label class="agent-num">
+                      <span x-text="tr('agentCrop')"></span>
+                      <select class="field px-2 py-1" x-model="agentAdj.crop" :aria-label="tr('agentCrop')">
+                        <template x-for="c in agentCropOptions" :key="c"><option :value="c" x-text="c||'-'"></option></template>
+                      </select>
+                    </label>
+                    <label class="agent-num">
+                      <span x-text="tr('agentFormat')"></span>
+                      <select class="field px-2 py-1" x-model="agentAdj.format" :aria-label="tr('agentFormat')">
+                        <option value="png">PNG</option><option value="jpg">JPG</option>
+                      </select>
+                    </label>
+                    <div class="flex flex-col gap-1.5 justify-center">
+                      <label class="agent-check"><input type="checkbox" x-model="agentAdj.flipH"><span x-text="tr('agentFlipH')"></span></label>
+                      <label class="agent-check"><input type="checkbox" x-model="agentAdj.flipV"><span x-text="tr('agentFlipV')"></span></label>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runAgentImageAdjust()" :disabled="agentBusy" x-text="tr('agentRunAdjust')"></button>
+                </div>
+              </template>
+            </div>
+
+            <!-- Approval tertunda milik task ini -->
+            <div class="panel p-3 space-y-2" x-show="agentPendingApproval && agentPendingRecord">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="label" x-text="tr('agentPendingTitle')"></span>
+                <span class="chip" :class="agentApprovalChip(agentPendingRecord)" x-text="agentApprovalLabel(agentPendingRecord)"></span>
+              </div>
+              <p class="agent-meta" x-text="tr('agentTarget')+': '+(agentPendingRecord&&agentPendingRecord.binding.target_ref||'-')"></p>
+              <div class="flex flex-wrap gap-1.5">
+                <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="approveAndRunPending()" :disabled="agentBusy" x-text="tr('agentApproveRun')"></button>
+                </template>
+                <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
+                  <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="decideAgentApproval(agentPendingRecord.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
+                </template>
+                <template x-if="agentApprovalState(agentPendingRecord)==='approved'">
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                </template>
+              </div>
+            </div>
+
+            <!-- Hasil penyesuaian -->
+            <div class="panel p-3 space-y-2" x-show="agentResult">
+              <span class="label" x-text="tr('agentAdjustResult')"></span>
+              <img :src="outputUrl(agentResult&&agentResult.output_ref)" :alt="tr('agentAdjustResult')" style="max-height:260px;border-radius:8px;object-fit:contain">
+              <p class="agent-meta" x-text="agentResult&&agentResult.output_ref"></p>
+            </div>
+          </div>
+        </template>
+        <div class="empty-state py-4 text-xs" x-show="!agentDetail || !agentDetail.task" x-text="tr('agentNoSelection')"></div>
+
+        <!-- Inspector agent -->
+        <div class="panel p-3 space-y-2">
+          <span class="label" x-text="tr('agentProfilesTitle')"></span>
+          <p class="text-xs muted" x-text="tr('agentProfilesHint')"></p>
+          <div x-show="!agentProfiles.length" class="empty-state py-3 text-xs" x-text="tr('agentNoProfiles')"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2" x-show="agentProfiles.length">
+            <template x-for="p in agentProfiles" :key="p.id">
+              <div class="agent-row">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-sm font-semibold" x-text="p.name||p.id"></span>
+                  <span class="flex items-center gap-1.5 flex-wrap">
+                    <span class="chip c-queued" x-text="p.risk_class||'-'"></span>
+                    <span class="chip c-completed" x-text="p.provider_policy||'-'"></span>
+                    <span class="chip c-failed" x-show="!p.enabled" x-text="tr('agentDisabled')"></span>
+                  </span>
+                </div>
+                <p class="text-xs muted" x-text="p.role||''"></p>
+                <p class="agent-meta" x-text="tr('agentAllowedTools')+': '+((p.allowed_tools||[]).join(', ')||'-')"></p>
+                <p class="agent-meta" x-text="tr('agentAllowedIntents')+': '+(agentIntentList(p.allowed_intents)||'-')"></p>
+              </div>
+            </template>
+          </div>
+        </div>
+      </section>

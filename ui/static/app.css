@@ -187,6 +187,23 @@ kbd{font-family:inherit;}
 .orch-stepnum{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.1rem;height:1.1rem;
   border-radius:9999px;background:var(--accent);color:var(--on-accent);font-size:.625rem;font-weight:700;}
 
+/* --- agent operations screen (task board, approval center, inspector) --- */
+.agent-task{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);
+  padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:column;gap:.3rem;cursor:pointer;text-align:left;width:100%;}
+.agent-task:hover{border-color:var(--accent);}
+.agent-task:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;}
+.agent-task-on{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring);}
+.agent-row{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);
+  padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:column;gap:.35rem;min-width:0;}
+.agent-meta{font-size:var(--fs-xs);color:var(--muted);overflow-wrap:anywhere;}
+.agent-ev{border-left:2px solid var(--border);padding-left:.55rem;font-size:var(--fs-xs);display:flex;flex-direction:column;gap:.15rem;}
+.agent-ev-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;}
+.agent-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+@media(min-width:768px){.agent-sliders{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.agent-num{display:flex;flex-direction:column;gap:.2rem;font-size:var(--fs-xs);color:var(--muted);min-width:0;}
+.agent-act{min-height:1.75rem;padding:0 .55rem;font-size:var(--fs-xs);}
+.agent-check{display:flex;align-items:center;gap:.35rem;font-size:var(--fs-xs);color:var(--text);}
+
 /* ===== generated utilities (scripts/gen_ui_css.py) ===== */
 .absolute{position:absolute}
 .block{display:block}
@@ -195,6 +212,7 @@ kbd{font-family:inherit;}
 .flex-1{flex:1 1 0%}
 .flex-col{flex-direction:column}
 .flex-wrap{flex-wrap:wrap}
+.font-bold{font-weight:700}
 .font-medium{font-weight:500}
 .font-semibold{font-weight:600}
 .gap-1{gap:0.3125rem}
@@ -207,9 +225,7 @@ kbd{font-family:inherit;}
 .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
 .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .h-20{height:5.5rem}
-.h-48{height:13rem}
 .h-full{height:100%}
 .h-screen{height:100vh}
 .hidden{display:none}
@@ -219,14 +235,13 @@ kbd{font-family:inherit;}
 .justify-between{justify-content:space-between}
 .justify-center{justify-content:center}
 .justify-end{justify-content:flex-end}
-.max-h-32{max-height:8.5rem}
+@media(min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .max-h-40{max-height:11rem}
-.max-h-48{max-height:13rem}
 .max-h-56{max-height:15rem}
 .mb-0{margin-bottom:0}
-.mb-1{margin-bottom:0.3125rem}
 .mb-1\.5{margin-bottom:0.4375rem}
 .mb-2{margin-bottom:0.625rem}
+@media(min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:768px){.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:768px){.md\:grid-cols-\[1fr_300px\]{grid-template-columns:1fr 330px}}
 .min-h-0{min-height:0}
@@ -243,7 +258,6 @@ kbd{font-family:inherit;}
 .overflow-hidden{overflow:hidden}
 .overflow-x-auto{overflow-x:auto}
 .overflow-y-auto{overflow-y:auto}
-.p-1{padding:0.3125rem}
 .p-1\.5{padding:0.4375rem}
 .p-2{padding:0.625rem}
 .p-2\.5{padding:0.75rem}
@@ -270,6 +284,7 @@ kbd{font-family:inherit;}
 .rounded-lg{border-radius:.625rem}
 .rounded-sm{border-radius:.25rem}
 .shrink-0{flex-shrink:0}
+@media(min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .space-y-1>*+*{margin-top:0.3125rem}
 .space-y-1\.5>*+*{margin-top:0.4375rem}
 .space-y-2>*+*{margin-top:0.625rem}
@@ -277,6 +292,7 @@ kbd{font-family:inherit;}
 .text-center{text-align:center}
 .text-left{text-align:left}
 .text-sm{font-size:.9375rem}
+.text-xl{font-size:1.25rem}
 .text-xs{font-size:.8125rem}
 .top-0{top:0}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

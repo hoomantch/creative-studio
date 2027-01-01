@@ -241,6 +241,7 @@ function studioApp(){
       {id:'image',labelKey:'tabImage',navKey:'navImage',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>'},
       {id:'video',labelKey:'tabVideo',navKey:'navVideo',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>'},
       {id:'motion',labelKey:'tabMotion',navKey:'navMotion',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>'},
+      {id:'agent',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
       {id:'system',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
     tab:'home', theme:'auto', lang:'id', sidebarOpen:true, serverStatus:'checking', rmStatus:null,
@@ -367,9 +368,10 @@ function studioApp(){
       return this.tr('etaMeasured',{mode:this.fastMode?this.tr('etaModeFast'):this.tr('etaModeQuality')});
     },
     get videoStem(){ return this.selectedVideo?this.selectedVideo.split('/').pop().replace(/\.mp4$/,''):''; },
-    get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),system:this.tr('tabSystem')}[this.tab]; },
+    get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),agent:this.tr('tabAgent'),system:this.tr('tabSystem')}[this.tab]; },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
-    get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),system:this.tr('subSystem')}[this.tab]; },
+    get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),agent:this.tr('subAgent'),system:this.tr('subSystem')}[this.tab]; },
+    selectTab(id){ this.tab=id; this.saveSettings(); if(id==='agent'&&typeof this.loadAgentData==='function')this.loadAgentData(); },
     get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat'),compile:this.tr('hintCompile')}[this.videoAction]||''; },
 
     async init(){
@@ -379,7 +381,8 @@ function studioApp(){
         mq.addEventListener('change',e=>{ if(e.matches)this.sidebarOpen=false; });
       }catch(e){}
       await this.checkServer();
-      await Promise.all([this.loadTestImages(),this.loadVideos(),this.loadHfProjects(),this.loadHistory(),this.refreshStatus(),this.loadBenchmarks(),this.loadModels()]);
+      const agentLoad = typeof this.loadAgentData==='function' ? this.loadAgentData() : Promise.resolve();
+      await Promise.all([this.loadTestImages(),this.loadVideos(),this.loadHfProjects(),this.loadHistory(),this.refreshStatus(),this.loadBenchmarks(),this.loadModels(),agentLoad]);
       setInterval(()=>{if(!document.hidden)this.tick++;},1000);
       this.statusPoll=setInterval(()=>{if(!document.hidden)this.refreshStatus();},10000);
     },
@@ -463,7 +466,7 @@ function studioApp(){
     setLang(l){ this.lang=(l==='en')?'en':'id'; try{document.documentElement.lang=this.lang;}catch{} this.saveSettings(); },
 
     async checkServer(){ try{const r=await fetch('/api/test-images');this.serverStatus=r.ok?'online':'offline';}catch{this.serverStatus='offline';} },
-    async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online') await Promise.all([this.loadHistory(),this.refreshStatus()]); },
+    async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online'){ const agentLoad=typeof this.loadAgentData==='function'?this.loadAgentData():Promise.resolve(); await Promise.all([this.loadHistory(),this.refreshStatus(),agentLoad]); } },
     async loadTestImages(){ try{this.testImages=await (await fetch('/api/test-images')).json();}catch{} },
     async loadVideos(){ try{this.videos=await (await fetch('/api/videos')).json();}catch{} },
     async loadHfProjects(){ try{this.hfProjects=await (await fetch('/api/hf-projects')).json();}catch{} },

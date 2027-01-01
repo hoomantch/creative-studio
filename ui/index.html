@@ -409,7 +409,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <!-- ============ SIDEBAR: narrow icon rail (mockup §1) ============ -->
   <nav class="rail" role="navigation" :aria-label="tr('navMainAria')">
     <template x-for="t in tabs" :key="t.id">
-      <button class="rail-item" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="tab=t.id;saveSettings()" :title="tr(t.labelKey)">
+      <button class="rail-item" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)" :title="tr(t.labelKey)">
         <span x-html="t.icon"></span>
         <span class="rail-label" x-text="tr(t.navKey)"></span>
       </button>
@@ -1568,6 +1568,282 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           </div>
         </div>
       </section>
+      <!-- ===== AGENT: papan task, pusat persetujuan, inspector agent terawasi ===== -->
+      <section x-show="tab==='agent'" x-cloak x-transition.opacity class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="img-head">
+            <h2 class="img-screen-title" x-text="tr('tabAgent')"></h2>
+            <p class="img-screen-sub" x-text="tr('subAgent')"></p>
+          </div>
+          <button type="button" class="btn btn-soft text-sm px-3 py-1.5 ml-auto" @click="reloadAgentData()" :disabled="agentLoading" x-text="tr('agentRefresh')"></button>
+        </div>
+
+        <div x-show="agentError" class="alert-err px-3 py-2 text-xs" role="alert" x-text="agentError"></div>
+        <div x-show="agentNotice" class="panel px-3 py-2 text-xs" role="status" x-text="agentNotice"></div>
+
+        <!-- Ringkasan -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <template x-for="s in agentStats" :key="s.key">
+            <div class="panel p-2.5">
+              <div class="label" x-text="s.label"></div>
+              <div class="text-xl font-bold" x-text="s.value"></div>
+            </div>
+          </template>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="space-y-3 min-w-0">
+            <!-- Buat task -->
+            <div class="panel p-3 space-y-2">
+              <span class="label" x-text="tr('agentCreateTitle')"></span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentAgent')"></span>
+                  <select class="field px-2 py-1" x-model="agentForm.agent_id" :aria-label="tr('agentAgent')">
+                    <template x-for="p in agentProfilesEnabled" :key="p.id">
+                      <option :value="p.id" x-text="(p.name||p.id)+(p.role?' - '+p.role:'')"></option>
+                    </template>
+                  </select>
+                </label>
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentTitle')"></span>
+                  <input class="field px-2 py-1" type="text" maxlength="240" :placeholder="tr('agentTitle')" x-model="agentForm.title">
+                </label>
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentWorkflow')"></span>
+                  <input class="field px-2 py-1" type="text" maxlength="512" :placeholder="tr('agentWorkflow')" x-model="agentForm.workflow_id">
+                </label>
+                <label class="f">
+                  <span class="text-xs muted" x-text="tr('agentInputRef')"></span>
+                  <input class="field px-2 py-1" type="text" maxlength="512" list="agent-sample-refs" :placeholder="tr('agentInputRef')" x-model="agentForm.input_ref">
+                  <datalist id="agent-sample-refs">
+                    <template x-for="r in agentSampleRefs" :key="r"><option :value="r"></option></template>
+                  </datalist>
+                </label>
+              </div>
+              <p class="text-xs muted" x-text="tr('agentInputHint')"></p>
+              <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="createAgentTask()" :disabled="agentBusy||!agentForm.title.trim()" x-text="tr('agentCreate')"></button>
+            </div>
+
+            <!-- Pusat persetujuan -->
+            <div class="panel p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="label" x-text="tr('agentApprovalTitle')"></span>
+                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="reloadAgentData()" :disabled="agentLoading" :title="tr('agentRefresh')" :aria-label="tr('agentRefresh')">&#8635;</button>
+              </div>
+              <div x-show="!agentApprovalsView.length" class="empty-state py-3 text-xs" x-text="tr('agentApprovalEmpty')"></div>
+              <div class="space-y-2" x-show="agentApprovalsView.length">
+                <template x-for="a in agentApprovalsView" :key="a.approval_id">
+                  <div class="agent-row">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="text-xs font-semibold" x-text="agentApprovalIntent(a)"></span>
+                      <span class="chip" :class="agentApprovalChip(a)" x-text="agentApprovalLabel(a)"></span>
+                    </div>
+                    <p class="agent-meta" x-text="tr('agentTarget')+': '+(a.binding.target_ref||'-')+' - '+tr('agentRisk')+': '+a.binding.risk_class"></p>
+                    <p class="agent-meta" x-text="tr('agentExpires')+': '+agentExpiryText(a)"></p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <template x-if="agentApprovalState(a)==='pending'">
+                        <button type="button" class="btn btn-primary agent-act" @click="decideAgentApproval(a.approval_id,'approve')" :disabled="agentBusy" x-text="tr('agentApprove')"></button>
+                      </template>
+                      <template x-if="agentApprovalState(a)==='pending'">
+                        <button type="button" class="btn btn-soft agent-act" @click="decideAgentApproval(a.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
+                      </template>
+                      <template x-if="agentApprovalState(a)==='approved' && agentPendingApproval && agentPendingApproval.approval_id===a.approval_id">
+                        <button type="button" class="btn btn-primary agent-act" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Papan task -->
+          <div class="panel p-3 space-y-2 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="label" x-text="tr('agentTaskBoard')"></span>
+              <span class="text-xs muted" x-text="agentTasks.length"></span>
+            </div>
+            <div x-show="!agentTasks.length" class="empty-state py-4 text-xs" x-text="tr('agentTasksEmpty')"></div>
+            <div class="space-y-2" x-show="agentTasks.length">
+              <template x-for="t in agentTasks" :key="t.task_id">
+                <div class="agent-task" :class="agentSelTask===t.task_id?'agent-task-on':''" role="button" tabindex="0" @click="selectAgentTask(t.task_id)" @keydown.enter.prevent="selectAgentTask(t.task_id)" @keydown.space.prevent="selectAgentTask(t.task_id)">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="chip" :class="agentStatusChip(t.status)" x-text="agentStatusLabel(t.status)"></span>
+                        <span class="text-xs muted" x-text="agentProfileName(t.agent_id)"></span>
+                      </div>
+                      <p class="text-sm font-medium" x-text="t.title"></p>
+                    </div>
+                    <span class="text-xs muted shrink-0" x-text="agentFmtTime(t.updated_at)"></span>
+                  </div>
+                  <p class="agent-meta" x-text="tr('agentWorkflowId')+': '+t.workflow_id"></p>
+                  <p class="agent-meta" x-show="t.input_ref" x-text="tr('agentInput')+': '+t.input_ref"></p>
+                  <p class="agent-meta" x-show="t.output_ref" x-text="tr('agentOutput')+': '+t.output_ref"></p>
+                  <div class="flex flex-wrap gap-1.5" x-show="agentTaskTransitions(t).length">
+                    <template x-for="act in agentTaskTransitions(t)" :key="act.to">
+                      <button type="button" class="btn agent-act" :class="act.cls" @click.stop="transitionAgentTask(t.task_id,act.to)" :disabled="agentBusy" x-text="tr(act.labelKey)"></button>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail task + eksekusi image.adjust -->
+        <template x-if="agentDetail && agentDetail.task">
+          <div class="panel p-3 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="label" x-text="tr('agentTaskDetail')"></span>
+              <span class="chip" :class="agentStatusChip(agentDetail.task.status)" x-text="agentStatusLabel(agentDetail.task.status)"></span>
+            </div>
+            <p class="text-sm font-semibold" x-text="agentDetail.task.title"></p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="space-y-2 min-w-0">
+                <div class="agent-row">
+                  <p class="agent-meta" x-text="'ID: '+agentDetail.task.task_id"></p>
+                  <p class="agent-meta" x-text="tr('agentAgentLabel')+': '+agentProfileName(agentDetail.task.agent_id)"></p>
+                  <p class="agent-meta" x-text="tr('agentProvider')+': '+(agentDetail.task.provider_id||'-')"></p>
+                  <p class="agent-meta" x-text="tr('agentWorkflowId')+': '+agentDetail.task.workflow_id"></p>
+                  <p class="agent-meta" x-text="tr('agentInput')+': '+(agentDetail.task.input_ref||'-')"></p>
+                  <p class="agent-meta" x-text="tr('agentOutput')+': '+(agentDetail.task.output_ref||'-')"></p>
+                  <p class="agent-meta" x-text="tr('agentRevision')+': '+agentDetail.task.revision+' - '+tr('agentAttempts')+': '+(agentDetail.task.attempt_count||0)"></p>
+                  <p class="agent-meta" x-text="tr('agentDepends')+': '+((agentDetail.task.depends_on||[]).join(', ')||'-')"></p>
+
+                  <p class="agent-meta" x-text="tr('agentCreatedAt')+': '+agentFmtTime(agentDetail.task.created_at)"></p>
+                  <p class="agent-meta" x-text="tr('agentUpdated')+': '+agentFmtTime(agentDetail.task.updated_at)"></p>
+                </div>
+                <div class="flex flex-wrap gap-1.5" x-show="agentTaskTransitions(agentDetail.task).length">
+                  <template x-for="act in agentTaskTransitions(agentDetail.task)" :key="'d-'+act.to">
+                    <button type="button" class="btn agent-act" :class="act.cls" @click="transitionAgentTask(agentDetail.task.task_id,act.to)" :disabled="agentBusy" x-text="tr(act.labelKey)"></button>
+                  </template>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap" x-show="agentDetail.task.status==='draft'">
+                  <input class="field px-2 py-1 flex-1" type="text" maxlength="80" :placeholder="tr('agentDepPlaceholder')" :aria-label="tr('agentDepPlaceholder')" x-model="agentDepId">
+                  <button type="button" class="btn btn-soft agent-act" @click="addAgentDependency()" :disabled="agentBusy||!agentDepId.trim()" x-text="tr('agentAddDep')"></button>
+                </div>
+              </div>
+              <div class="space-y-1.5 min-w-0">
+                <span class="label" x-text="tr('agentEvents')"></span>
+                <div x-show="!agentDetail.events.length" class="empty-state py-3 text-xs" x-text="tr('agentNoEvents')"></div>
+                <div class="space-y-1.5" x-show="agentDetail.events.length">
+                  <template x-for="ev in agentDetail.events.slice().reverse()" :key="ev.event_id">
+                    <div class="agent-ev">
+                      <div class="agent-ev-head">
+                        <span class="font-medium" x-text="ev.type"></span>
+                        <span class="muted" x-text="agentFmtTime(ev.at)"></span>
+                      </div>
+                      <span class="agent-meta" x-text="[ev.actor,ev.from_status&&ev.to_status?(ev.from_status+' -> '+ev.to_status):'',ev.detail||''].filter(Boolean).join(' - ')"></span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <!-- image.adjust terawasi -->
+            <div class="panel p-3 space-y-2" x-show="agentImageReady">
+              <span class="label" x-text="tr('agentImageTitle')"></span>
+              <p class="text-xs muted" x-text="tr('agentImageHint')"></p>
+              <template x-if="!agentDetail.task.input_ref">
+                <p class="text-xs" style="color:var(--warn)" x-text="tr('agentNoSource')"></p>
+              </template>
+              <template x-if="agentDetail.task.input_ref">
+                <div class="space-y-2">
+                  <p class="agent-meta" x-text="tr('agentSource')+': '+agentDetail.task.input_ref"></p>
+                  <div class="agent-sliders">
+                    <template x-for="k in agentSliders" :key="k.key">
+                      <label class="agent-num">
+                        <span x-text="tr(k.labelKey)"></span>
+                        <input class="field px-2 py-1" type="number" min="-100" max="100" step="1" x-model.number="agentAdj[k.key]" :aria-label="tr(k.labelKey)">
+                      </label>
+                    </template>
+                  </div>
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <label class="agent-num">
+                      <span x-text="tr('agentRotate')"></span>
+                      <select class="field px-2 py-1" x-model.number="agentAdj.rotate" :aria-label="tr('agentRotate')">
+                        <option :value="0">0</option><option :value="90">90</option>
+                        <option :value="180">180</option><option :value="270">270</option>
+                      </select>
+                    </label>
+                    <label class="agent-num">
+                      <span x-text="tr('agentCrop')"></span>
+                      <select class="field px-2 py-1" x-model="agentAdj.crop" :aria-label="tr('agentCrop')">
+                        <template x-for="c in agentCropOptions" :key="c"><option :value="c" x-text="c||'-'"></option></template>
+                      </select>
+                    </label>
+                    <label class="agent-num">
+                      <span x-text="tr('agentFormat')"></span>
+                      <select class="field px-2 py-1" x-model="agentAdj.format" :aria-label="tr('agentFormat')">
+                        <option value="png">PNG</option><option value="jpg">JPG</option>
+                      </select>
+                    </label>
+                    <div class="flex flex-col gap-1.5 justify-center">
+                      <label class="agent-check"><input type="checkbox" x-model="agentAdj.flipH"><span x-text="tr('agentFlipH')"></span></label>
+                      <label class="agent-check"><input type="checkbox" x-model="agentAdj.flipV"><span x-text="tr('agentFlipV')"></span></label>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runAgentImageAdjust()" :disabled="agentBusy" x-text="tr('agentRunAdjust')"></button>
+                </div>
+              </template>
+            </div>
+
+            <!-- Approval tertunda milik task ini -->
+            <div class="panel p-3 space-y-2" x-show="agentPendingApproval && agentPendingRecord">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="label" x-text="tr('agentPendingTitle')"></span>
+                <span class="chip" :class="agentApprovalChip(agentPendingRecord)" x-text="agentApprovalLabel(agentPendingRecord)"></span>
+              </div>
+              <p class="agent-meta" x-text="tr('agentTarget')+': '+(agentPendingRecord&&agentPendingRecord.binding.target_ref||'-')"></p>
+              <div class="flex flex-wrap gap-1.5">
+                <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="approveAndRunPending()" :disabled="agentBusy" x-text="tr('agentApproveRun')"></button>
+                </template>
+                <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
+                  <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="decideAgentApproval(agentPendingRecord.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
+                </template>
+                <template x-if="agentApprovalState(agentPendingRecord)==='approved'">
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                </template>
+              </div>
+            </div>
+
+            <!-- Hasil penyesuaian -->
+            <div class="panel p-3 space-y-2" x-show="agentResult">
+              <span class="label" x-text="tr('agentAdjustResult')"></span>
+              <img :src="outputUrl(agentResult&&agentResult.output_ref)" :alt="tr('agentAdjustResult')" style="max-height:260px;border-radius:8px;object-fit:contain">
+              <p class="agent-meta" x-text="agentResult&&agentResult.output_ref"></p>
+            </div>
+          </div>
+        </template>
+        <div class="empty-state py-4 text-xs" x-show="!agentDetail || !agentDetail.task" x-text="tr('agentNoSelection')"></div>
+
+        <!-- Inspector agent -->
+        <div class="panel p-3 space-y-2">
+          <span class="label" x-text="tr('agentProfilesTitle')"></span>
+          <p class="text-xs muted" x-text="tr('agentProfilesHint')"></p>
+          <div x-show="!agentProfiles.length" class="empty-state py-3 text-xs" x-text="tr('agentNoProfiles')"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2" x-show="agentProfiles.length">
+            <template x-for="p in agentProfiles" :key="p.id">
+              <div class="agent-row">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-sm font-semibold" x-text="p.name||p.id"></span>
+                  <span class="flex items-center gap-1.5 flex-wrap">
+                    <span class="chip c-queued" x-text="p.risk_class||'-'"></span>
+                    <span class="chip c-completed" x-text="p.provider_policy||'-'"></span>
+                    <span class="chip c-failed" x-show="!p.enabled" x-text="tr('agentDisabled')"></span>
+                  </span>
+                </div>
+                <p class="text-xs muted" x-text="p.role||''"></p>
+                <p class="agent-meta" x-text="tr('agentAllowedTools')+': '+((p.allowed_tools||[]).join(', ')||'-')"></p>
+                <p class="agent-meta" x-text="tr('agentAllowedIntents')+': '+(agentIntentList(p.allowed_intents)||'-')"></p>
+              </div>
+            </template>
+          </div>
+        </div>
+      </section>
       <!-- ===== SYSTEM (mockup hal. 6: kartu CPU/memori/GPU, kontrol Qwen4, benchmark bar) ===== -->
       <section x-show="tab==='system'" x-cloak x-transition.opacity class="space-y-3 sys-screen">
         <!-- Header layar -->
@@ -1700,7 +1976,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 <!-- ============ MOBILE BOTTOM NAV (≤767px, mockup page-09) ============ -->
 <nav class="bottomnav" role="navigation" :aria-label="tr('navMainAria')">
   <template x-for="t in tabs" :key="t.id">
-    <button class="bottomnav-item" :class="tab===t.id?'bottomnav-active':null" :aria-current="tab===t.id?'page':null" @click="tab=t.id;saveSettings()">
+    <button class="bottomnav-item" :class="tab===t.id?'bottomnav-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)">
       <span x-html="t.icon"></span>
       <span x-text="tr(t.navKey)"></span>
     </button>
@@ -2964,6 +3240,386 @@ function motionExt(I18N){
     },
   };
 }
+/* ---- ui/src/ext/agent.js ---- */
+/* ext/agent.js - screen extension for the supervised agent operations screen.
+   Convention: keep function agentExt(I18N); add i18n keys via Object.assign(I18N.id, {...})
+   and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
+   Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
+function agentExt(I18N){
+  Object.assign(I18N.id,{
+    tabAgent:'Agent',subAgent:'Papan task, pusat persetujuan, dan inspector agent terawasi (lokal)',
+    navAgent:'Agent',
+    agentRefresh:'Muat ulang',
+    agentCreateTitle:'Buat task agent',
+    agentAgent:'Agent',agentTitle:'Judul task',agentWorkflow:'ID workflow (opsional)',
+    agentInputRef:'Referensi input (opsional)',agentInputHint:'Contoh gambar: image/test-images/<nama>.png atau output/ui/<file>.png',
+    agentCreate:'Buat task',agentNeedTitle:'Judul task wajib diisi.',
+    agentCreated:'Task dibuat dengan status draft.',
+    agentTasksEmpty:'Belum ada task agent. Buat task pertama dari formulir di atas.',
+    agentNoSelection:'Pilih task di papan untuk melihat detail dan riwayat event.',
+    agentTaskBoard:'Papan task',agentTaskDetail:'Detail task',agentEvents:'Riwayat event',
+    agentNoEvents:'Belum ada event.',agentAddDep:'Tambah dependency',agentDepPlaceholder:'ID task dependency',
+    agentWorkflowId:'Workflow',agentDepends:'Dependency',agentUpdated:'Diperbarui',agentCreatedAt:'Dibuat',
+    agentOutput:'Output',agentInput:'Input',agentRevision:'Revisi',agentAttempts:'Percobaan',
+    agentStatusLabel:'Status',agentTransitions:'Aksi status',
+    agentActReady:'Tandai siap',agentActBlock:'Blokir',agentActCancel:'Batalkan',
+    agentTransitionDone:'Status task diperbarui: {status}',
+    agentImageTitle:'Jalankan image.adjust (terawasi)',
+    agentImageHint:'Task harus berstatus siap dan berasal dari agent image. Penyesuaian ringan (Pillow) hanya berjalan setelah approval eksplisit; parameter dan target terikat ke approval.',
+    agentAgentLabel:'Agent',agentSource:'Sumber (dari input_ref)',agentNoSource:'Task belum memiliki input_ref gambar.',
+    agentFormat:'Format',agentRotate:'Rotasi',agentCrop:'Crop rasio',agentFlipH:'Flip horizontal',agentFlipV:'Flip vertikal',
+    agentSliderBrightness:'Kecerahan',agentSliderContrast:'Kontras',agentSliderSaturation:'Saturasi',
+    agentSliderWarmth:'Kehangatan',agentSliderSharpness:'Ketajaman',agentSliderShadow:'Bayangan',agentSliderHighlight:'Sorotan',
+    agentRunAdjust:'Minta persetujuan / jalankan',
+    agentNoChange:'Ubah minimal satu slider atau geometri sebelum menjalankan.',
+    agentApprovalNeeded:'Butuh persetujuan: approval {id} dibuat dan berlaku {min} menit. Setujui lalu jalankan untuk mengeksekusi.',
+    agentAdjustDone:'Penyesuaian selesai. Hasil: {path}',agentAdjustResult:'Hasil penyesuaian',
+    agentApprovalTitle:'Pusat persetujuan',agentApprovalEmpty:'Belum ada permintaan persetujuan.',
+    agentApprove:'Setujui',agentDeny:'Tolak',agentApproveRun:'Setujui & jalankan',agentRunApproved:'Jalankan dengan approval',
+    agentApprovalApproved:'Approval disetujui.',agentApprovalDenied:'Approval ditolak.',
+    agentPendingTitle:'Approval tertunda untuk task ini',
+    agentApprPending:'Menunggu',agentApprApproved:'Disetujui',agentApprDenied:'Ditolak',
+    agentApprExpired:'Kedaluwarsa',agentApprUsed:'Terpakai',
+    agentRisk:'Risiko',agentTarget:'Target',agentExpires:'Kedaluwarsa',
+    agentIntent_image_adjust:'Penyesuaian gambar',agentIntent_image_edit:'Edit gambar AI',
+    agentIntent_video_analyze:'Analisis video',agentIntent_video_clip:'Potong klip',
+    agentIntent_video_extract:'Ambil frame video',agentIntent_video_scenes:'Deteksi scene',
+    agentIntent_video_op:'Operasi video',agentIntent_motion_scaffold:'Scaffold motion',
+    agentIntent_system_status:'Status sistem',
+    agentProfilesTitle:'Inspector agent',agentProfilesHint:'Profil dari registry lokal (read-only). Semua profil memakai provider Strata lokal; tool dan intent yang diizinkan ditampilkan di sini.',
+    agentAllowedTools:'Tool',agentAllowedIntents:'Intent',agentProvider:'Provider',agentRiskShort:'Risiko',agentDisabled:'Nonaktif',
+    agentTaskCount:'Task',agentActiveCount:'Aktif',agentPendingCount:'Approval tertunda',agentDoneCount:'Selesai',
+    agentLoadFailed:'Gagal memuat data agent: {error}',agentActionFailed:'Aksi gagal: {error}',
+    agentSt_draft:'Draft',agentSt_ready:'Siap',agentSt_running:'Berjalan',agentSt_waiting_approval:'Menunggu approval',
+    agentSt_blocked:'Diblokir',agentSt_completed:'Selesai',agentSt_failed:'Gagal',agentSt_cancelled:'Dibatalkan',
+    agentSt_needs_revision:'Perlu revisi',agentSt_needs_reconciliation:'Perlu rekonsiliasi',
+    agentNoProfiles:'Registry agent tidak tersedia.',
+  });
+  Object.assign(I18N.en,{
+    tabAgent:'Agent',subAgent:'Task board, approval center, and inspector for supervised local agents',
+    navAgent:'Agent',
+    agentRefresh:'Reload',
+    agentCreateTitle:'Create agent task',
+    agentAgent:'Agent',agentTitle:'Task title',agentWorkflow:'Workflow ID (optional)',
+    agentInputRef:'Input reference (optional)',agentInputHint:'Image example: image/test-images/<name>.png or output/ui/<file>.png',
+    agentCreate:'Create task',agentNeedTitle:'Task title is required.',
+    agentCreated:'Task created with draft status.',
+    agentTasksEmpty:'No agent tasks yet. Create the first one from the form above.',
+    agentNoSelection:'Select a task on the board to see details and event history.',
+    agentTaskBoard:'Task board',agentTaskDetail:'Task detail',agentEvents:'Event history',
+    agentNoEvents:'No events yet.',agentAddDep:'Add dependency',agentDepPlaceholder:'Dependency task ID',
+    agentWorkflowId:'Workflow',agentDepends:'Dependencies',agentUpdated:'Updated',agentCreatedAt:'Created',
+    agentOutput:'Output',agentInput:'Input',agentRevision:'Revision',agentAttempts:'Attempts',
+    agentStatusLabel:'Status',agentTransitions:'Status actions',
+    agentActReady:'Mark ready',agentActBlock:'Block',agentActCancel:'Cancel',
+    agentTransitionDone:'Task status updated: {status}',
+    agentImageTitle:'Run image.adjust (supervised)',
+    agentImageHint:'The task must be ready and belong to the image agent. Light adjustment (Pillow) runs only after explicit approval; parameters and target are bound to the approval.',
+    agentAgentLabel:'Agent',agentSource:'Source (from input_ref)',agentNoSource:'Task has no image input_ref yet.',
+    agentFormat:'Format',agentRotate:'Rotate',agentCrop:'Crop ratio',agentFlipH:'Flip horizontal',agentFlipV:'Flip vertical',
+    agentSliderBrightness:'Brightness',agentSliderContrast:'Contrast',agentSliderSaturation:'Saturation',
+    agentSliderWarmth:'Warmth',agentSliderSharpness:'Sharpness',agentSliderShadow:'Shadow',agentSliderHighlight:'Highlight',
+    agentRunAdjust:'Request approval / run',
+    agentNoChange:'Change at least one slider or geometry before running.',
+    agentApprovalNeeded:'Approval required: approval {id} created and valid for {min} minutes. Approve then run to execute.',
+    agentAdjustDone:'Adjustment completed. Output: {path}',agentAdjustResult:'Adjustment result',
+    agentApprovalTitle:'Approval center',agentApprovalEmpty:'No approval requests yet.',
+    agentApprove:'Approve',agentDeny:'Deny',agentApproveRun:'Approve & run',agentRunApproved:'Run with approval',
+    agentApprovalApproved:'Approval approved.',agentApprovalDenied:'Approval denied.',
+    agentPendingTitle:'Pending approval for this task',
+    agentApprPending:'Pending',agentApprApproved:'Approved',agentApprDenied:'Denied',
+    agentApprExpired:'Expired',agentApprUsed:'Used',
+    agentRisk:'Risk',agentTarget:'Target',agentExpires:'Expires',
+    agentIntent_image_adjust:'Image adjust',agentIntent_image_edit:'AI image edit',
+    agentIntent_video_analyze:'Video analysis',agentIntent_video_clip:'Clip video',
+    agentIntent_video_extract:'Extract video frames',agentIntent_video_scenes:'Scene detection',
+    agentIntent_video_op:'Video operation',agentIntent_motion_scaffold:'Motion scaffold',
+    agentIntent_system_status:'System status',
+    agentProfilesTitle:'Agent inspector',agentProfilesHint:'Profiles from the local registry (read-only). All profiles use the local Strata provider; allowed tools and intents are shown here.',
+    agentAllowedTools:'Tools',agentAllowedIntents:'Intents',agentProvider:'Provider',agentRiskShort:'Risk',agentDisabled:'Disabled',
+    agentTaskCount:'Tasks',agentActiveCount:'Active',agentPendingCount:'Pending approvals',agentDoneCount:'Completed',
+    agentLoadFailed:'Failed to load agent data: {error}',agentActionFailed:'Action failed: {error}',
+    agentSt_draft:'Draft',agentSt_ready:'Ready',agentSt_running:'Running',agentSt_waiting_approval:'Waiting approval',
+    agentSt_blocked:'Blocked',agentSt_completed:'Completed',agentSt_failed:'Failed',agentSt_cancelled:'Cancelled',
+    agentSt_needs_revision:'Needs revision',agentSt_needs_reconciliation:'Needs reconciliation',
+    agentNoProfiles:'Agent registry unavailable.',
+  });
+  const AG_SLIDERS=['brightness','contrast','saturation','warmth','sharpness','shadow','highlight'];
+  const AG_SLIDER_KEYS={
+    brightness:'agentSliderBrightness',contrast:'agentSliderContrast',saturation:'agentSliderSaturation',
+    warmth:'agentSliderWarmth',sharpness:'agentSliderSharpness',shadow:'agentSliderShadow',highlight:'agentSliderHighlight',
+  };
+  const AG_STATUS_CHIP={
+    draft:'c-queued',ready:'c-running',running:'c-running',waiting_approval:'c-queued',blocked:'c-queued',
+    completed:'c-completed',failed:'c-failed',cancelled:'c-cancelled',
+    needs_revision:'c-queued',needs_reconciliation:'c-failed',
+  };
+  const AG_APPROVAL_CHIP={
+    pending:'c-queued',approved:'c-running',denied:'c-failed',expired:'c-failed',used:'c-completed',
+  };
+  return {
+    agentProfiles:[],agentTasks:[],agentApprovals:[],agentSelTask:'',agentDetail:null,
+    agentLoading:false,agentError:'',agentNotice:'',agentBusy:false,
+    agentForm:{agent_id:'image',title:'',workflow_id:'',input_ref:''},
+    agentDepId:'',agentPendingApproval:null,agentResult:null,
+    agentAdj:{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,shadow:0,highlight:0,
+      rotate:0,flipH:false,flipV:false,crop:'',format:'png'},
+    agentSliders:AG_SLIDERS.map(key=>({key,labelKey:AG_SLIDER_KEYS[key]})),
+    agentCropOptions:['','1:1','4:3','3:2','16:9','9:16','3:4','2:3'],
+
+    get agentProfilesEnabled(){ return (this.agentProfiles||[]).filter(p=>p&&p.enabled!==false); },
+    get agentStats(){
+      const list=this.agentTasks||[];
+      const active=list.filter(t=>['draft','ready','running','waiting_approval','blocked','needs_revision','needs_reconciliation'].includes(t.status)).length;
+      const done=list.filter(t=>t.status==='completed').length;
+      const pending=(this.agentApprovals||[]).filter(a=>this.agentApprovalState(a)==='pending').length;
+      return [
+        {key:'tasks',label:this.tr('agentTaskCount'),value:list.length},
+        {key:'active',label:this.tr('agentActiveCount'),value:active},
+        {key:'pending',label:this.tr('agentPendingCount'),value:pending},
+        {key:'done',label:this.tr('agentDoneCount'),value:done},
+      ];
+    },
+    get agentApprovalsView(){ return (this.agentApprovals||[]).slice(0,20); },
+    get agentPendingRecord(){
+      const p=this.agentPendingApproval; if(!p)return null;
+      return (this.agentApprovals||[]).find(a=>a&&a.approval_id===p.approval_id)||null;
+    },
+    get agentImageReady(){
+      const task=this.agentDetail&&this.agentDetail.task;
+      return !!(task&&task.agent_id==='image'&&task.status==='ready');
+    },
+    get agentSampleRefs(){ return (this.testImages||[]).map(i=>'image/test-images/'+(i.name||'')).filter(s=>!s.endsWith('/')); },
+
+    agentStatusLabel(s){ return this.tr('agentSt_'+(s||'draft'))||s||''; },
+    agentStatusChip(s){ return AG_STATUS_CHIP[s]||'c-queued'; },
+    agentApprovalState(a){
+      if(!a)return '';
+      void this.tick;
+      if(a.status==='pending'&&Number(a.expires_at)<=Date.now()/1000)return 'expired';
+      return a.status||'pending';
+    },
+    agentApprovalChip(a){ return AG_APPROVAL_CHIP[this.agentApprovalState(a)]||'c-queued'; },
+    agentApprovalLabel(a){
+      const st=this.agentApprovalState(a);
+      const map={pending:'agentApprPending',approved:'agentApprApproved',denied:'agentApprDenied',expired:'agentApprExpired',used:'agentApprUsed'};
+      return this.tr(map[st]||'agentApprPending');
+    },
+    agentApprovalIntent(a){
+      return this.agentIntentLabel((a&&a.binding&&a.binding.intent)||'');
+    },
+    agentIntentList(list){
+      return (list||[]).map(i=>this.agentIntentLabel(i)).join(', ');
+    },
+    agentApprovalTimeLeft(a){
+      if(this.agentApprovalState(a)!=='pending')return '';
+      const sec=Math.max(0,Math.ceil(Number(a.expires_at)-Date.now()/1000));
+      const m=Math.floor(sec/60), s=sec%60;
+      return m+':'+String(s).padStart(2,'0');
+    },
+    agentExpiryText(a){
+      if(this.agentApprovalState(a)==='pending')return this.agentApprovalTimeLeft(a);
+      const sec=Number(a&&a.expires_at);
+      if(!Number.isFinite(sec)||sec<=0)return '-';
+      return this.agentFmtTime(new Date(sec*1000).toISOString());
+    },
+    agentIntentLabel(intent){
+      if(!intent)return '';
+      const key='agentIntent_'+intent;
+      const label=this.tr(key);
+      return label===key?intent:label;
+    },
+    agentFmtTime(iso){
+      if(!iso)return '';
+      const d=new Date(iso); if(isNaN(d.getTime()))return String(iso);
+      try{ return d.toLocaleString(this.lang==='en'?'en-US':'id-ID',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+      catch{ return d.toISOString().slice(0,16).replace('T',' '); }
+    },
+    agentShortId(id){ return String(id||'').slice(0,8); },
+    agentProfileName(id){
+      const p=(this.agentProfiles||[]).find(x=>x.id===id);
+      return p?(p.name||p.id):(id||'');
+    },
+    agentProfileById(id){ return (this.agentProfiles||[]).find(p=>p.id===id)||null; },
+    agentTaskTransitions(task){
+      if(!task)return [];
+      const st=task.status, out=[];
+      if(['draft','blocked','needs_revision'].includes(st))out.push({to:'ready',labelKey:'agentActReady',cls:'btn-primary'});
+      if(['draft','ready','waiting_approval','needs_reconciliation'].includes(st))out.push({to:'blocked',labelKey:'agentActBlock',cls:'btn-soft'});
+      if(!['completed','cancelled'].includes(st))out.push({to:'cancelled',labelKey:'agentActCancel',cls:'btn-soft'});
+      return out;
+    },
+
+    async agentPost(url, body){
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+      let data={};
+      try{ data=await res.json(); }catch{}
+      return {ok:res.ok,status:res.status,data:data||{}};
+    },
+    agentSetError(msg){ this.agentError=msg; this.agentNotice=''; },
+    agentSetNotice(msg){ this.agentNotice=msg; this.agentError=''; },
+
+    async loadAgentData(){
+      this.agentLoading=true;
+      try{
+        const [tasksRes,profilesRes,approvalsRes]=await Promise.all([
+          fetch('/api/agent/tasks'),fetch('/api/agent/profiles'),fetch('/api/agent/approvals?limit=100'),
+        ]);
+        if(!tasksRes.ok||!profilesRes.ok||!approvalsRes.ok){
+          throw new Error('HTTP '+[tasksRes,profilesRes,approvalsRes].map(r=>r.status).join('/'));
+        }
+        const [tasksData,profilesData,approvalsData]=await Promise.all([
+          tasksRes.json(),profilesRes.json(),approvalsRes.json(),
+        ]);
+        this.agentTasks=(tasksData&&tasksData.tasks)||[];
+        this.agentProfiles=(profilesData&&profilesData.profiles)||[];
+        this.agentApprovals=(approvalsData&&approvalsData.approvals)||[];
+        if(this.agentForm&&!this.agentProfilesEnabled.some(p=>p.id===this.agentForm.agent_id)){
+          this.agentForm.agent_id=this.agentProfilesEnabled.length?this.agentProfilesEnabled[0].id:'';
+        }
+        if(this.agentPendingApproval){
+          const rec=this.agentApprovals.find(a=>a&&a.approval_id===this.agentPendingApproval.approval_id);
+          const state=this.agentApprovalState(rec);
+          if(!rec||['denied','expired','used'].includes(state))this.agentPendingApproval=null;
+        }
+        if(this.agentSelTask){
+          if(this.agentTasks.some(t=>t.task_id===this.agentSelTask))await this.loadAgentTask(this.agentSelTask);
+          else { this.agentSelTask=''; this.agentDetail=null; }
+        }
+      }catch(e){ this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ this.agentLoading=false; }
+    },
+    async loadAgentTask(taskId){
+      if(!taskId)return false;
+      try{
+        const res=await fetch('/api/agent/task/'+encodeURIComponent(taskId));
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
+        if(this.agentSelTask===taskId)this.agentDetail={task:data.task,events:data.events||[]};
+        return true;
+      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
+    },
+    async selectAgentTask(taskId){
+      if(!taskId)return;
+      if(this.agentPendingApproval&&this.agentPendingApproval.task_id!==taskId)this.agentPendingApproval=null;
+      this.agentResult=null; this.agentDepId=''; this.agentSelTask=taskId;
+      await this.loadAgentTask(taskId);
+    },
+    async createAgentTask(){
+      if(this.agentBusy)return;
+      const f=this.agentForm||{}; const title=String(f.title||'').trim();
+      if(!title){ this.agentSetError(this.tr('agentNeedTitle')); return; }
+      this.agentBusy=true;
+      const body={agent_id:f.agent_id||'image',title};
+      if(String(f.workflow_id||'').trim())body.workflow_id=String(f.workflow_id).trim();
+      if(String(f.input_ref||'').trim())body.input_ref=String(f.input_ref).trim();
+      try{
+        const r=await this.agentPost('/api/agent/tasks',body);
+        if(!r.ok||!r.data.task)throw new Error(r.data.error||('HTTP '+r.status));
+        const created=r.data.task;
+        this.agentForm.title=''; this.agentForm.input_ref='';
+        this.agentSetNotice(this.tr('agentCreated'));
+        await this.loadAgentData();
+        await this.selectAgentTask(created.task_id);
+      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ this.agentBusy=false; }
+    },
+    async transitionAgentTask(taskId, status){
+      if(this.agentBusy||!taskId||!status)return;
+      this.agentBusy=true;
+      try{
+        const r=await this.agentPost('/api/agent/task/'+encodeURIComponent(taskId)+'/status',{status});
+        if(!r.ok||r.data.ok!==true)throw new Error(r.data.error||('HTTP '+r.status));
+        this.agentSetNotice(this.tr('agentTransitionDone',{status:this.agentStatusLabel(status)}));
+        await this.loadAgentData();
+      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ this.agentBusy=false; }
+    },
+    async addAgentDependency(){
+      const task=this.agentDetail&&this.agentDetail.task;
+      const dep=String(this.agentDepId||'').trim();
+      if(!task||!dep||this.agentBusy)return;
+      this.agentBusy=true;
+      try{
+        const r=await this.agentPost('/api/agent/task/'+encodeURIComponent(task.task_id)+'/dependencies',{dependency_id:dep});
+        if(!r.ok||r.data.ok!==true)throw new Error(r.data.error||('HTTP '+r.status));
+        this.agentDepId='';
+        await this.loadAgentData();
+      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ this.agentBusy=false; }
+    },
+    buildAgentAdjParams(){
+      const a=this.agentAdj||{};
+      const params={format:a.format||'png',rotate:Number(a.rotate)||0};
+      let changed=params.rotate!==0||!!a.flipH||!!a.flipV||!!a.crop;
+      for(const k of AG_SLIDERS){ const v=Number(a[k])||0; params[k]=v; if(v!==0)changed=true; }
+      if(a.flipH)params.flipH=true;
+      if(a.flipV)params.flipV=true;
+      if(a.crop)params.crop=a.crop;
+      return changed?params:null;
+    },
+    async runAgentImageAdjust(){
+      if(this.agentBusy||!this.agentImageReady)return;
+      const params=this.buildAgentAdjParams();
+      if(!params){ this.agentSetError(this.tr('agentNoChange')); return; }
+      const task=this.agentDetail&&this.agentDetail.task;
+      await this.submitAgentAdjust(params,null,task&&task.task_id);
+    },
+    async submitAgentAdjust(params, approvalId, taskId){
+      if(this.agentBusy||!taskId)return;
+      this.agentBusy=true; this.agentResult=null;
+      const body={params};
+      if(approvalId)body.approval_id=approvalId;
+      try{
+        const r=await this.agentPost('/api/agent/task/'+encodeURIComponent(taskId)+'/execute-image-adjust',body);
+        const d=r.data||{};
+        if(d.decision==='requires_approval'){
+          this.agentPendingApproval={task_id:taskId,approval_id:d.approval_id,params};
+          this.agentSetNotice(this.tr('agentApprovalNeeded',{id:d.approval_id,min:5}));
+          await this.loadAgentData();
+        }else if(d.decision==='executed'){
+          const out=(d.result&&d.result.output_ref)||'';
+          this.agentPendingApproval=null;
+          this.agentResult={output_ref:out,task_id:taskId};
+          this.agentSetNotice(this.tr('agentAdjustDone',{path:out}));
+          await this.loadAgentData();
+        }else{
+          this.agentSetError(this.tr('agentActionFailed',{error:d.reason||d.error||('HTTP '+r.status)}));
+          await this.loadAgentData();
+        }
+      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ this.agentBusy=false; }
+    },
+    async decideAgentApproval(approvalId, decision){
+      if(this.agentBusy||!approvalId)return false;
+      this.agentBusy=true;
+      try{
+        const r=await this.agentPost('/api/agent/approval',{approval_id:approvalId,decision});
+        if(!r.ok||r.data.ok!==true)throw new Error(r.data.error||('HTTP '+r.status));
+        if(decision==='deny'&&this.agentPendingApproval&&this.agentPendingApproval.approval_id===approvalId){
+          this.agentPendingApproval=null;
+        }
+        this.agentSetNotice(this.tr(decision==='approve'?'agentApprovalApproved':'agentApprovalDenied'));
+        await this.loadAgentData();
+        return true;
+      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
+      finally{ this.agentBusy=false; }
+    },
+    async approveAndRunPending(){
+      const p=this.agentPendingApproval; if(!p||this.agentBusy)return;
+      const ok=await this.decideAgentApproval(p.approval_id,'approve');
+      if(ok)await this.submitAgentAdjust(p.params,p.approval_id,p.task_id);
+    },
+    async runPendingApproved(){
+      const p=this.agentPendingApproval; if(!p||this.agentBusy)return;
+      await this.submitAgentAdjust(p.params,p.approval_id,p.task_id);
+    },
+    async reloadAgentData(){
+      this.agentError=''; this.agentNotice='';
+      await this.loadAgentData();
+    },
+  };
+}
 /* ---- ui/src/ext/system.js ---- */
 /* ext/system.js — screen extension for the system screen (unit work area).
    Convention: keep function systemExt(I18N); add i18n keys via Object.assign(I18N.id, {...})
@@ -3472,6 +4128,7 @@ function studioApp(){
       {id:'image',labelKey:'tabImage',navKey:'navImage',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>'},
       {id:'video',labelKey:'tabVideo',navKey:'navVideo',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>'},
       {id:'motion',labelKey:'tabMotion',navKey:'navMotion',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>'},
+      {id:'agent',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
       {id:'system',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
     tab:'home', theme:'auto', lang:'id', sidebarOpen:true, serverStatus:'checking', rmStatus:null,
@@ -3598,9 +4255,10 @@ function studioApp(){
       return this.tr('etaMeasured',{mode:this.fastMode?this.tr('etaModeFast'):this.tr('etaModeQuality')});
     },
     get videoStem(){ return this.selectedVideo?this.selectedVideo.split('/').pop().replace(/\.mp4$/,''):''; },
-    get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),system:this.tr('tabSystem')}[this.tab]; },
+    get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),agent:this.tr('tabAgent'),system:this.tr('tabSystem')}[this.tab]; },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
-    get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),system:this.tr('subSystem')}[this.tab]; },
+    get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),agent:this.tr('subAgent'),system:this.tr('subSystem')}[this.tab]; },
+    selectTab(id){ this.tab=id; this.saveSettings(); if(id==='agent'&&typeof this.loadAgentData==='function')this.loadAgentData(); },
     get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat'),compile:this.tr('hintCompile')}[this.videoAction]||''; },
 
     async init(){
@@ -3610,7 +4268,8 @@ function studioApp(){
         mq.addEventListener('change',e=>{ if(e.matches)this.sidebarOpen=false; });
       }catch(e){}
       await this.checkServer();
-      await Promise.all([this.loadTestImages(),this.loadVideos(),this.loadHfProjects(),this.loadHistory(),this.refreshStatus(),this.loadBenchmarks(),this.loadModels()]);
+      const agentLoad = typeof this.loadAgentData==='function' ? this.loadAgentData() : Promise.resolve();
+      await Promise.all([this.loadTestImages(),this.loadVideos(),this.loadHfProjects(),this.loadHistory(),this.refreshStatus(),this.loadBenchmarks(),this.loadModels(),agentLoad]);
       setInterval(()=>{if(!document.hidden)this.tick++;},1000);
       this.statusPoll=setInterval(()=>{if(!document.hidden)this.refreshStatus();},10000);
     },
@@ -3694,7 +4353,7 @@ function studioApp(){
     setLang(l){ this.lang=(l==='en')?'en':'id'; try{document.documentElement.lang=this.lang;}catch{} this.saveSettings(); },
 
     async checkServer(){ try{const r=await fetch('/api/test-images');this.serverStatus=r.ok?'online':'offline';}catch{this.serverStatus='offline';} },
-    async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online') await Promise.all([this.loadHistory(),this.refreshStatus()]); },
+    async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online'){ const agentLoad=typeof this.loadAgentData==='function'?this.loadAgentData():Promise.resolve(); await Promise.all([this.loadHistory(),this.refreshStatus(),agentLoad]); } },
     async loadTestImages(){ try{this.testImages=await (await fetch('/api/test-images')).json();}catch{} },
     async loadVideos(){ try{this.videos=await (await fetch('/api/videos')).json();}catch{} },
     async loadHfProjects(){ try{this.hfProjects=await (await fetch('/api/hf-projects')).json();}catch{} },
@@ -4067,9 +4726,9 @@ function studioApp(){
 }
 
 function applyUiExt(base, I18N){
-  const names = ['home','image','video','motion','system'];
+  const names = ['home','image','video','motion','agent','system'];
   for (const n of names){
-    const fn = {home:typeof homeExt==='function'?homeExt:null,image:typeof imageExt==='function'?imageExt:null,video:typeof videoExt==='function'?videoExt:null,motion:typeof motionExt==='function'?motionExt:null,system:typeof systemExt==='function'?systemExt:null}[n];
+    const fn = {home:typeof homeExt==='function'?homeExt:null,image:typeof imageExt==='function'?imageExt:null,video:typeof videoExt==='function'?videoExt:null,motion:typeof motionExt==='function'?motionExt:null,agent:typeof agentExt==='function'?agentExt:null,system:typeof systemExt==='function'?systemExt:null}[n];
     if (!fn) continue;
     const ext = fn(I18N);
     if (ext && typeof ext === 'object') Object.defineProperties(base, Object.getOwnPropertyDescriptors(ext));

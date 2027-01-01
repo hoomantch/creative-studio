@@ -55,8 +55,8 @@ C:\AI\Creative-Studio\
   skills\        studio\  hyperframes\  hyperframes-cli\  local-media\
   ui\            index.html  logo.svg
                  src\shell_head.html  shell_mid.html  shell_tail.html
-                 src\screens\{home,image,video,motion,system}.html
-                 src\app\core.js  src\ext\{home,image,video,motion,system}.js
+                 src\screens\{home,image,video,motion,agent,system}.html
+                 src\app\core.js  src\ext\{home,image,video,motion,agent,system}.js
                  static\app.css  alpine.min.js  photo-1024.jpg  photo-768.jpg
   workflows\     queue\.gitkeep  (Resource Manager runtime lock/gate)
   logs\          model-downloads.json  resource_manager.log  studio_ui.log  video_tools.log
@@ -178,12 +178,13 @@ Screens:
 - **Image Editing:** choose/upload a photo, prompt, 768/1024 resolution, fast mode, result history, before/after, refine panel (geometry + seven Pillow sliders), download output.
 - **Video (CapCut-like editor):** simple project system—create/select/rename/delete projects in the header; imported media and job results are recorded per project (`projects/<id>/`, metadata `projects/projects.json`). Media panel has one import control (click/drag-and-drop, multiple files), source filters (All/Project/Results) + search, grouping by project or Project vs Rendered Results, and a Results tab filtered by selected project. Multi-select supports compile/merge/transitions. Preview includes play/pause, timecode, seek, ±5-second jumps, fullscreen, and Source/Result toggle. Timeline has a clickable playhead for seeking and interactive clip ordering (add/remove/move/drag-and-drop), compiled in order; per-project export presets (ratio/target/transitions); storyboard sequence preview with per-clip transitions. Contextual inspector tabs (Clip, Moment, Transition, Color, Text, Audio) provide analyze/clip/extract/scenes and registry operations (`concat`, `speed`, `transition`, `color`, `volume`, `ratio`, `subtitle`, `audio`, `watermark`) plus highlight compilation settings. History/Results and MP4 export are available.
 - **Motion Graphics:** four-template gallery + search/filter; five-step Create Video flow (Brief → Story Direction → Arrange → Preview → Render); brand asset upload; 1080p render through Resource Manager heavy mode.
+- **Agent:** task board (create task, safe `ready`/`blocked`/`cancelled` transitions, dependencies, detail + event history), approval center (ledger without `nonce`, approve/deny, approve & run), supervised `image.adjust` execution (seven sliders + geometry + format; request approval then run with the pending approval and preview the result), and read-only registry profile inspector (tools/intents/risk/provider). The UI only displays backend state; enforcement stays in the Policy Gate/Tool Gateway.
 - **System:** CPU/RAM/GPU/VRAM cards, Qwen4 controls (pause/resume, quick/full test), AI service status, device details, cache cleanup, logs, image benchmark with comparison bars. API `null` values display as em dash/hidden rows, never as zero.
 
 API:
 
-- GET: `/api/test-images`, `/api/videos`, `/api/frames`, `/api/hf-projects`, `/api/hf-catalog`, `/api/motion-templates`, `/api/status`, `/api/stats`, `/api/logs`, `/api/log`, `/api/video-ops`, `/api/cache-info`, `/api/jobs`, `/api/job/<id>`, `/api/benchmarks`, `/api/models`. Output files are served through `/output/<file>` (folder `output/test-image`), `/output-root/<file>` (the `output/` root, including CLI video), and `/ui-output/<file>` (`output/ui/`). File serving supports `Range` (206 Partial Content) and 64 KB streaming so large-video preview/seeking does not load the entire file into memory.
-- POST: `/api/edit-image`, `/api/image-adjust`, `/api/video`, `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset?kind=logo|media|music`, `/api/render`, `/api/motion-scaffold`, `/api/system` (actions `pause`, `resume`, `selftest`, `selftest-heavy`, `clearcache`, `benchmark`), `/api/cancel`, `/api/delete`.
+- GET: `/api/test-images`, `/api/videos`, `/api/frames`, `/api/hf-projects`, `/api/hf-catalog`, `/api/motion-templates`, `/api/status`, `/api/stats`, `/api/logs`, `/api/log`, `/api/video-ops`, `/api/cache-info`, `/api/jobs`, `/api/job/<id>`, `/api/benchmarks`, `/api/models`, `/api/agent/tasks`, `/api/agent/task/<id>`, `/api/agent/profiles`, `/api/agent/approvals`. Output files are served through `/output/<file>` (folder `output/test-image`), `/output-root/<file>` (the `output/` root, including CLI video), and `/ui-output/<file>` (`output/ui/`). File serving supports `Range` (206 Partial Content) and 64 KB streaming so large-video preview/seeking does not load the entire file into memory.
+- POST: `/api/edit-image`, `/api/image-adjust`, `/api/video`, `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset?kind=logo|media|music`, `/api/render`, `/api/motion-scaffold`, `/api/system` (actions `pause`, `resume`, `selftest`, `selftest-heavy`, `clearcache`, `benchmark`), `/api/cancel`, `/api/delete`, `/api/agent/tasks`, `/api/agent/task/<id>/status`, `/api/agent/task/<id>/dependencies`, `/api/agent/task/<id>/execute-image-adjust`, `/api/agent/approval`.
 - Jobs run in background threads; UI polls `/api/jobs` about every 2 seconds. `run_workflow.py` automatically starts ComfyUI if it is not serving (`ensure_comfyui`).
 - `/api/stats` returns CPU (`cpu`, `cpu_cores`, `cpu_physical`, `cpu_name`, `cpu_temp`), RAM (`mem`, `mem_used_gb`, `mem_total_gb`), GPU (`gpu`, `gpu_mem`, `gpu_mem_total`, `gpu_mem_pct`, `gpu_temp`, `gpu_power`, `gpu_power_limit`, `gpu_fan`, `gpu_name`), disk (`disk_*`), `uptime_sec`, and `os_name`. `cpu_temp` is populated only when an OS sensor is available; on Windows without a sensor driver it is `null`.
 
@@ -193,7 +194,7 @@ UI build and verification:
 python scripts\build_ui.py            rem Assemble ui\index.html from ui\src
 python scripts\build_ui.py --check    rem Fail if ui\index.html is stale
 python scripts\gen_ui_css.py          rem Generate ui\static\app.css after token/class changes
-node scripts\audit_ui.mjs             rem Audit 60 states via headless Edge (requires live server)
+node scripts\audit_ui.mjs             rem Audit 72 states via headless Edge (requires live server)
 ```
 
 Do not edit `ui\index.html` or `ui\static\app.css` directly. Change `ui\src\*` fragments or `scripts\gen_ui_css.py`, then rebuild.
@@ -225,7 +226,7 @@ Do not edit `ui\index.html` or `ui\static\app.css` directly. Change `ui\src\*` f
 - View source: fragments in `ui\src\` assembled into `ui\index.html` by `scripts\build_ui.py`. Do not edit `ui\index.html` directly.
 - Accent palette: lime `#D1FE17` (dark) / `#4D6600` (light), with `--on-accent` for text on accent.
 - Status tokens: `--ok`, `--warn`, `--err`; surfaces: `--bg`, `--panel`, `--border`, `--text`, `--muted`.
-- Breakpoints: desktop ≥768px (icon + label rail; two-column Video panel at ≥1280px); mobile ≤767px (icon rail, five-tab bottom navigation).
+- Breakpoints: desktop ≥768px (icon + label rail; two-column Video panel at ≥1280px); mobile ≤767px (icon rail, six-tab bottom navigation).
 - Icons: inline SVG stroke 1.6, `.ic` class, 16×16.
 - Alpine.js is served locally from `ui\static\alpine.min.js`; the UI has no npm dependency.
 
@@ -234,9 +235,9 @@ Do not edit `ui\index.html` or `ui\static\app.css` directly. Change `ui\src\*` f
 | Element | Behavior |
 |---|---|
 | Top bar | Logo + “Creative Studio” + active screen title; ID/EN toggle; theme toggle (label shows target theme: Light/Dark/Auto) |
-| Sidebar rail | Five icon items: Home, Image, Video, Motion, System. Active item uses accent; collapse button switches to icons only. |
+| Sidebar rail | Six icon items: Home, Image, Video, Motion, Agent, System. Active item uses accent; collapse button switches to icons only. |
 | Bottom status bar (desktop) | Server online/offline, Qwen4 status, VRAM in use, local address `127.0.0.1` |
-| Bottom navigation (≤767px) | Five tabs with icon + label; active item highlighted. |
+| Bottom navigation (≤767px) | Six tabs with icon + label; active item highlighted. |
 | Notifications | Lightweight success/failure toast; confirmation modal for destructive actions (delete, clear cache, full test). |
 | Keyboard shortcuts | None; shortcut help dialog was removed. |
 
@@ -264,6 +265,12 @@ Do not edit `ui\index.html` or `ui\static\app.css` directly. Change `ui\src\*` f
 - Five-step **Create Video** flow: Brief → Story Direction → Arrange → Preview → Render; brief is saved and starter project created through `POST /api/motion-scaffold`.
 - Optional brand assets: accent color, logo, images/footage, music (uploaded to staging, then moved into the project folder during scaffold).
 - 1080p render through HyperFrames + Resource Manager heavy mode; render history with status, retry, and cancel.
+
+**Agent**
+- Summary counts for tasks, active tasks, pending approvals, and completed tasks; reload button fetches `/api/agent/tasks`, `/api/agent/profiles`, and `/api/agent/approvals`.
+- **Create agent task** form (profile select, title, optional workflow, optional input reference) creates a `draft` task; the task board shows status chip, agent, workflow, input/output, safe transition actions (`Mark ready`, `Block`, `Cancel`), and per-task detail + event history.
+- Detail panel allows adding a dependency while `draft`; for a `ready` `image` task with an `input_ref`, the **Run `image.adjust` (supervised)** panel offers seven sliders, rotation, crop, flip, and format, then requests approval (202) and shows the pending approval to approve and re-run with `approval_id`, ending with an `output_ref` preview.
+- **Approval center** lists recent approvals (intent, status, target, risk, expiry) with approve/deny and approve & run for the active task's pending approval; **Agent inspector** shows read-only registry profiles (allowed tools/intents, risk, provider).
 
 **System**
 - Four statistic cards: CPU, RAM, GPU, VRAM, each with percentage + bar; API `null` values show as em dash (not zero) and empty bars.
@@ -296,8 +303,8 @@ Do not edit `ui\index.html` or `ui\static\app.css` directly. Change `ui\src\*` f
 
 `scripts\audit_ui.mjs` runs the real UI in headless Microsoft Edge through CDP, without npm dependencies:
 
-- **Full:** 3 viewports (1920×1080, 960×900, 390×844) × 2 themes (dark/light) × 2 languages (id/en) × 5 tabs = 60 states.
-- **Quick (`--quick`):** 1920×1080 dark/id + 390×844 dark/id = 10 states.
+- **Full:** 3 viewports (1920×1080, 960×900, 390×844) × 2 themes (dark/light) × 2 languages (id/en) × 6 tabs = 72 states.
+- **Quick (`--quick`):** 1920×1080 dark/id + 390×844 dark/id = 12 states.
 - Pass criteria: zero console errors, zero page errors, zero failed requests (status ≥400), zero horizontal overflow, and zero harness state failures. Informational checks (truncated text, inactive buttons, terminology) are included in the report.
 - Latest results and backend verification are in `HASIL-UJI-DAN-BENCHMARK.md` §6.
 

@@ -26,6 +26,10 @@ The contracts below were read from `core\\studio_ui.py`, `core\\orchestrator.py`
 | `/api/mode` | — | `{mode, modes[]}`: active mode and available modes |
 | `/api/approvals` | — | Active approvals (`ApprovalStore`, TTL 300 s) |
 | `/api/frames` | — | Frames prepared for analysis |
+| `/api/agent/tasks?workflow_id=` | `handle_agent_task_list` | Agent task list (`output\ui\tasks.json`), newest `updated_at` first; optional workflow filter |
+| `/api/agent/task/<id>` | `handle_agent_task_detail` | `{task, events}`; 404 when the task is absent |
+| `/api/agent/profiles` | `handle_agent_profiles` | Registry profile metadata (`id`, `name`, `role`, `description`, `allowed_tools`, `allowed_intents`, `risk_class`, `provider_policy`, `timeout_seconds`, `enabled`); `system_prompt_ref` is not exposed |
+| `/api/agent/approvals?limit=` | `handle_agent_approvals` | Agent approval ledger (`output\ui\agent-approvals.json`), newest first; the internal `nonce` field never reaches the UI |
 
 ## 2. Job data shapes
 
@@ -62,6 +66,11 @@ Verified lifecycle behavior: a job is created through `create_job` → thread �
 | `/api/delete` | — | Delete a file/result and atomically update job history |
 | `/api/orchestrate` | — | Prompt → validated plan (`orch.orchestrate`); **does not create a job** |
 | `/api/approval` | `handle_approval` | Decide an approval: revalidate stored parameters (`validate_plan` + handler match), then dispatch `edit_image`/`image_adjust`/`video`/`motion_scaffold` |
+| `/api/agent/tasks` | `handle_agent_task_create` | Create a `draft` agent task; client fields are restricted (`agent_id`, `title`, `workflow_id`, `parent_task_id`, `depends_on`, `input_ref`); provider is always pinned to `strata` |
+| `/api/agent/task/<id>/status` | `handle_agent_task_transition` | User-safe transitions: `ready`, `blocked`, or `cancelled` |
+| `/api/agent/task/<id>/dependencies` | `handle_agent_task_dependency` | Add a dependency (`dependency_id`), rejecting cycles |
+| `/api/agent/task/<id>/execute-image-adjust` | `handle_agent_task_execute` | Run supervised `image.adjust` for a `ready` `image` task; JSON body `{params, approval_id?}`. Responds 202 `{decision:"requires_approval", approval_id}` when approval is needed, 200 `{decision:"executed", result:{output_ref,...}}` after a valid approval, 403 when denied |
+| `/api/agent/approval` | `handle_agent_approval` | Decide an agent approval (`approval_id`, `decision`: `approve`/`deny`) in the same ledger as the Policy Gate |
 | `/api/mode` | — | Change AI mode (`local-ai`/`free`/`manual`; writes `core\\mode.json`) |
 
 ## 4. Persistent data files
@@ -70,6 +79,8 @@ Verified lifecycle behavior: a job is created through `create_job` → thread �
 |---|---|---|
 | `output\\ui\\history.json` | `studio_ui.py` | Job history (trimmed to `HISTORY_MAX`), written atomically with `_atomic_write_json` |
 | `output\\ui\\approvals.json` | `orch.ApprovalStore` | Pending approvals; 300 s TTL, single-use |
+| `output\\ui\\tasks.json` | `task_manager.TaskStore` | Agent tasks + event log (state machine, dependency graph, atomic writes) |
+| `output\\ui\\agent-approvals.json` | `agent_policy.AgentApprovalLedger` | Agent approval ledger bound to task/params/target; 300 s TTL, single-use; internal `nonce` is never exposed |
 | `core\\mode.json` | `orch.load_mode/save_mode` | `{mode, updated}`; mode was `free` at the audit snapshot |
 | `projects\\projects.json` | `studio_ui.py` | Video project metadata; the default project is restored automatically |
 | `projects\\<id>\\` | — | Per-project video media |

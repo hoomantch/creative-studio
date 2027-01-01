@@ -174,7 +174,25 @@ Kualitas:
 
 Perbaikan yang lahir dari pengujian ini: downloader memangkas `.part` lengkap jadi 0 byte saat resume dapat 416 (`core\download_models.py`); durasi Supertonic berupa array numpy (`core\speech.py`); PyAV 19 menghapus `metadata_errors` yang dipakai faster-whisper 1.2.1 → pin `av==18.1.0`; build torch venv = cu13 tanpa `cublas64_12.dll` → `nvidia-cublas-cu12` + `nvidia-cudnn-cu12` + `_ensure_cuda_dlls()` di `core\speech.py`; sampler `nvidia_smi` bench jadi parse per-field (`power.draw` `[N/A]` tidak lagi men-nol-kan seluruh sampel GPU).
 
-## 9. Batasan yang diketahui
+## 9. UI Agent Task & Approval (Tahap 6, 2026-12-31)
+
+Tab **Agent** ditambahkan ke Web UI (`ui\src\screens\agent.html` + `ui\src\ext\agent.js`) dengan endpoint read-only pendukung `GET /api/agent/profiles` (metadata registry tanpa `system_prompt_ref`) dan `GET /api/agent/approvals` (ledger approval agent tanpa `nonce`).
+
+| Checks | Hasil |
+|---|---|
+| `ai\venv\Scripts\python.exe scripts\verify_agent_task_api.py` | **19/19 PASS** (termasuk profiles, approvals tanpa nonce, policy draft-only) |
+| `ai\venv\Scripts\python.exe scripts\verify_agent_task_executor.py` | **5/5 PASS** (approval tertunda, parameter berubah ditolak, sekali pakai, agent salah ditolak) |
+| `ai\venv\Scripts\python.exe core\selftest.py --ci` | **8 PASS, 0 WARN, 0 FAIL** |
+| `python scripts\build_ui.py --check` | OK (`ui\index.html` sinkron dengan `ui\src`) |
+| `node scripts\audit_ui.mjs` (penuh) | **PASS 72/72 state**, 0 error konsol/halaman, 0 request gagal, 0 overflow, 0 dead button, 0 pelanggaran terminologi |
+| `scripts\verify_agent_policy.py`, `verify_agent_registry.py`, `verify_tool_gateway.py`, `verify_task_manager.py`, `verify_orchestrator.py` | PASS |
+| Smoke server live `GET /api/agent/profiles` & `GET /api/agent/approvals` | 200 JSON |
+
+Alur terawasi di UI: task `image` berstatus `ready` + `input_ref` → panel 7 slider/geometri/format → permintaan approval (202) → approval tertunda ditampilkan → "Setujui & jalankan" memakai `approval_id` yang sama → hasil `output_ref` dipratinjau. UI hanya menampilkan state backend; enforcement tetap di Policy Gate/Tool Gateway.
+
+Catatan: `scripts\gen_ui_css.py --check` masih gagal karena kelas komponen baseline yang ditata inline di `ui\src\shell_head.html` (bukan bagian CI); kelas `agent-*` baru sudah dipetakan di `gen_ui_css.py` dan `ui\static\app.css` sudah diregenerasi.
+
+## 10. Batasan yang diketahui
 
 1. Kecepatan gambar ±20-28 menit per MP, jauh di atas target ideal 1-5 menit. Batasan RAM 32 GB (offload paksa) dan GPU 8 GB.
 2. `power.draw` nvidia-smi mengembalikan `[N/A]` di GPU ini; parser metrik sudah diperbaiki per-field.
@@ -186,7 +204,7 @@ Perbaikan yang lahir dari pengujian ini: downloader memangkas `.part` lengkap ja
 8. Syarat pemakaian model gratis di mode OpenCode Free mengikuti kebijakan provider eksternal.
 9. Subtitle otomatis Whisper tersedia (op `transcribe`, 31 bahasa incl. `id`). Batasan: word recall pada audio narasi TTS ±67% bila mix `-shortest` memotong ekor narasi; nada tanpa ucapan bisa memunculkan segmen halusinasi; `vad_filter` aktif reducing false positives. Dependensi ter-pin: `av==18.1.0` (PyAV 19 menghapus `metadata_errors` yang dipakai faster-whisper 1.2.1) dan `nvidia-cublas-cu12`/`nvidia-cudnn-cu12` untuk jalur CUDA (torch venv build cu13).
 
-## 10. Riwayat singkat
+## 11. Riwayat singkat
 
 - 2026-12-25: audit stack lama + backup; fondasi proyek + Resource Manager awal.
 - 2026-12-26: adaptasi Strata (menggantikan llama.cpp/llama-swap); FFmpeg + HyperFrames; ComfyUI + model + benchmark; integrasi OpenCode dan tiga mode model; E2E; LoRA Lightning; audit final dan hardening Resource Manager (abort pause gagal, kill process tree, lock atomik PID); self-test `scripts\selftest.cmd`.
@@ -197,3 +215,4 @@ Perbaikan yang lahir dari pengujian ini: downloader memangkas `.part` lengkap ja
 - 2026-12-28: Adaptive AI Orchestrator (`core\orchestrator.py`) + mode AI (Local AI/OpenCode Free/Manual) di panel Home/Sistem; sistem proyek video + filter Media/Hasil; audio-aware scoring + parameter kompilasi (`segment`, `max_share`, `threshold`) di Web UI; verify_auto_compile 39/39 PASS; audit UI 60/60 PASS.
 - 2026-12-28: paket referensi audit + kartu agregat Home + Katalog Model di System; perbaikan race thumbnail job (commit `8824062`, `a9b1d7b`).
 - 2026-12-29: Tahap 6+7 — op `transcribe` (Whisper large-v3-turbo → SRT) + `narrate` (Supertonic 3 → WAV) di registry video, panel Web UI i18n ID+EN, RM heavy wrap jalur UI; benchmark E2E `bench-4` (§8): narrate 3,3 s CPU, transcribe CUDA 4,0 s, VRAM puncak 2,6 GB; verify_video_ops 103/103 PASS; selftest 13/13; fix downloader 416-truncate, pin `av==18.1.0`, DLL cu12 untuk ctranslate2.
+- 2026-12-31: Tahap 6 UI Agent (tab Agent: papan task, pusat persetujuan, eksekusi `image.adjust` terawasi, inspector profil) + endpoint `GET /api/agent/profiles` & `/api/agent/approvals`; verify_agent_task_api 19/19 PASS; audit UI 72/72 state PASS; selftest 8 PASS.
