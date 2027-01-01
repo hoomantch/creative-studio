@@ -47,9 +47,9 @@ FAST_STEPS = 8
 FAST_CFG = 1.0
 
 
-def api(path, payload=None, timeout=60):
+def api(path, payload=None, timeout=60, *, server=SERVER):
     req = urllib.request.Request(
-        SERVER + path,
+        server + path,
         data=json.dumps(payload).encode() if payload is not None else None,
         headers={"Content-Type": "application/json"},
         method="POST" if payload is not None else "GET",
@@ -58,12 +58,12 @@ def api(path, payload=None, timeout=60):
         return json.loads(r.read())
 
 
-def wait(prompt_id, timeout=3600):
+def wait(prompt_id, timeout=3600, *, server=SERVER):
     start = time.time()
     consecutive_errors = 0
     while time.time() - start < timeout:
         try:
-            hist = api(f"/history/{prompt_id}")
+            hist = api(f"/history/{prompt_id}", server=server)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             consecutive_errors += 1
             if consecutive_errors >= 5:

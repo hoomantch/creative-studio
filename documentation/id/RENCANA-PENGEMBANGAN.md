@@ -13,7 +13,7 @@ Dokumen ini memuat pekerjaan yang masih terbuka. Urutan implementasi mengikuti k
 | Antrean job persisten | Catat sumber, proyek, dan kebijakan retry per job. Uji restart dan pembatalan tanpa menjalankan ulang aksi yang statusnya belum pasti. Pertahankan kontrak `/api/jobs`. |
 | Pustaka aset lintas layar | Indeks keluaran job dengan referensi file. Uji pemakaian aset di Gambar, Video, dan Motion serta retensi aset yang masih dirujuk proyek. Bergantung pada pencatatan job. |
 | OpenCode Free dan pemilihan provider otomatis | Verifikasi protokol lokal dan kontrak provider. Uji persetujuan sebelum data keluar, cakupan data minimal, dan fallback saat provider tidak siap. Pemilihan otomatis menunggu adapter dan consent gate. |
-| Generasi gambar dan video | Verifikasi dukungan workflow dan kapasitas mesin untuk kandidat Z-Image-Turbo dan Wan 2.2. Ukur sumber daya sebelum menambahkan kontrol UI. |
+| Kontrol generasi gambar dan video di Web UI | Workflow Z-Image-Turbo dan Wan 2.2 tersedia melalui CLI. Sebelum menambahkan preset UI, ukur kapasitas pada resolusi dan durasi yang akan ditawarkan. |
 | Video edukasi bertahap | Susun naskah, adegan, narasi, visual, subtitle, dan render dengan persetujuan yang sesuai. Uji kelanjutan setelah gagal tanpa menggandakan hasil. Bergantung pada antrean, aset, dan handler yang dipakai. |
 
 Integrasi blok katalog ke komposisi Motion masih perlu desain. Katalog dan template proyek punya kontrak berbeda. Perbaikan sensor suhu CPU Windows ditunda sampai ada sumber data yang dapat dipakai.
