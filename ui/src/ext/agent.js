@@ -3,6 +3,7 @@
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function agentExt(I18N){
+  const approvalStorageKey='cs-agent-adjust-requests';
   Object.assign(I18N.id,{
     tabAgent:'Agent',subAgent:'Papan task, pusat persetujuan, dan inspector agent terawasi (lokal)',
     navAgent:'Agent',
@@ -32,7 +33,9 @@ function agentExt(I18N){
     agentApprovalNeeded:'Butuh persetujuan: approval {id} dibuat dan berlaku {min} menit. Setujui lalu jalankan untuk mengeksekusi.',
     agentAdjustDone:'Penyesuaian selesai. Hasil: {path}',agentAdjustResult:'Hasil penyesuaian',
     agentApprovalTitle:'Pusat persetujuan',agentApprovalEmpty:'Belum ada permintaan persetujuan.',
-    agentApprove:'Setujui',agentDeny:'Tolak',agentApproveRun:'Setujui & jalankan',agentRunApproved:'Jalankan dengan approval',
+    agentApprove:'Setujui',agentDeny:'Tolak',agentApproveRun:'Setujui & jalankan',agentRunApproved:'Jalankan tindakan',
+    agentApprovalTask:'Tugas: {name}',agentOpenTask:'Buka tugas',agentSavedSettings:'Pengaturan yang diminta',
+    agentApprovalUnavailable:'Pengaturan asli tidak tersedia atau tugas sudah berubah. Buka tugas untuk meninjau dan meminta persetujuan baru.',
     agentApprovalApproved:'Approval disetujui.',agentApprovalDenied:'Approval ditolak.',
     agentPendingTitle:'Approval tertunda untuk task ini',
     agentApprPending:'Menunggu',agentApprApproved:'Disetujui',agentApprDenied:'Ditolak',
@@ -81,7 +84,9 @@ function agentExt(I18N){
     agentApprovalNeeded:'Approval required: approval {id} created and valid for {min} minutes. Approve then run to execute.',
     agentAdjustDone:'Adjustment completed. Output: {path}',agentAdjustResult:'Adjustment result',
     agentApprovalTitle:'Approval center',agentApprovalEmpty:'No approval requests yet.',
-    agentApprove:'Approve',agentDeny:'Deny',agentApproveRun:'Approve & run',agentRunApproved:'Run with approval',
+    agentApprove:'Approve',agentDeny:'Deny',agentApproveRun:'Approve & run',agentRunApproved:'Run action',
+    agentApprovalTask:'Task: {name}',agentOpenTask:'Open task',agentSavedSettings:'Requested settings',
+    agentApprovalUnavailable:'The original settings are unavailable or the task has changed. Open the task to review and request a new approval.',
     agentApprovalApproved:'Approval approved.',agentApprovalDenied:'Approval denied.',
     agentPendingTitle:'Pending approval for this task',
     agentApprPending:'Pending',agentApprApproved:'Approved',agentApprDenied:'Denied',
@@ -118,7 +123,7 @@ function agentExt(I18N){
     agentProfiles:[],agentTasks:[],agentApprovals:[],agentSelTask:'',agentDetail:null,
     agentLoading:false,agentError:'',agentNotice:'',agentBusy:false,
     agentForm:{agent_id:'image',title:'',workflow_id:'',input_ref:''},
-    agentDepId:'',agentPendingApproval:null,agentResult:null,
+    agentDepId:'',agentApprovalRequests:{},agentRequestsRestored:false,agentLoadRequest:0,agentResult:null,
     agentAdj:{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,shadow:0,highlight:0,
       rotate:0,flipH:false,flipV:false,crop:'',format:'png'},
     agentSliders:AG_SLIDERS.map(key=>({key,labelKey:AG_SLIDER_KEYS[key]})),
@@ -137,14 +142,16 @@ function agentExt(I18N){
         {key:'done',label:this.tr('agentDoneCount'),value:done},
       ];
     },
-    get agentApprovalsView(){ return (this.agentApprovals||[]).slice(0,20); },
+    get agentApprovalsView(){
+      const priority=a=>this.agentApprovalRequest(a)?2:this.agentApprovalState(a)==='pending'?1:0;
+      return this.agentApprovals.slice().sort((a,b)=>priority(b)-priority(a)).slice(0,20);
+    },
     get agentPendingRecord(){
-      const p=this.agentPendingApproval; if(!p)return null;
-      return (this.agentApprovals||[]).find(a=>a&&a.approval_id===p.approval_id)||null;
+      return this.agentApprovals.find(a=>a.binding?.task_id===this.agentSelTask&&this.agentApprovalRequest(a))||null;
     },
     get agentImageReady(){
       const task=this.agentDetail&&this.agentDetail.task;
-      return !!(task&&task.agent_id==='image'&&task.status==='ready');
+      return !!(task&&task.task_id===this.agentSelTask&&task.agent_id==='image'&&task.status==='ready');
     },
     get agentSampleRefs(){ return (this.testImages||[]).map(i=>'image/test-images/'+(i.name||'')).filter(s=>!s.endsWith('/')); },
 
@@ -153,7 +160,7 @@ function agentExt(I18N){
     agentApprovalState(a){
       if(!a)return '';
       void this.tick;
-      if(a.status==='pending'&&Number(a.expires_at)<=Date.now()/1000)return 'expired';
+      if(['pending','approved'].includes(a.status)&&Number(a.expires_at)<=Date.now()/1000)return 'expired';
       return a.status||'pending';
     },
     agentApprovalChip(a){ return AG_APPROVAL_CHIP[this.agentApprovalState(a)]||'c-queued'; },
@@ -165,6 +172,51 @@ function agentExt(I18N){
     agentApprovalIntent(a){
       return this.agentIntentLabel((a&&a.binding&&a.binding.intent)||'');
     },
+    agentApprovalTask(a){
+      return this.agentTasks.find(t=>t.task_id===a?.binding?.task_id)||null;
+    },
+    agentIsAdjustmentApproval(a){ return a?.binding?.intent==='image_adjust'; },
+    agentApprovalRequest(a){
+      if(!['pending','approved'].includes(this.agentApprovalState(a)))return null;
+      const request=this.agentApprovalRequests[a.approval_id];
+      const task=this.agentApprovalTask(a);
+      if(!request?.params||!task||!this.agentIsAdjustmentApproval(a)||request.task_id!==task.task_id
+          ||task.status!=='ready'||task.revision!==a.binding.task_revision)return null;
+      return request;
+    },
+    saveAgentApprovalRequests(){
+      try{ sessionStorage.setItem(approvalStorageKey,JSON.stringify(this.agentApprovalRequests)); }catch{}
+    },
+    restoreAgentApprovalRequests(){
+      if(this.agentRequestsRestored)return;
+      this.agentRequestsRestored=true;
+      try{
+        const requests=JSON.parse(sessionStorage.getItem(approvalStorageKey)||'{}');
+        this.agentApprovalRequests=Object.fromEntries(Object.entries(requests)
+          .filter(([,p])=>p?.params&&Number(p.expires_at)>Date.now()/1000));
+      }catch{}
+    },
+    pruneAgentApprovalRequests(){
+      for(const [id,request] of Object.entries(this.agentApprovalRequests)){
+        const record=this.agentApprovals.find(a=>a.approval_id===id);
+        if(Number(request.expires_at)<=Date.now()/1000||
+           (record&&!['pending','approved'].includes(this.agentApprovalState(record)))){
+          delete this.agentApprovalRequests[id];
+        }
+      }
+      this.saveAgentApprovalRequests();
+    },
+    agentApprovalSettings(a){
+      const p=this.agentApprovalRequest(a)?.params;
+      if(!p)return [];
+      return [
+        ...AG_SLIDERS.filter(key=>p[key]).map(key=>this.tr(AG_SLIDER_KEYS[key])+': '+p[key]),
+        p.rotate&&this.tr('agentRotate')+': '+p.rotate+'°',
+        p.crop&&this.tr('agentCrop')+': '+p.crop,
+        p.flipH&&this.tr('agentFlipH'),p.flipV&&this.tr('agentFlipV'),
+        this.tr('agentFormat')+': '+String(p.format||'png').toUpperCase(),
+      ].filter(Boolean);
+    },
     agentIntentList(list){
       return (list||[]).map(i=>this.agentIntentLabel(i)).join(', ');
     },
@@ -173,6 +225,11 @@ function agentExt(I18N){
       const sec=Math.max(0,Math.ceil(Number(a.expires_at)-Date.now()/1000));
       const m=Math.floor(sec/60), s=sec%60;
       return m+':'+String(s).padStart(2,'0');
+    },
+    get agentSelectedOutput(){
+      const task=this.agentDetail?.task;
+      if(task?.task_id!==this.agentSelTask||task?.agent_id!=='image')return '';
+      return task.output_ref||(this.agentResult?.task_id===task.task_id?this.agentResult.output_ref:'');
     },
     agentExpiryText(a){
       if(this.agentApprovalState(a)==='pending')return this.agentApprovalTimeLeft(a);
@@ -217,6 +274,8 @@ function agentExt(I18N){
     agentSetNotice(msg){ this.agentNotice=msg; this.agentError=''; },
 
     async loadAgentData(){
+      this.restoreAgentApprovalRequests();
+      const request=++this.agentLoadRequest;
       this.agentLoading=true;
       try{
         const [tasksRes,profilesRes,approvalsRes]=await Promise.all([
@@ -228,23 +287,20 @@ function agentExt(I18N){
         const [tasksData,profilesData,approvalsData]=await Promise.all([
           tasksRes.json(),profilesRes.json(),approvalsRes.json(),
         ]);
+        if(request!==this.agentLoadRequest)return;
         this.agentTasks=(tasksData&&tasksData.tasks)||[];
         this.agentProfiles=(profilesData&&profilesData.profiles)||[];
         this.agentApprovals=(approvalsData&&approvalsData.approvals)||[];
         if(this.agentForm&&!this.agentProfilesEnabled.some(p=>p.id===this.agentForm.agent_id)){
           this.agentForm.agent_id=this.agentProfilesEnabled.length?this.agentProfilesEnabled[0].id:'';
         }
-        if(this.agentPendingApproval){
-          const rec=this.agentApprovals.find(a=>a&&a.approval_id===this.agentPendingApproval.approval_id);
-          const state=this.agentApprovalState(rec);
-          if(!rec||['denied','expired','used'].includes(state))this.agentPendingApproval=null;
-        }
+        this.pruneAgentApprovalRequests();
         if(this.agentSelTask){
           if(this.agentTasks.some(t=>t.task_id===this.agentSelTask))await this.loadAgentTask(this.agentSelTask);
           else { this.agentSelTask=''; this.agentDetail=null; }
         }
-      }catch(e){ this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
-      finally{ this.agentLoading=false; }
+      }catch(e){ if(request===this.agentLoadRequest)this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ if(request===this.agentLoadRequest)this.agentLoading=false; }
     },
     async loadAgentTask(taskId){
       if(!taskId)return false;
@@ -254,13 +310,16 @@ function agentExt(I18N){
         if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
         if(this.agentSelTask===taskId)this.agentDetail={task:data.task,events:data.events||[]};
         return true;
-      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
+      }catch(e){ if(this.agentSelTask===taskId)this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
     },
-    async selectAgentTask(taskId){
+    async selectAgentTask(taskId,{focus=false}={}){
       if(!taskId)return;
-      if(this.agentPendingApproval&&this.agentPendingApproval.task_id!==taskId)this.agentPendingApproval=null;
-      this.agentResult=null; this.agentDepId=''; this.agentSelTask=taskId;
-      await this.loadAgentTask(taskId);
+      if(this.agentSelTask!==taskId){ this.agentDetail=null; this.agentDepId=''; }
+      this.agentSelTask=taskId;
+      const loaded=await this.loadAgentTask(taskId);
+      if(focus&&loaded)this.$nextTick(()=>{
+        if(this.agentSelTask===taskId)document.getElementById('agent-task-title')?.focus();
+      });
     },
     async createAgentTask(){
       if(this.agentBusy)return;
@@ -316,7 +375,7 @@ function agentExt(I18N){
       return changed?params:null;
     },
     async runAgentImageAdjust(){
-      if(this.agentBusy||!this.agentImageReady)return;
+      if(this.agentBusy||!this.agentImageReady||this.agentPendingRecord)return;
       const params=this.buildAgentAdjParams();
       if(!params){ this.agentSetError(this.tr('agentNoChange')); return; }
       const task=this.agentDetail&&this.agentDetail.task;
@@ -331,12 +390,14 @@ function agentExt(I18N){
         const r=await this.agentPost('/api/agent/task/'+encodeURIComponent(taskId)+'/execute-image-adjust',body);
         const d=r.data||{};
         if(d.decision==='requires_approval'){
-          this.agentPendingApproval={task_id:taskId,approval_id:d.approval_id,params};
+          this.agentApprovalRequests[d.approval_id]={task_id:taskId,params:{...params},expires_at:d.expires_at};
+          this.saveAgentApprovalRequests();
           this.agentSetNotice(this.tr('agentApprovalNeeded',{id:d.approval_id,min:5}));
           await this.loadAgentData();
         }else if(d.decision==='executed'){
           const out=(d.result&&d.result.output_ref)||'';
-          this.agentPendingApproval=null;
+          if(approvalId)delete this.agentApprovalRequests[approvalId];
+          this.saveAgentApprovalRequests();
           this.agentResult={output_ref:out,task_id:taskId};
           this.agentSetNotice(this.tr('agentAdjustDone',{path:out}));
           await this.loadAgentData();
@@ -353,8 +414,9 @@ function agentExt(I18N){
       try{
         const r=await this.agentPost('/api/agent/approval',{approval_id:approvalId,decision});
         if(!r.ok||r.data.ok!==true)throw new Error(r.data.error||('HTTP '+r.status));
-        if(decision==='deny'&&this.agentPendingApproval&&this.agentPendingApproval.approval_id===approvalId){
-          this.agentPendingApproval=null;
+        if(decision==='deny'){
+          delete this.agentApprovalRequests[approvalId];
+          this.saveAgentApprovalRequests();
         }
         this.agentSetNotice(this.tr(decision==='approve'?'agentApprovalApproved':'agentApprovalDenied'));
         await this.loadAgentData();
@@ -362,14 +424,16 @@ function agentExt(I18N){
       }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
       finally{ this.agentBusy=false; }
     },
-    async approveAndRunPending(){
-      const p=this.agentPendingApproval; if(!p||this.agentBusy)return;
-      const ok=await this.decideAgentApproval(p.approval_id,'approve');
-      if(ok)await this.submitAgentAdjust(p.params,p.approval_id,p.task_id);
+    async approveAndRunPending(approvalId){
+      const a=this.agentApprovals.find(record=>record.approval_id===approvalId);
+      if(this.agentBusy||this.agentApprovalState(a)!=='pending'||!this.agentApprovalRequest(a))return;
+      if(await this.decideAgentApproval(approvalId,'approve'))await this.runPendingApproved(approvalId);
     },
-    async runPendingApproved(){
-      const p=this.agentPendingApproval; if(!p||this.agentBusy)return;
-      await this.submitAgentAdjust(p.params,p.approval_id,p.task_id);
+    async runPendingApproved(approvalId){
+      const a=this.agentApprovals.find(record=>record.approval_id===approvalId);
+      const p=this.agentApprovalRequest(a);
+      if(this.agentBusy||this.agentApprovalState(a)!=='approved'||!p)return;
+      await this.submitAgentAdjust(p.params,approvalId,p.task_id);
     },
     async reloadAgentData(){
       this.agentError=''; this.agentNotice='';

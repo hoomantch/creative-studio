@@ -2,7 +2,7 @@
       <section x-show="tab==='agent'" x-cloak x-transition.opacity class="space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="tr('tabAgent')"></h2>
+            <h2 id="screen-title-agent" tabindex="-1" class="img-screen-title" x-text="tr('tabAgent')"></h2>
             <p class="img-screen-sub" x-text="tr('subAgent')"></p>
           </div>
           <button type="button" class="btn btn-soft text-sm px-3 py-1.5 ml-auto" @click="reloadAgentData()" :disabled="agentLoading" x-text="tr('agentRefresh')"></button>
@@ -70,17 +70,21 @@
                       <span class="chip" :class="agentApprovalChip(a)" x-text="agentApprovalLabel(a)"></span>
                     </div>
                     <p class="agent-meta" x-text="tr('agentTarget')+': '+(a.binding.target_ref||'-')+' - '+tr('agentRisk')+': '+a.binding.risk_class"></p>
+                    <p class="agent-meta" x-text="tr('agentApprovalTask',{name:agentApprovalTask(a)?.title||a.binding.task_id})"></p>
                     <p class="agent-meta" x-text="tr('agentExpires')+': '+agentExpiryText(a)"></p>
+                    <p x-show="agentApprovalRequest(a)" class="agent-meta" x-text="tr('agentSavedSettings')+': '+agentApprovalSettings(a).join(' · ')"></p>
+                    <p x-show="agentIsAdjustmentApproval(a)&&['pending','approved'].includes(agentApprovalState(a))&&!agentApprovalRequest(a)" class="agent-meta" x-text="tr('agentApprovalUnavailable')"></p>
                     <div class="flex flex-wrap gap-1.5">
-                      <template x-if="agentApprovalState(a)==='pending'">
+                      <template x-if="agentApprovalState(a)==='pending'&&(!agentIsAdjustmentApproval(a)||agentApprovalRequest(a))">
                         <button type="button" class="btn btn-primary agent-act" @click="decideAgentApproval(a.approval_id,'approve')" :disabled="agentBusy" x-text="tr('agentApprove')"></button>
                       </template>
                       <template x-if="agentApprovalState(a)==='pending'">
                         <button type="button" class="btn btn-soft agent-act" @click="decideAgentApproval(a.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
                       </template>
-                      <template x-if="agentApprovalState(a)==='approved' && agentPendingApproval && agentPendingApproval.approval_id===a.approval_id">
-                        <button type="button" class="btn btn-primary agent-act" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                      <template x-if="agentApprovalState(a)==='approved'&&agentApprovalRequest(a)">
+                        <button type="button" class="btn btn-primary agent-act" @click="runPendingApproved(a.approval_id)" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
                       </template>
+                      <button type="button" x-show="agentApprovalTask(a)" class="btn btn-soft agent-act" @click="selectAgentTask(a.binding.task_id,{focus:true})" x-text="tr('agentOpenTask')"></button>
                     </div>
                   </div>
                 </template>
@@ -129,7 +133,7 @@
               <span class="label" x-text="tr('agentTaskDetail')"></span>
               <span class="chip" :class="agentStatusChip(agentDetail.task.status)" x-text="agentStatusLabel(agentDetail.task.status)"></span>
             </div>
-            <p class="text-sm font-semibold" x-text="agentDetail.task.title"></p>
+            <p id="agent-task-title" tabindex="-1" class="text-sm font-semibold" x-text="agentDetail.task.title"></p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div class="space-y-2 min-w-0">
                 <div class="agent-row">
@@ -215,36 +219,37 @@
                       <label class="agent-check"><input type="checkbox" x-model="agentAdj.flipV"><span x-text="tr('agentFlipV')"></span></label>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runAgentImageAdjust()" :disabled="agentBusy" x-text="tr('agentRunAdjust')"></button>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runAgentImageAdjust()" :disabled="agentBusy||!!agentPendingRecord" x-text="tr('agentRunAdjust')"></button>
                 </div>
               </template>
             </div>
 
             <!-- Approval tertunda milik task ini -->
-            <div class="panel p-3 space-y-2" x-show="agentPendingApproval && agentPendingRecord">
+            <div class="panel p-3 space-y-2" x-show="agentPendingRecord">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="label" x-text="tr('agentPendingTitle')"></span>
                 <span class="chip" :class="agentApprovalChip(agentPendingRecord)" x-text="agentApprovalLabel(agentPendingRecord)"></span>
               </div>
               <p class="agent-meta" x-text="tr('agentTarget')+': '+(agentPendingRecord&&agentPendingRecord.binding.target_ref||'-')"></p>
+              <p class="agent-meta" x-text="tr('agentSavedSettings')+': '+agentApprovalSettings(agentPendingRecord).join(' · ')"></p>
               <div class="flex flex-wrap gap-1.5">
                 <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
-                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="approveAndRunPending()" :disabled="agentBusy" x-text="tr('agentApproveRun')"></button>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="approveAndRunPending(agentPendingRecord?.approval_id)" :disabled="agentBusy" x-text="tr('agentApproveRun')"></button>
                 </template>
                 <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
                   <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="decideAgentApproval(agentPendingRecord.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
                 </template>
                 <template x-if="agentApprovalState(agentPendingRecord)==='approved'">
-                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runPendingApproved(agentPendingRecord?.approval_id)" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
                 </template>
               </div>
             </div>
 
             <!-- Hasil penyesuaian -->
-            <div class="panel p-3 space-y-2" x-show="agentResult">
+            <div class="panel p-3 space-y-2" x-show="agentSelectedOutput">
               <span class="label" x-text="tr('agentAdjustResult')"></span>
-              <img :src="outputUrl(agentResult&&agentResult.output_ref)" :alt="tr('agentAdjustResult')" style="max-height:260px;border-radius:8px;object-fit:contain">
-              <p class="agent-meta" x-text="agentResult&&agentResult.output_ref"></p>
+              <img :src="agentSelectedOutput?outputUrl(agentSelectedOutput):null" :alt="tr('agentAdjustResult')" style="max-height:260px;border-radius:8px;object-fit:contain">
+              <p class="agent-meta" x-text="agentSelectedOutput"></p>
             </div>
           </div>
         </template>

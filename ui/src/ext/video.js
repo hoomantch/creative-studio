@@ -9,12 +9,14 @@ function videoExt(I18N){
     trLangPh:'auto = deteksi otomatis',
     trHint:'Transkripsi audio video jadi file .srt (GPU, faster-whisper). Hasilnya bisa langsung dipakai sebagai subtitle.',
     trRun:'Buat subtitle',trUseSrt:'Pakai hasil transkripsi',
+    trDownload:'Unduh SRT untuk ditinjau',trOtherSource:'SRT otomatis dipasangkan ke video asalnya. Buat subtitle untuk video ini atau pilih berkas SRT.',
     secNarrate:'Narasi TTS (Supertonic)',narrTextPh:'Teks narasi…',narrVoice:'Suara',
     narrLang:'Kode bahasa (id/en/…)',
     narrVoiceHint:'M1–M5 suara pria, F1–F5 suara wanita.',narrSpeed:'Kecepatan baca (0,7–2,0)',
     narrSteps:'Langkah sintesis (5–12)',narrRun:'Buat narasi',
     narrHint:'Narasi disintesis jadi .wav (Supertonic 3, CPU). Bisa dicampur ke video lewat panel Audio.',
     narrUseAudio:'Pakai sebagai audio video',needNarrText:'Isi teks narasi terlebih dahulu.',
+    narrPickResult:'Pilih hasil narasi',narrDownload:'Unduh WAV',
     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
     chipCompile:'Kompilasi momen',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
     multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
@@ -74,12 +76,14 @@ function videoExt(I18N){
     trLangPh:'auto = auto-detect',
     trHint:'Transcribe the video audio into an .srt file (GPU, faster-whisper). The result can be used directly as subtitles.',
     trRun:'Generate subtitles',trUseSrt:'Use transcript result',
+    trDownload:'Download SRT for review',trOtherSource:'Automatic subtitles are tied to their source video. Generate subtitles for this video or choose an SRT file.',
     secNarrate:'TTS narration (Supertonic)',narrTextPh:'Narration text…',narrVoice:'Voice',
     narrLang:'Language code (id/en/…)',
     narrVoiceHint:'M1–M5 male voices, F1–F5 female voices.',narrSpeed:'Speech speed (0.7–2.0)',
     narrSteps:'Synthesis steps (5–12)',narrRun:'Generate narration',
     narrHint:'Narration is synthesized to .wav (Supertonic 3, CPU). It can be mixed into a video via the Audio panel.',
     narrUseAudio:'Use as video audio',needNarrText:'Type narration text first.',
+    narrPickResult:'Choose a narration result',narrDownload:'Download WAV',
     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
     chipCompile:'Compile highlights',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
     multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
@@ -148,7 +152,8 @@ function videoExt(I18N){
     opCompile:{target:30,transition:'fade',duration:0.4,threshold:0.3,segment:10,maxShare:0.6},
     opColor:{brightness:0,contrast:0,saturation:0,warmth:0},
     opRatio:'16:9',
-    opSub:{text:'',srtPath:'',srtName:'',fontsize:28,position:'bottom'},
+    opSub:{text:'',srtPath:'',srtName:'',srtSource:'',fontsize:28,position:'bottom'},
+    narrationJobId:'',
     opAudio:{path:'',name:'',mix:false},
     opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
     opTr:{language:'auto',beam:5},
@@ -213,8 +218,28 @@ function videoExt(I18N){
     get timelineResults(){ return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta&&j.meta.out).slice(0,12); },
     get timelineText(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='subtitle')||null; },
     get timelineAudio(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='audio')||null; },
-    get lastTrJob(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='transcribe'&&j.meta.out)||null; },
-    get lastNarJob(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='narrate'&&j.meta.out)||null; },
+    get lastTrJob(){
+      const source=String(this.selectedVideo||'').replace(/\\/g,'/');
+      if(!source)return null;
+      return this.jobsOfType('video').find(j=>{
+        const m=j.meta;
+        return j.status==='completed'&&m?.op==='transcribe'&&m.out
+          &&String(m.inputs?.[0]||m.video||'').replace(/\\/g,'/')===source;
+      })||null;
+    },
+    get transcriptSourceMismatch(){
+      return !!this.opSub.srtSource&&this.opSub.srtSource!==String(this.selectedVideo||'').replace(/\\/g,'/');
+    },
+    get narrationJobs(){
+      return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta?.op==='narrate'&&j.meta.out);
+    },
+    get selectedNarration(){
+      return this.narrationJobs.find(j=>j.job_id===this.narrationJobId)||null;
+    },
+    narrationLabel(job){
+      const project=this.vidProjects.find(p=>p.id===this.jobProject(job));
+      return [this.baseName(job.meta.out),project?.name,this.fmtWhen(job)].filter(Boolean).join(' · ');
+    },
 
     /* ===== player / preview (ala CapCut) ===== */
     playSelected(){ const v=this.$refs&&this.$refs.stagePlayer; if(!v)return; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); },
@@ -262,7 +287,7 @@ function videoExt(I18N){
     },
     async loadVideos(){
       if(!this._vidProjLoaded){ this._vidProjLoaded=true; try{const s=localStorage.getItem('cs-vid-project'); if(s!==null)this.vidProject=s;}catch{} this.loadVidProjects(); }
-      try{ this.videos=await (await fetch('/api/videos')).json(); }catch(e){ return; }
+      if(!await this.loadList('videos','/api/videos'))return;
       if(!this._vidKindTouched&&this.vidLibKind==='project'&&!this.vidCounts.project&&this.vidCounts.results)this.vidLibKind='all';
       (this.videos||[]).slice(0,80).forEach(v=>this.probeVideoDur(v.path));
     },
@@ -524,7 +549,7 @@ function videoExt(I18N){
     runSubtitle(){
       if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
       const p={fontsize:this.opSub.fontsize,position:this.opSub.position};
-      if(this.opSub.srtPath)p.srt=this.opSub.srtPath;
+      if(this.opSub.srtPath&&!this.transcriptSourceMismatch)p.srt=this.opSub.srtPath;
       else if(String(this.opSub.text||'').trim())p.text=String(this.opSub.text).trim();
       else{this.notify('ℹ️',this.tr('needInput'),this.tr('needSubSource'));return;}
       this.runVideoOp('subtitle',{params:p});
@@ -553,11 +578,12 @@ function videoExt(I18N){
       const j=this.lastTrJob;
       if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
       this.opSub.srtPath=j.meta.out; this.opSub.srtName=this.baseName(j.meta.out);
+      this.opSub.srtSource=String(this.selectedVideo).replace(/\\/g,'/');
       this.notify('✅',this.tr('trUseSrt'),this.baseName(j.meta.out));
     },
     useNarAudio(){
-      const j=this.lastNarJob;
-      if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
+      const j=this.selectedNarration;
+      if(!j)return;
       this.opAudio.path=j.meta.out; this.opAudio.name=this.baseName(j.meta.out);
       this.notify('✅',this.tr('narrUseAudio'),this.baseName(j.meta.out));
     },
@@ -574,7 +600,7 @@ function videoExt(I18N){
       fetch('/api/upload-aux',{method:'POST',body:fd}).then(async r=>{
         let d={}; try{d=await r.json();}catch(err){}
         if(r.ok&&d.ok){
-          if(kind==='srt'){this.opSub.srtPath=d.path;this.opSub.srtName=d.name;}
+          if(kind==='srt'){this.opSub.srtPath=d.path;this.opSub.srtName=d.name;this.opSub.srtSource='';}
           else{this.opAudio.path=d.path;this.opAudio.name=d.name;}
           this.auxMsg=this.tr('upOk')+(d.renamed?this.tr('upRenamed',{name:d.name}):'')+' · '+Math.round((d.size||0)/1024)+' KB';
         }else this.auxErr=d.error||this.tr('upFailed',{code:r.status});
@@ -601,15 +627,6 @@ function videoExt(I18N){
         await this.loadHistory();
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
     },
-    /* override confirm modal OK: delete kind -> doDelete, otherwise system action */
-    confirmOk(){
-      const p=this.pendingConfirm; this.pendingConfirm=null;
-      if(!p)return;
-      if(p.kind==='delete'){this.doDelete(p.job);return;}
-      if(p.kind==='deleteProject'){this.doDeleteVidProject(p.id);return;}
-      this.runSystemAction(p.action);
-    },
-
     /* ===== restore op state from job meta (rerun / retry) ===== */
     applyOpMeta(m){
       const inp=(m&&m.inputs)||[]; const p=(m&&m.params)||{};

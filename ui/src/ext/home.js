@@ -185,7 +185,7 @@ function homeExt(I18N){
     },
     /* Chip "Unggah gambar": lompat ke tab Edit Gambar dan buka dialog file. */
     dashUpload(){
-      this.tab='image'; this.saveSettings();
+      this.selectTab('image',{focus:false});
       this.$nextTick(()=>{ if(this.$refs.fileInput)this.$refs.fileInput.click(); });
     },
 
@@ -297,7 +297,7 @@ function homeExt(I18N){
     },
     orchGoNext(){
       if(!this.orchDoneTab)return;
-      this.tab=this.orchDoneTab; this.saveSettings();
+      this.selectTab(this.orchDoneTab);
     },
     orchReset(){
       if(this.orchBusy)return;

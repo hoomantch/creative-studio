@@ -26,6 +26,7 @@ function studioApp(){
       resultUnavailable:'Gambar hasil tidak tersedia (file sudah dihapus).',unavailable:'Tidak tersedia',
       history:'Riwayat',filterImageProj:'Filter proyek gambar',allProjects:'Semua proyek',
       reloadHistory:'Muat ulang riwayat',noImageHistory:'Belum ada hasil. Buat edit pertamamu dari foto di atas.',
+      listLoading:'Sedang memuat…',listLoadFailed:'Daftar gagal dimuat.',listRetry:'Coba muat lagi',sampleEmpty:'Belum ada foto contoh.',
       openResult:'Buka {name}',rerunPrompt:'Pakai ulang prompt & pengaturan',rerun:'Ulangi',
       showLess:'Tampilkan lebih sedikit',showAll:'Lihat semua ({n})',
       currentJob:'Job saat ini',cancel:'Batalkan',statusRow:'Status',runningRow:'Berjalan',download:'Download',
@@ -117,6 +118,7 @@ function studioApp(){
       langAria:'Ganti bahasa',langName:'Bahasa',
       themeAria:'Ganti tema',themeTargetAuto:'Auto',themeTargetLight:'Terang',themeTargetDark:'Gelap',
       navHome:'Beranda',navImage:'Gambar',navVideo:'Video',navMotion:'Motion',navSystem:'Sistem',navMainAria:'Navigasi utama',
+      navCreateGroup:'Berkarya',navOperateGroup:'Operasi',
     },
     en:{
       tabHome:'Home',tabImage:'Image Edit',tabVideo:'Video',tabMotion:'Motion Graphics',tabSystem:'System',
@@ -142,6 +144,7 @@ function studioApp(){
       resultUnavailable:'Result image unavailable (file was deleted).',unavailable:'Unavailable',
       history:'History',filterImageProj:'Filter image projects',allProjects:'All projects',
       reloadHistory:'Reload history',noImageHistory:'No results yet. Create your first edit from a photo above.',
+      listLoading:'Loading…',listLoadFailed:'Could not load this list.',listRetry:'Try loading again',sampleEmpty:'No sample photos yet.',
       openResult:'Open {name}',rerunPrompt:'Reuse prompt & settings',rerun:'Rerun',
       showLess:'Show less',showAll:'Show all ({n})',
       currentJob:'Current job',cancel:'Cancel',statusRow:'Status',runningRow:'Running',download:'Download',
@@ -233,16 +236,17 @@ function studioApp(){
       langAria:'Change language',langName:'Language',
       themeAria:'Change theme',themeTargetAuto:'Auto',themeTargetLight:'Light',themeTargetDark:'Dark',
       navHome:'Home',navImage:'Image',navVideo:'Video',navMotion:'Motion',navSystem:'System',navMainAria:'Main navigation',
+      navCreateGroup:'Create',navOperateGroup:'Operations',
     },
   };
   const base = {
     tabs:[
-      {id:'home',labelKey:'tabHome',navKey:'navHome',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>'},
-      {id:'image',labelKey:'tabImage',navKey:'navImage',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>'},
-      {id:'video',labelKey:'tabVideo',navKey:'navVideo',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>'},
-      {id:'motion',labelKey:'tabMotion',navKey:'navMotion',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>'},
-      {id:'agent',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
-      {id:'system',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
+      {id:'home',group:'home',labelKey:'tabHome',navKey:'navHome',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>'},
+      {id:'image',group:'create',labelKey:'tabImage',navKey:'navImage',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>'},
+      {id:'video',group:'create',labelKey:'tabVideo',navKey:'navVideo',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>'},
+      {id:'motion',group:'create',labelKey:'tabMotion',navKey:'navMotion',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>'},
+      {id:'agent',group:'operate',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
+      {id:'system',group:'operate',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
     tab:'home', theme:'auto', lang:'id', sidebarOpen:true, serverStatus:'checking', rmStatus:null,
     toasts:[], comparePos:50, filterImage:'',filterVideo:'',filterRender:'', showAllImage:false, showAllVideo:false, showAllRender:false, showSystemDetail:false,
@@ -256,6 +260,7 @@ function studioApp(){
     benchWidth:1024, benchHeight:1024, benchSteps:8, benchCfg:1.0, benchLora:true, benchmarks:[],
     jobs:[], currentJob:{job_id:'',status:'',meta:{},result:null,error:null,output_path:null}, pollInterval:null, tick:0, dockPoll:null, showErrorDetail:false, broken:{},
     pendingConfirm:null, uploading:false, uploadPct:0, uploadCur:0, uploadTotal:0, uploadMsg:'', uploadErr:'',
+    listStatus:{}, listRequest:{},
 
     get canSubmit(){ return (this.selectedImage||this.selectedTestImage)&&this.prompt.trim().length>0; },
     get projectList(){
@@ -368,10 +373,28 @@ function studioApp(){
       return this.tr('etaMeasured',{mode:this.fastMode?this.tr('etaModeFast'):this.tr('etaModeQuality')});
     },
     get videoStem(){ return this.selectedVideo?this.selectedVideo.split('/').pop().replace(/\.mp4$/,''):''; },
-    get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),agent:this.tr('tabAgent'),system:this.tr('tabSystem')}[this.tab]; },
+    get pageTitle(){ return this.tr(this.tabs.find(t=>t.id===this.tab)?.labelKey||'tabHome'); },
+    get navGroups(){
+      return [...new Set(this.tabs.map(t=>t.group))].map(id=>({
+        id,labelKey:id==='create'?'navCreateGroup':id==='operate'?'navOperateGroup':'',
+        items:this.tabs.filter(t=>t.group===id),
+      }));
+    },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
     get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),agent:this.tr('subAgent'),system:this.tr('subSystem')}[this.tab]; },
-    selectTab(id){ this.tab=id; this.saveSettings(); if(id==='agent'&&typeof this.loadAgentData==='function')this.loadAgentData(); },
+    selectTab(id,{focus=true}={}){
+      if(!this.tabs.some(t=>t.id===id))return;
+      const changed=this.tab!==id;
+      this.tab=id;
+      this.saveSettings();
+      if(changed&&id==='agent')this.loadAgentData();
+      if(focus)this.$nextTick(()=>{
+        if(this.tab!==id)return;
+        const main=this.$refs.studioMain;
+        if(main)main.scrollTop=0;
+        document.getElementById('screen-title-'+id)?.focus({preventScroll:true});
+      });
+    },
     get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat'),compile:this.tr('hintCompile')}[this.videoAction]||''; },
 
     async init(){
@@ -448,7 +471,7 @@ function studioApp(){
     },
     restoreSettings(){ try{const s=JSON.parse(localStorage.getItem('cs-settings')||'{}');
       if(s.resolution)this.resolution=s.resolution; if(typeof s.fastMode==='boolean')this.fastMode=s.fastMode;
-      if(s.prompt)this.prompt=s.prompt; if(s.tab)this.tab=s.tab; if(s.theme)this.theme=s.theme;
+      if(s.prompt)this.prompt=s.prompt; if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
       if(s.lang)this.lang=s.lang;
       if(typeof s.histCollapsed==='boolean')this.histCollapsed=s.histCollapsed;
       else if(window.innerHeight<900)this.histCollapsed=true;
@@ -467,10 +490,29 @@ function studioApp(){
 
     async checkServer(){ try{const r=await fetch('/api/test-images');this.serverStatus=r.ok?'online':'offline';}catch{this.serverStatus='offline';} },
     async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online'){ const agentLoad=typeof this.loadAgentData==='function'?this.loadAgentData():Promise.resolve(); await Promise.all([this.loadHistory(),this.refreshStatus(),agentLoad]); } },
-    async loadTestImages(){ try{this.testImages=await (await fetch('/api/test-images')).json();}catch{} },
-    async loadVideos(){ try{this.videos=await (await fetch('/api/videos')).json();}catch{} },
-    async loadHfProjects(){ try{this.hfProjects=await (await fetch('/api/hf-projects')).json();}catch{} },
-    async loadHistory(){ try{this.jobs=await (await fetch('/api/jobs')).json();}catch{} },
+    async loadList(field,url,key){
+      const request=(this.listRequest[field]||0)+1;
+      this.listRequest[field]=request;
+      if(this.listStatus[field]!=='ready')this.listStatus[field]='loading';
+      try{
+        const response=await fetch(url);
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        const data=await response.json();
+        const items=key?data?.[key]:data;
+        if(!Array.isArray(items))throw new Error('Invalid list response');
+        if(this.listRequest[field]!==request)return false;
+        this[field]=items;
+        this.listStatus[field]='ready';
+        return true;
+      }catch{
+        if(this.listRequest[field]===request)this.listStatus[field]='error';
+        return false;
+      }
+    },
+    loadTestImages(){ return this.loadList('testImages','/api/test-images'); },
+    loadVideos(){ return this.loadList('videos','/api/videos'); },
+    loadHfProjects(){ return this.loadList('hfProjects','/api/hf-projects'); },
+    loadHistory(){ return this.loadList('jobs','/api/jobs'); },
     async loadBenchmarks(){ try{this.benchmarks=await (await fetch('/api/benchmarks')).json();}catch{} },
     async loadModels(){ try{this.models=await (await fetch('/api/models')).json();}catch{} },
     async refreshStatus(){ try{const r=await fetch('/api/status'); if(!r.ok)throw new Error('HTTP '+r.status); this.rmStatus=await r.json(); this.serverStatus='online';}catch{this.serverStatus='offline';} },
@@ -606,8 +648,23 @@ function studioApp(){
         else this.notify('ℹ️',this.tr('notifyRequested'),this.tr('actionProcessed',{name:names[action]||action}));}
       catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);} setTimeout(()=>this.refreshStatus(),3000);
     },
-    confirmOk(){ const p=this.pendingConfirm; this.pendingConfirm=null; if(p)this.runSystemAction(p.action); },
-    confirmCancel(){ this.pendingConfirm=null; },
+    confirmOk(){
+      const pending=this.pendingConfirm;
+      this.pendingConfirm=null;
+      if(!pending)return;
+      switch(pending.kind){
+        case 'orch':return this.orchDecide('approve');
+        case 'clearcache':return this.doClearCache();
+        case 'delete':return this.doDelete(pending.job);
+        case 'deleteProject':return this.doDeleteVidProject(pending.id);
+        default:return this.runSystemAction(pending.action);
+      }
+    },
+    confirmCancel(){
+      const pending=this.pendingConfirm;
+      this.pendingConfirm=null;
+      if(pending?.kind==='orch')return this.orchDecide('deny');
+    },
     async startBenchmark(){ if(this.isProcessing)return; this.isProcessing=true;
       const params={action:'benchmark',width:this.benchWidth,height:this.benchHeight,steps:this.benchSteps,cfg:this.benchCfg};
       if(this.benchLora)params.lora='Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors';
@@ -642,7 +699,7 @@ function studioApp(){
       this.pollInterval=setInterval(poll,2000);
     },
     openJob(job){ if(!job)return;
-      this.tab={image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image'; this.saveSettings();
+      this.selectTab({image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image');
       this.viewJob(job);
     },
     viewJob(job){
@@ -695,17 +752,19 @@ function studioApp(){
       if(t==='image')this.filterImage=p.name;
       else if(t==='video')this.filterVideo=p.name;
       else if(t==='render')this.filterRender=p.name;
-      if(t)this.tab={image:'image',video:'video',render:'motion',system:'system'}[t]||t;
-      this.saveSettings();
-      this.viewJob(p.lastJob);
+      if(t)this.openJob(p.lastJob);
     },
     buatFromDash(){
       if(!this.prompt.trim()){ this.notify('ℹ️',this.tr('needInput'),this.tr('dashNeedPrompt')); if(this.$refs.dashPrompt)this.$refs.dashPrompt.focus(); return; }
-      this.tab='image'; this.saveSettings();
+      this.selectTab('image',{focus:false});
       this.$nextTick(()=>{ if(this.$refs.promptInput)this.$refs.promptInput.focus(); });
     },
     openDashProject(p){
-      if(p.hfPath){ this.tab='motion'; this.selectedProject=p.hfPath; this.renderOutput=p.name; this.saveSettings(); return; }
+      if(p.hfPath){
+        this.selectedProject=p.hfPath; this.renderOutput=p.name;
+        this.motionPickProject(); this.selectTab('motion'); this.motionGoStep('render');
+        return;
+      }
       this.openProjectRow({name:p.name,count:p.count,lastJob:p.lastJob});
     },
     get dockJobs(){ return this.jobs.filter(j=>['queued','running'].includes(j.status)); },
@@ -724,13 +783,13 @@ function studioApp(){
       const j=this.currentJob; if(!j||!j.job_id||this.isProcessing)return;
       const m=j.meta||{};
       if(j.type==='image'){
-        this.tab='image'; this.prompt=m.prompt||this.prompt; this.resolution=Number(m.width)||this.resolution; this.fastMode=m.fast_mode!==false;
+        this.selectTab('image'); this.prompt=m.prompt||this.prompt; this.resolution=Number(m.width)||this.resolution; this.fastMode=m.fast_mode!==false;
         const t=(this.testImages||[]).find(i=>i.name===m.image); if(t)this.selectTestImage(t);
         this.saveSettings();
         if(this.canSubmit)this.startEdit();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickImage'));
       } else if(j.type==='video'){
-        this.tab='video'; this.selectedVideo=m.video||this.selectedVideo;
+        this.selectTab('video'); this.selectedVideo=m.video||this.selectedVideo;
         if(m.op&&this.applyOpMeta(m)){ this.saveSettings(); this.runOpNow(m.op); return; }
         const a=String(m.action||'analyze');
         if(a.startsWith('clip')){
@@ -746,12 +805,12 @@ function studioApp(){
         if(this.selectedVideo)this.runVideo();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));
       } else if(j.type==='render'){
-        this.tab='motion'; this.selectedProject=m.project||this.selectedProject;
+        this.selectTab('motion'); this.selectedProject=m.project||this.selectedProject;
         if(m.output)this.renderOutput=this.baseName(m.output).replace(/\.mp4$/i,'');
         if(this.selectedProject)this.startRender();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickProject'));
       } else if(j.type==='system'){
-        this.tab='system'; const a=String(m.action||'');
+        this.selectTab('system'); const a=String(m.action||'');
         if(a==='pause')this.systemAction('pause');
         else if(a==='resume')this.systemAction('resume');
         else if(a.includes('self-test ringan'))this.systemAction('selftest');
@@ -792,7 +851,7 @@ function studioApp(){
     isExtractJob(){ return this.currentJob&&this.currentJob.meta&&this.currentJob.meta.action&&this.currentJob.meta.action.startsWith('extract'); },
     async loadFrames(){ if(!this.videoStem)return; try{this.frames=await (await fetch(`/api/frames?dir=${this.videoStem}-frames`)).json();}catch{this.frames=[];} },
     rerunImage(job){
-      this.tab='image';
+      this.selectTab('image');
       if(job.meta){
         this.prompt=job.meta.prompt||'';this.resolution=Number(job.meta.width)||1024;this.fastMode=job.meta.fast_mode!==false;
         const t=(this.testImages||[]).find(i=>i.name===job.meta.image); if(t)this.selectTestImage(t);
@@ -817,7 +876,7 @@ function studioApp(){
       this.$nextTick(()=>{ if(this.$refs.promptInput)this.$refs.promptInput.focus(); });
     },
     rerunVideo(job){
-      this.tab='video'; const m=(job&&job.meta)||{};
+      this.selectTab('video'); const m=(job&&job.meta)||{};
       if(m.op&&this.applyOpMeta(m)){ this.saveSettings(); return; }
       if(m.video)this.selectedVideo=m.video;
       const a=String(m.action||'analyze');
@@ -833,7 +892,12 @@ function studioApp(){
       if(typeof this.setVideoToolForAction==='function')this.setVideoToolForAction(this.videoAction);
       this.saveSettings();
     },
-    rerunRender(job){ this.tab='motion'; if(job.meta){this.selectedProject=job.meta.project;this.renderOutput=this.baseName(job.meta.output||'').replace(/\.mp4$/i,'');} this.saveSettings(); },
+    rerunRender(job){
+      if(!job)return;
+      this.syncRenderSelection(job);
+      this.selectTab('motion');
+      this.motionGoStep('render');
+    },
   };
   return applyUiExt(base, I18N);
 }

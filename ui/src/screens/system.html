@@ -3,7 +3,7 @@
         <!-- Header layar -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="tr('tabSystem')"></h2>
+            <h2 id="screen-title-system" tabindex="-1" class="img-screen-title" x-text="tr('tabSystem')"></h2>
             <p class="img-screen-sub" x-text="tr('subSystem')"></p>
           </div>
           <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshStatus()" x-text="'↻ '+tr('reload')"></button>
@@ -26,9 +26,10 @@
         <div class="panel p-3 sys-panel" x-show="tab==='system'">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="label" x-text="tr('aiModeTitle')"></span>
-            <span class="chip truncate" style="max-width:100%;min-width:0" :title="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})"></span>
+            <span class="chip" x-show="aiMode" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+aiMode)})"></span>
           </div>
           <p class="text-xs muted" x-text="tr('aiModeHint')"></p>
+          <p class="text-xs muted" x-show="aiModeDraft==='free'||aiMode==='free'" x-text="tr('aiModeFreeHint')"></p>
           <div class="flex flex-wrap items-center gap-2">
             <select class="field px-3 py-2 flex-1" x-model="aiModeDraft" :aria-label="tr('aiModeTitle')">
               <template x-for="m in aiModes" :key="m"><option :value="m" x-text="tr('aiMode_'+m)"></option></template>

@@ -27,6 +27,7 @@
 .feat-card-featured .feat-ph{color:var(--accent-2)}
 .feat-body{display:flex;flex-direction:column;gap:.2rem;padding:.75rem .95rem .85rem;min-width:0}
 .feat-title{font-weight:700;text-transform:uppercase;font-size:.9rem;line-height:1.2}
+.feat-project-title{font-weight:700;font-size:.9rem;line-height:1.3;overflow-wrap:anywhere}
 .feat-desc{color:var(--muted);font-size:.85rem}
 /* Beranda mengisi tinggi viewport: sisa ruang dibagi seimbang antara
    baris kartu fitur dan panel proyek; area gambar kedua grid ikut tumbuh */
@@ -152,6 +153,9 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 html.light .c-running{color:var(--accent)}
 .home-fill>.panel-recent>.empty-state{flex:1}
 .img-hist-card{width:9.75rem}
+.img-hist-prompt{overflow-wrap:anywhere}
+.confirm-dialog{position:fixed;inset:0;width:min(24rem,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:0;border-radius:var(--radius-lg);background:transparent;color:var(--text)}
+.confirm-dialog::backdrop{background:rgba(0,0,0,.45)}
 .crop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
 .crop-grid .dash-chip{justify-content:center;padding:.25rem .4rem;font-size:var(--fs-xs)}
 .motion-wizard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem;padding-top:.6rem;border-top:1px solid var(--border)}
@@ -226,8 +230,8 @@ html.light .c-running{color:var(--accent)}
 .vid-seek{flex:1;min-width:0;width:auto}
 .vid-resultbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.55rem;padding-top:.55rem;border-top:1px solid var(--border);min-width:0}
 .vid-timeline{min-width:0}
-.vid-tl-track{display:grid;grid-template-columns:4.2rem minmax(0,1fr);align-items:center;gap:.5rem;min-width:0}
-.vid-tl-track>.label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid-tl-track{display:grid;grid-template-columns:4.5rem minmax(0,1fr);align-items:center;gap:.5rem;min-width:0}
+.vid-tl-track>.label{overflow-wrap:anywhere}
 .vid-tl-lane{display:flex;align-items:center;gap:.3rem;min-width:0;min-height:2.25rem;padding:.2rem .3rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);overflow-x:auto}
 .vid-tl-clip{position:relative;display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;min-width:0;height:2.75rem;padding:.32rem .55rem;border:1px solid var(--accent);border-radius:var(--radius-sm);background:linear-gradient(150deg,var(--panel) 40%,var(--ring));text-align:left;overflow:hidden;cursor:pointer}
 .vid-tl-clip:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
@@ -274,7 +278,7 @@ html.light .c-running{color:var(--accent)}
   .vid-stage{aspect-ratio:auto;max-height:none;min-height:0;width:100%;height:auto}
   .vid-timeline{flex:none;padding:.45rem .65rem}
   .vid-timeline .space-y-2>*+*{margin-top:.28rem!important}
-  .vid-tl-track{grid-template-columns:3.4rem minmax(0,1fr);gap:.4rem}
+  .vid-tl-track{gap:.4rem}
   .vid-tl-lane{min-height:1.75rem;padding:.1rem .25rem}
   .vid-tl-clip{height:2.35rem;padding:.18rem .45rem}
   .vid-tl-cliplbl{line-height:1.2}
@@ -360,7 +364,7 @@ html.light .c-running{color:var(--accent)}
 @media (max-width:639px){
   .vid-screen{gap:.6rem}
   .vid-workspace{gap:.6rem}
-  .vid-tl-track{grid-template-columns:3.2rem minmax(0,1fr);gap:.35rem}
+  .vid-tl-track{gap:.35rem}
   .vid-time{min-width:3.9rem}
   .vid-media-list{max-height:12rem}
   .vid-stage{max-height:calc(100vh - 30rem)}
@@ -384,6 +388,13 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 .motion-card:active{transform:scale(.985)}
 .rail-item,.bottomnav-item{transition:color .15s ease,background-color .15s ease,transform .1s ease}
 .rail-item:active,.bottomnav-item:active{transform:scale(.94)}
+.rail{width:9rem;overflow-y:auto}
+.rail-group{display:grid;gap:.2rem}
+.rail-group+.rail-group{margin-top:.65rem}
+.rail-group-label{padding:.25rem .5rem;color:var(--muted);font-size:var(--fs-label)}
+.rail-group .rail-item{flex-direction:row;justify-content:flex-start;gap:.5rem;min-height:2.75rem;padding:.45rem .5rem}
+.rail-group .rail-label{font-size:var(--fs-xs);line-height:1.2}
+[id^="screen-title-"]:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:var(--radius-sm)}
 .sys-bar>div{transition:width .35s cubic-bezier(.22,1,.36,1)}
 .c-running{animation:csPulse 1.8s ease-in-out infinite}
 .toast{animation:csToastIn .18s cubic-bezier(.22,1,.36,1)}
@@ -423,11 +434,16 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 <div class="shell">
   <!-- ============ SIDEBAR: narrow icon rail (mockup §1) ============ -->
   <nav class="rail" role="navigation" :aria-label="tr('navMainAria')">
-    <template x-for="t in tabs" :key="t.id">
-      <button class="rail-item" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)" :title="tr(t.labelKey)">
-        <span x-html="t.icon"></span>
-        <span class="rail-label" x-text="tr(t.navKey)"></span>
-      </button>
+    <template x-for="group in navGroups" :key="group.id">
+      <div class="rail-group" :role="group.labelKey?'group':null" :aria-label="group.labelKey?tr(group.labelKey):null">
+        <span x-show="group.labelKey" class="rail-group-label" aria-hidden="true" x-text="group.labelKey?tr(group.labelKey):''"></span>
+        <template x-for="t in group.items" :key="t.id">
+          <button type="button" class="rail-item" :data-nav-tab="t.id" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)">
+            <span aria-hidden="true" x-html="t.icon"></span>
+            <span class="rail-label" x-text="tr(t.navKey)"></span>
+          </button>
+        </template>
+      </div>
     </template>
   </nav>
 
@@ -467,14 +483,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
     </div>
 
     <!-- Work area -->
-    <main class="flex-1 overflow-y-auto p-4" :class="tab==='video'?'vid-fit':''">
+    <main x-ref="studioMain" class="flex-1 overflow-y-auto p-4" :class="tab==='video'?'vid-fit':''">
 
       <!-- ===== DASHBOARD (mockup §2 hal. 1–2: judul layar, 4 kartu fitur besar ber-thumbnail,
            bar prompt global + chips parameter, grid proyek terbaru ber-thumbnail) ===== -->
       <section x-show="tab==='home'" x-cloak x-transition.opacity class="home-fill">
         <!-- Header layar -->
         <div class="img-head">
-          <h2 class="img-screen-title" x-text="tr('tabHome')"></h2>
+          <h2 id="screen-title-home" tabindex="-1" class="img-screen-title" x-text="tr('tabHome')"></h2>
           <p class="img-screen-sub" x-text="tr('subHome')"></p>
         </div>
 
@@ -493,7 +509,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 
         <!-- 4 kartu fitur besar ber-thumbnail; kartu pertama = unggulan (aksen, mockup hal. 1) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 feat-row">
-          <button type="button" class="panel feat-card feat-card-featured" @click="tab='image';saveSettings()" :aria-label="tr('navImage')">
+          <button type="button" class="panel feat-card feat-card-featured" @click="selectTab('image')" :aria-label="tr('navImage')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg></span>
               <img x-show="featMedia('image').img&&!broken['f-image']" :src="featMedia('image').img" @error="broken['f-image']=true" alt="" loading="lazy" decoding="async">
@@ -503,7 +519,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <span class="feat-desc" x-text="tr('cardImage')"></span>
             </span>
           </button>
-          <button type="button" class="panel feat-card" @click="tab='video';saveSettings()" :aria-label="tr('navVideo')">
+          <button type="button" class="panel feat-card" @click="selectTab('video')" :aria-label="tr('navVideo')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg></span>
               <video x-show="featMedia('video').video&&!broken['f-video']" :src="featMedia('video').video||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['f-video']=true"></video>
@@ -513,7 +529,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <span class="feat-desc" x-text="tr('cardVideo')"></span>
             </span>
           </button>
-          <button type="button" class="panel feat-card" @click="tab='motion';saveSettings()" :aria-label="tr('navMotion')">
+          <button type="button" class="panel feat-card" @click="selectTab('motion')" :aria-label="tr('navMotion')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
               <video x-show="featMedia('motion').video&&!broken['f-motion']" :src="featMedia('motion').video||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['f-motion']=true"></video>
@@ -523,7 +539,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <span class="feat-desc" x-text="tr('cardMotion')"></span>
             </span>
           </button>
-          <button type="button" class="panel feat-card" @click="tab='system';saveSettings()" :aria-label="tr('navSystem')">
+          <button type="button" class="panel feat-card" @click="selectTab('system')" :aria-label="tr('navSystem')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
             </span>
@@ -597,7 +613,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <video x-show="projVideo(p)&&!broken['p'+p.name]" :src="projVideo(p)||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['p'+p.name]=true"></video>
                 </span>
                 <span class="feat-body">
-                  <span class="feat-title truncate" x-text="p.name"></span>
+                  <span class="feat-project-title" x-text="p.name"></span>
                   <span class="feat-desc" x-text="tr('projCount',{n:p.count})"></span>
                 </span>
               </button>
@@ -611,7 +627,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         <!-- Header layar + toolbar -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="tr('tabImage')"></h2>
+            <h2 id="screen-title-image" tabindex="-1" class="img-screen-title" x-text="tr('tabImage')"></h2>
             <p class="img-screen-sub" x-text="tr('subImage')"></p>
           </div>
           <input type="file" x-ref="fileInput" @change="handleFileSelect($event)" accept="image/*" class="hidden">
@@ -624,6 +640,12 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         <!-- Strip: mulai dari foto contoh -->
         <div x-show="showSamples" x-cloak class="panel p-3">
           <p class="text-xs muted mb-1.5" x-text="tr('orPickSample')"></p>
+          <p x-show="listStatus.testImages==='loading'" role="status" class="text-xs muted" x-text="tr('listLoading')"></p>
+          <div x-show="listStatus.testImages==='error'" class="alert-err p-2 text-xs">
+            <p role="status" x-text="tr('listLoadFailed')"></p>
+            <button type="button" class="btn btn-soft text-xs mt-1 px-2" @click="loadTestImages()" x-text="tr('listRetry')"></button>
+          </div>
+          <p x-show="listStatus.testImages==='ready'&&!testImages.length" class="empty-state text-xs" x-text="tr('sampleEmpty')"></p>
           <div class="flex gap-2 overflow-x-auto">
             <template x-for="img in testImages" :key="img.name">
               <button type="button" class="shrink-0 img-sample rounded-lg overflow-hidden text-left" :style="selectedTestImage===img.name?'outline:2px solid var(--accent)':''" @click="selectTestImage(img)" :aria-label="tr('pickSample',{name:img.name})">
@@ -740,7 +762,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 </div>
               </div>
               <div x-show="!histCollapsed" x-cloak>
-              <div x-show="filteredJobs('image').length===0" class="empty-state py-2 text-xs muted text-center" x-text="tr('noImageHistory')"></div>
+              <p x-show="listStatus.jobs!=='ready'" role="status" class="text-xs muted py-2" x-text="tr(listStatus.jobs==='error'?'listLoadFailed':'listLoading')"></p>
+              <div x-show="listStatus.jobs==='ready'&&filteredJobs('image').length===0" class="empty-state py-2 text-xs muted text-center" x-text="tr('noImageHistory')"></div>
               <div class="flex gap-2 overflow-x-auto pb-1" x-show="filteredJobs('image').length">
                 <template x-for="job in visibleImageJobs" :key="job.job_id">
                   <div class="shrink-0 img-hist-card space-y-1 p-1.5 rounded-lg" style="background:var(--panel-2)">
@@ -748,7 +771,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <img x-show="job.output_path&&!broken['g'+job.job_id]" :src="thumbUrl(job)" @error="imgFail($event,'g'+job.job_id,outputUrl(job.output_path))" class="w-full h-full object-cover" alt="" loading="lazy" decoding="async">
                       <span x-show="!job.output_path||broken['g'+job.job_id]" class="w-full h-full flex items-center justify-center text-xs muted" style="min-height:4rem">–</span>
                     </button>
-                    <p class="text-xs truncate" x-text="(job.meta&&(job.meta.prompt||job.meta.description))||''"></p>
+                    <p class="text-xs img-hist-prompt" x-text="(job.meta&&(job.meta.prompt||job.meta.description))||''"></p>
                     <div class="flex items-center justify-between gap-1">
                       <span class="chip" :class="chipClass(job.status)" x-text="statusLabel(job.status)"></span>
                       <button type="button" class="btn btn-ghost text-xs px-1 py-0.5 shrink-0" @click="rerunAndGo(job)" :title="tr('rerunPrompt')" x-text="tr('rerun')"></button>
@@ -824,7 +847,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         <!-- Header layar + toolbar -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="tr('tabVideo')"></h2>
+            <h2 id="screen-title-video" tabindex="-1" class="img-screen-title" x-text="tr('tabVideo')"></h2>
             <p class="img-screen-sub" x-text="tr('subVideo')"></p>
           </div>
           <input type="file" x-ref="videoFile" @change="handleVideoFile($event)" class="hidden" multiple
@@ -918,7 +941,12 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <span class="block" x-text="tr('vidNoMatch')"></span>
                 <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1" x-show="vidLibKind!=='all'||vidSearch" @click="vidLibKind='all';vidSearch='';_vidKindTouched=true" x-text="tr('vidShowAllMedia')"></button>
               </p>
-              <p x-show="!videos.length" class="empty-state py-3 text-xs muted text-center" x-text="tr('vidNoVideos')"></p>
+              <p x-show="listStatus.videos==='loading'" role="status" class="text-xs muted" x-text="tr('listLoading')"></p>
+              <div x-show="listStatus.videos==='error'" class="alert-err p-2 text-xs">
+                <p role="status" x-text="tr('listLoadFailed')"></p>
+                <button type="button" class="btn btn-soft text-xs mt-1 px-2" @click="loadVideos()" x-text="tr('listRetry')"></button>
+              </div>
+              <p x-show="listStatus.videos==='ready'&&!videos.length" class="empty-state py-3 text-xs muted text-center" x-text="tr('vidNoVideos')"></p>
             </div>
 
             <!-- Tab Hasil: riwayat job video -->
@@ -930,7 +958,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 </select>
                 <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
               </div>
-              <div x-show="filteredJobs('video').length===0" class="empty-state py-3 text-xs muted text-center" x-text="tr('noVideoHistory')"></div>
+              <p x-show="listStatus.jobs!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.jobs==='error'?'listLoadFailed':'listLoading')"></p>
+              <div x-show="listStatus.jobs==='ready'&&filteredJobs('video').length===0" class="empty-state py-3 text-xs muted text-center" x-text="tr('noVideoHistory')"></div>
               <div class="space-y-1.5 vid-hist-list" x-show="filteredJobs('video').length">
                 <template x-for="g in visibleVideoJobs" :key="g.job.job_id">
                   <div class="flex items-center justify-between gap-2 p-2 rounded-lg" style="background:var(--panel-2)">
@@ -1134,7 +1163,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     <div class="vid-sec">
                       <div class="flex items-center justify-between gap-2">
                         <span class="label" x-text="tr('secInfo')"></span>
-                        <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="runVideoAction('analyze')" :disabled="isProcessing" x-text="tr('actAnalyze')"></button>
+                        <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="runVideoAction('analyze')" :disabled="!selectedVideo||isProcessing" x-text="tr('actAnalyze')"></button>
                       </div>
                       <template x-if="isAnalyzeJob()&&currentJob&&currentJob.status==='completed'&&analyze">
                         <div class="grid grid-cols-3 gap-x-3 gap-y-2">
@@ -1159,7 +1188,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                         <label class="f"><span class="label" x-text="tr('clipStart')"></span><input type="number" min="0" x-model="clipStart" class="field px-3 py-2"></label>
                         <label class="f"><span class="label" x-text="tr('clipDur')"></span><input type="number" min="1" x-model="clipDuration" class="field px-3 py-2"></label>
                       </div>
-                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('clip')" :disabled="isProcessing" x-text="tr('vCut')"></button>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('clip')" :disabled="!selectedVideo||isProcessing" x-text="tr('vCut')"></button>
                     </div>
 
                     <!-- Kecepatan -->
@@ -1173,7 +1202,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       </div>
                       <label class="f"><span class="label" x-text="tr('speedFactor')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factor" class="field px-3 py-2"></label>
                       <label class="f" x-show="opSpeed.ramp" x-cloak><span class="label" x-text="tr('speedRampEnd')"></span><input type="number" min="0.25" max="4" step="0.05" x-model.number="opSpeed.factorEnd" class="field px-3 py-2"></label>
-                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runSpeed()" :disabled="isProcessing" x-text="tr('applyOp')"></button>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runSpeed()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
                     </div>
 
                     <!-- Rasio -->
@@ -1185,14 +1214,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                         <button type="button" class="dash-chip" :style="opRatio==='1:1'?'border-color:var(--accent);color:var(--text)':''" @click="opRatio='1:1'" :aria-pressed="opRatio==='1:1'">1:1</button>
                       </div>
                       <p class="text-xs muted vid-tip" x-text="tr('ratioHint')"></p>
-                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runRatio()" :disabled="isProcessing" x-text="tr('applyOp')"></button>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runRatio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
                     </div>
 
                     <!-- Simpan frame -->
                     <div class="vid-sec">
                       <span class="label" x-text="tr('secFrames')"></span>
                       <label class="f"><span class="label" x-text="tr('fpsLabel')"></span><input type="number" min="0.1" step="0.1" x-model="extractFps" class="field px-3 py-2"></label>
-                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('extract')" :disabled="isProcessing" x-text="tr('chipSaveFrames')"></button>
+                      <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('extract')" :disabled="!selectedVideo||isProcessing" x-text="tr('chipSaveFrames')"></button>
                       <div x-show="frames.length" x-cloak class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
                         <template x-for="f in frames" :key="f"><img :src="f" class="w-full h-20 object-cover rounded-lg" style="border:1px solid var(--border)" :alt="tr('frameAlt')" loading="lazy" decoding="async"></template>
                       </div>
@@ -1233,6 +1262,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     </select>
                   </label>
                   <button type="button" class="btn btn-primary w-full py-2" @click="runCompile()" :disabled="isProcessing||!compileVideos.length" x-text="tr('chipCompile')"></button>
+                  <p x-show="!compileVideos.length" class="text-xs muted" x-text="tr('needOneVideo')"></p>
                   <p class="text-xs muted vid-tip" x-text="tr('hintCompile')"></p>
                 </div>
                 <div class="vid-sec">
@@ -1247,6 +1277,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <span class="label" x-text="tr('secConcat')"></span>
                   <p class="text-xs muted" x-text="videoMulti.length>=2?tr('multiSel',{n:videoMulti.length}):tr('needTwoVideos')"></p>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('concat')" :disabled="videoMulti.length<2||isProcessing" x-text="tr('vMerge')"></button>
+                  <p x-show="videoMulti.length<2" class="text-xs muted" x-text="tr('needMulti')"></p>
                   <p class="text-xs muted vid-tip" x-text="tr('hintConcat')"></p>
                 </div>
               </div>
@@ -1268,6 +1299,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   </label>
                   <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.1" max="2" step="0.1" x-model.number="opTrans.duration" class="field px-3 py-2"></label>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runTransition()" :disabled="videoMulti.length<2||isProcessing" x-text="tr('applyOp')"></button>
+                  <p x-show="videoMulti.length<2" class="text-xs muted" x-text="tr('needMulti')"></p>
                 </div>
               </div>
 
@@ -1294,8 +1326,9 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <div class="flex items-center gap-2">
                     <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
                     <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
-                    <span class="text-xs muted truncate" x-text="opSub.srtName||tr('subNone')"></span>
+                    <span class="text-xs muted" style="overflow-wrap:anywhere" x-text="(!transcriptSourceMismatch&&opSub.srtName)||tr('subNone')"></span>
                   </div>
+                  <p x-show="transcriptSourceMismatch" class="text-xs muted" x-text="tr('trOtherSource')"></p>
                   <p x-show="auxErr&&auxKind==='srt'" x-cloak class="text-xs" style="color:var(--err)" x-text="auxErr"></p>
                   <p x-show="auxMsg&&auxKind==='srt'" x-cloak class="text-xs" style="color:var(--ok)" x-text="auxMsg"></p>
                   <div class="grid grid-cols-2 gap-2">
@@ -1337,7 +1370,13 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     <label class="f"><span class="label" x-text="tr('trBeam')"></span><input type="number" min="1" max="10" x-model.number="opTr.beam" class="field px-3 py-2"></label>
                   </div>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runTranscribe()" :disabled="!selectedVideo||isProcessing" x-text="tr('trRun')"></button>
-                  <button type="button" x-show="lastTrJob" x-cloak class="btn btn-ghost w-full py-1.5 text-xs" @click="useTrSrt()" x-text="tr('trUseSrt')"></button>
+                  <div x-show="lastTrJob" x-cloak class="space-y-2">
+                    <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="lastTrJob?baseName(lastTrJob.meta.out):''"></p>
+                    <div class="flex flex-wrap gap-2">
+                      <a class="btn btn-ghost px-2 text-xs" :href="lastTrJob?outputUrl(lastTrJob.meta.out):null" download x-text="tr('trDownload')"></a>
+                      <button type="button" class="btn btn-soft px-2 text-xs" @click="useTrSrt()" x-text="tr('trUseSrt')"></button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1387,8 +1426,22 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     <label class="f"><span class="label" x-text="tr('narrSpeed')"></span><input type="number" min="0.7" max="2" step="0.05" x-model.number="opNar.speed" class="field px-3 py-2"></label>
                     <label class="f"><span class="label" x-text="tr('narrSteps')"></span><input type="number" min="5" max="12" step="1" x-model.number="opNar.steps" class="field px-3 py-2"></label>
                   </div>
-                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runNarrate()" :disabled="isProcessing" x-text="tr('narrRun')"></button>
-                  <button type="button" x-show="lastNarJob" x-cloak class="btn btn-ghost w-full py-1.5 text-xs" @click="useNarAudio()" x-text="tr('narrUseAudio')"></button>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runNarrate()" :disabled="!opNar.text.trim()||isProcessing" x-text="tr('narrRun')"></button>
+                  <div x-show="narrationJobs.length" x-cloak class="space-y-2">
+                    <label class="f">
+                      <span class="label" x-text="tr('narrPickResult')"></span>
+                      <select class="field px-3 py-2" x-model="narrationJobId">
+                        <option value="" x-text="tr('narrPickResult')"></option>
+                        <template x-for="job in narrationJobs" :key="job.job_id">
+                          <option :value="job.job_id" x-text="narrationLabel(job)"></option>
+                        </template>
+                      </select>
+                    </label>
+                    <div x-show="selectedNarration" class="flex flex-wrap gap-2">
+                      <a class="btn btn-ghost px-2 text-xs" :href="selectedNarration?outputUrl(selectedNarration.meta.out):null" download x-text="tr('narrDownload')"></a>
+                      <button type="button" class="btn btn-soft px-2 text-xs" @click="useNarAudio()" x-text="tr('narrUseAudio')"></button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1399,10 +1452,10 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
       <section x-show="tab==='motion'" x-cloak x-transition.opacity class="space-y-3 motion-screen">
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="motionView==='create'?tr('mvCreate'):tr('tabMotion')"></h2>
+            <h2 id="screen-title-motion" tabindex="-1" class="img-screen-title" x-text="motionView==='create'?tr('mvCreate'):tr('tabMotion')"></h2>
             <p class="img-screen-sub" x-text="tr('subMotion')"></p>
           </div>
-          <button type="button" class="btn text-sm px-3 py-1.5" :class="motionView==='create'?'btn-soft':'btn-primary'" @click="motionView=motionView==='create'?'gallery':'create'" x-text="motionView==='create'?tr('mvBack'):tr('motionNewVideo')"></button>
+          <button type="button" class="btn text-sm px-3 py-1.5" :class="motionView==='create'?'btn-soft':'btn-primary'" @click="motionToggleView()" x-text="motionView==='create'?tr('mvBack'):tr('motionNewVideo')"></button>
           <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="loadHfProjects()" x-text="'↻ '+tr('reload')"></button>
         </div>
 
@@ -1418,12 +1471,12 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <video controls preload="metadata" class="w-full rounded-lg motion-video" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
                 <div class="flex items-center gap-1.5 mt-1.5">
                   <a :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="if(motionGoStep(3)) motionView='create'" x-text="tr('mvGoPreview')"></button>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep('results')" x-text="tr('mvGoPreview')"></button>
                 </div>
               </div>
               <div x-show="!(motionPreviewUrl&&!broken['mp'+motionPreviewUrl])" x-cloak class="empty-state motion-stage mt-2">
                 <span class="text-xs muted" x-text="selectedProject?(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject')):tr('pickProjectRender')"></span>
-                <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="if(motionGoStep(4)) motionView='create'" x-text="tr('mvGoRender')"></button>
+                <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep('render')" x-text="tr('mvGoRender')"></button>
               </div>
             </div>
 
@@ -1438,13 +1491,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
                 </div>
               </div>
-              <div x-show="filteredJobs('render').length===0" class="empty-state py-3 text-xs" x-text="tr('noRenderHistory')"></div>
+              <p x-show="listStatus.jobs!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.jobs==='error'?'listLoadFailed':'listLoading')"></p>
+              <div x-show="listStatus.jobs==='ready'&&filteredJobs('render').length===0" class="empty-state py-3 text-xs" x-text="tr('noRenderHistory')"></div>
               <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1" x-show="filteredJobs('render').length">
                 <template x-for="job in visibleRenderJobs" :key="job.job_id">
                   <div class="flex items-center justify-between gap-2 p-2 rounded-lg" style="background:var(--panel-2)">
                     <button class="min-w-0 text-left flex-1" @click="viewRenderJob(job)">
-                      <p class="text-xs font-medium truncate" x-text="baseName(job.meta&&job.meta.project)"></p>
-                      <p class="text-xs muted truncate" x-text="baseName(job.meta&&job.meta.output)"></p>
+                      <p class="text-xs font-medium" style="overflow-wrap:anywhere" x-text="baseName(job.meta&&job.meta.project)"></p>
+                      <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="baseName(job.meta&&job.meta.output)"></p>
                       <p class="text-xs muted" x-text="fmtWhen(job)"></p>
                     </button>
                     <div class="flex items-center gap-1 shrink-0">
@@ -1457,23 +1511,6 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <button x-show="filteredJobs('render').length>4" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1.5" @click="showAllRender=!showAllRender" x-text="showAllRender?tr('showLess'):tr('showAll',{n:filteredJobs('render').length})"></button>
             </div>
 
-            <!-- Job saat ini -->
-            <div x-show="currentJob.job_id&&(!currentJob.type||currentJob.type==='render')" x-cloak class="panel p-3 space-y-1.5">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
-                <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
-              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
-              <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="if(motionGoStep(3)) motionView='create'" x-text="tr('mvJobDoneLink')"></button>
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
-                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
-                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
-                <div class="flex items-center gap-1.5">
-                  <button class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
-                  <button class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
-                </div>
-                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
-              </div>
-            </div>
           </div>
           <div class="space-y-3 min-w-0 side-col-1">
 <div class="panel p-3 space-y-2">
@@ -1483,22 +1520,19 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <div class="motion-cards">
     <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
-  <p x-show="!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
+  <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
+  <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
 </div>
             <!-- Render proyek yang ada -->
             <div class="panel p-3 space-y-2">
               <span class="label" x-text="tr('projects')"></span>
+              <p x-show="listStatus.hfProjects!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.hfProjects==='error'?'listLoadFailed':'listLoading')"></p>
               <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
                 <option value="" x-text="tr('pickProject')"></option>
                 <template x-for="p in hfProjects" :key="p"><option :value="p" x-text="projectLabel(p)"></option></template>
               </select>
-              <label class="f"><span class="label" x-text="tr('outputFileLabel')"></span>
-                <input type="text" x-model="renderOutput" class="field px-3 py-2" :placeholder="tr('outputPlaceholder')"></label>
-              <p class="text-xs muted" x-text="tr('renderHint')"></p>
-              <button class="btn btn-primary w-full py-2" @click="startRender()" :disabled="!selectedProject||isProcessing">
-                <span x-show="!isProcessing" x-text="tr('render1080')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
-              </button>
-              <p x-show="!selectedProject&&!isProcessing" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
+              <button type="button" class="btn btn-primary w-full py-2" @click="motionGoStep('render')" :disabled="!selectedProject" x-text="tr('mvCheckRender')"></button>
+              <p x-show="!selectedProject" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
             </div>
             <!-- Katalog blok -->
             <div class="panel p-3 space-y-2">
@@ -1534,15 +1568,15 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 
         <div x-show="motionView==='create'" x-cloak class="space-y-3">
           <nav class="motion-stepper" :aria-label="tr('mvProgress')" role="navigation">
-            <template x-for="(k,i) in ['mvBrief','mvStory','mvCompose','mvPreview','mvRender']" :key="k">
-              <button type="button" class="motion-step" :class="{'motion-step-active':motionStep===i}" :aria-current="motionStep===i?'step':null" :disabled="!motionStepAllowed(i)" @click="motionGoStep(i)">
+            <template x-for="(step,i) in motionSteps" :key="step.id">
+              <button type="button" class="motion-step" :class="{'motion-step-active':motionStep===step.id}" :aria-current="motionStep===step.id?'step':null" :disabled="!motionStepAllowed(step.id)" @click="motionGoStep(step.id)">
                 <span class="motion-step-num" aria-hidden="true" x-text="i+1"></span>
-                <span class="motion-step-name" x-text="tr(k)"></span>
+                <span class="motion-step-name" x-text="tr(step.label)"></span>
               </button>
             </template>
           </nav>
 
-          <div x-show="motionStep===0" class="panel p-3 motion-brief">
+          <div x-show="motionStep==='brief'" class="panel p-3 motion-brief">
             <div class="motion-brief-col">
             <label class="f"><span class="label" x-text="tr('motionTitleLbl')"></span><input type="text" x-model="motionTitle" class="field px-3 py-1.5" :placeholder="tr('motionTitlePh')"></label>
             <label class="f"><span class="label" x-text="tr('mvSubtitle')"></span><input type="text" x-model="motionSubtitle" class="field px-3 py-1.5" :placeholder="tr('mvSubtitlePh')"></label>
@@ -1568,7 +1602,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </div>
           </div>
 
-          <div x-show="motionStep===1" class="space-y-2"><p class="text-sm muted" x-text="tr('mvStoryHint')"></p>
+          <div x-show="motionStep==='direction'" class="space-y-2"><p class="text-sm muted" x-text="tr('mvStoryHint')"></p>
 <div class="panel p-3 space-y-2">
   <div class="flex justify-between gap-2"><span class="label" x-text="tr('tplGallery')"></span><span class="text-xs muted" x-text="motionTplFiltered.length"></span></div>
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
@@ -1576,11 +1610,12 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <div class="motion-cards">
     <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
-  <p x-show="!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
+  <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
+  <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
 </div>
           </div>
 
-          <div x-show="motionStep===2" class="space-y-3">
+          <div x-show="motionStep==='compose'" class="space-y-3">
             <div class="panel p-3 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div><span class="label" x-text="tr('mvStoryboard')"></span><p class="text-xs muted mt-1" x-text="tr('mvStoryboardHint')"></p></div>
@@ -1626,7 +1661,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <textarea readonly rows="7" class="field px-3 py-2 text-xs" :value="motionAgentPrompt()"></textarea></label>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" class="btn btn-primary px-4 py-2" @click="copyAgentPrompt()" x-text="tr('mvCopy')"></button>
-                <button type="button" class="btn btn-soft px-4 py-2" @click="tab='agent';saveSettings()" x-text="tr('mvOpenAgent')"></button>
+                <button type="button" class="btn btn-soft px-4 py-2" @click="selectTab('agent')" x-text="tr('mvOpenAgent')"></button>
               </div>
             </div>
             </div>
@@ -1659,21 +1694,38 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </div>
           </div>
 
-          <div x-show="motionStep===3" class="panel p-3 space-y-2">
+          <div x-show="motionStep==='results'" class="space-y-3">
+            <div class="panel p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="label" x-text="tr('renderPreview')"></span>
+              <span class="label" x-text="tr('mvPreview')"></span>
               <span class="text-xs muted truncate" x-text="motionPreviewMeta()"></span>
             </div>
             <video controls preload="metadata" class="w-full rounded-lg motion-video" x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
-            <div x-show="!motionPreviewUrl||broken['mp'+motionPreviewUrl]" class="empty-state motion-stage text-xs" x-text="!selectedProject?tr('mvPickProjectPreview'):(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject'))"></div>
+            <p x-show="motionRenderActive" role="status" class="text-xs muted" x-text="tr('mvRenderPending')"></p>
+            <div x-show="!motionRenderActive&&(!motionPreviewUrl||broken['mp'+motionPreviewUrl])" class="empty-state motion-stage text-xs" x-text="motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject')"></div>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" x-show="!selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep(2)" x-text="tr('mvCompose')"></button>
-              <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep(4)" x-text="tr('mvGoRender')"></button>
               <a x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
+            </div>
+            </div>
+            <!-- Job saat ini -->
+            <div x-show="motionRenderJob" x-cloak class="panel p-3 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
+                <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelById(motionRenderJob?.job_id)" x-show="['running','queued'].includes(motionRenderJob?.status)" x-text="tr('cancel')"></button></div>
+              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(motionRenderJob?.status)" x-text="statusLabel(motionRenderJob?.status)"></span></div>
+              <div class="flex items-center justify-between text-sm" x-show="motionRenderJob?.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(motionRenderJob)"></span></div>
+              <div x-show="motionRenderJob?.error" x-cloak class="alert-err space-y-1.5 p-2">
+                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
+                <p class="text-xs muted" x-text="(motionRenderJob?.error||'').slice(0,160)"></p>
+                <div class="flex items-center gap-1.5">
+                  <button class="btn btn-soft text-xs px-2 py-1" @click="rerunRender(motionRenderJob)" x-text="tr('retry')"></button>
+                  <button class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
+                </div>
+                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="motionRenderJob?.error"></pre>
+              </div>
             </div>
           </div>
 
-          <div x-show="motionStep===4" class="space-y-3">
+          <div x-show="motionStep==='render'" class="space-y-3">
             <!-- Render proyek yang ada -->
             <div class="panel p-3 space-y-2">
               <span class="label" x-text="tr('projects')"></span>
@@ -1685,8 +1737,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <input type="text" x-model="renderOutput" class="field px-3 py-2" :placeholder="tr('outputPlaceholder')"></label>
               <p class="text-xs muted" x-text="tr('renderHint')"></p>
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" class="btn btn-soft px-3 py-2 text-sm" @click="checkMotionComposition('lint')" :disabled="!selectedProject||motionPreflightBusy" x-text="tr('mvQuickLint')"></button>
-                <button type="button" class="btn btn-soft px-3 py-2 text-sm" @click="checkMotionComposition('check')" :disabled="!selectedProject||motionPreflightBusy" x-text="motionPreflightBusy?tr('mvChecking'):tr('mvCheck')"></button>
+                <button type="button" class="btn btn-soft px-3 py-2 text-sm" @click="checkMotionComposition('lint')" :disabled="!selectedProject||motionPreflightBusy||isProcessing" x-text="tr('mvQuickLint')"></button>
+                <button type="button" class="btn btn-soft px-3 py-2 text-sm" @click="checkMotionComposition('check')" :disabled="!selectedProject||motionPreflightBusy||isProcessing" x-text="motionPreflightBusy?tr('mvChecking'):tr('mvCheck')"></button>
               </div>
               <p class="text-xs muted" x-text="tr('mvCheckHint')"></p>
               <div x-show="motionPreflight" x-cloak class="p-2 rounded-lg text-xs space-y-1.5" style="background:var(--panel-2);border:1px solid var(--border)">
@@ -1707,43 +1759,25 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('mvRenderError')"></span>
                 <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="motionRenderErr"></p>
               </div>
-              <button type="button" class="btn btn-primary w-full py-2" @click="startRender()" :disabled="!selectedProject||isProcessing">
+              <button type="button" class="btn btn-primary w-full py-2" @click="startRender()" :disabled="!selectedProject||isProcessing||motionPreflightBusy||motionRenderActive">
                 <span x-show="!isProcessing" x-text="tr('render1080')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
               </button>
               <p x-show="!selectedProject&&!isProcessing" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionGoStep(3)" x-text="tr('mvGoPreview')"></button>
-            </div>
-            <!-- Job saat ini -->
-            <div x-show="currentJob.job_id&&(!currentJob.type||currentJob.type==='render')" x-cloak class="panel p-3 space-y-1.5">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
-                <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
-              <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
-              <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob&&currentJob.status==='completed'" @click="motionGoStep(3)" x-text="tr('mvJobDoneLink')"></button>
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
-                <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
-                <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
-                <div class="flex items-center gap-1.5">
-                  <button class="btn btn-soft text-xs px-2 py-1" @click="retryCurrent()" x-text="tr('retry')"></button>
-                  <button class="btn btn-ghost text-xs px-1.5 py-1" @click="toggleErrorDetail()" x-text="showErrorDetail?tr('hideDetail'):tr('techDetail')"></button>
-                </div>
-                <pre x-show="showErrorDetail" x-cloak class="text-xs p-2 rounded-lg overflow-auto max-h-40" style="background:var(--panel-2)" x-text="currentJob.error"></pre>
-              </div>
             </div>
           </div>
 
           <div class="motion-wizard-nav">
-            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===0" @click="motionGoStep(motionStep-1)" x-text="'← '+tr('mvPrev')"></button>
-            <button type="button" x-show="motionStep<4" class="btn btn-primary text-sm px-3 py-1.5" :disabled="!motionStepAllowed(motionStep+1)" @click="motionGoStep(motionStep+1)" x-text="tr(motionStep===1?'mvGoCompose':'mvNext')+' →'"></button>
+            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="!motionStepAllowed(motionPreviousStep)" @click="motionGoStep(motionPreviousStep)" x-text="'← '+tr('mvPrev')"></button>
+            <button type="button" x-show="motionNextStep" class="btn btn-primary text-sm px-3 py-1.5" :disabled="!motionStepAllowed(motionNextStep)" @click="motionGoStep(motionNextStep)" x-text="tr(motionStep==='direction'?'mvGoCompose':motionStep==='compose'?'mvCheckRender':motionStep==='render'?'mvGoPreview':'mvNext')+' →'"></button>
           </div>
-          <p x-show="motionStep===2&&!selectedProject" class="text-xs muted text-right" x-text="tr('mvCreateBeforePreview')"></p>
+          <p x-show="motionStep==='compose'&&!selectedProject" class="text-xs muted text-right" x-text="tr('mvCreateBeforePreview')"></p>
         </div>
       </section>
       <!-- ===== AGENT: papan task, pusat persetujuan, inspector agent terawasi ===== -->
       <section x-show="tab==='agent'" x-cloak x-transition.opacity class="space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="tr('tabAgent')"></h2>
+            <h2 id="screen-title-agent" tabindex="-1" class="img-screen-title" x-text="tr('tabAgent')"></h2>
             <p class="img-screen-sub" x-text="tr('subAgent')"></p>
           </div>
           <button type="button" class="btn btn-soft text-sm px-3 py-1.5 ml-auto" @click="reloadAgentData()" :disabled="agentLoading" x-text="tr('agentRefresh')"></button>
@@ -1811,17 +1845,21 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <span class="chip" :class="agentApprovalChip(a)" x-text="agentApprovalLabel(a)"></span>
                     </div>
                     <p class="agent-meta" x-text="tr('agentTarget')+': '+(a.binding.target_ref||'-')+' - '+tr('agentRisk')+': '+a.binding.risk_class"></p>
+                    <p class="agent-meta" x-text="tr('agentApprovalTask',{name:agentApprovalTask(a)?.title||a.binding.task_id})"></p>
                     <p class="agent-meta" x-text="tr('agentExpires')+': '+agentExpiryText(a)"></p>
+                    <p x-show="agentApprovalRequest(a)" class="agent-meta" x-text="tr('agentSavedSettings')+': '+agentApprovalSettings(a).join(' · ')"></p>
+                    <p x-show="agentIsAdjustmentApproval(a)&&['pending','approved'].includes(agentApprovalState(a))&&!agentApprovalRequest(a)" class="agent-meta" x-text="tr('agentApprovalUnavailable')"></p>
                     <div class="flex flex-wrap gap-1.5">
-                      <template x-if="agentApprovalState(a)==='pending'">
+                      <template x-if="agentApprovalState(a)==='pending'&&(!agentIsAdjustmentApproval(a)||agentApprovalRequest(a))">
                         <button type="button" class="btn btn-primary agent-act" @click="decideAgentApproval(a.approval_id,'approve')" :disabled="agentBusy" x-text="tr('agentApprove')"></button>
                       </template>
                       <template x-if="agentApprovalState(a)==='pending'">
                         <button type="button" class="btn btn-soft agent-act" @click="decideAgentApproval(a.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
                       </template>
-                      <template x-if="agentApprovalState(a)==='approved' && agentPendingApproval && agentPendingApproval.approval_id===a.approval_id">
-                        <button type="button" class="btn btn-primary agent-act" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                      <template x-if="agentApprovalState(a)==='approved'&&agentApprovalRequest(a)">
+                        <button type="button" class="btn btn-primary agent-act" @click="runPendingApproved(a.approval_id)" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
                       </template>
+                      <button type="button" x-show="agentApprovalTask(a)" class="btn btn-soft agent-act" @click="selectAgentTask(a.binding.task_id,{focus:true})" x-text="tr('agentOpenTask')"></button>
                     </div>
                   </div>
                 </template>
@@ -1870,7 +1908,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <span class="label" x-text="tr('agentTaskDetail')"></span>
               <span class="chip" :class="agentStatusChip(agentDetail.task.status)" x-text="agentStatusLabel(agentDetail.task.status)"></span>
             </div>
-            <p class="text-sm font-semibold" x-text="agentDetail.task.title"></p>
+            <p id="agent-task-title" tabindex="-1" class="text-sm font-semibold" x-text="agentDetail.task.title"></p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div class="space-y-2 min-w-0">
                 <div class="agent-row">
@@ -1956,36 +1994,37 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <label class="agent-check"><input type="checkbox" x-model="agentAdj.flipV"><span x-text="tr('agentFlipV')"></span></label>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runAgentImageAdjust()" :disabled="agentBusy" x-text="tr('agentRunAdjust')"></button>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runAgentImageAdjust()" :disabled="agentBusy||!!agentPendingRecord" x-text="tr('agentRunAdjust')"></button>
                 </div>
               </template>
             </div>
 
             <!-- Approval tertunda milik task ini -->
-            <div class="panel p-3 space-y-2" x-show="agentPendingApproval && agentPendingRecord">
+            <div class="panel p-3 space-y-2" x-show="agentPendingRecord">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="label" x-text="tr('agentPendingTitle')"></span>
                 <span class="chip" :class="agentApprovalChip(agentPendingRecord)" x-text="agentApprovalLabel(agentPendingRecord)"></span>
               </div>
               <p class="agent-meta" x-text="tr('agentTarget')+': '+(agentPendingRecord&&agentPendingRecord.binding.target_ref||'-')"></p>
+              <p class="agent-meta" x-text="tr('agentSavedSettings')+': '+agentApprovalSettings(agentPendingRecord).join(' · ')"></p>
               <div class="flex flex-wrap gap-1.5">
                 <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
-                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="approveAndRunPending()" :disabled="agentBusy" x-text="tr('agentApproveRun')"></button>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="approveAndRunPending(agentPendingRecord?.approval_id)" :disabled="agentBusy" x-text="tr('agentApproveRun')"></button>
                 </template>
                 <template x-if="agentApprovalState(agentPendingRecord)==='pending'">
                   <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="decideAgentApproval(agentPendingRecord.approval_id,'deny')" :disabled="agentBusy" x-text="tr('agentDeny')"></button>
                 </template>
                 <template x-if="agentApprovalState(agentPendingRecord)==='approved'">
-                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runPendingApproved()" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
+                  <button type="button" class="btn btn-primary text-sm px-3 py-1.5" @click="runPendingApproved(agentPendingRecord?.approval_id)" :disabled="agentBusy" x-text="tr('agentRunApproved')"></button>
                 </template>
               </div>
             </div>
 
             <!-- Hasil penyesuaian -->
-            <div class="panel p-3 space-y-2" x-show="agentResult">
+            <div class="panel p-3 space-y-2" x-show="agentSelectedOutput">
               <span class="label" x-text="tr('agentAdjustResult')"></span>
-              <img :src="outputUrl(agentResult&&agentResult.output_ref)" :alt="tr('agentAdjustResult')" style="max-height:260px;border-radius:8px;object-fit:contain">
-              <p class="agent-meta" x-text="agentResult&&agentResult.output_ref"></p>
+              <img :src="agentSelectedOutput?outputUrl(agentSelectedOutput):null" :alt="tr('agentAdjustResult')" style="max-height:260px;border-radius:8px;object-fit:contain">
+              <p class="agent-meta" x-text="agentSelectedOutput"></p>
             </div>
           </div>
         </template>
@@ -2020,7 +2059,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         <!-- Header layar -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="img-head">
-            <h2 class="img-screen-title" x-text="tr('tabSystem')"></h2>
+            <h2 id="screen-title-system" tabindex="-1" class="img-screen-title" x-text="tr('tabSystem')"></h2>
             <p class="img-screen-sub" x-text="tr('subSystem')"></p>
           </div>
           <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshStatus()" x-text="'↻ '+tr('reload')"></button>
@@ -2043,9 +2082,10 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         <div class="panel p-3 sys-panel" x-show="tab==='system'">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="label" x-text="tr('aiModeTitle')"></span>
-            <span class="chip truncate" style="max-width:100%;min-width:0" :title="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+(aiMode||'local-ai'))})"></span>
+            <span class="chip" x-show="aiMode" x-text="tr('aiModeCurrent',{mode:tr('aiMode_'+aiMode)})"></span>
           </div>
           <p class="text-xs muted" x-text="tr('aiModeHint')"></p>
+          <p class="text-xs muted" x-show="aiModeDraft==='free'||aiMode==='free'" x-text="tr('aiModeFreeHint')"></p>
           <div class="flex flex-wrap items-center gap-2">
             <select class="field px-3 py-2 flex-1" x-model="aiModeDraft" :aria-label="tr('aiModeTitle')">
               <template x-for="m in aiModes" :key="m"><option :value="m" x-text="tr('aiMode_'+m)"></option></template>
@@ -2147,8 +2187,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 <!-- ============ MOBILE BOTTOM NAV (≤767px, mockup page-09) ============ -->
 <nav class="bottomnav" role="navigation" :aria-label="tr('navMainAria')">
   <template x-for="t in tabs" :key="t.id">
-    <button class="bottomnav-item" :class="tab===t.id?'bottomnav-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)">
-      <span x-html="t.icon"></span>
+    <button type="button" class="bottomnav-item" :data-nav-tab="t.id" :class="tab===t.id?'bottomnav-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)">
+      <span aria-hidden="true" x-html="t.icon"></span>
       <span x-text="tr(t.navKey)"></span>
     </button>
   </template>
@@ -2157,16 +2197,18 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 <!-- ============ TOASTS (dipindah in-flow ke atas main) ============ -->
 
 <template x-if="pendingConfirm">
-<div style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem" @click.self="confirmCancel()">
-  <div class="panel p-4 w-full" style="max-width:24rem" role="alertdialog" aria-modal="true" :aria-label="tr(pendingConfirm.titleKey)">
-    <h2 class="text-sm font-semibold" x-text="tr(pendingConfirm.titleKey)"></h2>
-    <p class="text-xs muted mt-2" x-text="tr(pendingConfirm.bodyKey)"></p>
+<dialog class="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-description"
+        x-init="$nextTick(() => $el.showModal())"
+        @cancel.prevent="$el.close(); confirmCancel()" @click.self="$el.close(); confirmCancel()">
+  <div class="panel p-4">
+    <h2 id="confirm-title" class="text-sm font-semibold" x-text="tr(pendingConfirm.titleKey)"></h2>
+    <p id="confirm-description" class="text-xs muted mt-2" x-text="tr(pendingConfirm.bodyKey)"></p>
     <div class="flex justify-end gap-2 mt-4">
-      <button class="btn btn-soft text-xs px-3 py-1.5" @click="confirmCancel()" x-text="tr('btnCancel')"></button>
-      <button class="btn btn-primary text-xs px-3 py-1.5" @click="confirmOk()" x-text="tr('btnConfirm')"></button>
+      <button type="button" autofocus class="btn btn-soft text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); confirmCancel()" x-text="tr('btnCancel')"></button>
+      <button type="button" class="btn btn-primary text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); confirmOk()" x-text="tr('btnConfirm')"></button>
     </div>
   </div>
-</div>
+</dialog>
 </template>
 
 <script>
@@ -2358,7 +2400,7 @@ function homeExt(I18N){
     },
     /* Chip "Unggah gambar": lompat ke tab Edit Gambar dan buka dialog file. */
     dashUpload(){
-      this.tab='image'; this.saveSettings();
+      this.selectTab('image',{focus:false});
       this.$nextTick(()=>{ if(this.$refs.fileInput)this.$refs.fileInput.click(); });
     },
 
@@ -2470,7 +2512,7 @@ function homeExt(I18N){
     },
     orchGoNext(){
       if(!this.orchDoneTab)return;
-      this.tab=this.orchDoneTab; this.saveSettings();
+      this.selectTab(this.orchDoneTab);
     },
     orchReset(){
       if(this.orchBusy)return;
@@ -2552,7 +2594,7 @@ function imageExt(I18N){
     rerunAdjust(job){
       const m=(job&&job.meta)||{};
       if(!m.source)return;
-      this.tab='image';this.saveSettings();
+      this.selectTab('image');
       const n=m.source.split(/[\\/]/).pop();
       this.selectedImage=m.source.startsWith('output/ui/')?'/ui-output/'+n
         :m.source.startsWith('image/test-images/')?'/static/'+n
@@ -2610,12 +2652,14 @@ function videoExt(I18N){
     trLangPh:'auto = deteksi otomatis',
     trHint:'Transkripsi audio video jadi file .srt (GPU, faster-whisper). Hasilnya bisa langsung dipakai sebagai subtitle.',
     trRun:'Buat subtitle',trUseSrt:'Pakai hasil transkripsi',
+    trDownload:'Unduh SRT untuk ditinjau',trOtherSource:'SRT otomatis dipasangkan ke video asalnya. Buat subtitle untuk video ini atau pilih berkas SRT.',
     secNarrate:'Narasi TTS (Supertonic)',narrTextPh:'Teks narasi…',narrVoice:'Suara',
     narrLang:'Kode bahasa (id/en/…)',
     narrVoiceHint:'M1–M5 suara pria, F1–F5 suara wanita.',narrSpeed:'Kecepatan baca (0,7–2,0)',
     narrSteps:'Langkah sintesis (5–12)',narrRun:'Buat narasi',
     narrHint:'Narasi disintesis jadi .wav (Supertonic 3, CPU). Bisa dicampur ke video lewat panel Audio.',
     narrUseAudio:'Pakai sebagai audio video',needNarrText:'Isi teks narasi terlebih dahulu.',
+    narrPickResult:'Pilih hasil narasi',narrDownload:'Unduh WAV',
     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
     chipCompile:'Kompilasi momen',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
     multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
@@ -2675,12 +2719,14 @@ function videoExt(I18N){
     trLangPh:'auto = auto-detect',
     trHint:'Transcribe the video audio into an .srt file (GPU, faster-whisper). The result can be used directly as subtitles.',
     trRun:'Generate subtitles',trUseSrt:'Use transcript result',
+    trDownload:'Download SRT for review',trOtherSource:'Automatic subtitles are tied to their source video. Generate subtitles for this video or choose an SRT file.',
     secNarrate:'TTS narration (Supertonic)',narrTextPh:'Narration text…',narrVoice:'Voice',
     narrLang:'Language code (id/en/…)',
     narrVoiceHint:'M1–M5 male voices, F1–F5 female voices.',narrSpeed:'Speech speed (0.7–2.0)',
     narrSteps:'Synthesis steps (5–12)',narrRun:'Generate narration',
     narrHint:'Narration is synthesized to .wav (Supertonic 3, CPU). It can be mixed into a video via the Audio panel.',
     narrUseAudio:'Use as video audio',needNarrText:'Type narration text first.',
+    narrPickResult:'Choose a narration result',narrDownload:'Download WAV',
     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
     chipCompile:'Compile highlights',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
     multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
@@ -2749,7 +2795,8 @@ function videoExt(I18N){
     opCompile:{target:30,transition:'fade',duration:0.4,threshold:0.3,segment:10,maxShare:0.6},
     opColor:{brightness:0,contrast:0,saturation:0,warmth:0},
     opRatio:'16:9',
-    opSub:{text:'',srtPath:'',srtName:'',fontsize:28,position:'bottom'},
+    opSub:{text:'',srtPath:'',srtName:'',srtSource:'',fontsize:28,position:'bottom'},
+    narrationJobId:'',
     opAudio:{path:'',name:'',mix:false},
     opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
     opTr:{language:'auto',beam:5},
@@ -2814,8 +2861,28 @@ function videoExt(I18N){
     get timelineResults(){ return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta&&j.meta.out).slice(0,12); },
     get timelineText(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='subtitle')||null; },
     get timelineAudio(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='audio')||null; },
-    get lastTrJob(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='transcribe'&&j.meta.out)||null; },
-    get lastNarJob(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='narrate'&&j.meta.out)||null; },
+    get lastTrJob(){
+      const source=String(this.selectedVideo||'').replace(/\\/g,'/');
+      if(!source)return null;
+      return this.jobsOfType('video').find(j=>{
+        const m=j.meta;
+        return j.status==='completed'&&m?.op==='transcribe'&&m.out
+          &&String(m.inputs?.[0]||m.video||'').replace(/\\/g,'/')===source;
+      })||null;
+    },
+    get transcriptSourceMismatch(){
+      return !!this.opSub.srtSource&&this.opSub.srtSource!==String(this.selectedVideo||'').replace(/\\/g,'/');
+    },
+    get narrationJobs(){
+      return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta?.op==='narrate'&&j.meta.out);
+    },
+    get selectedNarration(){
+      return this.narrationJobs.find(j=>j.job_id===this.narrationJobId)||null;
+    },
+    narrationLabel(job){
+      const project=this.vidProjects.find(p=>p.id===this.jobProject(job));
+      return [this.baseName(job.meta.out),project?.name,this.fmtWhen(job)].filter(Boolean).join(' · ');
+    },
 
     /* ===== player / preview (ala CapCut) ===== */
     playSelected(){ const v=this.$refs&&this.$refs.stagePlayer; if(!v)return; try{v.currentTime=0;}catch(e){} v.play().catch(()=>{}); },
@@ -2863,7 +2930,7 @@ function videoExt(I18N){
     },
     async loadVideos(){
       if(!this._vidProjLoaded){ this._vidProjLoaded=true; try{const s=localStorage.getItem('cs-vid-project'); if(s!==null)this.vidProject=s;}catch{} this.loadVidProjects(); }
-      try{ this.videos=await (await fetch('/api/videos')).json(); }catch(e){ return; }
+      if(!await this.loadList('videos','/api/videos'))return;
       if(!this._vidKindTouched&&this.vidLibKind==='project'&&!this.vidCounts.project&&this.vidCounts.results)this.vidLibKind='all';
       (this.videos||[]).slice(0,80).forEach(v=>this.probeVideoDur(v.path));
     },
@@ -3125,7 +3192,7 @@ function videoExt(I18N){
     runSubtitle(){
       if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
       const p={fontsize:this.opSub.fontsize,position:this.opSub.position};
-      if(this.opSub.srtPath)p.srt=this.opSub.srtPath;
+      if(this.opSub.srtPath&&!this.transcriptSourceMismatch)p.srt=this.opSub.srtPath;
       else if(String(this.opSub.text||'').trim())p.text=String(this.opSub.text).trim();
       else{this.notify('ℹ️',this.tr('needInput'),this.tr('needSubSource'));return;}
       this.runVideoOp('subtitle',{params:p});
@@ -3154,11 +3221,12 @@ function videoExt(I18N){
       const j=this.lastTrJob;
       if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
       this.opSub.srtPath=j.meta.out; this.opSub.srtName=this.baseName(j.meta.out);
+      this.opSub.srtSource=String(this.selectedVideo).replace(/\\/g,'/');
       this.notify('✅',this.tr('trUseSrt'),this.baseName(j.meta.out));
     },
     useNarAudio(){
-      const j=this.lastNarJob;
-      if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
+      const j=this.selectedNarration;
+      if(!j)return;
       this.opAudio.path=j.meta.out; this.opAudio.name=this.baseName(j.meta.out);
       this.notify('✅',this.tr('narrUseAudio'),this.baseName(j.meta.out));
     },
@@ -3175,7 +3243,7 @@ function videoExt(I18N){
       fetch('/api/upload-aux',{method:'POST',body:fd}).then(async r=>{
         let d={}; try{d=await r.json();}catch(err){}
         if(r.ok&&d.ok){
-          if(kind==='srt'){this.opSub.srtPath=d.path;this.opSub.srtName=d.name;}
+          if(kind==='srt'){this.opSub.srtPath=d.path;this.opSub.srtName=d.name;this.opSub.srtSource='';}
           else{this.opAudio.path=d.path;this.opAudio.name=d.name;}
           this.auxMsg=this.tr('upOk')+(d.renamed?this.tr('upRenamed',{name:d.name}):'')+' · '+Math.round((d.size||0)/1024)+' KB';
         }else this.auxErr=d.error||this.tr('upFailed',{code:r.status});
@@ -3202,15 +3270,6 @@ function videoExt(I18N){
         await this.loadHistory();
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
     },
-    /* override confirm modal OK: delete kind -> doDelete, otherwise system action */
-    confirmOk(){
-      const p=this.pendingConfirm; this.pendingConfirm=null;
-      if(!p)return;
-      if(p.kind==='delete'){this.doDelete(p.job);return;}
-      if(p.kind==='deleteProject'){this.doDeleteVidProject(p.id);return;}
-      this.runSystemAction(p.action);
-    },
-
     /* ===== restore op state from job meta (rerun / retry) ===== */
     applyOpMeta(m){
       const inp=(m&&m.inputs)||[]; const p=(m&&m.params)||{};
@@ -3286,18 +3345,26 @@ function videoExt(I18N){
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function motionExt(I18N){
+  const steps=[
+    {id:'brief',label:'mvBrief'},{id:'direction',label:'mvStory'},{id:'compose',label:'mvCompose'},
+    {id:'render',label:'mvCheckRender'},{id:'results',label:'mvPreview'},
+  ];
   const motionBriefLimit=4000;
   Object.assign(I18N.id,{
     mvSceneTotal:'{n} dari {target} detik',
     mvGoCompose:'Lanjut ke Susun',
-    mvCreateBeforePreview:'Buat proyek untuk membuka Pratinjau dan Render.',
+    mvCreateBeforePreview:'Buat proyek sebelum memeriksa atau merender komposisi.',
+    mvCheckRender:'Cek & render',mvRenderPending:'Hasil siap ditonton setelah render selesai.',
+    mvCheckInvalid:'Respons pemeriksaan komposisi tidak valid.',
     mvSceneDurationInvalid:'Isi durasi setiap adegan dengan angka bulat antara 1 dan 120 detik.',
     mvBriefTooLong:'Ringkas brief dan rencana adegan hingga {limit} karakter. Saat ini {count} karakter.',
   });
   Object.assign(I18N.en,{
     mvSceneTotal:'{n} of {target} seconds',
     mvGoCompose:'Continue to Compose',
-    mvCreateBeforePreview:'Create a project to unlock Preview and Render.',
+    mvCreateBeforePreview:'Create a project before checking or rendering the composition.',
+    mvCheckRender:'Check & render',mvRenderPending:'The result will be available when rendering finishes.',
+    mvCheckInvalid:'The composition check returned an invalid response.',
     mvSceneDurationInvalid:'Enter a whole number between 1 and 120 seconds for each scene.',
     mvBriefTooLong:'Shorten the brief and storyboard to {limit} characters. Current length: {count}.',
   });
@@ -3319,8 +3386,8 @@ function motionExt(I18N){
     needTpl:'Pick a template first.',tplCreated:'Project created',tplCreatedMsg:'Project {name} created. Check the composition before rendering.',
     videoResultUnavailable:'Result video unavailable (file was deleted).',
   });
-  Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Pratinjau',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
-  Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Preview',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
+  Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Hasil',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
+  Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Results',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
   Object.assign(I18N.id,{
     mvSubtitle:'Subjudul / keterangan (opsional)',mvSubtitlePh:'mis. Creative Studio · 2026',
     mvMakeNew:'Buat proyek baru dari konfigurasi ini',mvCreatedBtn:'Proyek sudah dibuat',
@@ -3329,8 +3396,7 @@ function motionExt(I18N){
     mvCurrentProject:'Proyek terpilih: {name}',mvSummary:'Ringkasan konfigurasi',mvTemplate:'Template',mvSubtitleShort:'Subjudul',mvAssetsCount:'{n} materi',
     mvOpenAgent:'Buka papan Agent',
     mvNoRenderForProject:'Belum ada render selesai untuk proyek ini. Buka langkah Render untuk mulai.',
-    mvPickProjectPreview:'Pilih proyek dulu di langkah Susun atau Render.',
-    mvGoRender:'Ke langkah Render',mvGoPreview:'Lihat pratinjau',
+    mvGoRender:'Ke Cek & render',mvGoPreview:'Lihat hasil',
     mvQuickLint:'Lint cepat',mvCheck:'Cek komposisi',mvChecking:'Memeriksa komposisi…',
     mvCheckHint:'Cek komposisi menjalankan HyperFrames check (lint, runtime, layout, kontras) sebelum render.',
     mvCheckOk:'Komposisi lolos pengecekan.',mvCheckIssues:'{errors} error, {warnings} peringatan.',
@@ -3339,7 +3405,7 @@ function motionExt(I18N){
     mvCatalogType:'Jenis katalog',mvCatalogAll:'Semua',mvCatalogBlock:'Blok',mvCatalogComponent:'Komponen',
     mvCatalogTotal:'{shown}/{total} · total katalog {catalog}',mvCatalogHint:'Blok siap pakai dari registry lokal. Salin nama blok ke prompt Agent.',
     mvCatalogEmpty:'Tidak ada blok yang cocok.',mvCatalogErr:'Katalog gagal dimuat: {error}',mvCatalogCopy:'Salin nama',mvCatalogCopied:'Nama blok disalin.',
-    mvRenderError:'Render tidak dijalankan',mvJobDoneLink:'Render selesai — lihat pratinjau',
+    mvRenderError:'Render tidak dijalankan',mvJobDoneLink:'Render selesai — lihat hasil',
   });
   Object.assign(I18N.en,{
     mvSubtitle:'Subtitle / caption (optional)',mvSubtitlePh:'e.g. Creative Studio · 2026',
@@ -3349,8 +3415,7 @@ function motionExt(I18N){
     mvCurrentProject:'Selected project: {name}',mvSummary:'Configuration summary',mvTemplate:'Template',mvSubtitleShort:'Subtitle',mvAssetsCount:'{n} assets',
     mvOpenAgent:'Open Agent board',
     mvNoRenderForProject:'No completed render for this project yet. Open the Render step to start.',
-    mvPickProjectPreview:'Pick a project in the Compose or Render step first.',
-    mvGoRender:'Go to Render step',mvGoPreview:'View preview',
+    mvGoRender:'Go to Check & render',mvGoPreview:'View results',
     mvQuickLint:'Quick lint',mvCheck:'Check composition',mvChecking:'Checking composition…',
     mvCheckHint:'Check composition runs HyperFrames check (lint, runtime, layout, contrast) before rendering.',
     mvCheckOk:'Composition passed the check.',mvCheckIssues:'{errors} errors, {warnings} warnings.',
@@ -3359,7 +3424,7 @@ function motionExt(I18N){
     mvCatalogType:'Catalog type',mvCatalogAll:'All',mvCatalogBlock:'Blocks',mvCatalogComponent:'Components',
     mvCatalogTotal:'{shown}/{total} · catalog total {catalog}',mvCatalogHint:'Ready-made blocks from the local registry. Copy a block name into the Agent prompt.',
     mvCatalogEmpty:'No matching blocks.',mvCatalogErr:'Failed to load catalog: {error}',mvCatalogCopy:'Copy name',mvCatalogCopied:'Block name copied.',
-    mvRenderError:'Render was not started',mvJobDoneLink:'Render done — view preview',
+    mvRenderError:'Render was not started',mvJobDoneLink:'Render done — view results',
   });
   const CAT={judul:'catJudul',kutipan:'catKutipan',promo:'catPromo',sosial:'catSosial',umum:'catUmum'};
   const ASSET_ACCEPT={logo:'.png,.jpg,.jpeg,.webp,.svg,.gif',
@@ -3367,7 +3432,7 @@ function motionExt(I18N){
     music:'.mp3,.wav,.m4a,.aac,.ogg,.flac'};
   return {
     motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
-    motionView:'gallery', motionStep:0, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
+    motionView:'gallery', motionStep:'brief', motionSteps:steps, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
     motionCreatedProject:'', motionProjectSig:'',
@@ -3375,21 +3440,21 @@ function motionExt(I18N){
     hfCatalogItems:[], hfCatalogQuery:'', hfCatalogType:'all', hfCatalogLoading:false,
     hfCatalogTotal:0, hfCatalogCatalogTotal:0, hfCatalogErr:'',
     motionStepAllowed(step){
-      const n=Number(step);
-      if(!Number.isInteger(n)||n<0||n>4)return false;
-      if(n<=1)return true;
-      if(n===2)return !!this.selectedTemplate;
-      return !!this.selectedProject;
+      if(step==='compose')return !!this.selectedTemplate;
+      if(step==='render'||step==='results')return !!this.selectedProject;
+      return step==='brief'||step==='direction';
     },
+    get motionPreviousStep(){ return steps[steps.findIndex(s=>s.id===this.motionStep)-1]?.id; },
+    get motionNextStep(){ return steps[steps.findIndex(s=>s.id===this.motionStep)+1]?.id; },
     motionGoStep(step){
-      const n=Number(step);
-      if(!this.motionStepAllowed(n)){
-        if(n===2)this.notify('ℹ️',this.tr('needTpl'),'');
-        else if(n>=3)this.notify('ℹ️',this.tr('mvNoProject'),'');
-        return false;
-      }
-      this.motionStep=n;
+      if(!this.motionStepAllowed(step))return false;
+      this.motionStep=step;
+      this.motionView='create';
       return true;
+    },
+    motionToggleView(){
+      if(this.motionView==='create'){ this.motionView='gallery'; return; }
+      this.motionGoStep('brief');
     },
     motionAssetAccept(){ return ASSET_ACCEPT[this.motionAssetKind]||''; },
     fmtAssetSize(n){ n=Number(n)||0; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; },
@@ -3482,16 +3547,28 @@ function motionExt(I18N){
         return hay.includes(q);
       });
     },
+    motionProjectMatches(project){
+      const selected=String(this.selectedProject||'').replace(/\\/g,'/');
+      return !!selected&&String(project||'').replace(/\\/g,'/')===selected;
+    },
+    get motionRenderJob(){
+      const match=j=>j?.type==='render'&&this.motionProjectMatches(j.meta?.project);
+      const active=j=>match(j)&&['queued','running'].includes(j.status);
+      if(active(this.currentJob))return this.currentJob;
+      const jobs=this.jobsOfType('render');
+      const pending=jobs.find(active);
+      if(pending)return pending;
+      if(match(this.currentJob))return this.currentJob;
+      return jobs.find(match)||null;
+    },
     get motionPreviewJob(){
-      const proj=String(this.selectedProject||'').replace(/\\/g,'/');
-      if(!proj)return null;
-      const match=x=>!!(x&&x.type==='render'&&x.status==='completed'&&x.meta
-        &&String(x.meta.project||'').replace(/\\/g,'/')===proj
-        &&(x.output_path||(x.meta&&x.meta.output)));
-      const j=this.currentJob;
-      if(match(j))return j;
-      return (this.jobs||[]).filter(match)
-        .sort((a,b)=>(b.completed_at||b.started_at||0)-(a.completed_at||a.started_at||0))[0]||null;
+      const match=j=>j?.type==='render'&&this.motionProjectMatches(j.meta?.project)&&j.status==='completed'
+        &&(j.output_path||j.meta?.output);
+      if(match(this.currentJob))return this.currentJob;
+      return this.jobsOfType('render').find(match)||null;
+    },
+    get motionRenderActive(){
+      return ['queued','running'].includes(this.motionRenderJob?.status);
     },
     get motionPreviewUrl(){
       const j=this.motionPreviewJob; if(!j)return '';
@@ -3516,14 +3593,13 @@ function motionExt(I18N){
 
     // Override: muat daftar proyek HF, galeri template motion, dan katalog blok.
     async loadHfProjects(){
-      try{ this.hfProjects=await (await fetch('/api/hf-projects')).json(); }catch{}
-      try{
-        const d=await (await fetch('/api/motion-templates')).json();
-        this.motionTemplates=(d&&d.templates)||[];
-        if(this.motionTemplates.length&&!this.motionTemplates.some(t=>t&&t.id===this.selectedTemplate)){
-          this.selectedTemplate=this.motionTemplates[0].id;
-        }
-      }catch{ this.motionTemplates=[]; }
+      await Promise.all([
+        this.loadList('hfProjects','/api/hf-projects'),
+        this.loadList('motionTemplates','/api/motion-templates','templates'),
+      ]);
+      if(this.motionTemplates.length&&!this.motionTemplates.some(t=>t&&t.id===this.selectedTemplate)){
+        this.selectedTemplate=this.motionTemplates[0].id;
+      }
       if(!this.hfCatalogItems.length&&!this.hfCatalogLoading)this.loadHfCatalog();
     },
 
@@ -3560,6 +3636,7 @@ function motionExt(I18N){
       this.motionCreatedProject='';
       this.motionPreflight=null;
       this.motionRenderErr='';
+      if(!this.selectedProject&&this.motionStep==='results')this.motionStep='render';
     },
     syncRenderSelection(job){
       if(!job||job.type!=='render')return;
@@ -3571,13 +3648,13 @@ function motionExt(I18N){
     viewRenderJob(job){
       this.syncRenderSelection(job);
       this.viewJob(job);
+      this.motionGoStep(job.status==='completed'?'results':'render');
     },
     openJob(job){
       if(!job)return;
-      if(job.type==='render')this.syncRenderSelection(job);
-      this.tab={image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image';
-      this.saveSettings();
-      this.viewJob(job);
+      this.selectTab({image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image');
+      if(job.type==='render')this.viewRenderJob(job);
+      else this.viewJob(job);
     },
 
     async createMotionProject(){
@@ -3615,14 +3692,15 @@ function motionExt(I18N){
     },
 
     async checkMotionComposition(mode){
-      if(!this.selectedProject||this.motionPreflightBusy)return;
+      if(!this.selectedProject||this.motionPreflightBusy||this.isProcessing)return;
+      const project=this.selectedProject;
       this.motionPreflightBusy=true;
       this.motionPreflight=null;
       try{
-        const d=await this.post('/api/motion-preflight',{project:this.selectedProject,mode:mode||'check'});
-        this.motionPreflight=d&&typeof d==='object'?d:{ok:false,error:'Respons preflight tidak valid'};
+        const d=await this.post('/api/motion-preflight',{project,mode:mode||'check'});
+        if(this.motionProjectMatches(project))this.motionPreflight=d&&typeof d==='object'?d:{ok:false,error:this.tr('mvCheckInvalid')};
       }catch(e){
-        this.motionPreflight={ok:false,error:e.message,findings:[],errorCount:0,warningCount:0};
+        if(this.motionProjectMatches(project))this.motionPreflight={ok:false,error:e.message,findings:[],errorCount:0,warningCount:0};
       }finally{ this.motionPreflightBusy=false; }
     },
     get motionPreflightFindings(){
@@ -3641,19 +3719,27 @@ function motionExt(I18N){
 
     // Override: render dengan gate lint server; error ditampilkan di panel Render.
     async startRender(){
-      if(!this.selectedProject||this.isProcessing)return;
+      if(!this.selectedProject||this.isProcessing||this.motionPreflightBusy||this.motionRenderActive)return;
+      const project=this.selectedProject;
+      const output=this.renderOutput;
       this.isProcessing=true;
       this.motionRenderErr='';
       try{
-        const d=await this.post('/api/render',{project:this.selectedProject,output:this.renderOutput});
-        if(d.job_id){ this.trackJob(d.job_id); await this.loadHistory(); }
+        const d=await this.post('/api/render',{project,output});
+        if(d.job_id){
+          this.trackJob(d.job_id,false,{job_id:d.job_id,type:'render',status:'queued',meta:{project}});
+          if(this.tab==='motion'&&this.motionProjectMatches(project))this.motionGoStep('results');
+          await this.loadHistory();
+        }
         else if(d.error){
-          this.motionRenderErr=d.error;
-          if(d.lint)this.motionPreflight=Object.assign({mode:'lint'},d.lint);
+          if(this.motionProjectMatches(project)){
+            this.motionRenderErr=d.error;
+            if(d.lint)this.motionPreflight=Object.assign({mode:'lint'},d.lint);
+          }
           this.notify('⚠️',this.tr('notifyFailed'),d.error);
         }
       }catch(e){
-        this.motionRenderErr=e.message;
+        if(this.motionProjectMatches(project))this.motionRenderErr=e.message;
         this.notify('⚠️',this.tr('notifyFailed'),e.message);
       }finally{ this.isProcessing=false; }
     },
@@ -3665,6 +3751,7 @@ function motionExt(I18N){
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function agentExt(I18N){
+  const approvalStorageKey='cs-agent-adjust-requests';
   Object.assign(I18N.id,{
     tabAgent:'Agent',subAgent:'Papan task, pusat persetujuan, dan inspector agent terawasi (lokal)',
     navAgent:'Agent',
@@ -3694,7 +3781,9 @@ function agentExt(I18N){
     agentApprovalNeeded:'Butuh persetujuan: approval {id} dibuat dan berlaku {min} menit. Setujui lalu jalankan untuk mengeksekusi.',
     agentAdjustDone:'Penyesuaian selesai. Hasil: {path}',agentAdjustResult:'Hasil penyesuaian',
     agentApprovalTitle:'Pusat persetujuan',agentApprovalEmpty:'Belum ada permintaan persetujuan.',
-    agentApprove:'Setujui',agentDeny:'Tolak',agentApproveRun:'Setujui & jalankan',agentRunApproved:'Jalankan dengan approval',
+    agentApprove:'Setujui',agentDeny:'Tolak',agentApproveRun:'Setujui & jalankan',agentRunApproved:'Jalankan tindakan',
+    agentApprovalTask:'Tugas: {name}',agentOpenTask:'Buka tugas',agentSavedSettings:'Pengaturan yang diminta',
+    agentApprovalUnavailable:'Pengaturan asli tidak tersedia atau tugas sudah berubah. Buka tugas untuk meninjau dan meminta persetujuan baru.',
     agentApprovalApproved:'Approval disetujui.',agentApprovalDenied:'Approval ditolak.',
     agentPendingTitle:'Approval tertunda untuk task ini',
     agentApprPending:'Menunggu',agentApprApproved:'Disetujui',agentApprDenied:'Ditolak',
@@ -3743,7 +3832,9 @@ function agentExt(I18N){
     agentApprovalNeeded:'Approval required: approval {id} created and valid for {min} minutes. Approve then run to execute.',
     agentAdjustDone:'Adjustment completed. Output: {path}',agentAdjustResult:'Adjustment result',
     agentApprovalTitle:'Approval center',agentApprovalEmpty:'No approval requests yet.',
-    agentApprove:'Approve',agentDeny:'Deny',agentApproveRun:'Approve & run',agentRunApproved:'Run with approval',
+    agentApprove:'Approve',agentDeny:'Deny',agentApproveRun:'Approve & run',agentRunApproved:'Run action',
+    agentApprovalTask:'Task: {name}',agentOpenTask:'Open task',agentSavedSettings:'Requested settings',
+    agentApprovalUnavailable:'The original settings are unavailable or the task has changed. Open the task to review and request a new approval.',
     agentApprovalApproved:'Approval approved.',agentApprovalDenied:'Approval denied.',
     agentPendingTitle:'Pending approval for this task',
     agentApprPending:'Pending',agentApprApproved:'Approved',agentApprDenied:'Denied',
@@ -3780,7 +3871,7 @@ function agentExt(I18N){
     agentProfiles:[],agentTasks:[],agentApprovals:[],agentSelTask:'',agentDetail:null,
     agentLoading:false,agentError:'',agentNotice:'',agentBusy:false,
     agentForm:{agent_id:'image',title:'',workflow_id:'',input_ref:''},
-    agentDepId:'',agentPendingApproval:null,agentResult:null,
+    agentDepId:'',agentApprovalRequests:{},agentRequestsRestored:false,agentLoadRequest:0,agentResult:null,
     agentAdj:{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,shadow:0,highlight:0,
       rotate:0,flipH:false,flipV:false,crop:'',format:'png'},
     agentSliders:AG_SLIDERS.map(key=>({key,labelKey:AG_SLIDER_KEYS[key]})),
@@ -3799,14 +3890,16 @@ function agentExt(I18N){
         {key:'done',label:this.tr('agentDoneCount'),value:done},
       ];
     },
-    get agentApprovalsView(){ return (this.agentApprovals||[]).slice(0,20); },
+    get agentApprovalsView(){
+      const priority=a=>this.agentApprovalRequest(a)?2:this.agentApprovalState(a)==='pending'?1:0;
+      return this.agentApprovals.slice().sort((a,b)=>priority(b)-priority(a)).slice(0,20);
+    },
     get agentPendingRecord(){
-      const p=this.agentPendingApproval; if(!p)return null;
-      return (this.agentApprovals||[]).find(a=>a&&a.approval_id===p.approval_id)||null;
+      return this.agentApprovals.find(a=>a.binding?.task_id===this.agentSelTask&&this.agentApprovalRequest(a))||null;
     },
     get agentImageReady(){
       const task=this.agentDetail&&this.agentDetail.task;
-      return !!(task&&task.agent_id==='image'&&task.status==='ready');
+      return !!(task&&task.task_id===this.agentSelTask&&task.agent_id==='image'&&task.status==='ready');
     },
     get agentSampleRefs(){ return (this.testImages||[]).map(i=>'image/test-images/'+(i.name||'')).filter(s=>!s.endsWith('/')); },
 
@@ -3815,7 +3908,7 @@ function agentExt(I18N){
     agentApprovalState(a){
       if(!a)return '';
       void this.tick;
-      if(a.status==='pending'&&Number(a.expires_at)<=Date.now()/1000)return 'expired';
+      if(['pending','approved'].includes(a.status)&&Number(a.expires_at)<=Date.now()/1000)return 'expired';
       return a.status||'pending';
     },
     agentApprovalChip(a){ return AG_APPROVAL_CHIP[this.agentApprovalState(a)]||'c-queued'; },
@@ -3827,6 +3920,51 @@ function agentExt(I18N){
     agentApprovalIntent(a){
       return this.agentIntentLabel((a&&a.binding&&a.binding.intent)||'');
     },
+    agentApprovalTask(a){
+      return this.agentTasks.find(t=>t.task_id===a?.binding?.task_id)||null;
+    },
+    agentIsAdjustmentApproval(a){ return a?.binding?.intent==='image_adjust'; },
+    agentApprovalRequest(a){
+      if(!['pending','approved'].includes(this.agentApprovalState(a)))return null;
+      const request=this.agentApprovalRequests[a.approval_id];
+      const task=this.agentApprovalTask(a);
+      if(!request?.params||!task||!this.agentIsAdjustmentApproval(a)||request.task_id!==task.task_id
+          ||task.status!=='ready'||task.revision!==a.binding.task_revision)return null;
+      return request;
+    },
+    saveAgentApprovalRequests(){
+      try{ sessionStorage.setItem(approvalStorageKey,JSON.stringify(this.agentApprovalRequests)); }catch{}
+    },
+    restoreAgentApprovalRequests(){
+      if(this.agentRequestsRestored)return;
+      this.agentRequestsRestored=true;
+      try{
+        const requests=JSON.parse(sessionStorage.getItem(approvalStorageKey)||'{}');
+        this.agentApprovalRequests=Object.fromEntries(Object.entries(requests)
+          .filter(([,p])=>p?.params&&Number(p.expires_at)>Date.now()/1000));
+      }catch{}
+    },
+    pruneAgentApprovalRequests(){
+      for(const [id,request] of Object.entries(this.agentApprovalRequests)){
+        const record=this.agentApprovals.find(a=>a.approval_id===id);
+        if(Number(request.expires_at)<=Date.now()/1000||
+           (record&&!['pending','approved'].includes(this.agentApprovalState(record)))){
+          delete this.agentApprovalRequests[id];
+        }
+      }
+      this.saveAgentApprovalRequests();
+    },
+    agentApprovalSettings(a){
+      const p=this.agentApprovalRequest(a)?.params;
+      if(!p)return [];
+      return [
+        ...AG_SLIDERS.filter(key=>p[key]).map(key=>this.tr(AG_SLIDER_KEYS[key])+': '+p[key]),
+        p.rotate&&this.tr('agentRotate')+': '+p.rotate+'°',
+        p.crop&&this.tr('agentCrop')+': '+p.crop,
+        p.flipH&&this.tr('agentFlipH'),p.flipV&&this.tr('agentFlipV'),
+        this.tr('agentFormat')+': '+String(p.format||'png').toUpperCase(),
+      ].filter(Boolean);
+    },
     agentIntentList(list){
       return (list||[]).map(i=>this.agentIntentLabel(i)).join(', ');
     },
@@ -3835,6 +3973,11 @@ function agentExt(I18N){
       const sec=Math.max(0,Math.ceil(Number(a.expires_at)-Date.now()/1000));
       const m=Math.floor(sec/60), s=sec%60;
       return m+':'+String(s).padStart(2,'0');
+    },
+    get agentSelectedOutput(){
+      const task=this.agentDetail?.task;
+      if(task?.task_id!==this.agentSelTask||task?.agent_id!=='image')return '';
+      return task.output_ref||(this.agentResult?.task_id===task.task_id?this.agentResult.output_ref:'');
     },
     agentExpiryText(a){
       if(this.agentApprovalState(a)==='pending')return this.agentApprovalTimeLeft(a);
@@ -3879,6 +4022,8 @@ function agentExt(I18N){
     agentSetNotice(msg){ this.agentNotice=msg; this.agentError=''; },
 
     async loadAgentData(){
+      this.restoreAgentApprovalRequests();
+      const request=++this.agentLoadRequest;
       this.agentLoading=true;
       try{
         const [tasksRes,profilesRes,approvalsRes]=await Promise.all([
@@ -3890,23 +4035,20 @@ function agentExt(I18N){
         const [tasksData,profilesData,approvalsData]=await Promise.all([
           tasksRes.json(),profilesRes.json(),approvalsRes.json(),
         ]);
+        if(request!==this.agentLoadRequest)return;
         this.agentTasks=(tasksData&&tasksData.tasks)||[];
         this.agentProfiles=(profilesData&&profilesData.profiles)||[];
         this.agentApprovals=(approvalsData&&approvalsData.approvals)||[];
         if(this.agentForm&&!this.agentProfilesEnabled.some(p=>p.id===this.agentForm.agent_id)){
           this.agentForm.agent_id=this.agentProfilesEnabled.length?this.agentProfilesEnabled[0].id:'';
         }
-        if(this.agentPendingApproval){
-          const rec=this.agentApprovals.find(a=>a&&a.approval_id===this.agentPendingApproval.approval_id);
-          const state=this.agentApprovalState(rec);
-          if(!rec||['denied','expired','used'].includes(state))this.agentPendingApproval=null;
-        }
+        this.pruneAgentApprovalRequests();
         if(this.agentSelTask){
           if(this.agentTasks.some(t=>t.task_id===this.agentSelTask))await this.loadAgentTask(this.agentSelTask);
           else { this.agentSelTask=''; this.agentDetail=null; }
         }
-      }catch(e){ this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
-      finally{ this.agentLoading=false; }
+      }catch(e){ if(request===this.agentLoadRequest)this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ if(request===this.agentLoadRequest)this.agentLoading=false; }
     },
     async loadAgentTask(taskId){
       if(!taskId)return false;
@@ -3916,13 +4058,16 @@ function agentExt(I18N){
         if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
         if(this.agentSelTask===taskId)this.agentDetail={task:data.task,events:data.events||[]};
         return true;
-      }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
+      }catch(e){ if(this.agentSelTask===taskId)this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
     },
-    async selectAgentTask(taskId){
+    async selectAgentTask(taskId,{focus=false}={}){
       if(!taskId)return;
-      if(this.agentPendingApproval&&this.agentPendingApproval.task_id!==taskId)this.agentPendingApproval=null;
-      this.agentResult=null; this.agentDepId=''; this.agentSelTask=taskId;
-      await this.loadAgentTask(taskId);
+      if(this.agentSelTask!==taskId){ this.agentDetail=null; this.agentDepId=''; }
+      this.agentSelTask=taskId;
+      const loaded=await this.loadAgentTask(taskId);
+      if(focus&&loaded)this.$nextTick(()=>{
+        if(this.agentSelTask===taskId)document.getElementById('agent-task-title')?.focus();
+      });
     },
     async createAgentTask(){
       if(this.agentBusy)return;
@@ -3978,7 +4123,7 @@ function agentExt(I18N){
       return changed?params:null;
     },
     async runAgentImageAdjust(){
-      if(this.agentBusy||!this.agentImageReady)return;
+      if(this.agentBusy||!this.agentImageReady||this.agentPendingRecord)return;
       const params=this.buildAgentAdjParams();
       if(!params){ this.agentSetError(this.tr('agentNoChange')); return; }
       const task=this.agentDetail&&this.agentDetail.task;
@@ -3993,12 +4138,14 @@ function agentExt(I18N){
         const r=await this.agentPost('/api/agent/task/'+encodeURIComponent(taskId)+'/execute-image-adjust',body);
         const d=r.data||{};
         if(d.decision==='requires_approval'){
-          this.agentPendingApproval={task_id:taskId,approval_id:d.approval_id,params};
+          this.agentApprovalRequests[d.approval_id]={task_id:taskId,params:{...params},expires_at:d.expires_at};
+          this.saveAgentApprovalRequests();
           this.agentSetNotice(this.tr('agentApprovalNeeded',{id:d.approval_id,min:5}));
           await this.loadAgentData();
         }else if(d.decision==='executed'){
           const out=(d.result&&d.result.output_ref)||'';
-          this.agentPendingApproval=null;
+          if(approvalId)delete this.agentApprovalRequests[approvalId];
+          this.saveAgentApprovalRequests();
           this.agentResult={output_ref:out,task_id:taskId};
           this.agentSetNotice(this.tr('agentAdjustDone',{path:out}));
           await this.loadAgentData();
@@ -4015,8 +4162,9 @@ function agentExt(I18N){
       try{
         const r=await this.agentPost('/api/agent/approval',{approval_id:approvalId,decision});
         if(!r.ok||r.data.ok!==true)throw new Error(r.data.error||('HTTP '+r.status));
-        if(decision==='deny'&&this.agentPendingApproval&&this.agentPendingApproval.approval_id===approvalId){
-          this.agentPendingApproval=null;
+        if(decision==='deny'){
+          delete this.agentApprovalRequests[approvalId];
+          this.saveAgentApprovalRequests();
         }
         this.agentSetNotice(this.tr(decision==='approve'?'agentApprovalApproved':'agentApprovalDenied'));
         await this.loadAgentData();
@@ -4024,14 +4172,16 @@ function agentExt(I18N){
       }catch(e){ this.agentSetError(this.tr('agentActionFailed',{error:(e&&e.message)||String(e)})); return false; }
       finally{ this.agentBusy=false; }
     },
-    async approveAndRunPending(){
-      const p=this.agentPendingApproval; if(!p||this.agentBusy)return;
-      const ok=await this.decideAgentApproval(p.approval_id,'approve');
-      if(ok)await this.submitAgentAdjust(p.params,p.approval_id,p.task_id);
+    async approveAndRunPending(approvalId){
+      const a=this.agentApprovals.find(record=>record.approval_id===approvalId);
+      if(this.agentBusy||this.agentApprovalState(a)!=='pending'||!this.agentApprovalRequest(a))return;
+      if(await this.decideAgentApproval(approvalId,'approve'))await this.runPendingApproved(approvalId);
     },
-    async runPendingApproved(){
-      const p=this.agentPendingApproval; if(!p||this.agentBusy)return;
-      await this.submitAgentAdjust(p.params,p.approval_id,p.task_id);
+    async runPendingApproved(approvalId){
+      const a=this.agentApprovals.find(record=>record.approval_id===approvalId);
+      const p=this.agentApprovalRequest(a);
+      if(this.agentBusy||this.agentApprovalState(a)!=='approved'||!p)return;
+      await this.submitAgentAdjust(p.params,approvalId,p.task_id);
     },
     async reloadAgentData(){
       this.agentError=''; this.agentNotice='';
@@ -4063,10 +4213,11 @@ function systemExt(I18N){
     cacheClearedMsg:'{n} file dihapus · {mb} MB dibebaskan',
     cacheAlready:'Cache sudah bersih',
     aiModeTitle:'Mode model pengendali',
-    aiModeHint:'Mengatur model yang dipakai Web UI untuk orkestrator (core/mode.json). Qwen4 tidak di-pause atau di-restart. Mode free belum memanggil AI eksternal.',
-    'aiMode_local-ai':'Local AI — Qwen4 lokal via Strata (privat)',
-    aiMode_free:'OpenCode Free — fondasi; integrasi AI belum aktif',
-    aiMode_manual:'Manual — tanpa panggilan AI otomatis',
+    aiModeHint:'Pilih cara Beranda menyusun rencana. Local AI memakai Qwen4 lokal. Manual menyusun rencana tanpa panggilan AI.',
+    'aiMode_local-ai':'Local AI',
+    aiMode_free:'OpenCode Free',
+    aiMode_manual:'Manual',
+    aiModeFreeHint:'Integrasi AI eksternal belum aktif. Mode ini memakai aturan bawaan untuk menyusun rencana.',
     aiModeCurrent:'Aktif: {mode}',
     aiModeSave:'Simpan mode',
     aiModeSaved:'Mode AI disimpan: {mode}',
@@ -4096,10 +4247,11 @@ function systemExt(I18N){
     cacheClearedMsg:'{n} files removed · {mb} MB freed',
     cacheAlready:'Cache already clean',
     aiModeTitle:'Controller model mode',
-    aiModeHint:'Sets the model the Web UI orchestrator uses (core/mode.json). Qwen4 is not paused or restarted. Free mode does not call an external AI yet.',
-    'aiMode_local-ai':'Local AI — local Qwen4 via Strata (private)',
-    aiMode_free:'OpenCode Free — foundation; AI integration not active yet',
-    aiMode_manual:'Manual — no automatic AI calls',
+    aiModeHint:'Choose how Home builds plans. Local AI uses Qwen4 locally. Manual builds plans without AI calls.',
+    'aiMode_local-ai':'Local AI',
+    aiMode_free:'OpenCode Free',
+    aiMode_manual:'Manual',
+    aiModeFreeHint:'External AI integration is inactive. This mode uses built-in rules to build plans.',
     aiModeCurrent:'Active: {mode}',
     aiModeSave:'Save mode',
     aiModeSaved:'AI mode saved: {mode}',
@@ -4286,21 +4438,6 @@ function systemExt(I18N){
       finally{this.cacheBusy=false;}
     },
 
-    /* Override konfirmasi modal: clearcache baru, lalu delete (video), lalu aksi sistem.
-       systemExt diterapkan terakhir, jadi cabang delete wajib dipertahankan di sini. */
-    confirmOk(){
-      const p=this.pendingConfirm; this.pendingConfirm=null;
-      if(!p)return;
-      if(p.kind==='orch'){this.orchDecide('approve');return;}
-      if(p.kind==='clearcache'){this.doClearCache();return;}
-      if(p.kind==='delete'){this.doDelete(p.job);return;}
-      this.runSystemAction(p.action);
-    },
-    /* Batal pada modal approval orkestrator = tolak di server (tanpa aksi). */
-    confirmCancel(){
-      const p=this.pendingConfirm; this.pendingConfirm=null;
-      if(p&&p.kind==='orch')this.orchDecide('deny');
-    },
   };
 }
 
@@ -4332,6 +4469,7 @@ function studioApp(){
       resultUnavailable:'Gambar hasil tidak tersedia (file sudah dihapus).',unavailable:'Tidak tersedia',
       history:'Riwayat',filterImageProj:'Filter proyek gambar',allProjects:'Semua proyek',
       reloadHistory:'Muat ulang riwayat',noImageHistory:'Belum ada hasil. Buat edit pertamamu dari foto di atas.',
+      listLoading:'Sedang memuat…',listLoadFailed:'Daftar gagal dimuat.',listRetry:'Coba muat lagi',sampleEmpty:'Belum ada foto contoh.',
       openResult:'Buka {name}',rerunPrompt:'Pakai ulang prompt & pengaturan',rerun:'Ulangi',
       showLess:'Tampilkan lebih sedikit',showAll:'Lihat semua ({n})',
       currentJob:'Job saat ini',cancel:'Batalkan',statusRow:'Status',runningRow:'Berjalan',download:'Download',
@@ -4423,6 +4561,7 @@ function studioApp(){
       langAria:'Ganti bahasa',langName:'Bahasa',
       themeAria:'Ganti tema',themeTargetAuto:'Auto',themeTargetLight:'Terang',themeTargetDark:'Gelap',
       navHome:'Beranda',navImage:'Gambar',navVideo:'Video',navMotion:'Motion',navSystem:'Sistem',navMainAria:'Navigasi utama',
+      navCreateGroup:'Berkarya',navOperateGroup:'Operasi',
     },
     en:{
       tabHome:'Home',tabImage:'Image Edit',tabVideo:'Video',tabMotion:'Motion Graphics',tabSystem:'System',
@@ -4448,6 +4587,7 @@ function studioApp(){
       resultUnavailable:'Result image unavailable (file was deleted).',unavailable:'Unavailable',
       history:'History',filterImageProj:'Filter image projects',allProjects:'All projects',
       reloadHistory:'Reload history',noImageHistory:'No results yet. Create your first edit from a photo above.',
+      listLoading:'Loading…',listLoadFailed:'Could not load this list.',listRetry:'Try loading again',sampleEmpty:'No sample photos yet.',
       openResult:'Open {name}',rerunPrompt:'Reuse prompt & settings',rerun:'Rerun',
       showLess:'Show less',showAll:'Show all ({n})',
       currentJob:'Current job',cancel:'Cancel',statusRow:'Status',runningRow:'Running',download:'Download',
@@ -4539,16 +4679,17 @@ function studioApp(){
       langAria:'Change language',langName:'Language',
       themeAria:'Change theme',themeTargetAuto:'Auto',themeTargetLight:'Light',themeTargetDark:'Dark',
       navHome:'Home',navImage:'Image',navVideo:'Video',navMotion:'Motion',navSystem:'System',navMainAria:'Main navigation',
+      navCreateGroup:'Create',navOperateGroup:'Operations',
     },
   };
   const base = {
     tabs:[
-      {id:'home',labelKey:'tabHome',navKey:'navHome',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>'},
-      {id:'image',labelKey:'tabImage',navKey:'navImage',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>'},
-      {id:'video',labelKey:'tabVideo',navKey:'navVideo',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>'},
-      {id:'motion',labelKey:'tabMotion',navKey:'navMotion',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>'},
-      {id:'agent',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
-      {id:'system',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
+      {id:'home',group:'home',labelKey:'tabHome',navKey:'navHome',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>'},
+      {id:'image',group:'create',labelKey:'tabImage',navKey:'navImage',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg>'},
+      {id:'video',group:'create',labelKey:'tabVideo',navKey:'navVideo',icon:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>'},
+      {id:'motion',group:'create',labelKey:'tabMotion',navKey:'navMotion',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>'},
+      {id:'agent',group:'operate',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
+      {id:'system',group:'operate',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
     tab:'home', theme:'auto', lang:'id', sidebarOpen:true, serverStatus:'checking', rmStatus:null,
     toasts:[], comparePos:50, filterImage:'',filterVideo:'',filterRender:'', showAllImage:false, showAllVideo:false, showAllRender:false, showSystemDetail:false,
@@ -4562,6 +4703,7 @@ function studioApp(){
     benchWidth:1024, benchHeight:1024, benchSteps:8, benchCfg:1.0, benchLora:true, benchmarks:[],
     jobs:[], currentJob:{job_id:'',status:'',meta:{},result:null,error:null,output_path:null}, pollInterval:null, tick:0, dockPoll:null, showErrorDetail:false, broken:{},
     pendingConfirm:null, uploading:false, uploadPct:0, uploadCur:0, uploadTotal:0, uploadMsg:'', uploadErr:'',
+    listStatus:{}, listRequest:{},
 
     get canSubmit(){ return (this.selectedImage||this.selectedTestImage)&&this.prompt.trim().length>0; },
     get projectList(){
@@ -4674,10 +4816,28 @@ function studioApp(){
       return this.tr('etaMeasured',{mode:this.fastMode?this.tr('etaModeFast'):this.tr('etaModeQuality')});
     },
     get videoStem(){ return this.selectedVideo?this.selectedVideo.split('/').pop().replace(/\.mp4$/,''):''; },
-    get pageTitle(){ return {home:this.tr('tabHome'),image:this.tr('tabImage'),video:this.tr('tabVideo'),motion:this.tr('tabMotion'),agent:this.tr('tabAgent'),system:this.tr('tabSystem')}[this.tab]; },
+    get pageTitle(){ return this.tr(this.tabs.find(t=>t.id===this.tab)?.labelKey||'tabHome'); },
+    get navGroups(){
+      return [...new Set(this.tabs.map(t=>t.group))].map(id=>({
+        id,labelKey:id==='create'?'navCreateGroup':id==='operate'?'navOperateGroup':'',
+        items:this.tabs.filter(t=>t.group===id),
+      }));
+    },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
     get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),agent:this.tr('subAgent'),system:this.tr('subSystem')}[this.tab]; },
-    selectTab(id){ this.tab=id; this.saveSettings(); if(id==='agent'&&typeof this.loadAgentData==='function')this.loadAgentData(); },
+    selectTab(id,{focus=true}={}){
+      if(!this.tabs.some(t=>t.id===id))return;
+      const changed=this.tab!==id;
+      this.tab=id;
+      this.saveSettings();
+      if(changed&&id==='agent')this.loadAgentData();
+      if(focus)this.$nextTick(()=>{
+        if(this.tab!==id)return;
+        const main=this.$refs.studioMain;
+        if(main)main.scrollTop=0;
+        document.getElementById('screen-title-'+id)?.focus({preventScroll:true});
+      });
+    },
     get actionHint(){ return {analyze:this.tr('hintAnalyze'),clip:this.tr('hintClip'),extract:this.tr('hintExtract'),scenes:this.tr('hintScenes'),concat:this.tr('hintConcat'),compile:this.tr('hintCompile')}[this.videoAction]||''; },
 
     async init(){
@@ -4754,7 +4914,7 @@ function studioApp(){
     },
     restoreSettings(){ try{const s=JSON.parse(localStorage.getItem('cs-settings')||'{}');
       if(s.resolution)this.resolution=s.resolution; if(typeof s.fastMode==='boolean')this.fastMode=s.fastMode;
-      if(s.prompt)this.prompt=s.prompt; if(s.tab)this.tab=s.tab; if(s.theme)this.theme=s.theme;
+      if(s.prompt)this.prompt=s.prompt; if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
       if(s.lang)this.lang=s.lang;
       if(typeof s.histCollapsed==='boolean')this.histCollapsed=s.histCollapsed;
       else if(window.innerHeight<900)this.histCollapsed=true;
@@ -4773,10 +4933,29 @@ function studioApp(){
 
     async checkServer(){ try{const r=await fetch('/api/test-images');this.serverStatus=r.ok?'online':'offline';}catch{this.serverStatus='offline';} },
     async retryServer(){ this.serverStatus='checking'; await this.checkServer(); if(this.serverStatus==='online'){ const agentLoad=typeof this.loadAgentData==='function'?this.loadAgentData():Promise.resolve(); await Promise.all([this.loadHistory(),this.refreshStatus(),agentLoad]); } },
-    async loadTestImages(){ try{this.testImages=await (await fetch('/api/test-images')).json();}catch{} },
-    async loadVideos(){ try{this.videos=await (await fetch('/api/videos')).json();}catch{} },
-    async loadHfProjects(){ try{this.hfProjects=await (await fetch('/api/hf-projects')).json();}catch{} },
-    async loadHistory(){ try{this.jobs=await (await fetch('/api/jobs')).json();}catch{} },
+    async loadList(field,url,key){
+      const request=(this.listRequest[field]||0)+1;
+      this.listRequest[field]=request;
+      if(this.listStatus[field]!=='ready')this.listStatus[field]='loading';
+      try{
+        const response=await fetch(url);
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        const data=await response.json();
+        const items=key?data?.[key]:data;
+        if(!Array.isArray(items))throw new Error('Invalid list response');
+        if(this.listRequest[field]!==request)return false;
+        this[field]=items;
+        this.listStatus[field]='ready';
+        return true;
+      }catch{
+        if(this.listRequest[field]===request)this.listStatus[field]='error';
+        return false;
+      }
+    },
+    loadTestImages(){ return this.loadList('testImages','/api/test-images'); },
+    loadVideos(){ return this.loadList('videos','/api/videos'); },
+    loadHfProjects(){ return this.loadList('hfProjects','/api/hf-projects'); },
+    loadHistory(){ return this.loadList('jobs','/api/jobs'); },
     async loadBenchmarks(){ try{this.benchmarks=await (await fetch('/api/benchmarks')).json();}catch{} },
     async loadModels(){ try{this.models=await (await fetch('/api/models')).json();}catch{} },
     async refreshStatus(){ try{const r=await fetch('/api/status'); if(!r.ok)throw new Error('HTTP '+r.status); this.rmStatus=await r.json(); this.serverStatus='online';}catch{this.serverStatus='offline';} },
@@ -4912,8 +5091,23 @@ function studioApp(){
         else this.notify('ℹ️',this.tr('notifyRequested'),this.tr('actionProcessed',{name:names[action]||action}));}
       catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);} setTimeout(()=>this.refreshStatus(),3000);
     },
-    confirmOk(){ const p=this.pendingConfirm; this.pendingConfirm=null; if(p)this.runSystemAction(p.action); },
-    confirmCancel(){ this.pendingConfirm=null; },
+    confirmOk(){
+      const pending=this.pendingConfirm;
+      this.pendingConfirm=null;
+      if(!pending)return;
+      switch(pending.kind){
+        case 'orch':return this.orchDecide('approve');
+        case 'clearcache':return this.doClearCache();
+        case 'delete':return this.doDelete(pending.job);
+        case 'deleteProject':return this.doDeleteVidProject(pending.id);
+        default:return this.runSystemAction(pending.action);
+      }
+    },
+    confirmCancel(){
+      const pending=this.pendingConfirm;
+      this.pendingConfirm=null;
+      if(pending?.kind==='orch')return this.orchDecide('deny');
+    },
     async startBenchmark(){ if(this.isProcessing)return; this.isProcessing=true;
       const params={action:'benchmark',width:this.benchWidth,height:this.benchHeight,steps:this.benchSteps,cfg:this.benchCfg};
       if(this.benchLora)params.lora='Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors';
@@ -4948,7 +5142,7 @@ function studioApp(){
       this.pollInterval=setInterval(poll,2000);
     },
     openJob(job){ if(!job)return;
-      this.tab={image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image'; this.saveSettings();
+      this.selectTab({image:'image',video:'video',render:'motion',system:'system'}[job.type]||'image');
       this.viewJob(job);
     },
     viewJob(job){
@@ -5001,17 +5195,19 @@ function studioApp(){
       if(t==='image')this.filterImage=p.name;
       else if(t==='video')this.filterVideo=p.name;
       else if(t==='render')this.filterRender=p.name;
-      if(t)this.tab={image:'image',video:'video',render:'motion',system:'system'}[t]||t;
-      this.saveSettings();
-      this.viewJob(p.lastJob);
+      if(t)this.openJob(p.lastJob);
     },
     buatFromDash(){
       if(!this.prompt.trim()){ this.notify('ℹ️',this.tr('needInput'),this.tr('dashNeedPrompt')); if(this.$refs.dashPrompt)this.$refs.dashPrompt.focus(); return; }
-      this.tab='image'; this.saveSettings();
+      this.selectTab('image',{focus:false});
       this.$nextTick(()=>{ if(this.$refs.promptInput)this.$refs.promptInput.focus(); });
     },
     openDashProject(p){
-      if(p.hfPath){ this.tab='motion'; this.selectedProject=p.hfPath; this.renderOutput=p.name; this.saveSettings(); return; }
+      if(p.hfPath){
+        this.selectedProject=p.hfPath; this.renderOutput=p.name;
+        this.motionPickProject(); this.selectTab('motion'); this.motionGoStep('render');
+        return;
+      }
       this.openProjectRow({name:p.name,count:p.count,lastJob:p.lastJob});
     },
     get dockJobs(){ return this.jobs.filter(j=>['queued','running'].includes(j.status)); },
@@ -5030,13 +5226,13 @@ function studioApp(){
       const j=this.currentJob; if(!j||!j.job_id||this.isProcessing)return;
       const m=j.meta||{};
       if(j.type==='image'){
-        this.tab='image'; this.prompt=m.prompt||this.prompt; this.resolution=Number(m.width)||this.resolution; this.fastMode=m.fast_mode!==false;
+        this.selectTab('image'); this.prompt=m.prompt||this.prompt; this.resolution=Number(m.width)||this.resolution; this.fastMode=m.fast_mode!==false;
         const t=(this.testImages||[]).find(i=>i.name===m.image); if(t)this.selectTestImage(t);
         this.saveSettings();
         if(this.canSubmit)this.startEdit();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickImage'));
       } else if(j.type==='video'){
-        this.tab='video'; this.selectedVideo=m.video||this.selectedVideo;
+        this.selectTab('video'); this.selectedVideo=m.video||this.selectedVideo;
         if(m.op&&this.applyOpMeta(m)){ this.saveSettings(); this.runOpNow(m.op); return; }
         const a=String(m.action||'analyze');
         if(a.startsWith('clip')){
@@ -5052,12 +5248,12 @@ function studioApp(){
         if(this.selectedVideo)this.runVideo();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));
       } else if(j.type==='render'){
-        this.tab='motion'; this.selectedProject=m.project||this.selectedProject;
+        this.selectTab('motion'); this.selectedProject=m.project||this.selectedProject;
         if(m.output)this.renderOutput=this.baseName(m.output).replace(/\.mp4$/i,'');
         if(this.selectedProject)this.startRender();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickProject'));
       } else if(j.type==='system'){
-        this.tab='system'; const a=String(m.action||'');
+        this.selectTab('system'); const a=String(m.action||'');
         if(a==='pause')this.systemAction('pause');
         else if(a==='resume')this.systemAction('resume');
         else if(a.includes('self-test ringan'))this.systemAction('selftest');
@@ -5098,7 +5294,7 @@ function studioApp(){
     isExtractJob(){ return this.currentJob&&this.currentJob.meta&&this.currentJob.meta.action&&this.currentJob.meta.action.startsWith('extract'); },
     async loadFrames(){ if(!this.videoStem)return; try{this.frames=await (await fetch(`/api/frames?dir=${this.videoStem}-frames`)).json();}catch{this.frames=[];} },
     rerunImage(job){
-      this.tab='image';
+      this.selectTab('image');
       if(job.meta){
         this.prompt=job.meta.prompt||'';this.resolution=Number(job.meta.width)||1024;this.fastMode=job.meta.fast_mode!==false;
         const t=(this.testImages||[]).find(i=>i.name===job.meta.image); if(t)this.selectTestImage(t);
@@ -5123,7 +5319,7 @@ function studioApp(){
       this.$nextTick(()=>{ if(this.$refs.promptInput)this.$refs.promptInput.focus(); });
     },
     rerunVideo(job){
-      this.tab='video'; const m=(job&&job.meta)||{};
+      this.selectTab('video'); const m=(job&&job.meta)||{};
       if(m.op&&this.applyOpMeta(m)){ this.saveSettings(); return; }
       if(m.video)this.selectedVideo=m.video;
       const a=String(m.action||'analyze');
@@ -5139,7 +5335,12 @@ function studioApp(){
       if(typeof this.setVideoToolForAction==='function')this.setVideoToolForAction(this.videoAction);
       this.saveSettings();
     },
-    rerunRender(job){ this.tab='motion'; if(job.meta){this.selectedProject=job.meta.project;this.renderOutput=this.baseName(job.meta.output||'').replace(/\.mp4$/i,'');} this.saveSettings(); },
+    rerunRender(job){
+      if(!job)return;
+      this.syncRenderSelection(job);
+      this.selectTab('motion');
+      this.motionGoStep('render');
+    },
   };
   return applyUiExt(base, I18N);
 }

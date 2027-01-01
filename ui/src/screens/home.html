@@ -3,7 +3,7 @@
       <section x-show="tab==='home'" x-cloak x-transition.opacity class="home-fill">
         <!-- Header layar -->
         <div class="img-head">
-          <h2 class="img-screen-title" x-text="tr('tabHome')"></h2>
+          <h2 id="screen-title-home" tabindex="-1" class="img-screen-title" x-text="tr('tabHome')"></h2>
           <p class="img-screen-sub" x-text="tr('subHome')"></p>
         </div>
 
@@ -22,7 +22,7 @@
 
         <!-- 4 kartu fitur besar ber-thumbnail; kartu pertama = unggulan (aksen, mockup hal. 1) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 feat-row">
-          <button type="button" class="panel feat-card feat-card-featured" @click="tab='image';saveSettings()" :aria-label="tr('navImage')">
+          <button type="button" class="panel feat-card feat-card-featured" @click="selectTab('image')" :aria-label="tr('navImage')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg></span>
               <img x-show="featMedia('image').img&&!broken['f-image']" :src="featMedia('image').img" @error="broken['f-image']=true" alt="" loading="lazy" decoding="async">
@@ -32,7 +32,7 @@
               <span class="feat-desc" x-text="tr('cardImage')"></span>
             </span>
           </button>
-          <button type="button" class="panel feat-card" @click="tab='video';saveSettings()" :aria-label="tr('navVideo')">
+          <button type="button" class="panel feat-card" @click="selectTab('video')" :aria-label="tr('navVideo')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg></span>
               <video x-show="featMedia('video').video&&!broken['f-video']" :src="featMedia('video').video||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['f-video']=true"></video>
@@ -42,7 +42,7 @@
               <span class="feat-desc" x-text="tr('cardVideo')"></span>
             </span>
           </button>
-          <button type="button" class="panel feat-card" @click="tab='motion';saveSettings()" :aria-label="tr('navMotion')">
+          <button type="button" class="panel feat-card" @click="selectTab('motion')" :aria-label="tr('navMotion')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
               <video x-show="featMedia('motion').video&&!broken['f-motion']" :src="featMedia('motion').video||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['f-motion']=true"></video>
@@ -52,7 +52,7 @@
               <span class="feat-desc" x-text="tr('cardMotion')"></span>
             </span>
           </button>
-          <button type="button" class="panel feat-card" @click="tab='system';saveSettings()" :aria-label="tr('navSystem')">
+          <button type="button" class="panel feat-card" @click="selectTab('system')" :aria-label="tr('navSystem')">
             <span class="feat-img">
               <span class="feat-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
             </span>
@@ -126,7 +126,7 @@
                   <video x-show="projVideo(p)&&!broken['p'+p.name]" :src="projVideo(p)||null" muted preload="metadata" playsinline aria-hidden="true" @error="broken['p'+p.name]=true"></video>
                 </span>
                 <span class="feat-body">
-                  <span class="feat-title truncate" x-text="p.name"></span>
+                  <span class="feat-project-title" x-text="p.name"></span>
                   <span class="feat-desc" x-text="tr('projCount',{n:p.count})"></span>
                 </span>
               </button>

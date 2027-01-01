@@ -412,8 +412,8 @@ const APP_STATE_EXPR = String.raw`(() => {
   const sections = Array.from(document.querySelectorAll('main > section'));
   const visibleSection = sections.findIndex(s => getComputedStyle(s).display !== 'none');
   const tabs = Array.from(d.tabs || []).map(t => ({ id: t.id, label: d.tr(t.labelKey), nav: d.tr(t.navKey) }));
-  const rail = Array.from(document.querySelectorAll('nav.rail > button.rail-item'));
-  const bottom = Array.from(document.querySelectorAll('nav.bottomnav > button.bottomnav-item'));
+  const rail = Array.from(document.querySelectorAll('nav.rail [data-nav-tab]'));
+  const bottom = Array.from(document.querySelectorAll('nav.bottomnav [data-nav-tab]'));
   const railActive = rail.findIndex(b => b.getAttribute('aria-current') === 'page');
   const bottomActive = bottom.findIndex(b => b.getAttribute('aria-current') === 'page');
   return JSON.stringify({
@@ -422,6 +422,7 @@ const APP_STATE_EXPR = String.raw`(() => {
     htmlLang: document.documentElement.lang,
     htmlLight: document.documentElement.classList.contains('light'),
     visibleSection, tabs, railActive, bottomActive,
+    focusedId: document.activeElement?.id || '',
     saved: { theme: saved.theme, lang: saved.lang, tab: saved.tab, resolution: saved.resolution, fastMode: saved.fastMode },
     innerWidth: window.innerWidth, innerHeight: window.innerHeight,
     docReady: document.readyState,
@@ -639,10 +640,10 @@ async function ensureTab(tabId) {
     const want = ${JSON.stringify(tabId)};
     const idx = (d.tabs || []).findIndex(t => t.id === want);
     if (idx < 0) return JSON.stringify({ ok: false, reason: 'unknown tab id', tab: d.tab });
-    const selectors = ['nav.rail > button.rail-item', 'nav.bottomnav > button.bottomnav-item'];
+    const selectors = ['nav.rail [data-nav-tab]', 'nav.bottomnav [data-nav-tab]'];
     let btn = null;
     for (const sel of selectors) {
-      const el = document.querySelectorAll(sel)[idx];
+      const el = Array.from(document.querySelectorAll(sel)).find(b => b.dataset.navTab === want);
       if (!el) continue;
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
@@ -823,6 +824,8 @@ async function applyState(combo, rec) {
   const mismatch = [];
   if (st.tab !== combo.tab) mismatch.push('tab');
   if (st.visibleSection !== combo.tabIndex) mismatch.push('visibleSection');
+  if (st.railActive !== combo.tabIndex || st.bottomActive !== combo.tabIndex) mismatch.push('navCurrent');
+  if (st.focusedId !== 'screen-title-' + combo.tab) mismatch.push('screenFocus');
   if (st.theme !== combo.theme) mismatch.push('theme');
   if (st.lang !== combo.lang) mismatch.push('lang');
   if (st.htmlLang !== combo.lang) mismatch.push('htmlLang');

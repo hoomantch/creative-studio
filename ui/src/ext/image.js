@@ -71,7 +71,7 @@ function imageExt(I18N){
     rerunAdjust(job){
       const m=(job&&job.meta)||{};
       if(!m.source)return;
-      this.tab='image';this.saveSettings();
+      this.selectTab('image');
       const n=m.source.split(/[\\/]/).pop();
       this.selectedImage=m.source.startsWith('output/ui/')?'/ui-output/'+n
         :m.source.startsWith('image/test-images/')?'/static/'+n
