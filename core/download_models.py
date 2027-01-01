@@ -113,6 +113,64 @@ MODELS = [
             {"path": "voice_styles/M5.json", "size": 291469},
         ],
     },
+    # Tahap 8: Z-Image-Turbo untuk text-to-image cepat (RTX 4060 8 GB).
+    # Diffusion GGUF + text encoder Qwen3 4B FP4 + VAE dari repackage ComfyUI.
+    {
+        "name": "z-image-turbo-q4km",
+        "repo": "unsloth/Z-Image-Turbo-GGUF",
+        "path": "z-image-turbo-Q4_K_M.gguf",
+        "target": PROJECT_ROOT / "models" / "diffusion_models" / "z-image-turbo-Q4_K_M.gguf",
+        "size": 3850130496,
+        "kind": "gguf",
+        "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+    },
+    {
+        "name": "z-image-turbo-text-encoder",
+        "repo": "Comfy-Org/Z-Image-Turbo",
+        "path": "split_files/text_encoders/qwen_3_4b_fp4_mixed.safetensors",
+        "target": PROJECT_ROOT / "models" / "text_encoders" / "qwen_3_4b_fp4_mixed.safetensors",
+        "size": 3479416193,
+        "kind": "safetensors",
+        "sha256": "7ca32dcf07dfe7692945d80fff86e3a74cb83c6206b9b223ac6836b939bb85d6",
+    },
+    {
+        "name": "z-image-turbo-vae",
+        "repo": "Comfy-Org/Z-Image-Turbo",
+        "path": "split_files/vae/ae.safetensors",
+        "target": PROJECT_ROOT / "models" / "vae" / "z-image-turbo-ae.safetensors",
+        "size": 335304388,
+        "kind": "safetensors",
+        "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+    },
+    # Tahap 9: Wan 2.2 TI2V 5B untuk text-to-video dan image-to-video.
+    # Diffusion GGUF + UMT5 XXL encoder + VAE khusus Wan 2.2.
+    {
+        "name": "wan2.2-ti2v-5b-q4km",
+        "repo": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+        "path": "Wan2.2-TI2V-5B-Q4_K_M.gguf",
+        "target": PROJECT_ROOT / "models" / "diffusion_models" / "wan2.2-ti2v-5b-Q4_K_M.gguf",
+        "size": 3433116000,
+        "kind": "gguf",
+        "sha256": "95b19697b7f98e65b0a543640e9ca7b4dfec32e2a6e3731e8e10708be52655e2",
+    },
+    {
+        "name": "wan2.2-umt5-encoder-q4km",
+        "repo": "city96/umt5-xxl-encoder-gguf",
+        "path": "umt5-xxl-encoder-Q4_K_M.gguf",
+        "target": PROJECT_ROOT / "models" / "text_encoders" / "umt5-xxl-encoder-Q4_K_M.gguf",
+        "size": 3655145312,
+        "kind": "gguf",
+        "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40",
+    },
+    {
+        "name": "wan2.2-vae",
+        "repo": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+        "path": "VAE/Wan2.2_VAE.safetensors",
+        "target": PROJECT_ROOT / "models" / "vae" / "wan2.2-vae.safetensors",
+        "size": 1409400960,
+        "kind": "safetensors",
+        "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+    },
 ]
 
 
@@ -138,7 +196,7 @@ def check_guf_header(path):
     return magic == b"GGUF"
 
 
-def _download_one(name, url, target, size, quiet=False):
+def _download_one(name, url, target, size, quiet=False, expected_sha256=None):
     """Download one file to target (.part + resume + size check). Returns target."""
     target = Path(target)
     part = target.with_suffix(target.suffix + ".part")
@@ -185,6 +243,8 @@ def _download_one(name, url, target, size, quiet=False):
     got = part.stat().st_size
     if got != size:
         raise RuntimeError(f"{name}: size {got} != expected {size}")
+    if expected_sha256 and sha256_of(part) != expected_sha256:
+        raise RuntimeError(f"{name}: SHA-256 mismatch; check or replace {part}")
     part.rename(target)
     log(f"{name}: downloaded {got} bytes")
     return target
@@ -224,12 +284,16 @@ def download(model, skip_sha256=False):
         }
 
     url = f"https://huggingface.co/{repo}/resolve/main/{model['path']}"
-    target = _download_one(model["name"], url, model["target"], model["size"])
+    expected = model.get("sha256")
+    target = _download_one(model["name"], url, model["target"], model["size"],
+                           expected_sha256=expected)
 
     # verification
     if model["kind"] == "gguf" and not check_guf_header(target):
         raise RuntimeError(f"{model['name']}: bad GGUF header")
-    digest = None if skip_sha256 else sha256_of(target)
+    digest = sha256_of(target) if expected or not skip_sha256 else None
+    if expected and digest != expected:
+        raise RuntimeError(f"{model['name']}: SHA-256 mismatch; check or replace {target}")
     log(f"{model['name']}: verified size={target.stat().st_size} sha256={digest}")
     return {
         "name": model["name"],

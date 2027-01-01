@@ -1,6 +1,6 @@
 # Hasil Uji dan Benchmark
 
-Tanggal pembaruan: 2026-12-27
+Tanggal pembaruan: 2027-01-01
 Semua angka di bawah adalah hasil pengukuran lokal di mesin: i5-12400F, RTX 4060 8 GB (8188 MiB), RAM 32 GB, Windows 11, driver NVIDIA 621.47 (CUDA UMD 13.5).
 
 ## 1. Resource Manager dan adaptasi Strata
@@ -233,3 +233,20 @@ Lihat [status fitur](STATUS-FITUR.md) untuk kemampuan yang tersedia saat ini.
 - 2026-12-29: Tahap 6+7 — op `transcribe` (Whisper large-v3-turbo → SRT) + `narrate` (Supertonic 3 → WAV) di registry video, panel Web UI i18n ID+EN, RM heavy wrap jalur UI; benchmark E2E `bench-4` (§8): narrate 3,3 s CPU, transcribe CUDA 4,0 s, VRAM puncak 2,6 GB; verify_video_ops 103/103 PASS; selftest 13/13; fix downloader 416-truncate, pin `av==18.1.0`, DLL cu12 untuk ctranslate2.
 - 2026-12-31: Tahap 6 UI Agent (tab Agent: papan task, pusat persetujuan, eksekusi `image.adjust` terawasi, inspector profil) + endpoint `GET /api/agent/profiles` & `/api/agent/approvals`; verify_agent_task_api 19/19 PASS; audit UI 72/72 state PASS; selftest 8 PASS.
 - 2027-01-01: Perbaikan menyeluruh alur Motion — 4 template GSAP siap render, durasi/gaya/subtitle/materi brand tersimpan dan tersuntik, preflight `lint`/`check` + gate render 422, wizard 5 langkah dengan peringatan konfigurasi berubah, pratinjau terikat proyek, panel job render, katalog blok; verify_motion_backend 74/74 PASS; render RM heavy 3 dtk dengan musik+logo+media terverifikasi; audit UI 72/72 PASS; selftest 8 PASS.
+
+## 13. Generasi gambar dan video lokal (2027-01-01)
+
+Pengujian cold-start memakai [CLI generasi](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-cli), ComfyUI 0.50.0 dan Resource Manager heavy. Waktu generasi diukur dari submit prompt hingga encoding selesai; waktu startup ComfyUI terpisah, dan pause serta warmup Qwen4 tidak dihitung. Puncak RAM, VRAM, CPU dan GPU adalah pemakaian mesin saat job, dengan sampel sekitar sekali per detik.
+
+| Jalur | Resolusi, frame, step | Startup / generasi | RAM / VRAM puncak | CPU / GPU puncak | Hasil |
+|---|---|---:|---:|---:|---|
+| Z-Image-Turbo teks ke gambar | 768 × 768, 9 step | 9,2 / 26,2 dtk | 25.968 / 6.797 MiB | 61% / 98% | PNG RGB, 632.827 byte. Pemeriksaan visual cocok dengan prompt: cangkir merah, meja kayu, dan tanaman di latar. |
+| Wan 2.2 teks ke video (uji cepat) | 384 × 224, 9 frame, 8 step | 12,2 / 42,4 dtk | 26.959 / 7.307 MiB | 72,2% / 100% | WebM VP9 24 fps, 0,375 dtk, 75.010 byte. Warna dan gerak terlihat, tetapi objek masih abstrak. |
+| Wan 2.2 teks ke video (preset bawaan) | 832 × 480, 41 frame, 30 step | 10,2 / 171,5 dtk | 28.878 / 7.492 MiB | 76,2% / 100% | WebM VP9 24 fps, 1,709 dtk, 106.511 byte. Cangkir dan meja tetap jelas pada awal, tengah, dan akhir; kamera bergerak mendekat. |
+| Wan 2.2 gambar ke video | 512 × 320, 17 frame, 20 step | 12,3 / 62,8 dtk | 27.312 / 7.442 MiB | 74,5% / 100% | WebM VP9 24 fps, 0,709 dtk, 127.775 byte. Frame pertama konsisten dengan foto sumber (korelasi RGB 0,993); frame terakhir berubah jauh (0,454). |
+
+Seed 42. Z-Image memakai CFG 1, Wan memakai CFG 5, dan uji gambar ke video memakai `image\test-images\photo-768.jpg`. Format, resolusi dan jumlah frame video diverifikasi dengan `ffprobe`.
+
+Keenam bobot cocok dengan SHA-256 penerbit. Unduh ulang bobot difusi Z-Image-Turbo (3,85 GB) dengan enam koneksi mencapai rata-rata 10,8 MB/s.
+
+`core\selftest.py --ci` lulus 8/8; `scripts\build_ui.py --check` lulus. Resource Manager menyalakan kembali dan melakukan warmup Qwen4 seusai setiap job yang berhasil.

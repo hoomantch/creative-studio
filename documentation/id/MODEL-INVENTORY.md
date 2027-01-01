@@ -1,6 +1,6 @@
 # Inventaris Model AI
 
-Tanggal pembaruan: 2026-12-31
+Tanggal pembaruan: 2027-01-01
 
 Dokumen ini merangkum model AI yang benar-benar tercatat dalam konfigurasi, downloader, workflow, dan hasil uji Creative Studio. Status mengacu pada bukti repository terakhir yang tersedia; status file di komputer pengguna tidak dapat dipastikan hanya dari GitHub.
 
@@ -11,6 +11,8 @@ Dokumen ini merangkum model AI yang benar-benar tercatat dalam konfigurasi, down
 | Qwen4-35B-A3B | Model bahasa utama untuk orkestrasi lokal melalui Strata | Digunakan | `core/resource_policy.json`, `core/orchestrator.py`, audit |
 | Qwen-Image-Edit-2511 Q3_K_S | Editing gambar berbasis instruksi | Terintegrasi dan diuji | Downloader, workflow, benchmark |
 | Qwen2.5-VL-7B-Instruct Q4_K_M | Text encoder untuk workflow Qwen Image Edit | Terpakai sebagai text encoder | Downloader, log benchmark |
+| Z-Image-Turbo Q4_K_M | Generasi PNG dari teks | Tersedia melalui CLI | `image/workflows/z-image-turbo-gguf.json` |
+| Wan 2.2 TI2V 5B Q4_K_M | Generasi WebM dari teks atau gambar awal | Tersedia melalui CLI | `image/workflows/wan2.2-ti2v-5b-gguf.json` |
 | Whisper large-v3-turbo (faster-whisper) | Transkripsi audio/video menjadi subtitle SRT | Terintegrasi dan diuji | Downloader, `core/speech.py`, `core/video_tools.py` |
 | Supertonic 3 | Text-to-speech untuk narasi WAV | Terintegrasi dan diuji | Downloader, `core/speech.py`, `core/video_tools.py` |
 
@@ -44,6 +46,15 @@ Komponen pendukung workflow ini:
 | Qwen-Image-Edit-2511 Lightning 8-step BF16 | LoRA untuk iterasi lebih cepat | Digunakan pada preset cepat |
 
 Catatan penting: Qwen2.5-VL saat ini tercatat sebagai text encoder ComfyUI. Jangan menganggap kemampuan analisis gambar/video berbasis mmproj sudah terintegrasi hanya karena file mmproj tersedia.
+
+### Z-Image-Turbo dan Wan 2.2 TI2V 5B — generasi lokal
+
+| Model | Difusi (`models/diffusion_models/`) | Encoder (`models/text_encoders/`) | VAE (`models/vae/`) |
+|---|---|---|---|
+| Z-Image-Turbo | `z-image-turbo-Q4_K_M.gguf` | `qwen_3_4b_fp4_mixed.safetensors` | `z-image-turbo-ae.safetensors` |
+| Wan 2.2 TI2V 5B | `wan2.2-ti2v-5b-Q4_K_M.gguf` | `umt5-xxl-encoder-Q4_K_M.gguf` | `wan2.2-vae.safetensors` |
+
+Keenam berkas menggunakan SHA-256 penerbit yang dipin di `core/download_models.py`. Jalankan `ai\venv\Scripts\python.exe scripts\fast_download.py` untuk mengunduh keenam berkas dengan koneksi paralel. Lihat [cara memakai CLI](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-cli).
 
 ### Whisper large-v3-turbo — transkripsi
 

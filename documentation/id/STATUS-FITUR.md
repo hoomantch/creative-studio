@@ -13,4 +13,6 @@ Tabel ini adalah rujukan utama untuk kemampuan yang tersedia di UI. Status menga
 
 Antrean dan riwayat job tersedia. Pemulihan antrean lintas restart dan pustaka aset yang dipakai bersama lintas layar masih ada di [rencana pengembangan](RENCANA-PENGEMBANGAN.md).
 
+Generasi gambar dari teks dan video dari teks atau gambar awal tersedia lewat [CLI lokal](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-cli).
+
 **Saat fitur berubah**, perbarui baris yang relevan di tabel ini. Tambahkan hasil uji baru ke [catatan benchmark](HASIL-UJI-DAN-BENCHMARK.md) jika ada. Catat perubahan endpoint di [kontrak API](API-DAN-KONTRAK-DATA.md).

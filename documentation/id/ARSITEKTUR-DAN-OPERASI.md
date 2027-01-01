@@ -149,6 +149,19 @@ Aturan resolusi di `image\run_workflow.py`: 1024×1024 mempertahankan node `Flux
 
 Penyesuaian gambar lokal (tanpa ComfyUI/RM): `core\image_adjust.py` + `POST /api/image-adjust` menjalankan 7 slider (-100..100: brightness, contrast, saturation, warmth, sharpness, shadow, highlight) dan geometri (crop rasio terpusat, rotasi 90/180/270° CW, flip H/V) memakai Pillow. Benchmark `image\bench_run.py` melakukan cold-start ComfyUI sendiri per run dengan sampling metrik 1 Hz lalu mematikan ComfyUI sebelum keluar. Hasil lengkap ada di `HASIL-UJI-DAN-BENCHMARK.md` §3-§4.
 
+### Generasi gambar dan video lokal (CLI)
+
+Jalankan dari root proyek setelah [keenam model pendukung diunduh](MODEL-INVENTORY.md#z-image-turbo-dan-wan-22-ti2v-5b--generasi-lokal):
+
+```bat
+ai\venv\Scripts\python.exe core\resource_manager.py run --profile heavy -- ai\venv\Scripts\python.exe image\generate.py z-image --prompt "A red ceramic mug in morning light"
+ai\venv\Scripts\python.exe core\resource_manager.py run --profile heavy -- ai\venv\Scripts\python.exe image\generate.py wan --image "foto.png" --prompt "The camera slowly moves towards the mug" --width 512 --height 320 --frames 17
+```
+
+Hilangkan `--image` untuk video dari teks. Z-Image menghasilkan PNG (default 1024 × 1024, 9 step); Wan menghasilkan WebM tanpa audio (default 832 × 480, 41 frame, 24 fps, 30 step). Ukuran Z-Image memakai kelipatan 16, ukuran Wan kelipatan 32, dan jumlah frame Wan mengikuti `4n+1`. Gunakan `--benchmark` untuk mencatat waktu dan penggunaan sumber daya.
+
+Runner menjalankan ComfyUI offline melalui `scripts\comfyui.cmd` di `127.0.0.1:8190` selama job. Hasil tersimpan dalam subfolder unik di `output\generated\`. Lihat [hasil pengukuran lokal](HASIL-UJI-DAN-BENCHMARK.md#13-generasi-gambar-dan-video-lokal-2027-01-01).
+
 ### 7.2 Video (FFmpeg)
 
 `core\video_tools.py`:
