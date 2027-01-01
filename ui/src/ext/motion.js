@@ -3,6 +3,15 @@
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function motionExt(I18N){
+  const motionBriefLimit=4000;
+  Object.assign(I18N.id,{
+    mvSceneDurationInvalid:'Isi durasi setiap adegan dengan angka bulat antara 1 dan 120 detik.',
+    mvBriefTooLong:'Ringkas brief dan rencana adegan hingga {limit} karakter. Saat ini {count} karakter.',
+  });
+  Object.assign(I18N.en,{
+    mvSceneDurationInvalid:'Enter a whole number between 1 and 120 seconds for each scene.',
+    mvBriefTooLong:'Shorten the brief and storyboard to {limit} characters. Current length: {count}.',
+  });
   Object.assign(I18N.id,{
     tplGallery:'Galeri template',tplSearchPh:'Cari template…',tplAll:'Semua',tplEmpty:'Template tidak ditemukan.',
     catJudul:'Judul',catKutipan:'Kutipan',catPromo:'Promo',catSosial:'Sosial',catUmum:'Umum',
@@ -70,7 +79,7 @@ function motionExt(I18N){
   return {
     motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
     motionView:'gallery', motionStep:0, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
-    motionScenes:[{title:'Pembuka',duration:4,visual:'Perkenalkan topik dan tarik perhatian.'},{title:'Isi utama',duration:7,visual:'Tampilkan pesan atau informasi utama.'},{title:'Penutup',duration:4,visual:'Tutup dengan kesimpulan atau ajakan.'}],
+    motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
     motionCreatedProject:'', motionProjectSig:'',
     motionPreflight:null, motionPreflightBusy:false, motionRenderErr:'',
@@ -127,8 +136,7 @@ function motionExt(I18N){
     },
     motionAddScene(){
       if((this.motionScenes||[]).length>=12)return;
-      const n=(this.motionScenes||[]).length+1;
-      this.motionScenes.push({title:'Adegan '+n,duration:3,visual:''});
+      this.motionScenes.push({title:'',duration:3,visual:''});
     },
     motionRemoveScene(i){
       if((this.motionScenes||[]).length<=1)return;
@@ -138,7 +146,18 @@ function motionExt(I18N){
       return (this.motionScenes||[]).reduce((sum,s)=>sum+Math.max(0,Number(s.duration)||0),0);
     },
     motionStoryboardText(){
-      return (this.motionScenes||[]).map((s,i)=>`${i+1}. ${String(s.title||'Adegan '+(i+1)).trim()} (${Math.max(0,Number(s.duration)||0)} detik): ${String(s.visual||'').trim()}`).join('\n');
+      return this.motionScenes.map((scene,i)=>{
+        const title=scene.title.trim()||this.tr('mvScene')+' '+(i+1);
+        const visual=scene.visual.trim();
+        return `${i+1}. ${title} (${scene.duration} ${this.tr('sec')})`+(visual?': '+visual:'');
+      }).join('\n');
+    },
+    motionBriefError(brief=this.motionFullBrief()){
+      if(this.motionScenes.some(({duration})=>!Number.isInteger(duration)||duration<1||duration>120)){
+        return this.tr('mvSceneDurationInvalid');
+      }
+      const count=Array.from(brief).length;
+      return count>motionBriefLimit?this.tr('mvBriefTooLong',{limit:motionBriefLimit,count}):'';
     },
     motionFullBrief(){
       return [
@@ -146,7 +165,7 @@ function motionExt(I18N){
         'Durasi: '+this.motionDur+' detik',
         this.motionSubtitle.trim()&&'Subjudul: '+this.motionSubtitle.trim(),
         this.motionStyle&&'Gaya: '+this.motionStyle,
-        'Rencana adegan:',this.motionStoryboardText(),
+        this.tr('mvStoryboard')+':',this.motionStoryboardText(),
       ].filter(Boolean).join('\n');
     },
     motionAgentPrompt(){
@@ -279,11 +298,14 @@ function motionExt(I18N){
         return true;
       }
       if(!this.selectedTemplate){ this.notify('ℹ️',this.tr('needInput'),this.tr('needTpl')); return false; }
+      const brief=this.motionFullBrief();
+      const briefError=this.motionBriefError(brief);
+      if(briefError){ this.notify('⚠️',this.tr('needInput'),briefError); return false; }
       this.motionBusy=true;
       try{
         const d=await this.post('/api/motion-scaffold',{
           template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
-          brief:this.motionFullBrief(),duration:this.motionDur,style:this.motionStyle,
+          brief,duration:this.motionDur,style:this.motionStyle,
           accent:this.motionAccent,assets:this.motionAssetPayload(),
         });
         if(d&&d.project){
