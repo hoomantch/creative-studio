@@ -136,9 +136,14 @@
         </div>
 
         <div x-show="motionView==='create'" x-cloak class="space-y-3">
-          <div class="flex gap-1 overflow-x-auto" role="tablist">
-            <template x-for="(k,i) in ['mvBrief','mvStory','mvCompose','mvPreview','mvRender']" :key="k"><button type="button" role="tab" class="btn text-sm px-3 py-1.5" :class="motionStep===i?'btn-primary':'btn-ghost'" :aria-selected="motionStep===i" @click="motionStep=i" x-text="tr(k)"></button></template>
-          </div>
+          <nav class="motion-stepper" :aria-label="tr('mvProgress')" role="navigation">
+            <template x-for="(k,i) in ['mvBrief','mvStory','mvCompose','mvPreview','mvRender']" :key="k">
+              <button type="button" class="motion-step" :class="motionStep===i?'motion-step-active':(motionStep>i?'motion-step-done':'')" :aria-current="motionStep===i?'step':null" :aria-disabled="!motionStepAllowed(i)" :disabled="!motionStepAllowed(i)" @click="motionGoStep(i)">
+                <span class="motion-step-num" x-text="motionStep>i?'✓':(i+1)"></span>
+                <span class="motion-step-name" x-text="tr(k)"></span>
+              </button>
+            </template>
+          </nav>
 
           <div x-show="motionStep===0" class="panel p-3 motion-brief">
             <div class="motion-brief-col">
@@ -309,9 +314,9 @@
           </div>
 
           <div class="motion-wizard-nav">
-            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===0" @click="motionStep=Math.max(0,motionStep-1)" x-text="'← '+tr('mvPrev')"></button>
+            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===0" @click="motionGoStep(motionStep-1)" x-text="'← '+tr('mvPrev')"></button>
             <span class="text-xs muted" x-text="(motionStep+1)+' / 5'"></span>
-            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===4" @click="motionStep=Math.min(4,motionStep+1)" x-text="tr('mvNext')+' →'"></button>
+            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===4||!motionStepAllowed(motionStep+1)" @click="motionGoStep(motionStep+1)" x-text="tr('mvNext')+' →'"></button>
           </div>
         </div>
       </section>
