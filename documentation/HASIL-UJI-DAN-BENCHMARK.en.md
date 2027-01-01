@@ -157,7 +157,21 @@ Supervised UI flow: a `ready` `image` task with an `input_ref` → seven sliders
 
 Note: `scripts\gen_ui_css.py --check` still fails on baseline component classes styled inline in `ui\src\shell_head.html` (not part of CI); the new `agent-*` classes are mapped in `gen_ui_css.py` and `ui\static\app.css` was regenerated.
 
-## 10. Known limitations
+## 10. Motion flow verification (2027-01-01)
+
+Motion flow overhaul: starter templates rewritten as GSAP 3.14.2 compositions with paused timelines (`window.__timelines[comp] = tl`) and duration/style/subtitle/brand-asset placeholders; backend stores `duration`/`style`/`subtitle`/`brief`/`assets` in `brief.json`, injects logo/media/music into the composition, and provides `POST /api/motion-preflight` (`lint`/`check`) plus a synchronous lint gate in `POST /api/render` (422 with no job); UI reworks the five-step wizard, changed-configuration warning, project-scoped preview, render job panel, and block catalog panel.
+
+| Verification | Result |
+|---|---|
+| `scripts\verify_motion_backend.py` | **74/74 PASS, exit 0** — placeholders + GSAP markers in all 4 templates, persisted duration/style/brief, duration clamp, logo/media/music markup, `lint`/`check`/invalid-mode preflight, broken project, 422 render gate with no job, RM heavy cmd/meta contract, no real RM job |
+| Starter templates (4) | `hf lint --json` 0 errors/0 warnings/0 info; `hf check --json` `ok: true` with 0 errors/0 warnings in lint/runtime/layout/motion/contrast/craft (audio `infoCount` 1); `sosial` layout fits the 9:16 safe area |
+| Live API (`127.0.0.1:8765`) | Scaffold `duration=7.5`, `style="3D Brand"` -> `data-duration="7.5"`, `data-style="3D Brand"`, timeline and `brief.json` fields correct; upload logo/media/music -> scaffold injects `asset-logo`, `asset-media`, `<audio src="assets/...">` and moves all three files to `assets/`; preflight `lint` `ok:true` 0/0/0, `check` `ok:true` 0/0 (sections lint/runtime/layout/motion/contrast/craft/audio) |
+| Real render via RM heavy | 3 s `promo` project + logo + media + real 440 Hz MP3: **8.0 s** render; output 1920x1080 30 fps H.264 + **AAC 48 kHz stereo**, 3.000 s, 781,919 bytes; audio mean -24.1 dB / max -19.7 dB (not silent); frames at 0.4/1.5/2.7 s show logo, media, and subtitle; Qwen4 resumed + warmed up; test artifacts cleaned |
+| Live UI (headless Edge CDP) | Brief step has no create-project button; 4 template cards + auto-select; UI scaffold creates 1 project; re-creating unchanged adds no project; configuration changes show the warning; catalog 24 items of 452; preflight `lint`/`check` from UI; Preview shows empty state for new project and job `bda30cde` for `animasi-10-detik`; history click syncs project; intrinsic video ratio (`aspect-ratio: auto`); 0 CDP errors |
+| Full UI audit (`node scripts\audit_ui.mjs`) | **72/72 states PASS, exit 0** — 0 console/page errors, 0 failed requests, 0 overflow, 0 state errors, 0 dead buttons, 0 terminology violations (report-only info: 32 ellipsis, 32 clipped text) |
+| Build & self-test | `scripts\build_ui.py --check` OK (365,510 bytes); `core\selftest.py --ci` **8 PASS, 0 WARN, 0 FAIL** |
+
+## 11. Known limitations
 
 1. Image processing speed was about 20–28 minutes/MP, far above the 1–5 minute target, due to 32 GB RAM and 8 GB VRAM constraints.
 2. nvidia-smi power.draw returned [N/A] on this GPU; per-field parsing was fixed.
@@ -169,7 +183,7 @@ Note: `scripts\gen_ui_css.py --check` still fails on baseline component classes 
 8. Free model terms in OpenCode Free mode depend on external provider policies.
 9. Whisper transcribe supports 31 languages including Indonesian. TTS recall can be reduced if shortest mix truncates narration; non-speech tones can cause hallucinated segments. vad_filter is enabled. Dependencies were pinned to av==18.1.0 plus nvidia-cublas-cu12 and nvidia-cudnn-cu12 for CUDA.
 
-## 11. Brief history
+## 12. Brief history
 
 - 2026-12-25: Former-stack audit and backup; project foundation and initial Resource Manager.
 - 2026-12-26: Strata integration replacing llama.cpp/llama-swap; FFmpeg, HyperFrames, ComfyUI, models and benchmarks; OpenCode modes; E2E; Lightning LoRA; Resource Manager hardening and self-test.
@@ -181,3 +195,4 @@ Note: `scripts\gen_ui_css.py --check` still fails on baseline component classes 
 - 2026-12-28: Audit reference pack, Home aggregate cards, System Model Catalog, thumbnail race fixes.
 - 2026-12-29: Whisper transcription and Supertonic narration; bilingual UI; heavy RM wrapper; E2E speech benchmark; 103/103 video checks; downloader, PyAV, and CUDA DLL fixes.
 - 2026-12-31: Stage 6 Agent UI (task board, approval center, supervised `image.adjust`, profile inspector) plus `GET /api/agent/profiles` & `/api/agent/approvals`; 19/19 API checks; 72/72 UI audit states; 8 self-test passes.
+- 2027-01-01: Motion flow overhaul — four render-ready GSAP templates, persisted/injected duration/style/subtitle/brand assets, `lint`/`check` preflight + 422 render gate, five-step wizard with changed-configuration warning, project-scoped preview, render job panel, and block catalog; 74/74 motion backend checks; real 3 s RM heavy render with music/logo/media verified; 72/72 UI audit states; 8 self-test passes.

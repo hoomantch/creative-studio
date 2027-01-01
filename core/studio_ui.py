@@ -31,7 +31,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, quote
 
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -108,6 +108,15 @@ _hf_catalog_lock = threading.Lock()
 _hf_catalog_cache = {}  # (q, type, tag) -> (stored_at, normalized)
 _MOTION_ACCENT_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 _MOTION_PLACEHOLDER_RE = re.compile(r"\{\{([A-Z_]+)\}\}")
+MOTION_DURATION_MIN = 3
+MOTION_DURATION_MAX = 120
+MOTION_STYLE_MAX = 120
+# Preflight HyperFrames: lint cepat (tanpa browser) + check penuh (Chrome).
+HF_LINT_CMD = ["scripts\\hf.cmd", "lint"]
+HF_CHECK_CMD = ["scripts\\hf.cmd", "check"]
+HF_LINT_TIMEOUT = 30
+HF_CHECK_TIMEOUT = 100
+HF_CHECK_BUDGET = "60s"
 
 PY = str(PROJECT_ROOT / "ai" / "venv" / "Scripts" / "python.exe")
 CORE = PROJECT_ROOT / "core"
@@ -803,6 +812,168 @@ def _motion_slug(text):
     return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:48].strip("-")
 
 
+def _motion_normalize_duration(raw, default):
+    """Durasi komposisi (detik): angka 3..120; nilai tak valid -> default template."""
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(val):
+        return default
+    val = max(MOTION_DURATION_MIN, min(MOTION_DURATION_MAX, val))
+    return int(val) if val.is_integer() else round(val, 2)
+
+
+def _fmt_motion_duration(value):
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return str(int(f)) if f.is_integer() else ("%g" % f)
+
+
+def _motion_asset_markup(by_kind, duration_s):
+    """Markup materi brand untuk placeholder {{LOGO}}, {{MEDIA}}, {{AUDIO}}."""
+    logo_html = ""
+    if by_kind.get("logo"):
+        src = "assets/" + quote(by_kind["logo"][0], safe="")
+        logo_html = f'<img class="asset-logo" src="{html.escape(src, quote=True)}" alt="">'
+    media_html = ""
+    if by_kind.get("media"):
+        f = by_kind["media"][0]
+        src = "assets/" + quote(f, safe="")
+        if Path(f).suffix.lower() in {".mp4", ".mov", ".webm", ".mkv", ".avi"}:
+            media_html = (
+                f'<video class="asset-media" src="{html.escape(src, quote=True)}" '
+                f'muted playsinline data-start="0" data-duration="{duration_s}" '
+                f'data-volume="0" preload="auto"></video>')
+        else:
+            media_html = (
+                f'<img class="asset-media" src="{html.escape(src, quote=True)}" alt="">')
+    audio_html = ""
+    if by_kind.get("music"):
+        f = by_kind["music"][0]
+        src = "assets/" + quote(f, safe="")
+        audio_html = (
+            f'<audio id="bgm" src="{html.escape(src, quote=True)}" '
+            f'data-start="0" data-duration="{duration_s}" data-volume="0.8" '
+            f'data-fade-in="0.4" data-fade-out="0.6" preload="auto"></audio>')
+    return logo_html, media_html, audio_html
+
+
+def _validate_motion_project(project):
+    """Validasi path proyek relatif di dalam PROJECT_ROOT.
+
+    Kembalikan (path_abs, error_code, error_message); code 0 = valid."""
+    raw = str(project or "").strip()
+    if not raw:
+        return None, 400, "Proyek HyperFrames belum dipilih"
+    if Path(raw).is_absolute() or re.match(r"^[A-Za-z]:", raw):
+        return None, 400, "Path proyek tidak valid"
+    root = PROJECT_ROOT.resolve()
+    try:
+        target = (root / raw).resolve()
+    except OSError:
+        return None, 400, "Path proyek tidak valid"
+    if not target.is_relative_to(root) or target == root:
+        return None, 400, "Path proyek tidak valid"
+    if not target.is_dir():
+        return None, 404, f"Proyek not found: {raw}"
+    return target, 0, ""
+
+
+def _motion_finding_list(raw_findings, area=None):
+    out = []
+    for f in raw_findings or []:
+        if not isinstance(f, dict):
+            continue
+        item = {
+            "severity": str(f.get("severity") or "info"),
+            "code": str(f.get("code") or ""),
+            "message": str(f.get("message") or ""),
+            "selector": str(f.get("selector") or ""),
+        }
+        if f.get("fixHint"):
+            item["fixHint"] = str(f.get("fixHint"))
+        if f.get("time") is not None:
+            item["time"] = f.get("time")
+        if area:
+            item["area"] = area
+        out.append(item)
+    return out
+
+
+def _motion_preflight(project, mode="lint"):
+    """Jalankan `hf lint` atau `hf check` untuk proyek (sinkron, tanpa RM)."""
+    if mode == "check":
+        cmd = list(HF_CHECK_CMD) + [
+            project, "--json", "--no-cache", "--budget", HF_CHECK_BUDGET,
+            "--no-browser-gpu", "--no-faces", "--no-craft",
+        ]
+        timeout = HF_CHECK_TIMEOUT
+    else:
+        mode = "lint"
+        cmd = list(HF_LINT_CMD) + [project, "--json"]
+        timeout = HF_LINT_TIMEOUT
+    try:
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout,
+            cwd=str(PROJECT_ROOT), encoding="utf-8", errors="replace")
+    except subprocess.TimeoutExpired:
+        msg = f"Pemeriksaan {mode} timeout (>{timeout} dtk)"
+        return {"ok": False, "mode": mode, "error": msg, "toolError": msg,
+                "errorCount": 0, "warningCount": 0, "findings": []}
+    except Exception as e:
+        msg = f"Pemeriksaan {mode} gagal dijalankan: {e}"
+        return {"ok": False, "mode": mode, "error": msg, "toolError": msg,
+                "errorCount": 0, "warningCount": 0, "findings": []}
+    payload = _parse_hf_json(proc.stdout)
+    if not isinstance(payload, dict):
+        tail = [ln for ln in (proc.stderr or proc.stdout or "").splitlines() if ln.strip()]
+        msg = (tail[-1] if tail else f"exit code {proc.returncode}")[:300]
+        return {"ok": False, "mode": mode, "error": msg, "toolError": msg,
+                "errorCount": 0, "warningCount": 0, "findings": []}
+    if mode == "lint":
+        findings = _motion_finding_list(payload.get("findings"))
+        errors = int(payload.get("errorCount") or 0)
+        warnings = int(payload.get("warningCount") or 0)
+        infos = int(payload.get("infoCount") or 0)
+        return {
+            "ok": errors == 0 and payload.get("ok") is not False,
+            "mode": "lint",
+            "errorCount": errors,
+            "warningCount": warnings,
+            "infoCount": infos,
+            "findings": findings,
+        }
+    # check: gabungkan temuan dari semua bagian laporan.
+    findings = []
+    errors = warnings = infos = 0
+    sections = {}
+    for area in ("lint", "runtime", "layout", "motion", "contrast", "craft", "audio"):
+        sec = payload.get(area)
+        if not isinstance(sec, dict):
+            continue
+        e = int(sec.get("errorCount") or 0)
+        w = int(sec.get("warningCount") or 0)
+        i = int(sec.get("infoCount") or 0)
+        errors += e
+        warnings += w
+        infos += i
+        sections[area] = {"ok": sec.get("ok") is not False,
+                          "errorCount": e, "warningCount": w, "infoCount": i}
+        findings.extend(_motion_finding_list(sec.get("findings"), area=area))
+    return {
+        "ok": errors == 0 and payload.get("ok") is not False,
+        "mode": "check",
+        "errorCount": errors,
+        "warningCount": warnings,
+        "infoCount": infos,
+        "findings": findings,
+        "sections": sections,
+    }
+
+
 def _parse_hf_json(text):
     """Ambil payload JSON dari stdout hf.cmd.
 
@@ -1048,6 +1219,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_render()
         elif parsed.path == "/api/motion-scaffold":
             self.handle_motion_scaffold()
+        elif parsed.path == "/api/motion-preflight":
+            self.handle_motion_preflight()
         elif parsed.path == "/api/system":
             self.handle_system()
         elif parsed.path == "/api/cancel":
@@ -2435,6 +2608,11 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         title = str(params.get("title", "") or "").strip()[:200]
         subtitle = str(params.get("subtitle", "") or "").strip()[:300]
         brief = str(params.get("brief", "") or "").strip()[:4000]
+        raw_dur = params.get("duration")
+        duration = _motion_normalize_duration(
+            tpl["duration"] if raw_dur in (None, "") else raw_dur,
+            tpl["duration"])
+        style = " ".join(str(params.get("style", "") or "").split())[:MOTION_STYLE_MAX]
         accent = str(params.get("accent", "") or "").strip() or "#C4122F"
         if not _MOTION_ACCENT_RE.match(accent):
             self.send_json({"error": "Warna aksen harus format hex #RRGGBB"}, 400)
@@ -2493,20 +2671,30 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 return
 
         comp_id = f"motion-{slug}"
+        duration_s = _fmt_motion_duration(duration)
+        # Hanya file yang benar-benar masih ada di staging yang ikut.
+        moved = [(k, f) for k, f in wanted if (MOTION_STAGING_DIR / f).is_file()]
+        brief_assets = [{"kind": k, "path": "assets/" + f} for k, f in moved]
+        by_kind = {}
+        for k, f in moved:
+            by_kind.setdefault(k, []).append(f)
+        logo_html, media_html, audio_html = _motion_asset_markup(by_kind, duration_s)
         values = {
             "TITLE": html.escape(title or "Judul Baru", quote=True),
             "SUBTITLE": html.escape(subtitle or "Creative Studio", quote=True),
             "ACCENT": accent,
             "COMP_ID": comp_id,
+            "DURATION": duration_s,
+            "STYLE": html.escape(style, quote=True),
+            "LOGO": logo_html,
+            "MEDIA": media_html,
+            "AUDIO": audio_html,
         }
         # Satu lintasan substitusi: nilai user yang mengandung {{...}} tidak
         # ikut diganti lagi. Teks user sudah di-escape (aman dari tag HTML).
         rendered = _MOTION_PLACEHOLDER_RE.sub(
             lambda m: values.get(m.group(1), m.group(0)), template_html)
         created_at = _now_iso()
-        # Hanya file yang benar-benar masih ada di staging yang ikut.
-        moved = [(k, f) for k, f in wanted if (MOTION_STAGING_DIR / f).is_file()]
-        brief_assets = [{"kind": k, "path": "assets/" + f} for k, f in moved]
         files = {
             "index.html": rendered,
             "hyperframes.json": json.dumps({
@@ -2540,6 +2728,10 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "title": title,
                 "subtitle": subtitle,
                 "brief": brief,
+                "style": style,
+                "duration": duration,
+                "width": tpl["width"],
+                "height": tpl["height"],
                 "accent": accent,
                 "composition_id": comp_id,
                 "assets": brief_assets,
@@ -2571,19 +2763,68 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             "default_output": f"output/ui/{slug}-render.mp4",
             "width": tpl["width"],
             "height": tpl["height"],
-            "duration": tpl["duration"],
+            "duration": duration,
+            "style": style,
             "assets": len(brief_assets),
             "files": list(files.keys()),
         })
 
+    def handle_motion_preflight(self):
+        """Preflight sinkron: lint cepat atau hf check penuh proyek motion."""
+        params = self.read_params()
+        project = str(params.get("project", "") or "").strip()
+        mode = str(params.get("mode", "lint") or "lint").strip().lower()
+        if mode not in ("lint", "check"):
+            self.send_json({"error": "Mode harus lint atau check"}, 400)
+            return
+        _target, code, msg = _validate_motion_project(project)
+        if code:
+            self.send_json({"error": msg}, code)
+            return
+        started = time.time()
+        result = _motion_preflight(project, mode)
+        result.update({
+            "project": project,
+            "mode": mode,
+            "elapsed_ms": int((time.time() - started) * 1000),
+        })
+        if result.get("toolError"):
+            self.send_json(result, 502)
+            return
+        self.send_json(result)
+
     def handle_render(self):
         params = self.read_params()
-        project = params.get("project", "")
+        project = str(params.get("project", "") or "")
         if not project:
             self.send_json({"error": "Proyek HyperFrames belum dipilih"}, 400)
             return
-        if not (PROJECT_ROOT / project).is_dir():
-            self.send_json({"error": f"Proyek not found: {project}"}, 404)
+        _target, code, msg = _validate_motion_project(project)
+        if code:
+            self.send_json({"error": msg}, code)
+            return
+        # Gate lint server: jangan antre render kalau komposisi punya error lint.
+        lint = _motion_preflight(project, "lint")
+        if lint.get("toolError"):
+            self.send_json({
+                "error": f"Preflight lint gagal: {lint.get('toolError')}",
+                "lint": lint,
+            }, 502)
+            return
+        if not lint.get("ok"):
+            first = next(
+                (f for f in lint.get("findings", [])
+                 if f.get("severity") == "error" and f.get("message")),
+                None)
+            detail = ""
+            if first:
+                where = f" {first['selector']}" if first.get("selector") else ""
+                detail = f" {first.get('message')}{where}".strip()
+            self.send_json({
+                "error": (f"Lint gagal: {lint.get('errorCount', 0)} error, "
+                          f"{lint.get('warningCount', 0)} peringatan.{detail}").strip(),
+                "lint": lint,
+            }, 422)
             return
         raw_output = params.get("output", "").strip()
         if not raw_output:

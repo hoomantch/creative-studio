@@ -59,8 +59,9 @@ Verified lifecycle behavior: a job is created through `create_job` → thread �
 | `/api/video` | `handle_video` | FFmpeg operation job (Resource Manager heavy profile where applicable) |
 | `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset` | — | Upload media/project assets |
 | `/api/projects` | — | Create, rename, or delete a video project |
-| `/api/render` | `handle_render` | Render a HyperFrames project via `scripts\\hf.cmd` (Resource Manager heavy profile); validates that the project exists (400/404), writes a plain output path to `output\\ui\\<name>.mp4`, and always responds with `{job_id, status:"queued"}` |
-| `/api/motion-scaffold` | `handle_motion_scaffold` | Scaffold a motion project and its `brief.json` |
+| `/api/render` | `handle_render` | Render a HyperFrames project via `scripts\\hf.cmd` (Resource Manager heavy profile); validates that the project exists (400/404), runs a synchronous `hf lint` gate (errors -> 422 `{error, lint}` with no job; tool failure -> 502), writes a plain output path to `output\\ui\\<name>.mp4`, and on success always responds with `{job_id, status:"queued"}` |
+| `/api/motion-scaffold` | `handle_motion_scaffold` | Scaffold a motion project and its `brief.json`; validates `duration` (3-120), `style` (max 120), `subtitle` (max 300), `brief` (optional, max 4000), `accent` (`#RRGGBB`), and `assets` JSON `[{kind,file}]`; brand assets are moved to `<project>\\assets\\` and injected into `index.html`; response `{project, slug, template, composition_id, default_output, width, height, duration, style, assets, files}` |
+| `/api/motion-preflight` | `handle_motion_preflight` | Synchronous motion project preflight: `mode=lint` (`hf lint --json`, 30 s timeout) or `mode=check` (`hf check --json --no-cache --budget 60s --no-browser-gpu --no-faces --no-craft`, 100 s timeout); response `{ok, mode, errorCount, warningCount, infoCount, findings, sections?, elapsed_ms}`; other mode 400, missing project 404, tool error 502 |
 | `/api/system` | — | System actions (Resource Manager status/pause/resume/recover, self-test, and `benchmark` → `image\\bench_run.py`) |
 | `/api/cancel` | — | Cancel a running job |
 | `/api/delete` | — | Delete a file/result and atomically update job history |
@@ -84,7 +85,7 @@ Verified lifecycle behavior: a job is created through `create_job` → thread �
 | `core\\mode.json` | `orch.load_mode/save_mode` | `{mode, updated}`; mode was `free` at the audit snapshot |
 | `projects\\projects.json` | `studio_ui.py` | Video project metadata; the default project is restored automatically |
 | `projects\\<id>\\` | — | Per-project video media |
-| `motion\\<project>\\brief.json` | scaffold | `{template, title, subtitle, brief, created_at, assets[]}` |
+| `output\\ui\\motion\\<project>\\brief.json` | scaffold | `{template, title, subtitle, brief, style, duration, width, height, accent, composition_id, assets:[{kind,path}], created_at}` |
 | `image\\bench-results\\*.json` | `bench_run.py` | Benchmark results (time/RAM/VRAM) |
 | `logs\\model-downloads.json` | `download_models.py` | Model inventory and SHA256 hashes |
 | `workflows\\queue\\` | Resource Manager | Runtime locks only: `heavy.lock`, `qwen4.hold(.tmp)` — **no persistent job queue yet** (gap #16; roadmap Stage 4) |
