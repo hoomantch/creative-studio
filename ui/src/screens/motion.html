@@ -183,7 +183,25 @@
 </div>
           </div>
 
-          <div x-show="motionStep===2" class="panel p-3 space-y-2">
+          <div x-show="motionStep===2" class="space-y-3">
+            <div class="panel p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div><span class="label" x-text="tr('mvStoryboard')"></span><p class="text-xs muted mt-1" x-text="tr('mvStoryboardHint')"></p></div>
+                <span class="chip" x-text="tr('mvSceneTotal',{n:motionSceneDurationTotal()})"></span>
+              </div>
+              <template x-for="(scene,i) in motionScenes" :key="i">
+                <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
+                  <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold" x-text="tr('mvScene')+' '+(i+1)"></span><button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="motionRemoveScene(i)" :disabled="motionScenes.length<=1" :aria-label="tr('mvRemoveScene')">✕</button></div>
+                  <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                    <label class="f"><span class="label" x-text="tr('mvSceneTitle')"></span><input class="field px-2 py-1.5" type="text" maxlength="100" x-model="scene.title"></label>
+                    <label class="f"><span class="label" x-text="tr('mvSceneDuration')"></span><input class="field px-2 py-1.5" type="number" min="1" max="120" step="1" x-model.number="scene.duration"></label>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('mvSceneVisual')"></span><textarea class="field px-2 py-1.5" rows="2" maxlength="500" x-model="scene.visual"></textarea></label>
+                </div>
+              </template>
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="motionAddScene()" :disabled="motionScenes.length>=12">＋ <span x-text="tr('mvAddScene')"></span></button>
+            </div>
+            <div class="panel p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="label" x-text="tr('mvSummary')"></span>
               <span class="text-xs muted truncate" x-show="selectedProject" x-text="tr('mvCurrentProject',{name:baseName(selectedProject)})"></span>
@@ -210,6 +228,7 @@
                 <button type="button" class="btn btn-primary px-4 py-2" @click="copyAgentPrompt()" x-text="tr('mvCopy')"></button>
                 <button type="button" class="btn btn-soft px-4 py-2" @click="tab='agent';saveSettings()" x-text="tr('mvOpenAgent')"></button>
               </div>
+            </div>
             </div>
             <!-- Katalog blok -->
             <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
@@ -248,8 +267,8 @@
             <video controls preload="metadata" class="w-full rounded-lg motion-video" x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
             <div x-show="!motionPreviewUrl||broken['mp'+motionPreviewUrl]" class="empty-state motion-stage text-xs" x-text="!selectedProject?tr('mvPickProjectPreview'):(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject'))"></div>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" x-show="!selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionStep=2" x-text="tr('mvCompose')"></button>
-              <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionStep=4" x-text="tr('mvGoRender')"></button>
+              <button type="button" x-show="!selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep(2)" x-text="tr('mvCompose')"></button>
+              <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep(4)" x-text="tr('mvGoRender')"></button>
               <a x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
             </div>
           </div>
@@ -292,7 +311,7 @@
                 <span x-show="!isProcessing" x-text="tr('render1080')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
               </button>
               <p x-show="!selectedProject&&!isProcessing" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionStep=3" x-text="tr('mvGoPreview')"></button>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionGoStep(3)" x-text="tr('mvGoPreview')"></button>
             </div>
             <!-- Job saat ini -->
             <div x-show="currentJob.job_id&&(!currentJob.type||currentJob.type==='render')" x-cloak class="panel p-3 space-y-1.5">
@@ -300,7 +319,7 @@
                 <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
               <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
               <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob&&currentJob.status==='completed'" @click="motionStep=3" x-text="tr('mvJobDoneLink')"></button>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob&&currentJob.status==='completed'" @click="motionGoStep(3)" x-text="tr('mvJobDoneLink')"></button>
               <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
