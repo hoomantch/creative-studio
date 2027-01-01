@@ -19,7 +19,7 @@ Creative Studio is a Windows-first, local-first workspace for AI-assisted image 
 
 ## Requirements and environment
 
-The project targets **Windows 11**. See [Architecture and operations](documentation/ARSITEKTUR-DAN-OPERASI.en.md) for runtime versions, local asset paths, and setup scripts.
+The project targets **Windows 11**. See [Architecture and operations](documentation/en/ARSITEKTUR-DAN-OPERASI.md) for runtime versions, local asset paths, and setup scripts.
 
 Large runtime assets—such as model weights, ComfyUI environments, FFmpeg distributions, HyperFrames dependencies, generated media, and user projects—are not intended to be committed to Git.
 
@@ -45,7 +45,7 @@ These commands do not install missing models or runtime dependencies. Review the
 
 ## Documentation
 
-See the [documentation index](documentation/README.md) for operations, API contracts, models, tests, and planned work. Check the [feature status](documentation/STATUS-FITUR.md) for what the UI supports today.
+See the [documentation index](documentation/en/README.md) for operations, API contracts, models, tests, and planned work. Check the [feature status](documentation/id/STATUS-FITUR.md) for what the UI supports today.
 
 ## Safety and privacy principles
 
@@ -56,7 +56,7 @@ See the [documentation index](documentation/README.md) for operations, API contr
 - Do not overwrite source media by default; keep generated outputs separate.
 - Treat the agent policy and tool gateway as enforcement boundaries. A model-generated plan is not authorization to execute an action.
 
-See [Multi-Agent Security](documentation/MULTI-AGENT-SECURITY.md) for the intended agent safety model.
+See [Multi-Agent Security](documentation/id/MULTI-AGENT-SECURITY.md) for the intended agent safety model.
 
 ## Development
 

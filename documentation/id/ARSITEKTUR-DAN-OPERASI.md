@@ -43,7 +43,7 @@ C:\AI\Creative-Studio\
                  download_models.py  check_local_assets.py
                  image_adjust.py  studio_ui.py
                  ffmpeg\  hyperframes\  hf-home\
-  documentation\ README.md  ARSITEKTUR-DAN-OPERASI.md  HASIL-UJI-DAN-BENCHMARK.md
+  documentation/ id/ en/ references/ screenshots/
   image\         run_workflow.py  bench_run.py
                  workflows\qwen-edit-2511-gguf.json  bench-results\  test-images\
   motion\        templates\judul\  templates\kutipan\  templates\promo\  templates\sosial\

@@ -1,6 +1,6 @@
 # Rencana pengembangan
 
-[English summary](RENCANA-PENGEMBANGAN.en.md) · [Status fitur saat ini](STATUS-FITUR.md)
+[English summary](../en/RENCANA-PENGEMBANGAN.md) · [Status fitur saat ini](STATUS-FITUR.md)
 
 Dokumen ini memuat pekerjaan yang masih terbuka. Urutan implementasi mengikuti ketergantungan dan hasil uji.
 
@@ -20,7 +20,7 @@ Integrasi blok katalog ke komposisi Motion masih perlu desain. Katalog dan templ
 
 ## Gerbang verifikasi
 
-- Ikuti [aturan workspace](../AGENTS.md) dan [panduan operasi](ARSITEKTUR-DAN-OPERASI.md).
+- Ikuti [aturan workspace](../../AGENTS.md) dan [panduan operasi](ARSITEKTUR-DAN-OPERASI.md).
 - Untuk UI, rakit fragmen dengan `scripts/build_ui.py`, jalankan `--check`, dan uji audit Edge. Pertahankan pasangan terjemahan ID dan EN.
 - Jalankan `core/selftest.py --ci` dan suite yang mencakup area perubahan. Job berat lewat Resource Manager.
 - Catat fitur yang sudah tersedia di [status fitur](STATUS-FITUR.md). Simpan pengukuran terverifikasi di [hasil uji](HASIL-UJI-DAN-BENCHMARK.md).

@@ -93,4 +93,4 @@ VAE, LoRA, mmproj, tokenizer, dan file konfigurasi adalah komponen pendukung mod
 - `core/speech.py`
 - `core/video_tools.py`
 - `image/workflows/qwen-edit-2511-gguf.json`
-- `documentation/HASIL-UJI-DAN-BENCHMARK.md`
+- `documentation/id/HASIL-UJI-DAN-BENCHMARK.md`

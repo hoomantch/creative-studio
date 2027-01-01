@@ -173,7 +173,7 @@ Motion flow overhaul: starter templates rewritten as GSAP 3.14.2 compositions wi
 
 ## 11. Limitations at the time of testing
 
-See [feature status in Indonesian](STATUS-FITUR.md) for current capabilities.
+See [feature status in Indonesian](../id/STATUS-FITUR.md) for current capabilities.
 
 1. Image processing speed was about 20–28 minutes/MP, far above the 1–5 minute target, due to 32 GB RAM and 8 GB VRAM constraints.
 2. nvidia-smi power.draw returned [N/A] on this GPU; per-field parsing was fixed.

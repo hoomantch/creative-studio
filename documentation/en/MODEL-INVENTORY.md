@@ -63,7 +63,7 @@ Important: Qwen2.5-VL is currently recorded as a ComfyUI text encoder. The prese
 
 ## 2. Planned models
 
-See the [development plan](RENCANA-PENGEMBANGAN.en.md) for model candidates and release requirements.
+See the [development plan](RENCANA-PENGEMBANGAN.md) for model candidates and release requirements.
 
 ## 3. Not AI models
 
@@ -93,4 +93,4 @@ VAE, LoRA, mmproj, tokenizers, and configuration files are supporting model/work
 - `core/speech.py`
 - `core/video_tools.py`
 - `image/workflows/qwen-edit-2511-gguf.json`
-- `documentation/HASIL-UJI-DAN-BENCHMARK.md`
+- `documentation/en/HASIL-UJI-DAN-BENCHMARK.md`

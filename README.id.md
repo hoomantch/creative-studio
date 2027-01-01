@@ -19,7 +19,7 @@ Creative Studio adalah workspace berbasis Windows dan mengutamakan pemrosesan lo
 
 ## Persyaratan dan lingkungan
 
-Proyek ini menargetkan **Windows 11**. Python dan Node.js digunakan oleh bagian proyek yang berbeda. Versi persis, lokasi aset lokal, dan persyaratan runtime opsional dapat berubah; lihat [Arsitektur dan Operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) serta script setup terkait.
+Proyek ini menargetkan **Windows 11**. Python dan Node.js digunakan oleh bagian proyek yang berbeda. Versi persis, lokasi aset lokal, dan persyaratan runtime opsional dapat berubah; lihat [Arsitektur dan Operasi](documentation/id/ARSITEKTUR-DAN-OPERASI.md) serta script setup terkait.
 
 Aset runtime berukuran besar—seperti bobot model, lingkungan ComfyUI, distribusi FFmpeg, dependensi HyperFrames, media hasil, dan proyek pengguna—tidak ditujukan untuk disimpan di Git.
 
@@ -45,7 +45,7 @@ Perintah tersebut tidak menginstal model atau dependensi runtime yang belum ters
 
 ## Dokumentasi
 
-Buka [indeks dokumentasi](documentation/README.id.md) untuk operasi, kontrak API, model, hasil uji, dan rencana. Lihat [status fitur](documentation/STATUS-FITUR.md) untuk kemampuan UI saat ini.
+Buka [indeks dokumentasi](documentation/id/README.md) untuk operasi, kontrak API, model, hasil uji, dan rencana. Lihat [status fitur](documentation/id/STATUS-FITUR.md) untuk kemampuan UI saat ini.
 
 ## Prinsip keselamatan dan privasi
 
@@ -56,7 +56,7 @@ Buka [indeks dokumentasi](documentation/README.id.md) untuk operasi, kontrak API
 - Secara default, jangan menimpa media sumber; pisahkan hasil generasi.
 - Perlakukan agent policy dan tool gateway sebagai batas enforcement. Rencana yang dibuat model bukan izin untuk mengeksekusi aksi.
 
-Lihat [Keamanan Multi-Agent](documentation/MULTI-AGENT-SECURITY.md) untuk rancangan keselamatan agent.
+Lihat [Keamanan Multi-Agent](documentation/id/MULTI-AGENT-SECURITY.md) untuk rancangan keselamatan agent.
 
 ## Pengembangan
 
