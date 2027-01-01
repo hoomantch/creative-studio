@@ -206,7 +206,9 @@ Perbaikan menyeluruh alur Motion: template starter ditulis ulang sebagai komposi
 | Audit UI penuh (`node scripts\audit_ui.mjs`) | **72/72 state PASS, exit 0** — 0 error console/halaman, 0 request gagal, 0 overflow, 0 state error, 0 dead button, 0 pelanggaran terminologi (info report-only: 32 ellipsis, 32 clipped text) |
 | Build & self-test | `scripts\build_ui.py --check` OK (365.510 byte); `core\selftest.py --ci` **8 PASS, 0 WARN, 0 FAIL** |
 
-## 11. Batasan yang diketahui
+## 11. Batasan saat pengujian
+
+Lihat [status fitur](STATUS-FITUR.md) untuk kemampuan yang tersedia saat ini.
 
 1. Kecepatan gambar ±20-28 menit per MP, jauh di atas target ideal 1-5 menit. Batasan RAM 32 GB (offload paksa) dan GPU 8 GB.
 2. `power.draw` nvidia-smi mengembalikan `[N/A]` di GPU ini; parser metrik sudah diperbaiki per-field.

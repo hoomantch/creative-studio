@@ -19,7 +19,7 @@ Creative Studio adalah workspace berbasis Windows dan mengutamakan pemrosesan lo
 
 ## Persyaratan dan lingkungan
 
-Proyek ini menargetkan **Windows 11**. Python dan Node.js digunakan oleh bagian proyek yang berbeda. Versi persis, lokasi aset lokal, dan persyaratan runtime opsional dapat berubah; lihat [Arsitektur dan Operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) serta script setup terkait.
+Proyek ini menargetkan **Windows 11**. Python dan Node.js digunakan oleh bagian proyek yang berbeda. Versi persis, lokasi aset lokal, dan persyaratan runtime opsional dapat berubah; lihat [Arsitektur dan Operasi](documentation/id/ARSITEKTUR-DAN-OPERASI.md) serta script setup terkait.
 
 Aset runtime berukuran besar—seperti bobot model, lingkungan ComfyUI, distribusi FFmpeg, dependensi HyperFrames, media hasil, dan proyek pengguna—tidak ditujukan untuk disimpan di Git.
 
@@ -45,22 +45,7 @@ Perintah tersebut tidak menginstal model atau dependensi runtime yang belum ters
 
 ## Dokumentasi
 
-| Topik | English | Bahasa Indonesia |
-|---|---|---|
-| Indeks dokumentasi | [Documentation](documentation/README.md) | [Indeks dokumentasi](documentation/README.id.md) |
-| Arsitektur dan operasi | [English](documentation/ARSITEKTUR-DAN-OPERASI.en.md) | [Arsitektur dan operasi](documentation/ARSITEKTUR-DAN-OPERASI.md) |
-| API dan kontrak data | [English](documentation/API-DAN-KONTRAK-DATA.en.md) | [Bahasa Indonesia](documentation/API-DAN-KONTRAK-DATA.md) |
-| Hasil uji dan benchmark | [English](documentation/HASIL-UJI-DAN-BENCHMARK.en.md) | [Hasil uji dan benchmark](documentation/HASIL-UJI-DAN-BENCHMARK.md) |
-| Rencana pengembangan | [English](documentation/RENCANA-PENGEMBANGAN.en.md) | [Bahasa Indonesia](documentation/RENCANA-PENGEMBANGAN.md) |
-| Master audit dan roadmap | [English](documentation/Master-Audit-dan-Roadmap.en.md) | [Master audit dan roadmap](documentation/Master-Audit-dan-Roadmap.md) |
-| Referensi visual | [English](documentation/REFERENSI-VISUAL.en.md) | [Bahasa Indonesia](documentation/REFERENSI-VISUAL.md) |
-| Arsitektur multi-agent | [English](documentation/MULTI-AGENT-ARCHITECTURE.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-ARCHITECTURE.id.md) |
-| Audit multi-agent | [English](documentation/MULTI-AGENT-AUDIT.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-AUDIT.id.md) |
-| Roadmap multi-agent | [English](documentation/MULTI-AGENT-ROADMAP.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-ROADMAP.id.md) |
-| Keamanan multi-agent | [English](documentation/MULTI-AGENT-SECURITY.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-SECURITY.id.md) |
-| Rencana tes multi-agent | [English](documentation/MULTI-AGENT-TEST-PLAN.md) | [Bahasa Indonesia](documentation/MULTI-AGENT-TEST-PLAN.id.md) |
-
-Label bahasa menunjukkan kondisi dokumen saat ini, bukan klaim bahwa terjemahan yang belum selesai sudah tersedia. Indeks dokumentasi akan melacak pekerjaan terjemahan.
+Buka [indeks dokumentasi](documentation/id/README.md) untuk operasi, kontrak API, model, hasil uji, dan rencana. Lihat [status fitur](documentation/id/STATUS-FITUR.md) untuk kemampuan UI saat ini.
 
 ## Prinsip keselamatan dan privasi
 
@@ -71,7 +56,7 @@ Label bahasa menunjukkan kondisi dokumen saat ini, bukan klaim bahwa terjemahan 
 - Secara default, jangan menimpa media sumber; pisahkan hasil generasi.
 - Perlakukan agent policy dan tool gateway sebagai batas enforcement. Rencana yang dibuat model bukan izin untuk mengeksekusi aksi.
 
-Lihat [Keamanan Multi-Agent](documentation/MULTI-AGENT-SECURITY.md) untuk rancangan keselamatan agent.
+Lihat [Keamanan Multi-Agent](documentation/id/MULTI-AGENT-SECURITY.md) untuk rancangan keselamatan agent.
 
 ## Pengembangan
 

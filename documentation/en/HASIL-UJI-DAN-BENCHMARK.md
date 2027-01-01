@@ -171,7 +171,9 @@ Motion flow overhaul: starter templates rewritten as GSAP 3.14.2 compositions wi
 | Full UI audit (`node scripts\audit_ui.mjs`) | **72/72 states PASS, exit 0** — 0 console/page errors, 0 failed requests, 0 overflow, 0 state errors, 0 dead buttons, 0 terminology violations (report-only info: 32 ellipsis, 32 clipped text) |
 | Build & self-test | `scripts\build_ui.py --check` OK (365,510 bytes); `core\selftest.py --ci` **8 PASS, 0 WARN, 0 FAIL** |
 
-## 11. Known limitations
+## 11. Limitations at the time of testing
+
+See [feature status in Indonesian](../id/STATUS-FITUR.md) for current capabilities.
 
 1. Image processing speed was about 20–28 minutes/MP, far above the 1–5 minute target, due to 32 GB RAM and 8 GB VRAM constraints.
 2. nvidia-smi power.draw returned [N/A] on this GPU; per-field parsing was fixed.

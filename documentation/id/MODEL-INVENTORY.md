@@ -13,8 +13,6 @@ Dokumen ini merangkum model AI yang benar-benar tercatat dalam konfigurasi, down
 | Qwen2.5-VL-7B-Instruct Q4_K_M | Text encoder untuk workflow Qwen Image Edit | Terpakai sebagai text encoder | Downloader, log benchmark |
 | Whisper large-v3-turbo (faster-whisper) | Transkripsi audio/video menjadi subtitle SRT | Terintegrasi dan diuji | Downloader, `core/speech.py`, `core/video_tools.py` |
 | Supertonic 3 | Text-to-speech untuk narasi WAV | Terintegrasi dan diuji | Downloader, `core/speech.py`, `core/video_tools.py` |
-| Z-Image-Turbo | Generasi gambar dari teks | Direncanakan; belum terintegrasi | Master Audit dan Roadmap |
-| Wan 2.2 | Generasi video AI | Direncanakan; belum terintegrasi | Master Audit dan Roadmap |
 
 ## 1. Model yang digunakan
 
@@ -65,12 +63,7 @@ Catatan penting: Qwen2.5-VL saat ini tercatat sebagai text encoder ComfyUI. Jang
 
 ## 2. Model yang direncanakan
 
-Model berikut tercantum sebagai target dalam Master Audit/Roadmap, tetapi bukan bagian dari jalur kerja yang sudah terbukti berjalan:
-
-- **Z-Image-Turbo** — target text-to-image.
-- **Wan 2.2** — target generasi video (text-to-video/image-to-video).
-
-Jangan tampilkan keduanya sebagai fitur tersedia sampai file model, workflow, integrasi, dan tesnya benar-benar ada.
+Lihat [rencana pengembangan](RENCANA-PENGEMBANGAN.md) untuk kandidat model dan syarat rilis.
 
 ## 3. Bukan model AI
 
@@ -100,5 +93,4 @@ VAE, LoRA, mmproj, tokenizer, dan file konfigurasi adalah komponen pendukung mod
 - `core/speech.py`
 - `core/video_tools.py`
 - `image/workflows/qwen-edit-2511-gguf.json`
-- `documentation/Master-Audit-dan-Roadmap.md`
-- `documentation/HASIL-UJI-DAN-BENCHMARK.md`
+- `documentation/id/HASIL-UJI-DAN-BENCHMARK.md`

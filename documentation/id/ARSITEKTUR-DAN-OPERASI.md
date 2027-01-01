@@ -43,7 +43,7 @@ C:\AI\Creative-Studio\
                  download_models.py  check_local_assets.py
                  image_adjust.py  studio_ui.py
                  ffmpeg\  hyperframes\  hf-home\
-  documentation\ README.md  ARSITEKTUR-DAN-OPERASI.md  HASIL-UJI-DAN-BENCHMARK.md
+  documentation/ id/ en/ references/ screenshots/
   image\         run_workflow.py  bench_run.py
                  workflows\qwen-edit-2511-gguf.json  bench-results\  test-images\
   motion\        templates\judul\  templates\kutipan\  templates\promo\  templates\sosial\
@@ -171,21 +171,9 @@ Template starter Motion ada di `motion\templates\<id>\` (`judul`, `kutipan`, `pr
 
 HTTP server tanpa dependensi eksternal (stdlib `http.server`) di `http://127.0.0.1:8765`, dijalankan lewat `scripts\studio-ui.cmd` atau `python core\studio_ui.py`. Alpine.js dan seluruh aset disajikan lokal; CSS dihasilkan dari `scripts\gen_ui_css.py`.
 
-Layar:
+Lihat [status fitur](STATUS-FITUR.md) untuk kemampuan dan batas enam layar. Lihat [kontrak API](API-DAN-KONTRAK-DATA.md) untuk endpoint dan payload.
 
-- **Beranda**: 4 kartu fitur, prompt global + chip parameter, grid proyek terbaru.
-- **Edit Gambar**: pilih/unggah foto, prompt, resolusi 768/1024, mode cepat, riwayat hasil, sebelum/sesudah, panel sempurnakan (geometri + 7 slider Pillow), unduh hasil.
-- **Video** (editor ala CapCut): sistem proyek sederhana — buat/pilih/ubah nama/hapus proyek di header, media yang diimpor dan hasil job dicatat per proyek (folder `projects/<id>/`, metadata `projects/projects.json`); panel Media dengan satu kontrol impor (klik/tarik-lepas, banyak file), filter sumber (Semua/Proyek/Hasil) + pencarian, pengelompokan per proyek atau Proyek vs Hasil render, riwayat tab Hasil ikut difilter sesuai proyek terpilih, multi-pilih untuk kompilasi/gabung/transisi, pratinjau dengan kontrol putar/jeda, timecode, seek, lompat ±5 detik, layar penuh, serta toggle Sumber/Hasil; timeline dengan playhead yang bisa diklik untuk seek + susun-urutan klip interaktif (tambah/hapus/geser/drag & drop) yang dikompilasi sesuai urutan, preset ekspor per proyek (rasio/target/transisi), dan pratinjau storyboard urutan dengan transisi per-klip; inspector bertab kontekstual (Klip, Momen, Transisi, Warna, Teks, Audio) untuk aksi analisis/clip/extract/scenes + operasi registry (`concat`, `speed`, `transition`, `color`, `volume`, `ratio`, `subtitle`, `audio`, `watermark`) dan kompilasi momen (durasi akhir, ambang deteksi, ukuran segmen, porsi maks per video, transisi); riwayat/Hasil dan ekspor MP4.
-- **Motion Graphics**: galeri 4 template + pencarian/filter, alur Buat video 5 langkah (Brief → Arah cerita → Susun → Pratinjau → Render). Brief opsional; template terpilih otomatis; proyek starter baru dibuat di langkah Susun (bukan saat pindah dari Brief), dengan ringkasan konfigurasi, peringatan konfigurasi berubah + tombol "Buat proyek baru", salinan prompt Agent, tautan papan Agent, dan panel katalog blok (`/api/hf-catalog`, 24 item default, pencarian/filter tipe/salin). Durasi, gaya, subtitle, dan materi brand (logo/media/musik) tersimpan di `brief.json` dan tersuntik ke komposisi. Langkah Pratinjau terikat proyek terpilih (job render dicocokkan dengan `meta.project`), menampilkan status kosong bila belum ada render; langkah Render memuat preflight `lint`/`check`, render 1080p via RM heavy, dan panel job (status, elapsed, error/retry/cancel, tautan hasil). Riwayat render dan klik job menyinkronkan proyek terpilih.
-- **Agent**: papan task (buat task, transisi aman `ready`/`blocked`/`cancelled`, dependency, detail + riwayat event), pusat persetujuan (approval ledger tanpa `nonce`, setujui/tolak, setujui & jalankan), eksekusi `image.adjust` terawasi (7 slider + geometri + format; minta approval lalu jalankan dengan approval tertunda dan pratinjau hasil), serta inspector profil registry read-only (tool/intent/risiko/provider). UI hanya menampilkan state backend; enforcement tetap di Policy Gate/Tool Gateway.
-- **Sistem**: kartu CPU/RAM/GPU/VRAM, kontrol Qwen4 (jeda/lanjut, uji cepat/lengkap), status layanan AI, detail perangkat, bersihkan cache, lihat log, benchmark gambar beserta bar perbandingan. Nilai `null` dari API ditampilkan `—`/baris disembunyikan (bukan 0).
-
-API:
-
-- GET: `/api/test-images`, `/api/videos`, `/api/frames`, `/api/hf-projects`, `/api/hf-catalog`, `/api/motion-templates`, `/api/status`, `/api/stats`, `/api/logs`, `/api/log`, `/api/video-ops`, `/api/cache-info`, `/api/jobs`, `/api/job/<id>`, `/api/benchmarks`, `/api/models`, `/api/agent/tasks`, `/api/agent/task/<id>`, `/api/agent/profiles`, `/api/agent/approvals`; file hasil lewat `/output/<file>` (folder `output/test-image`), `/output-root/<file>` (akar `output/`, termasuk video CLI) dan `/ui-output/<file>` (`output/ui/`). Penyajian file mendukung `Range` (206 Partial Content) dan streaming per 64 KB agar pratinjau/seeking video besar tidak memuat seluruh file ke memori.
-- POST: `/api/edit-image`, `/api/image-adjust`, `/api/video`, `/api/upload-video`, `/api/upload-aux`, `/api/upload-motion-asset?kind=logo|media|music`, `/api/render`, `/api/motion-scaffold`, `/api/motion-preflight`, `/api/system` (aksi `pause`, `resume`, `selftest`, `selftest-heavy`, `clearcache`, `benchmark`), `/api/cancel`, `/api/delete`, `/api/agent/tasks`, `/api/agent/task/<id>/status`, `/api/agent/task/<id>/dependencies`, `/api/agent/task/<id>/execute-image-adjust`, `/api/agent/approval`.
-- Job berjalan di background thread; UI mem-poll `/api/jobs` tiap ±2 detik. `run_workflow.py` otomatis menyalakan ComfyUI bila belum serving (`ensure_comfyui`).
-- `/api/stats` mengembalikan CPU (`cpu`, `cpu_cores`, `cpu_physical`, `cpu_name`, `cpu_temp`), RAM (`mem`, `mem_used_gb`, `mem_total_gb`), GPU (`gpu`, `gpu_mem`, `gpu_mem_total`, `gpu_mem_pct`, `gpu_temp`, `gpu_power`, `gpu_power_limit`, `gpu_fan`, `gpu_name`), disk (`disk_*`), `uptime_sec`, `os_name`. `cpu_temp` hanya terisi bila sensor OS tersedia; di Windows tanpa driver sensor nilainya `null`.
+UI memeriksa status job kira-kira setiap dua detik. Server mengirim file hasil secara bertahap dan mendukung permintaan HTTP Range untuk mencari posisi video.
 
 Build dan verifikasi UI:
 
@@ -225,7 +213,7 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 - Sumber tampilan: fragmen di `ui\src\` dirakit menjadi `ui\index.html` oleh `scripts\build_ui.py`. Jangan edit `ui\index.html` langsung.
 - Palet aksen: lime `#D1FE17` (dark) / `#4D6600` (light), dengan token `--on-accent` untuk teks di atas aksen.
 - Token status: `--ok`, `--warn`, `--err`; permukaan: `--bg`, `--panel`, `--border`, `--text`, `--muted`.
-- Breakpoint: desktop ≥768px (rail ikon + label; panel dua kolom Video pada ≥1280px), mobile ≤767px (rail ikon, bottom nav 6 tab).
+- Di desktop mulai 768 px, navigasi berada di sisi layar. Di ponsel hingga 767 px, enam tujuan berada di navigasi bawah.
 - Ikon: SVG inline stroke 1.6, kelas `.ic` ukuran 16×16.
 - Alpine.js disajikan lokal dari `ui\static\alpine.min.js`; tidak ada dependensi npm untuk UI.
 
@@ -234,7 +222,7 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 | Elemen | Perilaku |
 |---|---|
 | Topbar | Logo + "Creative Studio" + judul layar aktif; toggle ID/EN; toggle tema (label menunjukkan tema tujuan: Terang/Gelap/Auto) |
-| Sidebar rail | 6 item ikon: Beranda, Gambar, Video, Motion, Agent, Sistem. Item aktif disorot aksen; tombol collapse ke ikon-saja |
+| Navigasi desktop | Enam tujuan. Beranda berdiri sendiri, Berkarya berisi Gambar, Video, dan Motion, serta Operasi berisi Agent dan Sistem. |
 | Status bar bawah (desktop) | Server online/offline, status Qwen4, VRAM terpakai, alamat lokal `127.0.0.1` |
 | Bottom nav (≤767px) | 6 tab dengan ikon + label; item aktif disorot aksen |
 | Notifikasi | Toast ringan untuk sukses/gagal; modal konfirmasi untuk aksi destruktif (hapus, bersihkan cache, uji lengkap) |
@@ -242,42 +230,7 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 
 ### 8.4 Layar dan fitur aktual
 
-**Beranda**
-- 4 kartu fitur ber-thumbnail: Edit Gambar (kartu unggulan), Video, Motion, Sistem.
-- Bar prompt global untuk memulai edit gambar + chip parameter nyata (unggah gambar, resolusi 768/1024, mode cepat) dan tombol **Buat**.
-- Grid "Proyek terbaru" dengan thumbnail dan jumlah job; tombol "Lihat semua" bila proyek lebih dari 8.
-
-**Edit Gambar**
-- Pilih foto dari test image, unggah, atau drag-drop; prompt edit; parameter resolusi 768×768 / 1024×1024 dan mode cepat (LoRA Lightning 8 step).
-- Hasil tampil di kanvas dengan perbandingan sebelum/sesudah dan unduhan; riwayat hasil per proyek.
-- Panel "Sempurnakan gambar": crop rasio terpusat, rotasi 90/180/270° CW, flip horizontal/vertikal, serta tujuh slider nyata (kecerahan, kontras, kehangatan, saturasi, ketajaman, bayangan, sorotan) lewat `POST /api/image-adjust` (Pillow, tanpa Resource Manager).
-- Job gambar lewat ComfyUI + Resource Manager heavy; status antrean, progress, batal, gagal, dan ulangi ditampilkan di UI.
-
-**Video**
-- Pilih/unggah video; player preview dan aksi cepat di bawah player.
-- Operasi: analisis, potong (clip), simpan frame, deteksi scene/highlight, serta operasi lanjutan: gabung klip, kecepatan (termasuk ubah kecepatan bertahap), transisi, warna (kecerahan, kontras, saturasi, suhu warna), volume, rasio, subtitle (teks/SRT), dan audio.
-- Inspector kanan untuk parameter operasi; timeline/segmen dan riwayat job dengan status, ulangi, dan hapus.
-- Panel dua kolom pada layar ≥1280px.
-
-**Motion Graphics**
-- Galeri template dari `motion\templates\` (4 template: Kartu Judul, Kartu Kutipan, Promo Produk, Kartu Sosial 9:16) dengan filter kategori dan pencarian.
-- Alur **Buat video** 5 langkah: Brief (tanpa membuat proyek) → Arah cerita (pilih template, otomatis) → Susun (buat/scaffold proyek via `POST /api/motion-scaffold`, ringkasan konfigurasi, peringatan konfigurasi berubah + "Buat proyek baru", salinan prompt Agent, tautan papan Agent, katalog blok) → Pratinjau (terikat proyek terpilih, status kosong bila belum ada render) → Render (preflight `lint`/`check` via `/api/motion-preflight`, render, panel job).
-- Konfigurasi persisten: durasi 3-120 dtk, gaya (maks 120 karakter), subtitle (maks 300), brief opsional, dan warna aksen tersimpan di `brief.json` serta menggerakkan `data-duration`/timeline GSAP dan `data-style`.
-- Materi brand opsional: logo, gambar/footage, musik (unggah ke staging lalu dipindah ke `<proyek>\assets\` saat scaffold dan disuntikkan ke komposisi sebagai `asset-logo`, `asset-media`, `<audio id="bgm">`).
-- Render 1080p lewat HyperFrames + Resource Manager heavy; gate lint server menolak render (422) bila komposisi error; riwayat render dengan status, elapsed, error/retry/cancel, tautan hasil, dan sinkronisasi proyek terpilih.
-
-**Agent**
-- Ringkasan jumlah task, task aktif, approval tertunda, dan task selesai; tombol muat ulang memanggil `/api/agent/tasks`, `/api/agent/profiles`, dan `/api/agent/approvals`.
-- Formulir **Buat task agent** (pilih profil, judul, workflow opsional, referensi input opsional) membuat task `draft`; papan task menampilkan chip status, agent, workflow, input/output, serta aksi transisi aman (`Siapkan`, `Blokir`, `Batalkan`) dan detail + riwayat event per task.
-- Panel detail mengizinkan tambah dependency saat `draft`; untuk task `image` berstatus `ready` dengan `input_ref`, panel **Jalankan `image.adjust` (terawasi)** menyediakan 7 slider, rotasi, crop, flip, format, lalu meminta approval (202) dan menampilkan approval tertunda untuk disetujui dan dijalankan ulang dengan `approval_id`, berakhir dengan pratinjau `output_ref`.
-- **Pusat persetujuan** mencantumkan approval terbaru (intent, status, target, risiko, kedaluwarsa) dengan tombol setujui/tolak dan setujui & jalankan untuk approval tertunda milik task aktif; **Inspector agent** menampilkan profil registry read-only (tool/intent yang diizinkan, risiko, provider).
-
-**Sistem**
-- Empat kartu statistik: CPU, RAM, GPU, VRAM, masing-masing persen + bar; nilai `null` dari API ditampilkan `—` (bukan 0) dan bar kosong.
-- Panel **Kontrol Qwen4**: status Resource Manager, tombol Jeda Qwen4 / Lanjutkan, Uji cepat, Uji lengkap; baris layanan AI (koneksi, status engine, layanan lokal, VRAM terpakai) dan **Detail perangkat** (prosesor, GPU, suhu GPU, kipas, daya/batas daya, OS, disk proyek, waktu aktif). Baris detail yang datanya tidak tersedia disembunyikan.
-- Tombol **Bersihkan cache…** (konfirmasi, hitung file/MB yang dibebaskan) dan **Lihat log** (menampilkan 200 baris terakhir log server + error job terakhir).
-- Panel **Benchmark gambar**: daftar hasil (resolusi · langkah · LoRA → durasi) dengan bar relatif, pengaturan lebar/tinggi/step/CFG/LoRA, dan tombol jalankan benchmark.
-- Suhu CPU di Windows tidak tersedia tanpa driver sensor; API mengembalikan `cpu_temp: null` dan UI menampilkan `—`.
+Lihat [status fitur](STATUS-FITUR.md).
 
 ### 8.5 i18n dan terminologi
 
@@ -310,11 +263,7 @@ Jangan edit `ui\index.html` atau `ui\static\app.css` langsung. Ubah fragmen `ui\
 
 ### 8.7 Batasan UI yang diketahui
 
-- Subtitle otomatis berbasis audio (Whisper) belum diimplementasikan; subtitle manual teks/SRT sudah tersedia.
-- Timeline video belum multi-track penuh; track video mengikuti hasil klip/scene yang tersedia.
-- Wizard Motion membuat proyek starter siap render (timeline GSAP, durasi/gaya/subtitle, materi brand, brief); penyusunan adegan lanjutan tetap manual di HyperFrames.
-- Tidak ada fitur pencarian global atau undo/redo gambar; navigasi memakai riwayat hasil.
-- Data yang tidak tersedia dari mesin (mis. suhu CPU di Windows tanpa driver sensor) ditampilkan `—` atau disembunyikan, tidak pernah dikarang menjadi 0.
+Lihat [status fitur](STATUS-FITUR.md).
 
 ## 9. Versi, lock dependensi, dan lisensi
 

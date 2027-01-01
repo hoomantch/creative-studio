@@ -13,8 +13,6 @@ This document summarizes AI models recorded in Creative Studio configuration, do
 | Qwen2.5-VL-7B-Instruct Q4_K_M | Text encoder for the Qwen Image Edit workflow | Used as text encoder | Downloader, benchmark logs |
 | Whisper large-v3-turbo (faster-whisper) | Audio/video transcription to SRT subtitles | Integrated and tested | Downloader, `core/speech.py`, `core/video_tools.py` |
 | Supertonic 3 | Text-to-speech narration to WAV | Integrated and tested | Downloader, `core/speech.py`, `core/video_tools.py` |
-| Z-Image-Turbo | Text-to-image generation | Planned; not integrated | Master Audit and Roadmap |
-| Wan 2.2 | AI video generation | Planned; not integrated | Master Audit and Roadmap |
 
 ## 1. Models in use
 
@@ -65,12 +63,7 @@ Important: Qwen2.5-VL is currently recorded as a ComfyUI text encoder. The prese
 
 ## 2. Planned models
 
-The following models appear as targets in the Master Audit/Roadmap but are not part of a proven working pipeline:
-
-- **Z-Image-Turbo** — planned text-to-image generation.
-- **Wan 2.2** — planned text-to-video/image-to-video generation.
-
-Do not present either as an available feature until model files, workflow, integration, and tests exist.
+See the [development plan](RENCANA-PENGEMBANGAN.md) for model candidates and release requirements.
 
 ## 3. Not AI models
 
@@ -100,5 +93,4 @@ VAE, LoRA, mmproj, tokenizers, and configuration files are supporting model/work
 - `core/speech.py`
 - `core/video_tools.py`
 - `image/workflows/qwen-edit-2511-gguf.json`
-- `documentation/Master-Audit-dan-Roadmap.md`
-- `documentation/HASIL-UJI-DAN-BENCHMARK.md`
+- `documentation/en/HASIL-UJI-DAN-BENCHMARK.md`

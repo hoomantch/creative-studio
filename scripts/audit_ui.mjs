@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// UI audit harness for the Creative Studio UI (documentation/ARSITEKTUR-DAN-OPERASI.md §8.6 criteria).
+// UI audit for Creative Studio (see documentation/id/ARSITEKTUR-DAN-OPERASI.md §8.6).
 //
 // Usage:
 //   node scripts/audit_ui.mjs [--url http://127.0.0.1:8765] [--out output/ui-audit] [--port 9340] [--quick]

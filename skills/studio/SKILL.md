@@ -51,7 +51,7 @@ python core\resource_manager.py run --profile heavy -- python image\run_workflow
 - Wajib lewat RM heavy (ComfyUI inference).
 - 8 step + cfg 1.0 + LoRA. Jangan pakai cfg tinggi dengan LoRA ini (preset LightX2V mematikan CFG).
 - Untuk hasil final, ulangi tanpa `--lora` dan tanpa `--steps 8 --cfg 1.0` (default 40 step, cfg 4.0).
-- Bukti banding: `documentation\HASIL-UJI-DAN-BENCHMARK.md` §4 "Mode cepat LoRA Lightning".
+- Bukti banding: `documentation\id\HASIL-UJI-DAN-BENCHMARK.md` §4 "Mode cepat LoRA Lightning".
 
 ## Hemat RAM (mesin 32 GB)
 
@@ -63,7 +63,7 @@ Catatan: RM me-pause Qwen4 selama job, jadi RAM ~17 GB milik Qwen4 tidak rebutan
 
 ## Benchmark
 
-Setiap run resmi dicatat ke `documentation\HASIL-UJI-DAN-BENCHMARK.md`: waktu wall, RAM, VRAM, CPU, GPU puncak, ukuran output, catatan kualitas. Target 1-5 menit per gambar ~1 MP adalah sasaran, bukan jaminan.
+Setiap run resmi dicatat ke `documentation\id\HASIL-UJI-DAN-BENCHMARK.md`: waktu wall, RAM, VRAM, CPU, GPU puncak, ukuran output, catatan kualitas. Target 1-5 menit per gambar ~1 MP adalah sasaran, bukan jaminan.
 
 ## Video
 
