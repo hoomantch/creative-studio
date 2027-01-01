@@ -236,7 +236,7 @@ Lihat [status fitur](STATUS-FITUR.md) untuk kemampuan yang tersedia saat ini.
 
 ## 13. Generasi gambar dan video lokal (2027-01-01)
 
-Pengujian cold-start memakai [CLI generasi](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-cli), ComfyUI 0.50.0 dan Resource Manager heavy. Waktu generasi diukur dari submit prompt hingga encoding selesai; waktu startup ComfyUI terpisah, dan pause serta warmup Qwen4 tidak dihitung. Puncak RAM, VRAM, CPU dan GPU adalah pemakaian mesin saat job, dengan sampel sekitar sekali per detik.
+Pengujian cold-start memakai [CLI generasi](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-web-ui-dan-cli), ComfyUI 0.50.0 dan Resource Manager heavy. Waktu generasi diukur dari submit prompt hingga encoding selesai; waktu startup ComfyUI terpisah, dan pause serta warmup Qwen4 tidak dihitung. Puncak RAM, VRAM, CPU dan GPU adalah pemakaian mesin saat job, dengan sampel sekitar sekali per detik.
 
 | Jalur | Resolusi, frame, step | Startup / generasi | RAM / VRAM puncak | CPU / GPU puncak | Hasil |
 |---|---|---:|---:|---:|---|

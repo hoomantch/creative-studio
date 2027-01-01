@@ -225,8 +225,9 @@ html.light .c-running{color:var(--accent)}
 @media (max-width:639px){.dash-promptinput{flex:1 1 100%;width:100%}}
 @media (min-width:1280px){.side-col>.panel{display:flex;flex-direction:column}.side-col>.panel>button.btn-primary:last-child,.side-col>.panel>button.btn-soft:last-child{margin-top:auto}}
 /* ===== video editor ala CapCut: Media | Pratinjau + Timeline | Inspector bertab ===== */
-/* Skala teks seragam di layar Video: meta/label/chip = --fs-label, isi/tombol/field = --fs-xs. */
-.vid-screen{--vid-fs-meta:var(--fs-label);--vid-fs-body:var(--fs-xs);display:flex;flex-direction:column;gap:.6rem;min-width:0}
+/* Isi/kontrol memakai ukuran normal; metadata tetap satu tingkat lebih kecil. */
+.vid-screen{--vid-fs-meta:var(--fs-xs);--vid-fs-body:var(--fs-sm);display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.vid-screen .label{font-size:var(--vid-fs-meta)}
 .vid-screen .btn,.vid-screen .field,.vid-screen .text-sm{font-size:var(--vid-fs-body)}
 .vid-screen .dash-chip{font-size:var(--vid-fs-meta);padding:.22rem .6rem}
 .vid-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;min-width:0;align-items:start}
@@ -240,6 +241,10 @@ html.light .c-running{color:var(--accent)}
 .vid-main{display:flex;flex-direction:column;gap:.6rem;min-width:0}
 .vid-inspector{display:flex;flex-direction:column}
 .vid-tabs{display:flex;flex-wrap:wrap;gap:.3rem;min-width:0}
+.vid-tool-groups{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.vid-tool-group{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.vid-tool-group+.vid-tool-group{padding-top:.45rem;border-top:1px solid var(--border)}
+.vid-screen .vid-gen-preset{white-space:normal;line-height:1.25;overflow-wrap:anywhere}
 .vid-tab{border:1px solid var(--border);border-radius:var(--radius-pill);background:transparent;color:var(--muted);padding:.22rem .62rem;font-size:var(--vid-fs-meta);line-height:1.35;white-space:nowrap;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
 .vid-tab:hover{color:var(--text);border-color:var(--accent)}
 .vid-tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
@@ -817,10 +822,11 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             <!-- Prompt dan opsi utama mengikuti alur yang dipilih. -->
             <div id="image-ai-panel" role="tabpanel" aria-labelledby="image-ai-tab" x-show="imagePanelTab==='prompt'" x-cloak class="panel p-3 image-prompt-panel">
               <div x-show="imageMode==='edit'" x-cloak class="mb-2">
-                <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')"></span>
-                <div class="flex items-center gap-1.5 img-chips">
-                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
-                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')+' \u00b7 '+editSize.width+'\u00d7'+editSize.height+' px'"></span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <template x-for="a in imageAspectOptions" :key="a">
+                    <button type="button" class="dash-chip" :style="imageAspect===a?'color:var(--text);border-color:var(--accent)':''" @click="imageAspect=a;saveSettings()" :aria-pressed="imageAspect===a" :title="a==='auto'?tr('aspectAuto'):a" x-text="a==='auto'?tr('aspectAuto'):a"></button>
+                  </template>
                   <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
                 </div>
               </div>
@@ -834,8 +840,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               </div>
               <span class="label block mb-1.5" x-text="tr(imageMode==='generate'?'imagePromptGenerateLabel':'imagePromptEditLabel')"></span>
               <div class="image-prompt-compose">
-                <textarea x-show="imageMode==='edit'" x-cloak x-model="prompt" x-ref="promptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('promptPlaceholder')" :aria-label="tr('imagePromptEditLabel')"></textarea>
-                <textarea x-show="imageMode==='generate'" x-cloak x-model="imageGenPrompt" x-ref="imageGenPromptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('zImagePromptPh')" :aria-label="tr('imagePromptGenerateLabel')"></textarea>
+                <textarea x-show="imageMode==='edit'" x-cloak x-model="prompt" x-ref="promptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('promptPlaceholder')" :aria-label="tr('imagePromptEditLabel')" @keydown.ctrl.enter="startEdit()"></textarea>
+                <textarea x-show="imageMode==='generate'" x-cloak x-model="imageGenPrompt" x-ref="imageGenPromptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('zImagePromptPh')" :aria-label="tr('imagePromptGenerateLabel')" @keydown.ctrl.enter="runImageGeneration()"></textarea>
                 <button type="button" class="btn btn-primary w-full" @click="imageMode==='generate'?runImageGeneration():startEdit()" :disabled="!canSubmit||isProcessing">
                   <span x-show="!isProcessing" x-text="tr(imageMode==='generate'?'imageRunGenerate':'imageRunEdit')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
                 </button>
@@ -851,6 +857,22 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <button type="button" class="dash-chip" @click="applyChip('chipChangeStyle')" x-text="tr('chipChangeStyle')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipFixLight')" x-text="tr('chipFixLight')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipWarmTone')" x-text="tr('chipWarmTone')"></button>
+                </div>
+              </div>
+              <div class="mt-2" style="border-top:1px solid var(--border);padding-top:.5rem">
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1 w-full flex items-center justify-between" @click="imageAdvOpen=!imageAdvOpen" :aria-expanded="imageAdvOpen">
+                  <span x-text="tr('imageAdvOpts')"></span>
+                  <span aria-hidden="true" x-text="imageAdvOpen?'\u2212':'+'"></span>
+                </button>
+                <div x-show="imageAdvOpen" x-cloak class="mt-1.5 space-y-1.5">
+                  <div>
+                    <span class="text-xs muted block mb-1" x-text="tr('negPromptLbl')"></span>
+                    <textarea x-model="imageNegative" rows="2" class="field px-2 py-1.5 resize-none text-xs w-full" :placeholder="tr('negPromptPh')" :aria-label="tr('negPromptLbl')"></textarea>
+                  </div>
+                  <div>
+                    <span class="text-xs muted block mb-1" x-text="tr('seedLbl')"></span>
+                    <input type="number" x-model="imageSeed" class="field px-2 py-1.5 text-xs w-full" :placeholder="tr('seedPh')" :aria-label="tr('seedLbl')">
+                  </div>
                 </div>
               </div>
             </div>
@@ -1252,14 +1274,24 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
           <aside class="panel p-3 vid-inspector">
             <span class="label" x-text="tr('vidInspector')"></span>
-            <div class="vid-tabs mt-2" role="tablist">
-              <button type="button" class="vid-tab" :class="vidTool==='klip'?'vid-tab-on':''" @click="setVidTool('klip')" :aria-pressed="vidTool==='klip'" x-text="tr('toolKlip')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='transisi'?'vid-tab-on':''" @click="setVidTool('transisi')" :aria-pressed="vidTool==='transisi'" x-text="tr('toolTransisi')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='generate'?'vid-tab-on':''" @click="setVidTool('generate')" :aria-pressed="vidTool==='generate'" x-text="tr('toolGenerate')"></button>
+            <div class="vid-tool-groups mt-2">
+              <div class="vid-tool-group">
+                <span class="label" x-text="tr('toolEditGroup')"></span>
+                <div class="vid-tabs" role="group" :aria-label="tr('toolEditGroup')">
+                  <button type="button" class="vid-tab" :class="vidTool==='klip'?'vid-tab-on':''" @click="setVidTool('klip')" :aria-pressed="vidTool==='klip'" x-text="tr('toolKlip')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='transisi'?'vid-tab-on':''" @click="setVidTool('transisi')" :aria-pressed="vidTool==='transisi'" x-text="tr('toolTransisi')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
+                </div>
+              </div>
+              <div class="vid-tool-group">
+                <span class="label" x-text="tr('toolCreateGroup')"></span>
+                <div class="vid-tabs" role="group" :aria-label="tr('toolCreateGroup')">
+                  <button type="button" class="vid-tab" :class="vidTool==='generate'?'vid-tab-on':''" @click="setVidTool('generate')" :aria-pressed="vidTool==='generate'" x-text="tr('toolGenerate')"></button>
+                </div>
+              </div>
             </div>
 
             <div class="mt-2 space-y-2">
@@ -1340,7 +1372,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               </div>
 
               <!-- ===== TAB MOMEN: kompilasi, deteksi scene, gabung ===== -->
-              <div x-show="vidTool==='momen'" x-cloak class="space-y-2">
+              <div x-show="vidTool==='momen'" x-cloak class="space-y-2" x-effect="syncSceneEdl()">
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secCompile')"></span>
                   <div class="grid grid-cols-2 gap-1.5" role="group" :aria-label="tr('compileModeAria')">
@@ -1384,11 +1416,45 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 </div>
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secScenes')"></span>
+                  <p class="text-xs muted" x-text="tr('sceneEdlHint')"></p>
                   <div class="grid grid-cols-2 gap-2">
                     <label class="f"><span class="label" x-text="tr('sceneTarget')"></span><input type="number" min="1" x-model="sceneTarget" class="field px-3 py-2"></label>
                     <label class="f"><span class="label" x-text="tr('sceneThr')"></span><input type="number" step="0.05" min="0" max="1" x-model="sceneThreshold" class="field px-3 py-2"></label>
                   </div>
-                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('scenes')" :disabled="!selectedVideo||isProcessing" x-text="tr('chipMomen')"></button>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('scenes')" :disabled="!selectedVideo||isProcessing" x-text="tr('sceneEdlRun')"></button>
+                  <div x-show="sceneEdlAvailable" x-cloak class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="label" x-text="tr('sceneEdlTitle')"></span>
+                      <span class="chip" :class="sceneEdlWithinTarget?'c-completed':'c-running'" x-text="sceneEdlWithinTarget?tr('sceneEdlTargetOk'):tr('sceneEdlTargetReview')"></span>
+                    </div>
+                    <p class="text-xs muted" x-text="tr('sceneEdlSummary',{n:sceneEdlSelectedCount,duration:sceneEdlTime(sceneEdlSelectedDuration),target:sceneEdlTime((sceneEdlResult||{}).target_duration)})"></p>
+                    <p x-show="!sceneEdlWithinTarget" class="text-xs muted" x-text="tr('sceneEdlTargetWarning')"></p>
+                    <div class="space-y-1.5">
+                      <template x-for="(entry,index) in sceneEdlEntries" :key="sceneEdlJobId+'-'+index">
+                        <div class="rounded-lg p-2 space-y-1" style="background:var(--panel-2);border:1px solid var(--border)" :style="entry.selected?'':'opacity:.55'">
+                          <div class="flex items-center justify-between gap-2">
+                            <label class="flex items-center gap-1.5 min-w-0">
+                              <input type="checkbox" :checked="entry.selected" @change="sceneEdlToggleEntry(index,$event.target.checked)" :aria-label="tr('sceneEdlSegment',{n:index+1})">
+                              <span class="text-xs font-medium truncate" x-text="tr('sceneEdlSegment',{n:index+1})"></span>
+                            </label>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button type="button" class="vid-seqbtn" @click="sceneEdlMoveEntry(index,-1)" :disabled="index===0" :aria-label="tr('sceneEdlMoveUp')" :title="tr('sceneEdlMoveUp')">↑</button>
+                              <button type="button" class="vid-seqbtn" @click="sceneEdlMoveEntry(index,1)" :disabled="index===sceneEdlEntries.length-1" :aria-label="tr('sceneEdlMoveDown')" :title="tr('sceneEdlMoveDown')">↓</button>
+                            </div>
+                          </div>
+                          <div class="flex flex-wrap items-center gap-x-2 text-xs muted">
+                            <span x-text="sceneEdlTime(entry.source_start)+' – '+sceneEdlTime(entry.source_end)"></span>
+                            <span x-text="tr('sceneEdlDuration',{d:sceneEdlTime(entry.duration)})"></span>
+                            <span x-text="tr('sceneEdlScore',{score:Number(entry.score||0).toFixed(2)})"></span>
+                          </div>
+                          <p class="text-xs muted" x-text="entry.reason||''"></p>
+                          <button type="button" class="btn btn-ghost text-xs px-1.5 py-1" @click="seekSceneEdlEntry(entry)" :disabled="!entry.selected" x-text="tr('sceneEdlPreview')"></button>
+                        </div>
+                      </template>
+                    </div>
+                    <p x-show="!sceneEdlSelectedCount" class="text-xs muted" x-text="tr('sceneEdlNeedEntry')"></p>
+                    <button type="button" class="btn btn-soft w-full py-1.5" @click="downloadSceneEdl()" :disabled="!sceneEdlSelectedCount" x-text="tr('sceneEdlSave')"></button>
+                  </div>
                 </div>
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secConcat')"></span>
@@ -1563,9 +1629,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               </div>
 
               <!-- ===== TAB GENERASI LOKAL WAN 2.2 ===== -->
-              <div x-show="vidTool==='generate'" x-cloak class="space-y-2">
+              <div x-show="vidTool==='generate'" x-cloak class="space-y-2" x-init="refreshWanModelStatus()">
                 <div class="vid-sec space-y-2">
                   <span class="label" x-text="tr('genTitle')"></span>
+                  <div class="flex items-start gap-2">
+                    <span class="chip shrink-0" :class="videoGenModelStatusClass()" x-text="tr('genModel'+(videoGenModelState==='ready'?'Ready':videoGenModelState==='missing'?'Missing':videoGenModelState==='error'?'CheckFailed':'Checking')+'Short')"></span>
+                    <p class="text-xs muted min-w-0 flex-1" role="status" x-text="videoGenModelStatusText()"></p>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-1 shrink-0" @click="refreshWanModelStatus()" :disabled="videoGenModelState==='checking'" x-text="tr('genModelRefresh')"></button>
+                  </div>
                   <div class="grid grid-cols-2 gap-1" role="group" :aria-label="tr('genTitle')">
                     <button type="button" class="btn text-xs px-2 py-1" :class="videoGenMode==='text'?'btn-primary':'btn-soft'" @click="setVideoGenerationMode('text')" :aria-pressed="videoGenMode==='text'" x-text="tr('genTextMode')"></button>
                     <button type="button" class="btn text-xs px-2 py-1" :class="videoGenMode==='image'?'btn-primary':'btn-soft'" @click="setVideoGenerationMode('image')" :aria-pressed="videoGenMode==='image'" x-text="tr('genImageMode')"></button>
@@ -1579,15 +1650,16 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <button type="button" x-show="videoGenImageData" x-cloak class="btn btn-ghost text-xs px-2 py-1" @click="clearVideoGenerationImage()" :aria-label="tr('genImageClear')" x-text="tr('genImageClear')"></button>
                     </div>
                     <img x-show="videoGenImageData" x-cloak :src="videoGenImageData" class="rounded-lg object-contain w-full" style="max-height:10rem;border:1px solid var(--border)" :alt="videoGenImageName">
-                    <span class="label block" x-text="tr('genPresetLbl')"></span>
-                    <div class="space-y-1">
-                      <button type="button" class="btn text-xs px-2 py-1 w-full text-left" :class="videoGenPreset==='short'?'btn-primary':'btn-soft'" @click="videoGenPreset='short'" :aria-pressed="videoGenPreset==='short'" x-text="tr('genPresetShort')"></button>
-                      <button type="button" class="btn text-xs px-2 py-1 w-full text-left" :class="videoGenPreset==='standard'?'btn-primary':'btn-soft'" @click="videoGenPreset='standard'" :aria-pressed="videoGenPreset==='standard'" x-text="tr('genPresetStandard')"></button>
-                    </div>
                   </div>
+                  <span class="label block" x-text="tr('genPresetLbl')"></span>
+                  <div class="space-y-1">
+                    <button type="button" class="btn text-xs px-2 py-1 w-full text-left vid-gen-preset" :class="videoGenPreset==='short'?'btn-primary':'btn-soft'" @click="videoGenPreset='short'" :disabled="videoGenMode==='text'" :title="videoGenMode==='text'?tr('genPresetTextHint'):null" :aria-pressed="videoGenPreset==='short'" x-text="tr('genPresetShort')"></button>
+                    <button type="button" class="btn text-xs px-2 py-1 w-full text-left vid-gen-preset" :class="videoGenPreset==='standard'?'btn-primary':'btn-soft'" @click="videoGenPreset='standard'" :aria-pressed="videoGenPreset==='standard'" x-text="tr('genPresetStandard')"></button>
+                  </div>
+                  <p x-show="videoGenMode==='text'" class="text-xs muted" x-text="tr('genPresetTextHint')"></p>
                   <p class="text-xs muted" x-text="tr('genHint')"></p>
                   <p x-show="!videoGenPrompt.trim()" class="text-xs muted" x-text="tr('genNeedPrompt')"></p>
-                  <button type="button" class="btn btn-primary w-full py-1.5" @click="startVideoGeneration()" :disabled="isProcessing||!videoGenPrompt.trim()||(videoGenMode==='image'&&!videoGenImageData)">
+                  <button type="button" class="btn btn-primary w-full py-1.5" @click="startVideoGeneration()" :disabled="isProcessing||videoGenModelState!=='ready'||!videoGenPrompt.trim()||(videoGenMode==='image'&&!videoGenImageData)">
                     <span x-show="!isProcessing" x-text="tr('toolGenerate')"></span>
                     <span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
                   </button>
@@ -2727,8 +2799,8 @@ function homeExt(I18N){
 function imageExt(I18N){
   Object.assign(I18N.id,{
     adjLbl:'Sempurnakan gambar',adjHint:'Geser slider, atur crop/rotasi/flip, lalu terapkan. Hasil tersimpan sebagai versi baru di riwayat.',adjNeedImg:'Pilih gambar atau foto contoh dulu.',adjFmtLbl:'Format keluaran',adjApply:'Terapkan penyesuaian',
-    adjGrpLight:'Cahaya',adjGrpColor:'Warna',adjGrpDetail:'Detail',adjGrpBasic:'Dasar',
-    slBright:'Kecerahan',slContrast:'Kontras',slSat:'Saturasi',slSharp:'Ketajaman',slWarm:'Kehangatan',slShadow:'Bayangan',slHighlight:'Sorotan',
+    adjGrpLight:'Cahaya',adjGrpColor:'Warna',adjGrpDetail:'Detail',adjGrpBasic:'Dasar',adjGrpAtmos:'Suasana',
+    slBright:'Kecerahan',slContrast:'Kontras',slSat:'Saturasi',slSharp:'Ketajaman',slWarm:'Kehangatan',slShadow:'Bayangan',slHighlight:'Sorotan',slClarity:'Kejelasan',slDehaze:'Dehaze',slGrain:'Grain',slVignette:'Vinyet',
     presetReset:'Reset',presetWarm:'Hangat',presetCine:'Sinematik',presetProduct:'Produk',
     tabBasic:'Dasar',tabAdjust:'Penyesuaian',cropLbl:'Rasio crop',cropFree:'Bebas',
     rotL:'Putar 90\u00b0 kiri',rotR:'Putar 90\u00b0 kanan',flipH:'Balik horizontal',flipV:'Balik vertikal',geomReset:'Reset transform',
@@ -2742,14 +2814,17 @@ function imageExt(I18N){
        imagePromptExamples:'Contoh instruksi',imageEditOptions:'Opsi edit',imageGenerateOptions:'Ukuran gambar',
        imageFooterTip1:'Hasil beserta detailnya (resolusi, format, ukuran file) muncul di sini setelah proses selesai.',
        imageFooterTip2:'Buka tombol "Riwayat" di kanan atas untuk memakai hasil sebelumnya.',
+       imageAspectLbl:'Rasio keluaran',aspectAuto:'Asli',imageAdvOpts:'Opsi lanjutan',
+       negPromptLbl:'Negative prompt',negPromptPh:'Hal yang dihindari model…',
+       seedLbl:'Seed',seedPh:'Kosong = acak',
        imageSourceLabel:'Foto sumber',imageResultLabel:'Pratinjau hasil',
        zImagePromptPh:'Jelaskan gambar yang ingin dibuat…',res512:'512×512 px',
        zImageHint:'Perkiraan puncak RAM: 26 GB.',zImageEmpty:'Hasil gambar muncul di sini.',
    });
   Object.assign(I18N.en,{
     adjLbl:'Refine image',adjHint:'Move the sliders, set crop/rotate/flip, then apply. The result is saved as a new version in history.',adjNeedImg:'Pick an image or a sample photo first.',adjFmtLbl:'Output format',adjApply:'Apply adjustments',
-    adjGrpLight:'Light',adjGrpColor:'Color',adjGrpDetail:'Detail',adjGrpBasic:'Basic',
-    slBright:'Brightness',slContrast:'Contrast',slSat:'Saturation',slSharp:'Sharpness',slWarm:'Warmth',slShadow:'Shadows',slHighlight:'Highlights',
+    adjGrpLight:'Light',adjGrpColor:'Color',adjGrpDetail:'Detail',adjGrpBasic:'Basic',adjGrpAtmos:'Atmosphere',
+    slBright:'Brightness',slContrast:'Contrast',slSat:'Saturation',slSharp:'Sharpness',slWarm:'Warmth',slShadow:'Shadows',slHighlight:'Highlights',slClarity:'Clarity',slDehaze:'Dehaze',slGrain:'Film grain',slVignette:'Vignette',
     presetReset:'Reset',presetWarm:'Warm',presetCine:'Cinematic',presetProduct:'Product',
     tabBasic:'Basic',tabAdjust:'Adjust',cropLbl:'Crop ratio',cropFree:'Free',
     rotL:'Rotate 90\u00b0 left',rotR:'Rotate 90\u00b0 right',flipH:'Flip horizontal',flipV:'Flip vertical',geomReset:'Reset transform',
@@ -2763,15 +2838,19 @@ function imageExt(I18N){
        imagePromptExamples:'Prompt ideas',imageEditOptions:'Edit options',imageGenerateOptions:'Image size',
        imageFooterTip1:'Results and their details (resolution, format, file size) appear here once processing completes.',
        imageFooterTip2:'Open the "History" button at the top right to reuse a previous result.',
+       imageAspectLbl:'Output ratio',aspectAuto:'Original',imageAdvOpts:'Advanced options',
+       negPromptLbl:'Negative prompt',negPromptPh:'Things the model should avoid…',
+       seedLbl:'Seed',seedPh:'Blank = random',
        imageSourceLabel:'Source photo',imageResultLabel:'Result preview',
        zImagePromptPh:'Describe the image to create…',res512:'512×512 px',
        zImageHint:'Estimated peak RAM: 26 GB.',zImageEmpty:'Your image appears here.',
   });
-  const ADJ_KEYS=['brightness','contrast','shadow','highlight','saturation','warmth','sharpness'];
+  const ADJ_KEYS=['brightness','contrast','shadow','highlight','saturation','warmth','sharpness','clarity','dehaze','grain','vignette'];
   const ADJ_GROUPS=[
     {titleKey:'adjGrpLight',sliders:[{key:'brightness',labelKey:'slBright'},{key:'contrast',labelKey:'slContrast'},{key:'shadow',labelKey:'slShadow'},{key:'highlight',labelKey:'slHighlight'}]},
     {titleKey:'adjGrpColor',sliders:[{key:'saturation',labelKey:'slSat'},{key:'warmth',labelKey:'slWarm'}]},
     {titleKey:'adjGrpDetail',sliders:[{key:'sharpness',labelKey:'slSharp'}]},
+    {titleKey:'adjGrpAtmos',sliders:[{key:'clarity',labelKey:'slClarity'},{key:'dehaze',labelKey:'slDehaze'},{key:'grain',labelKey:'slGrain'},{key:'vignette',labelKey:'slVignette'}]},
   ];
   /* Tab "Dasar": hanya 3 slider inti; transformasi (crop/rotasi/flip) di atasnya. */
   const ADJ_BASIC=[
@@ -2780,14 +2859,28 @@ function imageExt(I18N){
   /* Opsi rasio crop; v kosong = Bebas (tanpa crop). */
   const GEOM_RATIOS=[{v:'',k:'cropFree'},{v:'1:1'},{v:'4:3'},{v:'3:2'},{v:'16:9'},{v:'9:16'}];
   const ADJ_PRESETS={
-    reset:{brightness:0,contrast:0,shadow:0,highlight:0,saturation:0,warmth:0,sharpness:0},
-    hangat:{brightness:5,contrast:0,shadow:10,highlight:0,saturation:5,warmth:35,sharpness:0},
-    sinematik:{brightness:0,contrast:25,shadow:-15,highlight:-10,saturation:-20,warmth:10,sharpness:10},
-    produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15},
+    reset:{brightness:0,contrast:0,shadow:0,highlight:0,saturation:0,warmth:0,sharpness:0,clarity:0,dehaze:0,grain:0,vignette:0},
+    hangat:{brightness:5,contrast:0,shadow:10,highlight:0,saturation:5,warmth:35,sharpness:0,clarity:0,dehaze:0,grain:0,vignette:8},
+    sinematik:{brightness:0,contrast:25,shadow:-15,highlight:-10,saturation:-20,warmth:10,sharpness:10,clarity:12,dehaze:8,grain:10,vignette:22},
+    produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15,clarity:12,dehaze:8,grain:0,vignette:0},
   };
   return {
     imageMode:'edit', imagePanelTab:'prompt', imageGenPrompt:'', imageZoom:100, imageRefinePreviewPath:'', imageRefinePreviewJobId:'', imageOutputSizeBytes:0, imageOutputSizePath:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
     adjTab:'basic', geom:{rotate:0,flipH:false,flipV:false,crop:''}, geomRatios:GEOM_RATIOS,
+    imageAspect:'auto', imageAspectOptions:['auto','1:1','16:9','9:16','4:3','3:4'], imageNegative:'', imageSeed:'', imageAdvOpen:false,
+    /* Ukuran keluaran mode edit mengikuti rasio terpilih; "auto" memakai dimensi foto sumber
+       (dibulatkan ke kelipatan 16, luas mendekati 1024²). */
+    get editSize(){
+      if(this.imageAspect==='auto'){
+        const img=this.$refs.imageCanvas;
+        const w=Number(img&&img.naturalWidth)||0, h=Number(img&&img.naturalHeight)||0;
+        if(w&&h){ const s=Math.sqrt(1024*1024/(w*h));
+          return {width:Math.max(256,Math.round(w*s/16)*16),height:Math.max(256,Math.round(h*s/16)*16)}; }
+        return {width:1024,height:1024};
+      }
+      const map={'1:1':[1024,1024],'16:9':[1344,756],'9:16':[756,1344],'4:3':[1184,888],'3:4':[888,1184]};
+      const v=map[this.imageAspect]; return v?{width:v[0],height:v[1]}:{width:1024,height:1024};
+    },
     openImageHistory(){
       const dialog=this.$refs.imageHistoryDialog;
       if(!dialog||dialog.open)return;
@@ -2890,7 +2983,7 @@ function imageExt(I18N){
       this.imageRefinePreviewPath=''; this.imageRefinePreviewJobId='';
       this.isProcessing=true;
       try{
-        const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution});
+        const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution,negative:this.imageNegative,seed:this.imageSeed});
         if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}
         else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
@@ -2974,10 +3067,17 @@ function videoExt(I18N){
     narrHint:'Narasi disintesis jadi .wav (Supertonic 3, CPU). Bisa dicampur ke video lewat panel Audio.',
     narrUseAudio:'Pakai sebagai audio video',needNarrText:'Isi teks narasi terlebih dahulu.',
     narrPickResult:'Pilih hasil narasi',narrDownload:'Unduh WAV',
-    chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
+     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
+     sceneEdlRun:'Buat draft EDL',sceneEdlHint:'Analisis scene dan susun potongan otomatis. Belum merender MP4.',
+     sceneEdlTitle:'Draft EDL',sceneEdlSummary:'{n} segmen dipilih · {duration} / target {target}',
+     sceneEdlTargetOk:'Target sesuai',sceneEdlTargetReview:'Perlu tinjau',
+     sceneEdlTargetWarning:'Total segmen di luar toleransi target; atur pilihan sebelum dirender.',
+      sceneEdlSegment:'Segmen {n}',sceneEdlDuration:'Durasi {d}',sceneEdlScore:'Skor {score}',sceneEdlPreview:'Ke segmen',
+     sceneEdlMoveUp:'Naikkan urutan',sceneEdlMoveDown:'Turunkan urutan',sceneEdlSave:'Unduh EDL JSON',
+     sceneEdlNeedEntry:'Pilih minimal satu segmen sebelum menyimpan.',
      chipCompile:'Kompilasi',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
      compileModeAria:'Mode kompilasi',compileModeAuto:'Pilih momen otomatis',compileModeSequence:'Urutan manual',
-     compileSequenceHint:'Memakai urutan klip dan transisi pada trek Urutan di timeline; target mengikuti preset proyek.',
+      compileSequenceHint:'Potongan dipilih otomatis dari video di trek Urutan, lalu diurutkan mengikuti susunan klip.',
      compileSequenceEmpty:'Tambahkan klip melalui tombol Tambah klip di trek Urutan pada timeline.',
      compileSequenceReady:'{n} klip · durasi sumber {t}',tlSeqConfigure:'Atur kompilasi',
     multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
@@ -3024,9 +3124,9 @@ function videoExt(I18N){
     vidPreview:'Pratinjau',vidSource:'Sumber',vidResult:'Hasil',vidEmptyStage:'Unggah video atau pilih klip di panel Media untuk mulai.',
     vPauseLbl:'Jeda',vidSeekAria:'Posisi pemutaran',vidBack5:'Mundur 5 detik',vidFwd5:'Maju 5 detik',vidFullscreen:'Layar penuh',
     vidSeekHint:'Klik untuk melompat ke posisi',
-    vidInspector:'Alat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
+     vidInspector:'Alat',toolEditGroup:'Edit',toolCreateGroup:'Buat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
      secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Kompilasi',
-    secScenes:'Deteksi scene',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
+     secScenes:'Scene → draft EDL',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
     vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',
     transitionHint:'Centang minimal 2 video di panel Media, lalu atur transisi di sini.',
      vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
@@ -3034,7 +3134,11 @@ function videoExt(I18N){
      genPromptPh:'Jelaskan video yang ingin dibuat…',genImagePick:'Pilih gambar awal',genImageClear:'Hapus gambar',
      genPresetLbl:'Resolusi & durasi',genPresetShort:'Singkat · 512×320 · 17 frame · 20 langkah',
      genPresetStandard:'Standar · 832×480 · 41 frame · 30 langkah',
-     genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda model lokal sementara.',
+      genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda model lokal sementara.',
+      genModelChecking:'Memeriksa tiga berkas model Wan 2.2…',genModelReady:'Model Wan 2.2 siap digunakan.',
+      genModelMissing:'Berkas model belum lengkap: {files}. Periksa layar Sistem.',genModelCheckFailed:'Status model tidak dapat diperiksa.',
+      genModelRefresh:'Periksa ulang',genPresetTextHint:'Mode teks memakai preset standar. Preset singkat memerlukan gambar sumber.',
+      genModelCheckingShort:'Memeriksa',genModelReadyShort:'Siap',genModelMissingShort:'Belum lengkap',genModelCheckFailedShort:'Tak diketahui',
      genNeedPrompt:'Tulis prompt untuk membuat video.',genNeedSource:'Pilih gambar awal untuk mode gambar ke video.',
      genImageTooBig:'Gambar awal terlalu besar (maksimal 15 MB).',
      genImageType:'Gunakan gambar PNG, JPEG, atau WebP.',
@@ -3053,10 +3157,17 @@ function videoExt(I18N){
     narrHint:'Narration is synthesized to .wav (Supertonic 3, CPU). It can be mixed into a video via the Audio panel.',
     narrUseAudio:'Use as video audio',needNarrText:'Type narration text first.',
     narrPickResult:'Choose a narration result',narrDownload:'Download WAV',
-    chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
+     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
+     sceneEdlRun:'Build EDL draft',sceneEdlHint:'Analyze scenes and assemble suggested segments. Does not render an MP4.',
+     sceneEdlTitle:'EDL draft',sceneEdlSummary:'{n} segments selected · {duration} / target {target}',
+     sceneEdlTargetOk:'Target met',sceneEdlTargetReview:'Review',
+     sceneEdlTargetWarning:'Segment total is outside the target tolerance; review it before rendering.',
+      sceneEdlSegment:'Segment {n}',sceneEdlDuration:'Duration {d}',sceneEdlScore:'Score {score}',sceneEdlPreview:'Go to segment',
+     sceneEdlMoveUp:'Move up',sceneEdlMoveDown:'Move down',sceneEdlSave:'Download EDL JSON',
+     sceneEdlNeedEntry:'Select at least one segment before saving.',
      chipCompile:'Compile',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
      compileModeAria:'Compile mode',compileModeAuto:'Auto-select highlights',compileModeSequence:'Manual sequence',
-     compileSequenceHint:'Uses clip order and transitions from the Timeline Sequence track; target duration follows the project preset.',
+      compileSequenceHint:'Highlights are selected automatically from the Sequence track, then follow the clips’ order.',
      compileSequenceEmpty:'Add clips with Add clip in the Timeline Sequence track first.',
      compileSequenceReady:'{n} clips · {t} source duration',tlSeqConfigure:'Set up compile',
     multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
@@ -3103,9 +3214,9 @@ function videoExt(I18N){
     vidPreview:'Preview',vidSource:'Source',vidResult:'Result',vidEmptyStage:'Upload a video or pick a clip in the Media panel to start.',
     vPauseLbl:'Pause',vidSeekAria:'Playback position',vidBack5:'Back 5 seconds',vidFwd5:'Forward 5 seconds',vidFullscreen:'Fullscreen',
     vidSeekHint:'Click to jump to that position',
-    vidInspector:'Tools',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
+     vidInspector:'Tools',toolEditGroup:'Edit',toolCreateGroup:'Create',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
      secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Compile',
-    secScenes:'Scene detection',secConcat:'Merge videos',usePlayhead:'Use playhead',
+     secScenes:'Scene → EDL draft',secConcat:'Merge videos',usePlayhead:'Use playhead',
     vidPickClip:'Pick a clip in the Media panel to use these tools.',
     transitionHint:'Tick at least 2 videos in the Media panel, then set the transition here.',
      vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
@@ -3113,7 +3224,11 @@ function videoExt(I18N){
      genPromptPh:'Describe the video to create…',genImagePick:'Choose starting image',genImageClear:'Clear image',
      genPresetLbl:'Resolution & length',genPresetShort:'Short · 512×320 · 17 frames · 20 steps',
      genPresetStandard:'Standard · 832×480 · 41 frames · 30 steps',
-     genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause the local model temporarily.',
+      genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause the local model temporarily.',
+      genModelChecking:'Checking the three Wan 2.2 model files…',genModelReady:'Wan 2.2 is ready to use.',
+      genModelMissing:'Model files are missing: {files}. Check the System screen.',genModelCheckFailed:'Could not check model status.',
+      genModelRefresh:'Check again',genPresetTextHint:'Text mode uses the Standard preset. Short requires a starting image.',
+      genModelCheckingShort:'Checking',genModelReadyShort:'Ready',genModelMissingShort:'Incomplete',genModelCheckFailedShort:'Unknown',
      genNeedPrompt:'Write a prompt to generate a video.',genNeedSource:'Choose a starting image for image-to-video.',
      genImageTooBig:'Starting image is too large (maximum 15 MB).',
      genImageType:'Use a PNG, JPEG, or WebP image.',
@@ -3121,7 +3236,9 @@ function videoExt(I18N){
   return {
     /* ===== state ===== */
     vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
-    videoGenMode:'text',videoGenPreset:'standard',videoGenPrompt:'',videoGenImageData:'',videoGenImageName:'',
+     videoGenMode:'text',videoGenPreset:'standard',videoGenPrompt:'',videoGenImageData:'',videoGenImageName:'',
+     videoGenModelState:'checking',videoGenMissingFiles:[],
+     sceneEdlJobId:'',sceneEdlResult:null,sceneEdlEntries:[],
     compileMode:'auto',
     videoDur:{}, videoDragOver:false,
     videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
@@ -3180,7 +3297,19 @@ function videoExt(I18N){
     },
     get vidShowingResult(){ return this.playerView==='result'&&!!this.curVideoResultUrl; },
     get vidPlayerSrc(){ return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl(); },
-    get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
+     get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
+     get sceneEdlAvailable(){
+       return !!(this.sceneEdlJobId&&this.sceneEdlJobId===this.currentJob?.job_id&&this.sceneEdlEntries.length);
+     },
+     get sceneEdlSelectedCount(){ return this.sceneEdlEntries.filter(e=>e.selected).length; },
+     get sceneEdlSelectedDuration(){
+       return this.sceneEdlEntries.reduce((sum,e)=>sum+(e.selected?Math.max(0,(Number(e.source_end)||0)-(Number(e.source_start)||0)):0),0);
+     },
+     get sceneEdlWithinTarget(){
+       const target=Number(this.sceneEdlResult?.target_duration)||0;
+       const tolerance=Number(this.sceneEdlResult?.tolerance)||0.5;
+       return target>0&&Math.abs(this.sceneEdlSelectedDuration-target)<=tolerance;
+     },
     get curVideoResultUrl(){
       const j=this.currentJob;
       if(!j||j.type!=='video'||j.status!=='completed')return '';
@@ -3375,10 +3504,99 @@ function videoExt(I18N){
                 transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
        const t=m[a]; if(t)this.vidTool=t;
      },
-    setVideoGenerationMode(mode){
+     sceneEdlTime(value){
+       const n=Math.max(0,Number(value)||0);
+       return this.fmtClock(n)+'.'+Math.floor(n*10)%10;
+     },
+     syncSceneEdl(){
+       const job=this.currentJob, action=String(job?.meta?.action||'');
+       if(!job||job.type!=='video'||job.status!=='completed'||!action.startsWith('scenes')||job.job_id===this.sceneEdlJobId)return;
+       let data=job.result;
+       if(typeof data==='string'){ try{data=JSON.parse(data);}catch{return;} }
+       if(!data||!Array.isArray(data.entries))return;
+       this.sceneEdlJobId=job.job_id;
+       this.sceneEdlResult=data;
+       this.sceneEdlEntries=data.entries.map((entry,index)=>({
+         ...entry,
+         source_start:Number(entry.source_start)||0,
+         source_end:Number(entry.source_end)||0,
+         selected:true,
+       }));
+     },
+     sceneEdlMoveEntry(index,delta){
+       const next=[...this.sceneEdlEntries], target=index+delta;
+       if(target<0||target>=next.length)return;
+       const [entry]=next.splice(index,1); next.splice(target,0,entry);
+       this.sceneEdlEntries=next;
+     },
+     sceneEdlToggleEntry(index,selected){
+       this.sceneEdlEntries=this.sceneEdlEntries.map((entry,i)=>i===index?{...entry,selected:!!selected}:entry);
+     },
+     seekSceneEdlEntry(entry){
+       const source=String(this.currentJob?.meta?.video||this.sceneEdlResult?.source||'');
+       const changed=!!source&&source!==this.selectedVideo;
+       if(changed)this.selectVideo(source);
+       this.playerView='source';
+       const start=Math.max(0,Number(entry?.source_start)||0), player=this.$refs&&this.$refs.stagePlayer;
+       this.playerTime=start;
+       if(player){
+         const seek=()=>{try{player.currentTime=start;}catch{} this.playerTime=start;};
+         if(changed||player.readyState<1)player.addEventListener('loadedmetadata',seek,{once:true});
+         else seek();
+       }
+     },
+     downloadSceneEdl(){
+       if(!this.sceneEdlSelectedCount){this.notify('ℹ️',this.tr('needInput'),this.tr('sceneEdlNeedEntry'));return;}
+       const source=String(this.currentJob?.meta?.video||this.sceneEdlResult?.source||'');
+       const entries=this.sceneEdlEntries.filter(e=>e.selected).map((entry,index)=>{
+         const start=Number(entry.source_start)||0, end=Number(entry.source_end)||start;
+         return {index:index+1,order:index+1,source_index:0,source,
+           source_start:start,source_end:end,duration:Number(Math.max(0,end-start).toFixed(3)),
+           score:Number(entry.score)||0,reason:String(entry.reason||'')};
+       });
+       const target=Number(this.sceneEdlResult?.target_duration)||0;
+       const tolerance=Number(this.sceneEdlResult?.tolerance)||0.5;
+       const edl={...this.sceneEdlResult,schema_version:1,source,
+         entries,total_duration:Number(this.sceneEdlSelectedDuration.toFixed(3)),
+         within_tolerance:target>0&&Math.abs(this.sceneEdlSelectedDuration-target)<=tolerance};
+       const blob=new Blob([JSON.stringify(edl,null,2)+'\n'],{type:'application/json'});
+       const url=URL.createObjectURL(blob), link=document.createElement('a');
+       const stem=(this.baseName(source)||'scene-reel').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]+/g,'_');
+       link.href=url; link.download=stem+'.edl.json'; link.click();
+       window.setTimeout(()=>URL.revokeObjectURL(url),0);
+     },
+     setVideoGenerationMode(mode){
       this.videoGenMode=mode;
       if(mode==='text')this.videoGenPreset='standard';
       this.setVidTool('generate');
+    },
+    videoGenModelStatusText(){
+      if(this.videoGenModelState==='ready')return this.tr('genModelReady');
+      if(this.videoGenModelState==='missing')return this.tr('genModelMissing',{files:this.videoGenMissingFiles.join(', ')});
+      if(this.videoGenModelState==='error')return this.tr('genModelCheckFailed');
+      return this.tr('genModelChecking');
+    },
+    videoGenModelStatusClass(){
+      return this.videoGenModelState==='ready'?'c-completed':this.videoGenModelState==='checking'?'c-running':'c-queued';
+    },
+    async refreshWanModelStatus(){
+      this.videoGenModelState='checking';
+      try{
+        const r=await fetch('/api/models');
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        const d=await r.json();
+        if(!Array.isArray(d&&d.catalog))throw new Error('Model catalog unavailable');
+        this.models=d;
+        const required=['wan2.2-ti2v-5b-q4km','wan2.2-umt5-encoder-q4km','wan2.2-vae'];
+        this.videoGenMissingFiles=required.map(name=>{
+          const model=d.catalog.find(item=>item.name===name);
+          return !model||!model.installed?(model&&model.target||name):'';
+        }).filter(Boolean);
+        this.videoGenModelState=this.videoGenMissingFiles.length?'missing':'ready';
+      }catch{
+        this.videoGenMissingFiles=[];
+        this.videoGenModelState='error';
+      }
     },
     handleVideoGenerationImage(event){
       const file=event.target.files&&event.target.files[0];
@@ -3401,6 +3619,9 @@ function videoExt(I18N){
     },
     async startVideoGeneration(){
       if(this.isProcessing)return;
+      if(this.videoGenModelState!=='ready'){
+        this.notify('⚠️',this.tr('notifyFailed'),this.videoGenModelStatusText());return;
+      }
       if(!this.videoGenPrompt.trim()){
         this.notify('ℹ️',this.tr('needInput'),this.tr('genNeedPrompt'));return;
       }
@@ -3522,7 +3743,7 @@ function videoExt(I18N){
         vids=this.vidSequence.slice();
         if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('compileSequenceEmpty')); return; }
         const transitions=vids.map(p=>this.vidSeqTrans[p]||this.vidPreset.transition||'fade').join(',');
-        params={target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration,transitions};
+        params={target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration,transitions,order:'source'};
       }else{
         vids=this.compileVideos;
         if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('needOneVideo')); return; }
@@ -5314,11 +5535,12 @@ function studioApp(){
       if(typeof s.orchPrompt==='string')this.orchPrompt=s.orchPrompt;
       if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
       if(['edit','generate'].includes(s.imageMode)&&typeof this.imageMode==='string')this.imageMode=s.imageMode;
+      if(['auto','1:1','16:9','9:16','4:3','3:4'].includes(s.imageAspect))this.imageAspect=s.imageAspect;
       if(s.lang)this.lang=s.lang;
        if(typeof s.sidebarIcons==='boolean')this.sidebarIcons=s.sidebarIcons;}catch{}
       try{document.documentElement.lang=this.lang;}catch{}
       this.applyTheme(); try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(this.theme==='auto')this.applyTheme();});}catch(e){} },
-     saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
+     saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,imageAspect:this.imageAspect,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
     toggleTheme(){ this.setTheme(this.effectiveTheme==='light'?'dark':'light'); },
     applyTheme(){ const light=this.theme==='light'||(this.theme==='auto'&&window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light',light); },
     tr(key,params){
@@ -5449,7 +5671,8 @@ function studioApp(){
     runToastAction(t){ const job=t&&t.actionJob; const id=t&&t.id; if(id)this.dismissToast(id); if(job)this.openJob(job); },
 
     async startEdit(){ if(this.imageMode==='generate'){return this.runImageGeneration();} if(!this.canSubmit||this.isProcessing)return; this.isProcessing=true;
-      const params={prompt:this.prompt,width:this.resolution,height:this.resolution,fast_mode:this.fastMode,lora:this.lora};
+      const size=this.editSize||{width:this.resolution,height:this.resolution};
+      const params={prompt:this.prompt,width:size.width,height:size.height,fast_mode:this.fastMode,lora:this.lora,negative:this.imageNegative,seed:this.imageSeed};
       if(this.selectedImageFile){params.image_name=this.selectedImageName;params.image_data=this.selectedImage;}
       else if(this.selectedTestImage){params.test_image_name=this.selectedTestImage;}
       try{const d=await this.post('/api/edit-image',params); if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);}

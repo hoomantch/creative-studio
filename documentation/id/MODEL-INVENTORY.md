@@ -11,8 +11,8 @@ Dokumen ini merangkum model AI yang benar-benar tercatat dalam konfigurasi, down
 | Qwen4-35B-A3B | Model bahasa utama untuk orkestrasi lokal melalui Strata | Digunakan | `core/resource_policy.json`, `core/orchestrator.py`, audit |
 | Qwen-Image-Edit-2511 Q3_K_S | Editing gambar berbasis instruksi | Terintegrasi dan diuji | Downloader, workflow, benchmark |
 | Qwen2.5-VL-7B-Instruct Q4_K_M | Text encoder untuk workflow Qwen Image Edit | Terpakai sebagai text encoder | Downloader, log benchmark |
-| Z-Image-Turbo Q4_K_M | Generasi PNG dari teks | Tersedia melalui CLI | `image/workflows/z-image-turbo-gguf.json` |
-| Wan 2.2 TI2V 5B Q4_K_M | Generasi WebM dari teks atau gambar awal | Tersedia melalui CLI | `image/workflows/wan2.2-ti2v-5b-gguf.json` |
+| Z-Image-Turbo Q4_K_M | Generasi PNG dari teks | Tersedia di Web UI dan CLI | `ui/src/screens/image.html`, `core/studio_ui.py`, `image/workflows/z-image-turbo-gguf.json` |
+| Wan 2.2 TI2V 5B Q4_K_M | Generasi WebM dari teks atau gambar awal | Tersedia di Web UI dan CLI | `ui/src/screens/video.html`, `core/studio_ui.py`, `image/workflows/wan2.2-ti2v-5b-gguf.json` |
 | Whisper large-v3-turbo (faster-whisper) | Transkripsi audio/video menjadi subtitle SRT | Terintegrasi dan diuji | Downloader, `core/speech.py`, `core/video_tools.py` |
 | Supertonic 3 | Text-to-speech untuk narasi WAV | Terintegrasi dan diuji | Downloader, `core/speech.py`, `core/video_tools.py` |
 
@@ -54,7 +54,7 @@ Catatan penting: Qwen2.5-VL saat ini tercatat sebagai text encoder ComfyUI. Jang
 | Z-Image-Turbo | `z-image-turbo-Q4_K_M.gguf` | `qwen_3_4b_fp4_mixed.safetensors` | `z-image-turbo-ae.safetensors` |
 | Wan 2.2 TI2V 5B | `wan2.2-ti2v-5b-Q4_K_M.gguf` | `umt5-xxl-encoder-Q4_K_M.gguf` | `wan2.2-vae.safetensors` |
 
-Keenam berkas menggunakan SHA-256 penerbit yang dipin di `core/download_models.py`. Jalankan `ai\venv\Scripts\python.exe scripts\fast_download.py` untuk mengunduh keenam berkas dengan koneksi paralel. Lihat [cara memakai CLI](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-cli).
+Keenam berkas menggunakan SHA-256 penerbit yang dipin di `core/download_models.py`. Jalankan `ai\venv\Scripts\python.exe scripts\fast_download.py` untuk mengunduh keenam berkas dengan koneksi paralel. Lihat [cara memakai UI dan CLI](ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-web-ui-dan-cli).
 
 ### Whisper large-v3-turbo — transkripsi
 

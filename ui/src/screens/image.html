@@ -138,10 +138,11 @@
             <!-- Prompt dan opsi utama mengikuti alur yang dipilih. -->
             <div id="image-ai-panel" role="tabpanel" aria-labelledby="image-ai-tab" x-show="imagePanelTab==='prompt'" x-cloak class="panel p-3 image-prompt-panel">
               <div x-show="imageMode==='edit'" x-cloak class="mb-2">
-                <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')"></span>
-                <div class="flex items-center gap-1.5 img-chips">
-                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
-                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')+' \u00b7 '+editSize.width+'\u00d7'+editSize.height+' px'"></span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <template x-for="a in imageAspectOptions" :key="a">
+                    <button type="button" class="dash-chip" :style="imageAspect===a?'color:var(--text);border-color:var(--accent)':''" @click="imageAspect=a;saveSettings()" :aria-pressed="imageAspect===a" :title="a==='auto'?tr('aspectAuto'):a" x-text="a==='auto'?tr('aspectAuto'):a"></button>
+                  </template>
                   <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
                 </div>
               </div>
@@ -155,8 +156,8 @@
               </div>
               <span class="label block mb-1.5" x-text="tr(imageMode==='generate'?'imagePromptGenerateLabel':'imagePromptEditLabel')"></span>
               <div class="image-prompt-compose">
-                <textarea x-show="imageMode==='edit'" x-cloak x-model="prompt" x-ref="promptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('promptPlaceholder')" :aria-label="tr('imagePromptEditLabel')"></textarea>
-                <textarea x-show="imageMode==='generate'" x-cloak x-model="imageGenPrompt" x-ref="imageGenPromptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('zImagePromptPh')" :aria-label="tr('imagePromptGenerateLabel')"></textarea>
+                <textarea x-show="imageMode==='edit'" x-cloak x-model="prompt" x-ref="promptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('promptPlaceholder')" :aria-label="tr('imagePromptEditLabel')" @keydown.ctrl.enter="startEdit()"></textarea>
+                <textarea x-show="imageMode==='generate'" x-cloak x-model="imageGenPrompt" x-ref="imageGenPromptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('zImagePromptPh')" :aria-label="tr('imagePromptGenerateLabel')" @keydown.ctrl.enter="runImageGeneration()"></textarea>
                 <button type="button" class="btn btn-primary w-full" @click="imageMode==='generate'?runImageGeneration():startEdit()" :disabled="!canSubmit||isProcessing">
                   <span x-show="!isProcessing" x-text="tr(imageMode==='generate'?'imageRunGenerate':'imageRunEdit')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
                 </button>
@@ -172,6 +173,22 @@
                   <button type="button" class="dash-chip" @click="applyChip('chipChangeStyle')" x-text="tr('chipChangeStyle')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipFixLight')" x-text="tr('chipFixLight')"></button>
                   <button type="button" class="dash-chip" @click="applyChip('chipWarmTone')" x-text="tr('chipWarmTone')"></button>
+                </div>
+              </div>
+              <div class="mt-2" style="border-top:1px solid var(--border);padding-top:.5rem">
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1 w-full flex items-center justify-between" @click="imageAdvOpen=!imageAdvOpen" :aria-expanded="imageAdvOpen">
+                  <span x-text="tr('imageAdvOpts')"></span>
+                  <span aria-hidden="true" x-text="imageAdvOpen?'\u2212':'+'"></span>
+                </button>
+                <div x-show="imageAdvOpen" x-cloak class="mt-1.5 space-y-1.5">
+                  <div>
+                    <span class="text-xs muted block mb-1" x-text="tr('negPromptLbl')"></span>
+                    <textarea x-model="imageNegative" rows="2" class="field px-2 py-1.5 resize-none text-xs w-full" :placeholder="tr('negPromptPh')" :aria-label="tr('negPromptLbl')"></textarea>
+                  </div>
+                  <div>
+                    <span class="text-xs muted block mb-1" x-text="tr('seedLbl')"></span>
+                    <input type="number" x-model="imageSeed" class="field px-2 py-1.5 text-xs w-full" :placeholder="tr('seedPh')" :aria-label="tr('seedLbl')">
+                  </div>
                 </div>
               </div>
             </div>
