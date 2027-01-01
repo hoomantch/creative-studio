@@ -3,29 +3,29 @@ function studioApp(){
   /* ===== i18n dictionary (id default, en) ===== */
   const I18N={
     id:{
-      tabHome:'Beranda',tabImage:'Edit Gambar',tabVideo:'Video',tabMotion:'Motion Graphics',tabSystem:'Sistem',
-      subHome:'Ringkasan workspace dan pekerjaan terbaru',subImage:'Edit foto dengan AI (Qwen-Image-Edit)',
+      tabHome:'Beranda',tabImage:'Gambar',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'Sistem',
+      subHome:'Ringkasan workspace dan pekerjaan terbaru',subImage:'Buat gambar atau edit foto.',
       subVideo:'Analisis, potong, simpan frame, deteksi scene',subMotion:'Render motion graphics 1080p (HyperFrames)',
       subSystem:'Status mesin, kontrol Qwen4, dan benchmark gambar',
-      cardImage:'Edit foto dengan teks',cardVideo:'Potong, frame, analisis',cardMotion:'Render 1080p lokal',cardSystem:'Qwen4 & benchmark',
-      sidebarToggle:'Buka/tutup sidebar',
+      cardImage:'Buat gambar atau edit foto',cardVideo:'Potong, frame, analisis',cardMotion:'Render 1080p lokal',cardSystem:'Qwen4 & benchmark',
+      sidebarToggle:'Ganti mode sidebar: penuh atau ikon saja',
       serverOnline:'Server online',serverChecking:'Memeriksa server…',serverOffline:'Server offline',
       offlineBanner:'Server UI tidak dapat dihubungi. Pastikan jendela Creative Studio masih berjalan.',
       retry:'Coba lagi',dockJobs:'Pekerjaan aktif',dockAria:'Pekerjaan aktif',cancelAria:'Batalkan pekerjaan',
       close:'Tutup',btnCancel:'Batal',btnConfirm:'Lanjutkan',
-      latestResults:'Hasil terbaru',noResultsYet:'Belum ada hasil — mulai dari Edit Gambar',
+      latestResults:'Hasil terbaru',noResultsYet:'Belum ada hasil — mulai dari Gambar',
       imgCount:'{n} gambar',sysStatus:'Status sistem',modelRow:'Model',loraCount:'{n} LoRA',
       benchRow:'Benchmark',jobTotal:'Job total',projects:'Proyek',
       noProjectsYet:'Belum ada proyek — hasil job akan dikelompokkan di sini',
       projCount:'{n} job',openProject:'Buka proyek {name}',
-      dashPromptPlaceholder:'Jelaskan perubahan gambar…',
-      dashBuat:'Buat',dashNeedPrompt:'Tulis instruksi dulu, lalu klik Buat.',
+      orchPromptPlaceholder:'Contoh: analisis video ini atau buat edit gambar…',
+      orchNeedPrompt:'Tulis tugas yang ingin direncanakan, lalu klik Minta rencana.',
       recentProjects:'Proyek terbaru',seeAll:'Lihat semua',
       preview:'Preview',noImageYet:'Belum ada gambar',pickOrUpload:'Pilih atau upload gambar untuk memulai',
       before:'Sebelum',after:'Sesudah',compareAria:'Bandingkan sebelum/sesudah',previewAlt:'Preview',
       resultUnavailable:'Gambar hasil tidak tersedia (file sudah dihapus).',unavailable:'Tidak tersedia',
       history:'Riwayat',filterImageProj:'Filter proyek gambar',allProjects:'Semua proyek',
-      reloadHistory:'Muat ulang riwayat',noImageHistory:'Belum ada hasil. Buat edit pertamamu dari foto di atas.',
+      reloadHistory:'Muat ulang riwayat',noImageHistory:'Belum ada hasil.',
       listLoading:'Sedang memuat…',listLoadFailed:'Daftar gagal dimuat.',listRetry:'Coba muat lagi',sampleEmpty:'Belum ada foto contoh.',
       openResult:'Buka {name}',rerunPrompt:'Pakai ulang prompt & pengaturan',rerun:'Ulangi',
       showLess:'Tampilkan lebih sedikit',showAll:'Lihat semua ({n})',
@@ -34,14 +34,14 @@ function studioApp(){
       input:'Input',upload:'Upload',orDragDrop:'atau drag-drop',orPickSample:'Atau pilih gambar contoh:',
       pickSample:'Pilih {name}',promptPlaceholder:'Tulis instruksi edit…',
       btnOpen:'Buka foto',startFromPhoto:'Mulai dari foto',compareLbl:'Sebelum/Sesudah',
-      emptyImgDrop:'Seret foto ke sini, klik Buka foto, atau mulai dari foto contoh.',
+      emptyImgDrop:'Pilih atau seret foto ke sini.',
       historyResults:'Riwayat hasil',queueWait:'Menunggu giliran',queuePos:'Antrean posisi {n}',
       runningElapsed:'Berjalan · {t}',etaLeft:'sisa ~{t}',
       chipRemoveObj:'Hapus objek dari foto',chipChangeBg:'Ganti latar belakang',chipChangeStyle:'Ubah gaya foto',
       chipFixLight:'Perbaiki pencahayaan',chipWarmTone:'Nuansa hangat',
       res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Mode cepat',
       etaTitle:'Estimasi waktu',loraAria:'LoRA',loraDefault:'LoRA default',
-      generate:'Generate',processing:'Memproses…',needImagePrompt:'Pilih gambar dan tulis prompt untuk mengaktifkan Generate.',
+      generate:'Generate',processing:'Memproses…',needImagePrompt:'Pilih foto dan tulis instruksi.',
       player:'Player',clipResult:'Hasil clip',pickVideoToStart:'Pilih video di panel Klip terpilih untuk memulai',
       analysisResult:'Hasil analisis',dur:'Durasi',resolusi:'Resolusi',fps:'FPS',
       vcodec:'Codec video',acodec:'Codec audio',size:'Ukuran',
@@ -117,33 +117,32 @@ function studioApp(){
       noProject:'Tanpa proyek',
       langAria:'Ganti bahasa',langName:'Bahasa',
       themeAria:'Ganti tema',themeTargetAuto:'Auto',themeTargetLight:'Terang',themeTargetDark:'Gelap',
-      navHome:'Beranda',navImage:'Gambar',navVideo:'Video',navMotion:'Motion',navSystem:'Sistem',navMainAria:'Navigasi utama',
-      navCreateGroup:'Berkarya',navOperateGroup:'Operasi',
+      navHome:'Beranda',navImage:'Gambar',navVideo:'Video',navMotion:'Motion',navAgent:'Agent',navSystem:'Sistem',navMainAria:'Navigasi utama',
     },
     en:{
-      tabHome:'Home',tabImage:'Image Edit',tabVideo:'Video',tabMotion:'Motion Graphics',tabSystem:'System',
-      subHome:'Workspace overview and recent work',subImage:'Edit photos with AI (Qwen-Image-Edit)',
+      tabHome:'Home',tabImage:'Images',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'System',
+      subHome:'Workspace overview and recent work',subImage:'Create an image or edit a photo.',
       subVideo:'Analyze, clip, extract frames, detect scenes',subMotion:'Render 1080p motion graphics (HyperFrames)',
       subSystem:'Machine status, Qwen4 control, and image benchmark',
-      cardImage:'Edit photos with text',cardVideo:'Clip, frames, analysis',cardMotion:'Local 1080p render',cardSystem:'Qwen4 & benchmark',
-      sidebarToggle:'Toggle sidebar',
+      cardImage:'Create an image or edit a photo',cardVideo:'Clip, frames, analysis',cardMotion:'Local 1080p render',cardSystem:'Qwen4 & benchmark',
+      sidebarToggle:'Switch sidebar mode: full or icons only',
       serverOnline:'Server online',serverChecking:'Checking server…',serverOffline:'Server offline',
       offlineBanner:'UI server unreachable. Make sure the Creative Studio window is still running.',
       retry:'Retry',dockJobs:'Active jobs',dockAria:'Active jobs',cancelAria:'Cancel job',
       close:'Close',btnCancel:'Cancel',btnConfirm:'Continue',
-      latestResults:'Latest results',noResultsYet:'No results yet — start with Image Edit',
+      latestResults:'Latest results',noResultsYet:'No results yet — start with Images',
       imgCount:'{n} images',sysStatus:'System status',modelRow:'Model',loraCount:'{n} LoRA',
       benchRow:'Benchmark',jobTotal:'Total jobs',projects:'Projects',
       noProjectsYet:'No projects yet — job results will be grouped here',
       projCount:'{n} jobs',openProject:'Open project {name}',
-      dashPromptPlaceholder:'Describe the image change…',
-      dashBuat:'Create',dashNeedPrompt:'Write an instruction first, then click Create.',
+      orchPromptPlaceholder:'Example: analyze this video or plan an image edit…',
+      orchNeedPrompt:'Describe the task you want planned, then click Draft plan.',
       recentProjects:'Recent projects',seeAll:'See all',
       preview:'Preview',noImageYet:'no image yet',pickOrUpload:'Pick or upload an image to start',
       before:'Before',after:'After',compareAria:'Compare before/after',previewAlt:'Preview',
       resultUnavailable:'Result image unavailable (file was deleted).',unavailable:'Unavailable',
       history:'History',filterImageProj:'Filter image projects',allProjects:'All projects',
-      reloadHistory:'Reload history',noImageHistory:'No results yet. Create your first edit from a photo above.',
+      reloadHistory:'Reload history',noImageHistory:'No results yet.',
       listLoading:'Loading…',listLoadFailed:'Could not load this list.',listRetry:'Try loading again',sampleEmpty:'No sample photos yet.',
       openResult:'Open {name}',rerunPrompt:'Reuse prompt & settings',rerun:'Rerun',
       showLess:'Show less',showAll:'Show all ({n})',
@@ -152,14 +151,14 @@ function studioApp(){
       input:'Input',upload:'Upload',orDragDrop:'or drag-drop',orPickSample:'Or pick a sample image:',
       pickSample:'Pick {name}',promptPlaceholder:'Write an edit instruction…',
       btnOpen:'Open photo',startFromPhoto:'Start from photo',compareLbl:'Before/After',
-      emptyImgDrop:'Drop a photo here, click Open photo, or start from a sample photo.',
+      emptyImgDrop:'Choose or drop a photo here.',
       historyResults:'Result history',queueWait:'Waiting for its turn',queuePos:'Queue position {n}',
       runningElapsed:'Running · {t}',etaLeft:'~{t} left',
       chipRemoveObj:'Remove an object from the photo',chipChangeBg:'Change the background',chipChangeStyle:'Change the photo style',
       chipFixLight:'Fix the lighting',chipWarmTone:'Warm tone',
       res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Fast mode',
       etaTitle:'Time estimate',loraAria:'LoRA',loraDefault:'Default LoRA',
-      generate:'Generate',processing:'Processing…',needImagePrompt:'Pick an image and write a prompt to enable Generate.',
+      generate:'Generate',processing:'Processing…',needImagePrompt:'Choose a photo and write an instruction.',
       player:'Player',clipResult:'Clip result',pickVideoToStart:'Pick a video in the Selected clip panel to start',
       analysisResult:'Analysis result',dur:'Duration',resolusi:'Resolution',fps:'FPS',
       vcodec:'Video codec',acodec:'Audio codec',size:'Size',
@@ -235,8 +234,7 @@ function studioApp(){
       noProject:'No project',
       langAria:'Change language',langName:'Language',
       themeAria:'Change theme',themeTargetAuto:'Auto',themeTargetLight:'Light',themeTargetDark:'Dark',
-      navHome:'Home',navImage:'Image',navVideo:'Video',navMotion:'Motion',navSystem:'System',navMainAria:'Main navigation',
-      navCreateGroup:'Create',navOperateGroup:'Operations',
+      navHome:'Home',navImage:'Image',navVideo:'Video',navMotion:'Motion',navAgent:'Agent',navSystem:'System',navMainAria:'Main navigation',
     },
   };
   const base = {
@@ -248,11 +246,11 @@ function studioApp(){
       {id:'agent',group:'operate',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
       {id:'system',group:'operate',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
-    tab:'home', theme:'auto', lang:'id', sidebarOpen:true, serverStatus:'checking', rmStatus:null,
+    tab:'home', theme:'auto', lang:'id', sidebarIcons:false, serverStatus:'checking', rmStatus:null,
     toasts:[], comparePos:50, filterImage:'',filterVideo:'',filterRender:'', showAllImage:false, showAllVideo:false, showAllRender:false, showSystemDetail:false,
     dashShowAll:false,
     dragOver:false, selectedImage:'', selectedImageName:'', selectedImageFile:null, selectedTestImage:null,
-    testImages:[], prompt:'', resolution:1024, fastMode:true, isProcessing:false,
+    testImages:[], prompt:'', orchPrompt:'', resolution:1024, fastMode:true, isProcessing:false,
     compareView:false, showSamples:false, viewingResult:false,
     models:{loras:[],diffusion:[]}, lora:'',
     videos:[], selectedVideo:'', videoAction:'analyze', clipStart:0, clipDuration:5, extractFps:1, sceneTarget:10, sceneThreshold:0.3, frames:[],
@@ -374,14 +372,9 @@ function studioApp(){
     },
     get videoStem(){ return this.selectedVideo?this.selectedVideo.split('/').pop().replace(/\.mp4$/,''):''; },
     get pageTitle(){ return this.tr(this.tabs.find(t=>t.id===this.tab)?.labelKey||'tabHome'); },
-    get navGroups(){
-      return [...new Set(this.tabs.map(t=>t.group))].map(id=>({
-        id,labelKey:id==='create'?'navCreateGroup':id==='operate'?'navOperateGroup':'',
-        items:this.tabs.filter(t=>t.group===id),
-      }));
-    },
     get themeLabel(){ return this.theme==='auto'?this.tr('themeTargetAuto'):this.tr(this.theme==='dark'?'themeTargetLight':'themeTargetDark'); },
     get pageSubtitle(){ return {home:this.tr('subHome'),image:this.tr('subImage'),video:this.tr('subVideo'),motion:this.tr('subMotion'),agent:this.tr('subAgent'),system:this.tr('subSystem')}[this.tab]; },
+    toggleSidebar(){ this.sidebarIcons=!this.sidebarIcons; this.saveSettings(); },
     selectTab(id,{focus=true}={}){
       if(!this.tabs.some(t=>t.id===id))return;
       const changed=this.tab!==id;
@@ -400,9 +393,6 @@ function studioApp(){
     async init(){
       if(this._initDone)return; this._initDone=true;
       this.restoreSettings();
-      try{ const mq=window.matchMedia('(max-width:767px)'); if(mq.matches)this.sidebarOpen=false;
-        mq.addEventListener('change',e=>{ if(e.matches)this.sidebarOpen=false; });
-      }catch(e){}
       await this.checkServer();
       const agentLoad = typeof this.loadAgentData==='function' ? this.loadAgentData() : Promise.resolve();
       await Promise.all([this.loadTestImages(),this.loadVideos(),this.loadHfProjects(),this.loadHistory(),this.refreshStatus(),this.loadBenchmarks(),this.loadModels(),agentLoad]);
@@ -471,14 +461,16 @@ function studioApp(){
     },
     restoreSettings(){ try{const s=JSON.parse(localStorage.getItem('cs-settings')||'{}');
       if(s.resolution)this.resolution=s.resolution; if(typeof s.fastMode==='boolean')this.fastMode=s.fastMode;
-      if(s.prompt)this.prompt=s.prompt; if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
+      if(typeof s.prompt==='string')this.prompt=s.prompt;
+      if(typeof s.imageGenPrompt==='string')this.imageGenPrompt=s.imageGenPrompt;
+      if(typeof s.orchPrompt==='string')this.orchPrompt=s.orchPrompt;
+      if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
+      if(['edit','generate'].includes(s.imageMode)&&typeof this.imageMode==='string')this.imageMode=s.imageMode;
       if(s.lang)this.lang=s.lang;
-      if(typeof s.histCollapsed==='boolean')this.histCollapsed=s.histCollapsed;
-      else if(window.innerHeight<900)this.histCollapsed=true;
-      if(typeof s.sidebarOpen==='boolean')this.sidebarOpen=s.sidebarOpen;}catch{}
+       if(typeof s.sidebarIcons==='boolean')this.sidebarIcons=s.sidebarIcons;}catch{}
       try{document.documentElement.lang=this.lang;}catch{}
       this.applyTheme(); try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(this.theme==='auto')this.applyTheme();});}catch(e){} },
-    saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,tab:this.tab,theme:this.theme,lang:this.lang,histCollapsed:this.histCollapsed,sidebarOpen:this.sidebarOpen}));}catch{} },
+     saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
     toggleTheme(){ const o=['auto','light','dark']; this.theme=o[(o.indexOf(this.theme)+1)%3]; this.applyTheme(); this.saveSettings(); },
     applyTheme(){ const light=this.theme==='light'||(this.theme==='auto'&&window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light',light); },
     tr(key,params){
@@ -602,7 +594,7 @@ function studioApp(){
     dismissToast(id){ this.toasts=this.toasts.filter(t=>t.id!==id); },
     runToastAction(t){ const job=t&&t.actionJob; const id=t&&t.id; if(id)this.dismissToast(id); if(job)this.openJob(job); },
 
-    async startEdit(){ if(!this.canSubmit||this.isProcessing)return; this.isProcessing=true;
+    async startEdit(){ if(this.imageMode==='generate'){return this.runImageGeneration();} if(!this.canSubmit||this.isProcessing)return; this.isProcessing=true;
       const params={prompt:this.prompt,width:this.resolution,height:this.resolution,fast_mode:this.fastMode,lora:this.lora};
       if(this.selectedImageFile){params.image_name=this.selectedImageName;params.image_data=this.selectedImage;}
       else if(this.selectedTestImage){params.test_image_name=this.selectedTestImage;}
@@ -685,6 +677,7 @@ function studioApp(){
             clearInterval(this.pollInterval);this.pollInterval=null;
             if(['image','adjust'].includes(j.type)&&j.status==='completed'&&j.output_path)this.viewingResult=true;
             if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.out&&this.tab==='video'&&typeof this.showResult==='function')this.showResult();
+            if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.generation==='wan')await this.loadVideos();
             await this.loadHistory(); this.refreshStatus(); if(j.type==='system')this.loadBenchmarks();
             if(!this.dockJobs.length)this.stopDockPoll();
             if(quiet)return;
@@ -703,6 +696,15 @@ function studioApp(){
       this.viewJob(job);
     },
     viewJob(job){
+      if(job&&job.type==='image'){
+        const generated=job.meta&&job.meta.generation==='z-image';
+        this.imageMode=generated?'generate':'edit';
+        if(generated)this.imageGenPrompt=(job.meta&&job.meta.prompt)||'';
+        else this.prompt=(job.meta&&job.meta.prompt)||'';
+        this.saveSettings();
+      } else if(job&&job.type==='adjust'){
+        this.imageMode='edit'; this.saveSettings();
+      }
       if(job&&job.type==='video'&&job.meta&&job.meta.video)this.selectedVideo=job.meta.video;
       if(job&&job.type==='video'&&String(job.meta&&job.meta.action||'').startsWith('extract'))this.loadFrames();
       if(job&&job.type==='video'&&typeof this.setVideoToolForAction==='function'){
@@ -754,11 +756,6 @@ function studioApp(){
       else if(t==='render')this.filterRender=p.name;
       if(t)this.openJob(p.lastJob);
     },
-    buatFromDash(){
-      if(!this.prompt.trim()){ this.notify('ℹ️',this.tr('needInput'),this.tr('dashNeedPrompt')); if(this.$refs.dashPrompt)this.$refs.dashPrompt.focus(); return; }
-      this.selectTab('image',{focus:false});
-      this.$nextTick(()=>{ if(this.$refs.promptInput)this.$refs.promptInput.focus(); });
-    },
     openDashProject(p){
       if(p.hfPath){
         this.selectedProject=p.hfPath; this.renderOutput=p.name;
@@ -783,12 +780,24 @@ function studioApp(){
       const j=this.currentJob; if(!j||!j.job_id||this.isProcessing)return;
       const m=j.meta||{};
       if(j.type==='image'){
+        if(m.generation==='z-image'){
+          this.selectTab('image'); this.prompt=m.prompt||this.prompt;
+          this.resolution=Number(m.width)||this.resolution; this.imageMode='generate';
+          this.saveSettings(); this.runImageGeneration(); return;
+        }
         this.selectTab('image'); this.prompt=m.prompt||this.prompt; this.resolution=Number(m.width)||this.resolution; this.fastMode=m.fast_mode!==false;
         const t=(this.testImages||[]).find(i=>i.name===m.image); if(t)this.selectTestImage(t);
         this.saveSettings();
         if(this.canSubmit)this.startEdit();
         else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickImage'));
       } else if(j.type==='video'){
+        if(m.generation==='wan'){
+          this.rerunVideo(j);
+          if(this.videoGenMode==='image'&&!this.videoGenImageData){
+            this.notify('ℹ️',this.tr('needInput'),this.tr('genNeedSource'));
+          }else this.startVideoGeneration();
+          return;
+        }
         this.selectTab('video'); this.selectedVideo=m.video||this.selectedVideo;
         if(m.op&&this.applyOpMeta(m)){ this.saveSettings(); this.runOpNow(m.op); return; }
         const a=String(m.action||'analyze');
@@ -819,7 +828,7 @@ function studioApp(){
         else this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retrySystemFromPanel'));
       }
     },
-    outputUrl(p){ if(!p)return ''; const n=p.split(/[\\/]/).pop(); return p.replace(/\\/g,'/').startsWith('output/ui/')?'/ui-output/'+n:'/output/'+n; },
+    outputUrl(p){ if(!p)return ''; const s=String(p).replace(/\\/g,'/'); return s.startsWith('output/ui/')?'/ui-output/'+s.slice('output/ui/'.length):'/output/'+s.split('/').pop(); },
     thumbUrl(job){ return job.thumb_url||this.outputUrl(job.output_path); },
     imgFail(e,key,full){
       if(full&&e.target.dataset.fb!=='1'&&e.target.getAttribute('src')!==full){ e.target.dataset.fb='1'; e.target.src=full; return; }
@@ -853,7 +862,11 @@ function studioApp(){
     rerunImage(job){
       this.selectTab('image');
       if(job.meta){
-        this.prompt=job.meta.prompt||'';this.resolution=Number(job.meta.width)||1024;this.fastMode=job.meta.fast_mode!==false;
+        const generated=job.meta.generation==='z-image';
+        if(generated)this.imageGenPrompt=job.meta.prompt||'';
+        else this.prompt=job.meta.prompt||'';
+        this.resolution=Number(job.meta.width)||1024;this.fastMode=job.meta.fast_mode!==false;
+        this.imageMode=generated?'generate':'edit';
         const t=(this.testImages||[]).find(i=>i.name===job.meta.image); if(t)this.selectTestImage(t);
       }
       this.saveSettings();
@@ -867,6 +880,7 @@ function studioApp(){
         return;
       }
       this.rerunImage(job);
+      if(m.generation==='z-image'){this.runImageGeneration();return;}
       const ok=this.selectedTestImage===m.image||this.selectedImageName===m.image;
       if(ok&&this.prompt.trim())this.startEdit();
       else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickImage'));
@@ -877,6 +891,13 @@ function studioApp(){
     },
     rerunVideo(job){
       this.selectTab('video'); const m=(job&&job.meta)||{};
+      if(m.generation==='wan'){
+        this.setVideoGenerationMode(String(m.action||'').includes('image-to-video')?'image':'text');
+        this.videoGenPrompt=m.prompt||'';
+        this.videoGenPreset=Number(m.frames)===17?'short':'standard';
+        this.saveSettings();
+        return;
+      }
       if(m.op&&this.applyOpMeta(m)){ this.saveSettings(); return; }
       if(m.video)this.selectedVideo=m.video;
       const a=String(m.action||'analyze');

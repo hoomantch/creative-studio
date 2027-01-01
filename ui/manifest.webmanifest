@@ -1,0 +1,16 @@
+{
+  "name": "Creative Studio",
+  "short_name": "Creative Studio",
+  "description": "Studio kreatif lokal: gambar, video, motion, dan agen AI - semua berjalan di mesin sendiri.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0B0C",
+  "theme_color": "#0A0B0C",
+  "lang": "id",
+  "dir": "ltr",
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/logo.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

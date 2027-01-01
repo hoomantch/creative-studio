@@ -18,7 +18,11 @@ function videoExt(I18N){
     narrUseAudio:'Pakai sebagai audio video',needNarrText:'Isi teks narasi terlebih dahulu.',
     narrPickResult:'Pilih hasil narasi',narrDownload:'Unduh WAV',
     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
-    chipCompile:'Kompilasi momen',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
+     chipCompile:'Kompilasi',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
+     compileModeAria:'Mode kompilasi',compileModeAuto:'Pilih momen otomatis',compileModeSequence:'Urutan manual',
+     compileSequenceHint:'Memakai urutan klip dan transisi pada trek Urutan di timeline; target mengikuti preset proyek.',
+     compileSequenceEmpty:'Tambahkan klip melalui tombol Tambah klip di trek Urutan pada timeline.',
+     compileSequenceReady:'{n} klip · durasi sumber {t}',tlSeqConfigure:'Atur kompilasi',
     multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
     compileThr:'Ambang deteksi (0–1)',compileSeg:'Ukuran segmen (detik)',compileShare:'Porsi maks per video (0–1)',
     sumCompile:'Kompilasi momen {t} dtk',
@@ -26,7 +30,7 @@ function videoExt(I18N){
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Teks',tlAudio:'Audio',
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
     tlNote:'Track teks/audio mengikuti job terakhir yang memakai op tersebut.',
-    tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqCompile:'Kompilasi urutan',tlSeqEmpty:'Belum ada urutan — tambah klip dari panel Media.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
+     tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqEmpty:'Belum ada urutan — tambah klip dari panel Media.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
     vidPresetLbl:'Preset ekspor',vidPresetTarget:'Durasi target (detik)',vidPresetSave:'Simpan preset',vidPresetOk:'Preset proyek disimpan',tlStoryAria:'Pratinjau storyboard urutan',tlSeqTrans:'Transisi masuk',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
     needTwoVideos:'Unggah atau pilih minimal 2 video untuk memakai fitur ini.',
@@ -64,11 +68,19 @@ function videoExt(I18N){
     vPauseLbl:'Jeda',vidSeekAria:'Posisi pemutaran',vidBack5:'Mundur 5 detik',vidFwd5:'Maju 5 detik',vidFullscreen:'Layar penuh',
     vidSeekHint:'Klik untuk melompat ke posisi',
     vidInspector:'Alat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
-    secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Kompilasi momen',
+     secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Kompilasi',
     secScenes:'Deteksi scene',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
     vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',
     transitionHint:'Centang minimal 2 video di panel Media, lalu atur transisi di sini.',
-    vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
+     vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
+     toolGenerate:'Generasi AI',genTitle:'Buat video dengan AI',genTextMode:'Teks → video',genImageMode:'Gambar → video',
+     genPromptPh:'Jelaskan video yang ingin dibuat…',genImagePick:'Pilih gambar awal',genImageClear:'Hapus gambar',
+     genPresetLbl:'Resolusi & durasi',genPresetShort:'Singkat · 512×320 · 17 frame · 20 langkah',
+     genPresetStandard:'Standar · 832×480 · 41 frame · 30 langkah',
+     genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda Qwen4 sementara.',
+     genNeedPrompt:'Tulis prompt untuk membuat video.',genNeedSource:'Pilih gambar awal untuk mode gambar ke video.',
+     genImageTooBig:'Gambar awal terlalu besar (maksimal 15 MB).',
+     genImageType:'Gunakan gambar PNG, JPEG, atau WebP.',
   });
   Object.assign(I18N.en,{
     vPlay:'Play',vDeleteResult:'Delete result',
@@ -85,7 +97,11 @@ function videoExt(I18N){
     narrUseAudio:'Use as video audio',needNarrText:'Type narration text first.',
     narrPickResult:'Choose a narration result',narrDownload:'Download WAV',
     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
-    chipCompile:'Compile highlights',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
+     chipCompile:'Compile',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
+     compileModeAria:'Compile mode',compileModeAuto:'Auto-select highlights',compileModeSequence:'Manual sequence',
+     compileSequenceHint:'Uses clip order and transitions from the Timeline Sequence track; target duration follows the project preset.',
+     compileSequenceEmpty:'Add clips with Add clip in the Timeline Sequence track first.',
+     compileSequenceReady:'{n} clips · {t} source duration',tlSeqConfigure:'Set up compile',
     multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
     compileThr:'Detection threshold (0-1)',compileSeg:'Segment size (sec)',compileShare:'Max share per video (0-1)',
     sumCompile:'Compile highlights {t}s',
@@ -93,7 +109,7 @@ function videoExt(I18N){
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Text',tlAudio:'Audio',
     tlPickFirst:'Pick a video first to see the timeline.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
     tlNote:'Text/audio tracks follow the latest job that used that op.',
-    tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqCompile:'Compile sequence',tlSeqEmpty:'No sequence yet — add clips from the Media panel.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
+     tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqEmpty:'No sequence yet — add clips from the Media panel.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
     vidPresetLbl:'Export preset',vidPresetTarget:'Target duration (sec)',vidPresetSave:'Save preset',vidPresetOk:'Project preset saved',tlStoryAria:'Sequence storyboard preview',tlSeqTrans:'Enter transition',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
     needTwoVideos:'Upload or pick at least 2 videos to use this feature.',
@@ -131,15 +147,25 @@ function videoExt(I18N){
     vPauseLbl:'Pause',vidSeekAria:'Playback position',vidBack5:'Back 5 seconds',vidFwd5:'Forward 5 seconds',vidFullscreen:'Fullscreen',
     vidSeekHint:'Click to jump to that position',
     vidInspector:'Tools',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
-    secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Compile highlights',
+     secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Compile',
     secScenes:'Scene detection',secConcat:'Merge videos',usePlayhead:'Use playhead',
     vidPickClip:'Pick a clip in the Media panel to use these tools.',
     transitionHint:'Tick at least 2 videos in the Media panel, then set the transition here.',
-    vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
+     vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
+     toolGenerate:'AI generation',genTitle:'Generate a video with AI',genTextMode:'Text → video',genImageMode:'Image → video',
+     genPromptPh:'Describe the video to create…',genImagePick:'Choose starting image',genImageClear:'Clear image',
+     genPresetLbl:'Resolution & length',genPresetShort:'Short · 512×320 · 17 frames · 20 steps',
+     genPresetStandard:'Standard · 832×480 · 41 frames · 30 steps',
+     genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause Qwen4 temporarily.',
+     genNeedPrompt:'Write a prompt to generate a video.',genNeedSource:'Choose a starting image for image-to-video.',
+     genImageTooBig:'Starting image is too large (maximum 15 MB).',
+     genImageType:'Use a PNG, JPEG, or WebP image.',
   });
   return {
     /* ===== state ===== */
     vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
+    videoGenMode:'text',videoGenPreset:'standard',videoGenPrompt:'',videoGenImageData:'',videoGenImageName:'',
+    compileMode:'auto',
     videoDur:{}, videoDragOver:false,
     videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
@@ -202,7 +228,7 @@ function videoExt(I18N){
       const j=this.currentJob;
       if(!j||j.type!=='video'||j.status!=='completed')return '';
       const o=j.meta&&j.meta.out;
-      return o?'/ui-output/'+this.baseName(o):'';
+      return o?this.videoPathUrl(o):'';
     },
     get vidJobActive(){ const j=this.currentJob; return !!(j&&j.type==='video'&&['queued','running'].includes(j.status)); },
     get deletableJob(){
@@ -212,7 +238,7 @@ function videoExt(I18N){
     },
     get exportUrl(){
       const j=this.jobsOfType('video').find(x=>x.status==='completed'&&x.meta&&x.meta.out);
-      const u=j?'/ui-output/'+this.baseName(j.meta.out):'';
+      const u=j?this.videoPathUrl(j.meta.out):'';
       return u||this.curVideoResultUrl;
     },
     get timelineResults(){ return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta&&j.meta.out).slice(0,12); },
@@ -388,9 +414,58 @@ function videoExt(I18N){
     openVidPanel(p){ this.vidPanel=p; if(p==='results')this.loadHistory(); },
     setVidTool(t){ this.vidTool=t; },
     setVideoToolForAction(a){
-      const m={analyze:'klip',clip:'klip',extract:'klip',speed:'klip',ratio:'klip',scenes:'momen',concat:'momen',compile:'momen',
-               transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
-      const t=m[a]; if(t)this.vidTool=t;
+       const m={analyze:'klip',clip:'klip',extract:'klip',speed:'klip',ratio:'klip',scenes:'momen',concat:'momen',compile:'momen',generate:'generate',
+                transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
+       const t=m[a]; if(t)this.vidTool=t;
+     },
+    setVideoGenerationMode(mode){
+      this.videoGenMode=mode;
+      if(mode==='text')this.videoGenPreset='standard';
+      this.setVidTool('generate');
+    },
+    handleVideoGenerationImage(event){
+      const file=event.target.files&&event.target.files[0];
+      event.target.value='';
+      if(!file)return;
+      if(file.size>15*1024*1024){
+        this.notify('⚠️',this.tr('notifyFailed'),this.tr('genImageTooBig'));return;
+      }
+      if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+        this.notify('⚠️',this.tr('notifyFailed'),this.tr('genImageType'));return;
+      }
+      const reader=new FileReader();
+      reader.onload=()=>{this.videoGenImageData=String(reader.result||'');this.videoGenImageName=file.name;};
+      reader.onerror=()=>this.notify('⚠️',this.tr('notifyFailed'),this.tr('genImageType'));
+      reader.readAsDataURL(file);
+    },
+    clearVideoGenerationImage(){
+      this.videoGenImageData='';
+      this.videoGenImageName='';
+    },
+    async startVideoGeneration(){
+      if(this.isProcessing)return;
+      if(!this.videoGenPrompt.trim()){
+        this.notify('ℹ️',this.tr('needInput'),this.tr('genNeedPrompt'));return;
+      }
+      if(this.videoGenMode==='image'&&!this.videoGenImageData){
+        this.notify('ℹ️',this.tr('needInput'),this.tr('genNeedSource'));return;
+      }
+      const preset=this.videoGenMode==='image'&&this.videoGenPreset==='short'
+        ?{width:512,height:320,frames:17,steps:20}
+        :{width:832,height:480,frames:41,steps:30};
+      const params={model:'wan',prompt:this.videoGenPrompt,...preset};
+      if(this.videoGenMode==='image'){
+        params.image_data=this.videoGenImageData;
+        params.image_name=this.videoGenImageName;
+      }
+      this.isProcessing=true;
+      this.vidTool='generate';
+      try{
+        const d=await this.post('/api/generate',params);
+        if(d.job_id){this.trackJob(d.job_id);this.vidPanel='results';await this.loadHistory();}
+        else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
+      finally{this.isProcessing=false;}
     },
     selectVideo(path){
       this.selectedVideo=path; this.playerView='source'; this.playerTime=0; this.playerDur=this.videoDuration(path); this.vidPanel='media';
@@ -476,13 +551,6 @@ function videoExt(I18N){
       const a=[...this.vidSequence]; const t=a[i]; a[i]=a[j]; a[j]=t; this.vidSequence=a;
     },
     clearSequence(){ this.vidSequence=[]; },
-    compileSequence(){
-      if(!this.vidSequence.length){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('needOneVideo')); return; }
-      this.videoAction='compile'; this.setVideoToolForAction('compile');
-      const trans=this.vidSequence.map(p=>this.vidSeqTrans[p]||this.vidPreset.transition||'fade').join(',');
-      this.runVideoOp('compile',{videos:this.vidSequence.slice(),params:{target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration,transitions:trans}});
-    },
-
     /* ===== legacy actions (analyze / clip / extract / scenes / concat) ===== */
     runVideoAction(action){
       if(this.isProcessing)return;
@@ -492,10 +560,19 @@ function videoExt(I18N){
     },
     runCompile(){
       if(this.isProcessing)return;
-      const vids=this.compileVideos;
-      if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('needOneVideo')); return; }
+      let vids,params;
+      if(this.compileMode==='sequence'){
+        vids=this.vidSequence.slice();
+        if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('compileSequenceEmpty')); return; }
+        const transitions=vids.map(p=>this.vidSeqTrans[p]||this.vidPreset.transition||'fade').join(',');
+        params={target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration,transitions};
+      }else{
+        vids=this.compileVideos;
+        if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('needOneVideo')); return; }
+        params={target:this.opCompile.target,transition:this.opCompile.transition,transition_duration:this.opCompile.duration,threshold:this.opCompile.threshold,segment:this.opCompile.segment,max_share:this.opCompile.maxShare};
+      }
       this.videoAction='compile'; this.setVideoToolForAction('compile');
-      this.runVideoOp('compile',{videos:vids,params:{target:this.opCompile.target,transition:this.opCompile.transition,transition_duration:this.opCompile.duration,threshold:this.opCompile.threshold,segment:this.opCompile.segment,max_share:this.opCompile.maxShare}});
+      this.runVideoOp('compile',{videos:vids,params});
     },
 
     /* ===== multi-select (concat / transition) ===== */
@@ -668,6 +745,15 @@ function videoExt(I18N){
           break;
         case 'compile':
           this.vidTool='momen'; this.videoAction='compile';
+          this.compileMode=typeof p.transitions==='string'&&p.transitions.length?'sequence':'auto';
+          if(this.compileMode==='sequence'){
+            this.vidSequence=inp.slice();
+            const transitions=String(p.transitions).split(',');
+            const restored=Object.assign({},this.vidSeqTrans);
+            inp.forEach((path,index)=>{restored[path]=transitions[index]||p.transition||'fade';});
+            this.vidSeqTrans=restored;
+            this.vidPreset=Object.assign({},this.vidPreset,{target:Number(p.target)||this.vidPreset.target,transition:p.transition||this.vidPreset.transition});
+          }
           this.opCompile={target:Number(p.target)||30,transition:p.transition||'fade',duration:Number(p.transition_duration)||0.4,threshold:p.threshold!=null?Number(p.threshold):0.3,segment:p.segment!=null?Number(p.segment):10,maxShare:p.max_share!=null?Number(p.max_share):0.6};
           break;
         case 'transcribe':

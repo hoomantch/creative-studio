@@ -43,6 +43,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 
@@ -357,6 +358,62 @@ def check_lock_logic():
     return f"{passed} kasus lulus"
 
 
+def check_resume_sync():
+    """Resume through Strata desktop removes stale UI state before loading."""
+    rm = load_resource_manager()
+    policy = {"strata_profile": "app-1", "strata_desktop_model": "qwen4-test"}
+    host = ("http://127.0.0.1:47831", "local-test-token", {
+        "instances": [{
+            "id": "old-instance", "profile": "app-1",
+            "model": "qwen4-test", "status": "error",
+        }],
+    })
+    loaded = {
+        "instances": [{
+            "id": "new-instance", "profile": "app-1",
+            "model": "qwen4-test", "status": "ready",
+        }],
+        "jobs": [{
+            "id": "load-job", "kind": "load", "state": "done",
+            "result": {"instanceId": "new-instance"},
+        }],
+    }
+    calls = []
+
+    def api(base, token, path, body=None, timeout=10):
+        calls.append((path, body))
+        if path.endswith("/old-instance/unload"):
+            return {"ok": True}
+        if path == "/api/native/operations":
+            return {"id": "load-job"}
+        if path == "/api/native":
+            return loaded
+        raise CheckFailure(f"endpoint resume tidak dikenal: {path}")
+
+    with patch.object(rm, "strata_desktop_json", side_effect=api), \
+            patch.object(rm, "runtime_status", return_value={
+                "state": "ready", "model_state": "ready",
+                "api_url": "http://127.0.0.1:18500",
+            }), \
+            patch.object(rm, "engine_health", return_value={"loaded": True}), \
+            patch.object(rm.time, "sleep"):
+        require(rm.resume_via_desktop(policy, host, 1),
+                "resume lewat desktop tidak selesai")
+
+    require(calls[0][0] == "/api/native/instances/old-instance/unload",
+            "instance lama tidak dibersihkan")
+    require(calls[1][0] == "/api/native/operations"
+            and calls[1][1]["args"]["model"] == "qwen4-test",
+            "load tidak diminta lewat Strata desktop")
+    try:
+        rm.resume_via_desktop(policy, (host[0], "", host[2]), 1)
+    except RuntimeError as exc:
+        require("token is missing" in str(exc), "token kosong tidak ditolak")
+    else:
+        raise CheckFailure("resume tanpa token seharusnya ditolak")
+    return "instance lama dibersihkan, load tercatat di UI, token wajib"
+
+
 def check_agent_task_executor():
     script = PROJECT_ROOT / "scripts" / "verify_agent_task_executor.py"
     result = run_cmd([str(PYTHON_EXE), str(script)], timeout=30)
@@ -562,6 +619,7 @@ def main():
         run_check("Aset lokal (check_local_assets)", check_assets)
         run_check("File model dan ukuran", check_models)
     run_check("Logika lock Resource Manager", check_lock_logic)
+    run_check("Sinkronisasi resume Qwen4 dengan Strata UI", check_resume_sync)
     run_check("Eksekusi agent gambar dengan approval", check_agent_task_executor)
     run_check("Logika tool video (timeout & EDL)", check_video_tool_logic)
     run_check("Gate path HyperFrames", check_hf_gate)

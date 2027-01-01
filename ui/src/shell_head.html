@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Creative Studio</title>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0B0C">
 <link rel="stylesheet" href="/static/app.css">
 <style>
 /* ===== dashboard (mockup §2) — scoped styles; accent tokens untouched ===== */
@@ -57,8 +60,27 @@
 .img-fill>.img-main{flex:1;min-height:0}
 .img-fill .img-main>div{min-height:0}
 .img-canvas-panel{flex:1;display:flex;flex-direction:column;min-height:0}
-.img-canvas-panel .img-canvas-wrap{flex:1;min-height:6rem}
+.img-canvas-panel .img-canvas-wrap{flex:none;width:min(100%,106.6667vh);aspect-ratio:16/9;align-self:center;min-height:0}
 .inspector{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.image-controls{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.image-workflow-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
+.image-top-actions,.image-top-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:.4rem;flex-wrap:wrap;min-width:0}
+.image-prompt-panel{display:flex;flex-direction:column;min-width:0}
+.image-prompt-compose{display:flex;flex:1;flex-direction:column;gap:.5rem;min-height:0}
+.image-prompt-input{flex:1;width:100%;min-height:10rem}
+.image-mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.image-mode-option{appearance:none;display:flex;align-items:center;gap:.65rem;width:100%;min-width:0;padding:.7rem .8rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.image-mode-option:hover{border-color:var(--accent)}
+.image-mode-option:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.image-mode-selected{border-color:var(--accent);background:var(--ring)}
+.image-mode-icon{display:flex;flex:none;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:var(--radius-sm);background:var(--panel);color:var(--accent-2)}
+.image-mode-icon .ic{width:1rem;height:1rem}
+.image-mode-copy{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.image-mode-title{font-size:var(--fs-sm);font-weight:700;line-height:1.25}
+@media(min-width:768px){.image-controls{min-height:0;overflow-y:auto;padding-right:2px}.image-prompt-panel{flex:1}}
+@media(max-width:767px){.img-main.image-main-generate .image-controls{order:-1}.image-prompt-compose{flex:none}.image-prompt-input{min-height:8rem}}
+@media(max-width:560px){.image-workflow-heading{align-items:flex-start;flex-direction:column}.image-top-actions{width:100%;justify-content:flex-start}}
+@media(max-width:520px){.image-mode-picker{grid-template-columns:1fr}}
 /* slider penyesuaian gambar */
 .adj-grp-title{margin:.4rem 0 .3rem;font-size:var(--fs-label);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .adj-row{display:grid;grid-template-columns:6.75rem 1fr 2.4rem;align-items:center;gap:.5rem;margin:.2rem 0}
@@ -156,6 +178,14 @@ html.light .c-running{color:var(--accent)}
 .img-hist-prompt{overflow-wrap:anywhere}
 .confirm-dialog{position:fixed;inset:0;width:min(24rem,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:0;border-radius:var(--radius-lg);background:transparent;color:var(--text)}
 .confirm-dialog::backdrop{background:rgba(0,0,0,.45)}
+.image-history-dialog{position:fixed;inset:0;width:min(72rem,calc(100% - 2rem));max-width:72rem;height:min(82vh,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
+.image-history-dialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
+.image-history-content{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+.image-history-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem;border-bottom:1px solid var(--border)}
+.image-history-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.image-history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));gap:.5rem;overflow-y:auto;min-height:0;padding:.75rem}
+.image-history-grid .img-hist-card{width:auto;min-width:0}
+.image-history-footer{padding:.5rem .75rem;border-top:1px solid var(--border)}
 .crop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
 .crop-grid .dash-chip{justify-content:center;padding:.25rem .4rem;font-size:var(--fs-xs)}
 .motion-wizard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem;padding-top:.6rem;border-top:1px solid var(--border)}
@@ -388,12 +418,6 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 .motion-card:active{transform:scale(.985)}
 .rail-item,.bottomnav-item{transition:color .15s ease,background-color .15s ease,transform .1s ease}
 .rail-item:active,.bottomnav-item:active{transform:scale(.94)}
-.rail{width:9rem;overflow-y:auto}
-.rail-group{display:grid;gap:.2rem}
-.rail-group+.rail-group{margin-top:.65rem}
-.rail-group-label{padding:.25rem .5rem;color:var(--muted);font-size:var(--fs-label)}
-.rail-group .rail-item{flex-direction:row;justify-content:flex-start;gap:.5rem;min-height:2.75rem;padding:.45rem .5rem}
-.rail-group .rail-label{font-size:var(--fs-xs);line-height:1.2}
 [id^="screen-title-"]:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:var(--radius-sm)}
 .sys-bar>div{transition:width .35s cubic-bezier(.22,1,.36,1)}
 .c-running{animation:csPulse 1.8s ease-in-out infinite}
@@ -433,17 +457,15 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 
 <div class="shell">
   <!-- ============ SIDEBAR: narrow icon rail (mockup §1) ============ -->
-  <nav class="rail" role="navigation" :aria-label="tr('navMainAria')">
-    <template x-for="group in navGroups" :key="group.id">
-      <div class="rail-group" :role="group.labelKey?'group':null" :aria-label="group.labelKey?tr(group.labelKey):null">
-        <span x-show="group.labelKey" class="rail-group-label" aria-hidden="true" x-text="group.labelKey?tr(group.labelKey):''"></span>
-        <template x-for="t in group.items" :key="t.id">
-          <button type="button" class="rail-item" :data-nav-tab="t.id" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" @click="selectTab(t.id)">
-            <span aria-hidden="true" x-html="t.icon"></span>
-            <span class="rail-label" x-text="tr(t.navKey)"></span>
-          </button>
-        </template>
-      </div>
+  <nav id="main-rail" class="rail" :class="sidebarIcons?'rail-icons':null" role="navigation" :aria-label="tr('navMainAria')">
+    <button type="button" class="rail-item hamburger rail-toggle" @click="toggleSidebar()" :aria-label="tr('sidebarToggle')" :title="tr('sidebarToggle')" :aria-pressed="String(sidebarIcons)" aria-controls="main-rail">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <template x-for="t in tabs" :key="t.id">
+      <button type="button" class="rail-item" :data-nav-tab="t.id" :class="tab===t.id?'rail-active':null" :aria-current="tab===t.id?'page':null" :title="tr(t.navKey)" @click="selectTab(t.id)">
+        <span aria-hidden="true" x-html="t.icon"></span>
+        <span class="rail-label" x-text="tr(t.navKey)"></span>
+      </button>
     </template>
   </nav>
 

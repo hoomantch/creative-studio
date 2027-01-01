@@ -136,10 +136,12 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--steps", type=int)
     parser.add_argument("--cfg", type=float)
+    parser.add_argument("--output-scope", choices=("generated", "ui"), default="generated")
     parser.add_argument("--benchmark", action="store_true", help="record peak RAM, CPU, VRAM and GPU use")
     args = parser.parse_args()
     graph = build_workflow(args, parser)
-    destination = PROJECT / "output" / "generated"
+    destination = PROJECT / "output" / args.output_scope
+    destination.mkdir(parents=True, exist_ok=True)
     scratch = PROJECT / "output" / ".work"
     scratch.mkdir(parents=True, exist_ok=True)
 
@@ -160,9 +162,12 @@ def main():
             outputs = list((workspace / "output").glob(f"*{extension}"))
             if len(outputs) != 1 or outputs[0].stat().st_size == 0:
                 raise RuntimeError("ComfyUI finished without a complete output")
-            run_dir = destination / workspace.name
-            run_dir.mkdir(parents=True)
-            saved = outputs[0].rename(run_dir / outputs[0].name)
+            if args.output_scope == "ui":
+                saved = outputs[0].rename(destination / f"{workspace.name}-{outputs[0].name}")
+            else:
+                run_dir = destination / workspace.name
+                run_dir.mkdir(parents=True)
+                saved = outputs[0].rename(run_dir / outputs[0].name)
         except (OSError, RuntimeError, ValueError) as exc:
             log = workspace / "comfy.log"
             if log.is_file():

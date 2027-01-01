@@ -4,11 +4,10 @@
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function homeExt(I18N){
   Object.assign(I18N.id,{
-    chipUploadImg:'Unggah gambar',
-    dashResHint:'Resolusi target untuk job gambar — klik untuk ganti',
     /* Adaptive AI Orchestrator (home) */
     orchTitle:'Orkestrator AI',
-    orchSubmit:'Rencanakan',
+    orchSubmit:'Minta rencana',
+    orchPromptHint:'Rencana tampil dulu; tidak ada job yang berjalan otomatis. Ikuti konfirmasi yang muncul.',
     orchThinking:'Menganalisis prompt dan menyusun rencana…',
     orchNeedsApproval:'Perlu persetujuan',orchNeedsClarify:'Perlu klarifikasi',
     orchApprove:'Setujui & jalankan',orchRun:'Jalankan',orchCancel:'Batalkan',orchClose:'Tutup',
@@ -70,11 +69,10 @@ function homeExt(I18N){
     aggExports:'Ekspor selesai',
   });
   Object.assign(I18N.en,{
-    chipUploadImg:'Upload image',
-    dashResHint:'Target resolution for image jobs — click to change',
     /* Adaptive AI Orchestrator (home) */
     orchTitle:'AI Orchestrator',
-    orchSubmit:'Plan',
+    orchSubmit:'Draft plan',
+    orchPromptHint:'Review the plan first; no job starts automatically. Follow any confirmation shown.',
     orchThinking:'Analyzing the prompt and drafting a plan…',
     orchNeedsApproval:'Approval needed',orchNeedsClarify:'Needs clarification',
     orchApprove:'Approve & run',orchRun:'Run',orchCancel:'Cancel',orchClose:'Close',
@@ -183,17 +181,12 @@ function homeExt(I18N){
       if(!u||u.split('/').pop().startsWith('.'))return null;
       return u;
     },
-    /* Chip "Unggah gambar": lompat ke tab Edit Gambar dan buka dialog file. */
-    dashUpload(){
-      this.selectTab('image',{focus:false});
-      this.$nextTick(()=>{ if(this.$refs.fileInput)this.$refs.fileInput.click(); });
-    },
-
     /* ---------- Adaptive AI Orchestrator: minta rencana (tidak menjalankan job) ---------- */
     async orchRun(){
-      const text=(this.prompt||'').trim();
-      if(!text){ this.notify('ℹ️',this.tr('needInput'),this.tr('dashNeedPrompt')); if(this.$refs.dashPrompt)this.$refs.dashPrompt.focus(); return; }
+      const text=(this.orchPrompt||'').trim();
+      if(!text){ this.notify('ℹ️',this.tr('needInput'),this.tr('orchNeedPrompt')); if(this.$refs.orchPromptInput)this.$refs.orchPromptInput.focus(); return; }
       if(this.orchBusy)return;
+      this.saveSettings();
       this.orchBusy=true; this.orchError=''; this.orchPlan=null;
       this.orchDone=false; this.orchResult=''; this.orchDoneTab='';
       try{
