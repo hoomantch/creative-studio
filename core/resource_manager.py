@@ -25,6 +25,7 @@ and the gate is cleared when the engine is resumed/warmed up or the job ends.
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -34,6 +35,10 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 from datetime import datetime
+
+# Jangan tampilkan jendela konsol utk anak proses saat RM dipanggil dari
+# pythonw (server UI) - tanpa flag ini tiap subprocess kedip jendela cmd.
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 PROJECT_ROOT = Path(__file__).parent.parent
 POLICY_FILE = PROJECT_ROOT / "core" / "resource_policy.json"
@@ -78,6 +83,7 @@ def bridge(policy, action, params, timeout=120):
         text=True,
         timeout=timeout,
         cwd=policy["strata_control_dir"],
+        creationflags=_NO_WINDOW,
     )
     out = result.stdout.strip()
     try:
@@ -132,12 +138,103 @@ def engine_health(policy, status=None):
         return None
 
 
+def strata_desktop_host():
+    """Return the live packaged Strata desktop host and its local API token."""
+    appdata = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    logs = appdata / "Strata" / "logs"
+    token_file = appdata / "Strata" / "runtime" / "opencode-host-token"
+    candidates = sorted(logs.glob("desktop-*.log"),
+                        key=lambda path: path.stat().st_mtime, reverse=True)
+    for path in candidates:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        ports = re.findall(r"strata host[^\r\n]*?http://127\.0\.0\.1:(\d+)", text)
+        if not ports:
+            continue
+        base = f"http://127.0.0.1:{ports[-1]}"
+        try:
+            state = http_json(base + "/api/native", timeout=3)
+        except Exception:
+            continue
+        try:
+            token = token_file.read_text(encoding="utf-8").strip()
+        except OSError:
+            token = ""
+        return base, token, state
+    return None
+
+
+def strata_desktop_json(base, token, path, body=None, timeout=10):
+    """Call the local Strata desktop API; only mutations carry its owner token."""
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    headers = {}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+        headers["x-strata-token"] = token
+    req = urllib.request.Request(base + path, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def resume_via_desktop(policy, host, start_wait):
+    """Resume through Strata's UI owner so its model status tracks the new engine."""
+    base, token, state = host
+    if not token:
+        raise RuntimeError("Strata desktop API token is missing; refusing a headless resume")
+
+    model = policy.get("strata_desktop_model", "qwen4-35b-a3b-ud-iq4_xs")
+    profile = policy["strata_profile"]
+    stale = next((item for item in state.get("instances", [])
+                  if item.get("profile") == profile
+                  and item.get("model") == model
+                  and item.get("status") == "error"), None)
+    if stale:
+        strata_desktop_json(
+            base, token, f"/api/native/instances/{stale['id']}/unload",
+            body={}, timeout=20)
+        log(f"Removed stale Strata UI instance {stale['id']} before resume")
+
+    started = strata_desktop_json(
+        base, token, "/api/native/operations",
+        body={"kind": "load", "args": {"model": model}}, timeout=20)
+    job_id = started.get("id")
+    if not job_id:
+        raise RuntimeError("Strata desktop did not return a load job ID")
+
+    deadline = time.time() + start_wait
+    while time.time() < deadline:
+        current = strata_desktop_json(base, token, "/api/native", timeout=5)
+        job = next((item for item in current.get("jobs", [])
+                    if item.get("id") == job_id), None)
+        if job and job.get("state") == "error":
+            raise RuntimeError(job.get("error") or "Strata desktop model load failed")
+        result = (job or {}).get("result") or {}
+        instance_id = result.get("instanceId")
+        instance = next((item for item in current.get("instances", [])
+                         if item.get("id") == instance_id), None)
+        if job and job.get("state") == "done" and instance:
+            runtime = runtime_status(policy)
+            if (instance.get("status") == "ready"
+                    and runtime.get("state") == "ready"
+                    and runtime.get("model_state") == "ready"
+                    and engine_health(policy, runtime)):
+                log(f"Strata desktop resumed Qwen4 (instance {instance_id})")
+                return True
+            if instance.get("status") == "error":
+                raise RuntimeError(instance.get("error") or "Strata desktop engine stopped")
+        time.sleep(3)
+    raise RuntimeError("Strata desktop did not report Qwen4 ready before the resume timeout")
+
+
 def vram_mib():
     try:
         r = subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.used",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=15,
+            creationflags=_NO_WINDOW,
         )
         return int(r.stdout.strip())
     except Exception:
@@ -278,7 +375,19 @@ def do_resume(policy):
         return False
 
     vram_before = vram_mib()
-    log(f"Resuming Qwen4 via runtime.start (state={state}, VRAM {vram_before} MiB)")
+    desktop = strata_desktop_host()
+    if desktop:
+        log(f"Resuming Qwen4 through Strata desktop so its UI tracks the engine (state={state})")
+        if not resume_via_desktop(
+                policy, desktop, policy.get("start_wait_seconds", 600)):
+            return False
+        vram_after = vram_mib()
+        log(f"Qwen4 ready again, VRAM {vram_before} -> {vram_after} MiB")
+        clear_gate(policy)
+        return warmup(policy)
+
+    log(f"Strata desktop host is unavailable; resuming Qwen4 via runtime.start "
+        f"(state={state}, VRAM {vram_before} MiB)")
 
     shutdown_timeout = policy.get("shutdown_timeout_seconds", 30)
     splan = bridge(policy, "runtime.start.plan", {"shutdown_timeout_s": shutdown_timeout})
@@ -470,6 +579,7 @@ def kill_process_tree(pid):
             result = subprocess.run(
                 ["taskkill", "/F", "/T", "/PID", str(pid)],
                 capture_output=True, text=True, timeout=30,
+                creationflags=_NO_WINDOW,
             )
             if result.returncode != 0:
                 detail = (result.stderr or result.stdout or "").strip()
@@ -587,7 +697,7 @@ def run_command_with_timeout(command, timeout, priority_below_normal=False):
     """
     kwargs = {}
     if os.name == "nt":
-        flags = subprocess.CREATE_NEW_PROCESS_GROUP
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP | _NO_WINDOW
         if priority_below_normal:
             flags |= CREATE_BELOW_NORMAL_PRIORITY_CLASS
         kwargs["creationflags"] = flags

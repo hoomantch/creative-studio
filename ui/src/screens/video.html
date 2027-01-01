@@ -228,7 +228,7 @@
               </div>
               <div class="flex items-center gap-1 mb-2">
                 <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="addSelectedToSequence()" x-text="tr('tlSeqAdd')"></button>
-                <button type="button" class="btn btn-primary text-xs px-2 py-1" @click="compileSequence()" :disabled="!vidSequence.length" x-text="tr('tlSeqCompile')"></button>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="vidSequence.length" @click="compileMode='sequence';setVidTool('momen')" x-text="tr('tlSeqConfigure')"></button>
                 <button type="button" class="btn btn-ghost text-xs px-2 py-1" x-show="vidSequence.length" @click="clearSequence()" x-text="tr('multiClear')"></button>
               </div>
               <div class="vid-preset-row flex items-center gap-1 mb-2 flex-wrap" x-show="vidProject">
@@ -307,6 +307,7 @@
               <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
               <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
               <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
+              <button type="button" class="vid-tab" :class="vidTool==='generate'?'vid-tab-on':''" @click="setVidTool('generate')" :aria-pressed="vidTool==='generate'" x-text="tr('toolGenerate')"></button>
             </div>
 
             <div class="mt-2 space-y-2">
@@ -390,36 +391,44 @@
               <div x-show="vidTool==='momen'" x-cloak class="space-y-2">
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secCompile')"></span>
-                  <p class="text-xs muted" x-text="compileVideos.length?tr('multiSel',{n:compileVideos.length}):tr('needOneVideo')"></p>
-                  <div class="flex flex-wrap gap-1.5">
-                    <button type="button" class="dash-chip" :style="opCompile.target===15?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=15" :aria-pressed="opCompile.target===15">15s</button>
-                    <button type="button" class="dash-chip" :style="opCompile.target===30?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=30" :aria-pressed="opCompile.target===30">30s</button>
-                    <button type="button" class="dash-chip" :style="opCompile.target===60?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=60" :aria-pressed="opCompile.target===60">60s</button>
-                    <button type="button" class="dash-chip" :style="opCompile.target===180?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=180" :aria-pressed="opCompile.target===180">3m</button>
+                  <div class="grid grid-cols-2 gap-1.5" role="group" :aria-label="tr('compileModeAria')">
+                    <button type="button" class="btn text-xs px-2 py-1.5" :class="compileMode==='auto'?'btn-primary':'btn-soft'" @click="compileMode='auto'" :aria-pressed="compileMode==='auto'" x-text="tr('compileModeAuto')"></button>
+                    <button type="button" class="btn text-xs px-2 py-1.5" :class="compileMode==='sequence'?'btn-primary':'btn-soft'" @click="compileMode='sequence'" :aria-pressed="compileMode==='sequence'" x-text="tr('compileModeSequence')"></button>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
+                  <div x-show="compileMode==='auto'" class="space-y-2">
+                    <p class="text-xs muted" x-text="compileVideos.length?tr('multiSel',{n:compileVideos.length}):tr('needOneVideo')"></p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" class="dash-chip" :style="opCompile.target===15?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=15" :aria-pressed="opCompile.target===15">15s</button>
+                      <button type="button" class="dash-chip" :style="opCompile.target===30?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=30" :aria-pressed="opCompile.target===30">30s</button>
+                      <button type="button" class="dash-chip" :style="opCompile.target===60?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=60" :aria-pressed="opCompile.target===60">60s</button>
+                      <button type="button" class="dash-chip" :style="opCompile.target===180?'border-color:var(--accent);color:var(--text)':''" @click="opCompile.target=180" :aria-pressed="opCompile.target===180">3m</button>
+                    </div>
                     <label class="f"><span class="label" x-text="tr('compileTarget')"></span><input type="number" min="1" max="7200" x-model.number="opCompile.target" class="field px-3 py-2"></label>
-                    <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.05" max="2" step="0.05" x-model.number="opCompile.duration" class="field px-3 py-2"></label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="f"><span class="label" x-text="tr('compileThr')"></span><input type="number" min="0" max="1" step="0.05" x-model.number="opCompile.threshold" class="field px-3 py-2"></label>
+                      <label class="f"><span class="label" x-text="tr('compileSeg')"></span><input type="number" min="0.5" max="300" step="0.5" x-model.number="opCompile.segment" class="field px-3 py-2"></label>
+                    </div>
+                    <label class="f"><span class="label" x-text="tr('compileShare')"></span><input type="number" min="0.05" max="1" step="0.05" x-model.number="opCompile.maxShare" class="field px-3 py-2"></label>
+                    <label class="f"><span class="label" x-text="tr('transType')"></span>
+                      <select x-model="opCompile.transition" class="field px-3 py-2">
+                        <option value="fade" x-text="tr('trFade')"></option>
+                        <option value="slide" x-text="tr('trSlide')"></option>
+                        <option value="slideleft" x-text="tr('trSlideLeft')"></option>
+                        <option value="slideright" x-text="tr('trSlideRight')"></option>
+                        <option value="slideup" x-text="tr('trSlideUp')"></option>
+                        <option value="slidedown" x-text="tr('trSlideDown')"></option>
+                        <option value="none" x-text="tr('trNone')"></option>
+                      </select>
+                    </label>
+                    <p class="text-xs muted vid-tip" x-text="tr('hintCompile')"></p>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label class="f"><span class="label" x-text="tr('compileThr')"></span><input type="number" min="0" max="1" step="0.05" x-model.number="opCompile.threshold" class="field px-3 py-2"></label>
-                    <label class="f"><span class="label" x-text="tr('compileSeg')"></span><input type="number" min="0.5" max="300" step="0.5" x-model.number="opCompile.segment" class="field px-3 py-2"></label>
+                  <div x-show="compileMode==='sequence'" class="space-y-2">
+                    <p class="text-xs muted" x-text="vidSequence.length?tr('compileSequenceReady',{n:vidSequence.length,t:vidSeqTotalText}):tr('compileSequenceEmpty')"></p>
+                    <p class="text-xs muted vid-tip" x-text="tr('compileSequenceHint')"></p>
                   </div>
-                  <label class="f"><span class="label" x-text="tr('compileShare')"></span><input type="number" min="0.05" max="1" step="0.05" x-model.number="opCompile.maxShare" class="field px-3 py-2"></label>
-                  <label class="f"><span class="label" x-text="tr('transType')"></span>
-                    <select x-model="opCompile.transition" class="field px-3 py-2">
-                      <option value="fade" x-text="tr('trFade')"></option>
-                      <option value="slide" x-text="tr('trSlide')"></option>
-                      <option value="slideleft" x-text="tr('trSlideLeft')"></option>
-                      <option value="slideright" x-text="tr('trSlideRight')"></option>
-                      <option value="slideup" x-text="tr('trSlideUp')"></option>
-                      <option value="slidedown" x-text="tr('trSlideDown')"></option>
-                      <option value="none" x-text="tr('trNone')"></option>
-                    </select>
-                  </label>
-                  <button type="button" class="btn btn-primary w-full py-2" @click="runCompile()" :disabled="isProcessing||!compileVideos.length" x-text="tr('chipCompile')"></button>
-                  <p x-show="!compileVideos.length" class="text-xs muted" x-text="tr('needOneVideo')"></p>
-                  <p class="text-xs muted vid-tip" x-text="tr('hintCompile')"></p>
+                  <label class="f"><span class="label" x-text="tr('transDur')"></span><input type="number" min="0.05" max="2" step="0.05" x-model.number="opCompile.duration" class="field px-3 py-2"></label>
+                  <button type="button" class="btn btn-primary w-full py-2" @click="runCompile()" :disabled="isProcessing||(compileMode==='sequence'?!vidSequence.length:!compileVideos.length)" x-text="tr('chipCompile')"></button>
+                  <p x-show="compileMode==='auto'&&!compileVideos.length" class="text-xs muted" x-text="tr('needOneVideo')"></p>
                 </div>
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secScenes')"></span>
@@ -597,6 +606,45 @@
                       <a class="btn btn-ghost px-2 text-xs" :href="selectedNarration?outputUrl(selectedNarration.meta.out):null" download x-text="tr('narrDownload')"></a>
                       <button type="button" class="btn btn-soft px-2 text-xs" @click="useNarAudio()" x-text="tr('narrUseAudio')"></button>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== TAB GENERASI LOKAL WAN 2.2 ===== -->
+              <div x-show="vidTool==='generate'" x-cloak class="space-y-2">
+                <div class="vid-sec space-y-2">
+                  <span class="label" x-text="tr('genTitle')"></span>
+                  <div class="grid grid-cols-2 gap-1" role="group" :aria-label="tr('genTitle')">
+                    <button type="button" class="btn text-xs px-2 py-1" :class="videoGenMode==='text'?'btn-primary':'btn-soft'" @click="setVideoGenerationMode('text')" :aria-pressed="videoGenMode==='text'" x-text="tr('genTextMode')"></button>
+                    <button type="button" class="btn text-xs px-2 py-1" :class="videoGenMode==='image'?'btn-primary':'btn-soft'" @click="setVideoGenerationMode('image')" :aria-pressed="videoGenMode==='image'" x-text="tr('genImageMode')"></button>
+                  </div>
+                  <textarea x-model="videoGenPrompt" rows="4" maxlength="4000" class="field px-3 py-2 resize-y w-full" :placeholder="tr('genPromptPh')"></textarea>
+                  <div x-show="videoGenMode==='image'" x-cloak class="space-y-2">
+                    <input type="file" x-ref="videoGenImageFile" class="hidden" accept="image/png,image/jpeg,image/webp" @change="handleVideoGenerationImage($event)">
+                    <div class="flex items-center gap-2">
+                      <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.videoGenImageFile.click()" :disabled="isProcessing" x-text="tr('genImagePick')"></button>
+                      <span class="text-xs muted truncate flex-1" x-text="videoGenImageName||tr('genNeedSource')"></span>
+                      <button type="button" x-show="videoGenImageData" x-cloak class="btn btn-ghost text-xs px-2 py-1" @click="clearVideoGenerationImage()" :aria-label="tr('genImageClear')" x-text="tr('genImageClear')"></button>
+                    </div>
+                    <img x-show="videoGenImageData" x-cloak :src="videoGenImageData" class="rounded-lg object-contain w-full" style="max-height:10rem;border:1px solid var(--border)" :alt="videoGenImageName">
+                    <span class="label block" x-text="tr('genPresetLbl')"></span>
+                    <div class="space-y-1">
+                      <button type="button" class="btn text-xs px-2 py-1 w-full text-left" :class="videoGenPreset==='short'?'btn-primary':'btn-soft'" @click="videoGenPreset='short'" :aria-pressed="videoGenPreset==='short'" x-text="tr('genPresetShort')"></button>
+                      <button type="button" class="btn text-xs px-2 py-1 w-full text-left" :class="videoGenPreset==='standard'?'btn-primary':'btn-soft'" @click="videoGenPreset='standard'" :aria-pressed="videoGenPreset==='standard'" x-text="tr('genPresetStandard')"></button>
+                    </div>
+                  </div>
+                  <p class="text-xs muted" x-text="tr('genHint')"></p>
+                  <p x-show="!videoGenPrompt.trim()" class="text-xs muted" x-text="tr('genNeedPrompt')"></p>
+                  <button type="button" class="btn btn-primary w-full py-1.5" @click="startVideoGeneration()" :disabled="isProcessing||!videoGenPrompt.trim()||(videoGenMode==='image'&&!videoGenImageData)">
+                    <span x-show="!isProcessing" x-text="tr('toolGenerate')"></span>
+                    <span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
+                  </button>
+                  <div x-show="currentJob&&currentJob.meta&&currentJob.meta.generation==='wan'" x-cloak class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
+                      <span class="text-xs muted truncate" x-text="currentJob.meta.action||''"></span>
+                    </div>
+                    <p x-show="currentJob.error" class="text-xs" style="color:var(--err)" x-text="currentJob.error"></p>
                   </div>
                 </div>
               </div>

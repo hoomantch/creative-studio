@@ -10,9 +10,15 @@ function imageExt(I18N){
     presetReset:'Reset',presetWarm:'Hangat',presetCine:'Sinematik',presetProduct:'Produk',
     tabBasic:'Dasar',tabAdjust:'Penyesuaian',cropLbl:'Rasio crop',cropFree:'Bebas',
     rotL:'Putar 90\u00b0 kiri',rotR:'Putar 90\u00b0 kanan',flipH:'Balik horizontal',flipV:'Balik vertikal',geomReset:'Reset transform',
-    histCollapse:'Sembunyikan riwayat',histExpand:'Tampilkan riwayat',
-    clearImgLbl:'Bersihkan',
-  });
+      imageHistoryOpen:'Riwayat',
+     clearImgLbl:'Bersihkan',
+       imageModeEdit:'Edit foto',imageModeGenerate:'Buat dari teks',imageModeHeading:'Pilih mode',imageRunEdit:'Jalankan edit',imageRunGenerate:'Buat gambar',
+       imagePromptEditLabel:'Instruksi edit foto',imagePromptGenerateLabel:'Deskripsikan gambar',
+       imagePromptExamples:'Contoh instruksi',imageEditOptions:'Opsi edit',imageGenerateOptions:'Ukuran gambar',
+       imageSourceLabel:'Foto sumber',imageResultLabel:'Pratinjau hasil',
+       zImagePromptPh:'Jelaskan gambar yang ingin dibuat…',res512:'512×512 px',
+       zImageHint:'Perkiraan puncak RAM: 26 GB.',zImageEmpty:'Hasil gambar muncul di sini.',
+   });
   Object.assign(I18N.en,{
     adjLbl:'Refine image',adjHint:'Move the sliders, set crop/rotate/flip, then apply. The result is saved as a new version in history.',adjNeedImg:'Pick an image or a sample photo first.',adjFmtLbl:'Output format',adjApply:'Apply adjustments',
     adjGrpLight:'Light',adjGrpColor:'Color',adjGrpDetail:'Detail',adjGrpBasic:'Basic',
@@ -20,8 +26,14 @@ function imageExt(I18N){
     presetReset:'Reset',presetWarm:'Warm',presetCine:'Cinematic',presetProduct:'Product',
     tabBasic:'Basic',tabAdjust:'Adjust',cropLbl:'Crop ratio',cropFree:'Free',
     rotL:'Rotate 90\u00b0 left',rotR:'Rotate 90\u00b0 right',flipH:'Flip horizontal',flipV:'Flip vertical',geomReset:'Reset transform',
-    histCollapse:'Hide history',histExpand:'Show history',
-    clearImgLbl:'Clear',
+      imageHistoryOpen:'History',
+     clearImgLbl:'Clear',
+       imageModeEdit:'Edit a photo',imageModeGenerate:'Create from text',imageModeHeading:'Choose a mode',imageRunEdit:'Run edit',imageRunGenerate:'Create image',
+       imagePromptEditLabel:'Photo edit instructions',imagePromptGenerateLabel:'Describe the image',
+       imagePromptExamples:'Prompt ideas',imageEditOptions:'Edit options',imageGenerateOptions:'Image size',
+       imageSourceLabel:'Source photo',imageResultLabel:'Result preview',
+       zImagePromptPh:'Describe the image to create…',res512:'512×512 px',
+       zImageHint:'Estimated peak RAM: 26 GB.',zImageEmpty:'Your image appears here.',
   });
   const ADJ_KEYS=['brightness','contrast','shadow','highlight','saturation','warmth','sharpness'];
   const ADJ_GROUPS=[
@@ -42,11 +54,34 @@ function imageExt(I18N){
     produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15},
   };
   return {
-    adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS, histCollapsed:false,
+    imageMode:'edit', imageGenPrompt:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
     adjTab:'basic', geom:{rotate:0,flipH:false,flipV:false,crop:''}, geomRatios:GEOM_RATIOS,
-    toggleHist(){ this.histCollapsed=!this.histCollapsed; this.saveSettings(); },
-    get adjCanRun(){ return !!(this.canvasSrc&&!this.isProcessing); },
-    get adjHint(){ return this.canvasSrc?this.tr('adjHint'):this.tr('adjNeedImg'); },
+    openImageHistory(){
+      const dialog=this.$refs.imageHistoryDialog;
+      if(!dialog||dialog.open)return;
+      dialog.showModal();
+      this.loadHistory();
+    },
+    get adjCanRun(){ return !!(this.adjSource()&&!this.isProcessing); },
+    get canSubmit(){ return this.imageMode==='generate'?!!(this.imageGenPrompt.trim()&&!this.isProcessing):!!(this.prompt.trim()&&!this.isProcessing&&(this.selectedImage||this.selectedTestImage)); },
+    get adjHint(){ return this.adjSource()?this.tr('adjHint'):this.tr('adjNeedImg'); },
+    get imageOutputVisible(){
+      const j=this.currentJob||{}, isGenerated=!!(j.meta&&j.meta.generation==='z-image');
+      return !!(this.imgResultView&&((this.imageMode==='generate')===isGenerated));
+    },
+    get imageCanvasSrc(){
+      if(this.imageMode==='generate')return this.imageOutputVisible?this.outputUrl(this.currentJob.output_path):'';
+      const j=this.currentJob||{};
+      if(this.imgResultView&&j.meta&&j.meta.generation==='z-image')return this.selectedImage||'';
+      return this.canvasSrc;
+    },
+    setImageMode(mode){
+      if(!['edit','generate'].includes(mode))return;
+      if(this.imageMode===mode)return;
+      this.imageMode=mode; this.compareView=false;
+      if(mode==='generate')this.showSamples=false;
+      this.saveSettings();
+    },
     get adjShownGroups(){ return this.adjTab==='basic'?ADJ_BASIC:this.adjGroups; },
     get geomDirty(){ return !!(this.geom.rotate||this.geom.flipH||this.geom.flipV||this.geom.crop); },
     /* Pratinjau transformasi kanvas via CSS (backend menerapkan versi pikselnya). */
@@ -67,11 +102,22 @@ function imageExt(I18N){
     },
     get adjDirty(){ return ADJ_KEYS.some(k=>this.adj[k]!==0)||this.geomDirty; },
     applyPreset(name){ Object.assign(this.adj,ADJ_PRESETS[name]||ADJ_PRESETS.reset); },
+    async runImageGeneration(){
+      if(!this.imageGenPrompt.trim()||this.isProcessing)return;
+      this.isProcessing=true;
+      try{
+        const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution});
+        if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}
+        else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
+      }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
+      finally{this.isProcessing=false;}
+    },
     /* Muat kembali job adjust: pilih sumbernya dan pulihkan slider + format. */
     rerunAdjust(job){
       const m=(job&&job.meta)||{};
       if(!m.source)return;
       this.selectTab('image');
+      this.setImageMode('edit');
       const n=m.source.split(/[\\/]/).pop();
       this.selectedImage=m.source.startsWith('output/ui/')?'/ui-output/'+n
         :m.source.startsWith('image/test-images/')?'/static/'+n

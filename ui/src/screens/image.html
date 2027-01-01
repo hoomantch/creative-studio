@@ -1,21 +1,36 @@
-      <!-- ===== EDIT GAMBAR (mockup hal. 3: kanvas besar, inspector preset+slider kanan,
-           riwayat versi bawah kanvas, bar prompt bawah; pola flex-fill seperti Beranda) ===== -->
+      <!-- ===== STUDIO GAMBAR: pilih alur, masukkan sumber/prompt, atur opsi, lalu tinjau hasil ===== -->
       <section x-show="tab==='image'" x-cloak x-transition.opacity class="img-fill">
-        <!-- Header layar + toolbar -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="img-head">
-            <h2 id="screen-title-image" tabindex="-1" class="img-screen-title" x-text="tr('tabImage')"></h2>
-            <p class="img-screen-sub" x-text="tr('subImage')"></p>
+        <section class="panel p-2.5 image-workflow-picker" aria-labelledby="screen-title-image">
+          <div class="image-workflow-heading mb-2">
+            <h2 id="screen-title-image" tabindex="-1" class="label" x-text="tr('imageModeHeading')"></h2>
+            <div class="image-top-actions">
+              <input type="file" x-ref="fileInput" @change="handleFileSelect($event)" accept="image/*" class="hidden">
+              <div x-show="imageMode==='edit'" x-cloak class="image-top-edit-actions">
+                <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="$refs.fileInput.click()" x-text="tr('btnOpen')"></button>
+                <button type="button" class="btn text-sm px-3 py-1.5" :class="showSamples?'btn-primary':'btn-soft'" @click="showSamples=!showSamples" :aria-pressed="showSamples" x-text="tr('startFromPhoto')"></button>
+                <button type="button" class="btn text-sm px-3 py-1.5" x-show="imageOutputVisible" @click="compareView=!compareView" :aria-pressed="compareView" x-text="tr('compareLbl')"></button>
+                <button type="button" class="btn btn-ghost text-sm px-2.5 py-1.5" x-show="imageCanvasSrc" x-cloak @click="clearImage()" x-text="tr('clearImgLbl')"></button>
+              </div>
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="openImageHistory()" :aria-label="tr('imageHistoryOpen')">
+                <span x-text="tr('imageHistoryOpen')"></span>
+                <span class="chip" x-text="filteredJobs('image').length"></span>
+              </button>
+            </div>
           </div>
-          <input type="file" x-ref="fileInput" @change="handleFileSelect($event)" accept="image/*" class="hidden">
-          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="$refs.fileInput.click()" x-text="tr('btnOpen')"></button>
-          <button type="button" class="btn text-sm px-3 py-1.5" :class="showSamples?'btn-primary':'btn-soft'" @click="showSamples=!showSamples" :aria-pressed="showSamples" x-text="tr('startFromPhoto')"></button>
-          <button type="button" class="btn text-sm px-3 py-1.5" :class="compareView?'btn-primary':'btn-soft'" :disabled="!imgResultView" @click="compareView=!compareView" :aria-pressed="compareView" x-text="tr('compareLbl')"></button>
-          <button type="button" class="btn btn-ghost text-sm px-2.5 py-1.5" x-show="canvasSrc" x-cloak @click="clearImage()" x-text="tr('clearImgLbl')"></button>
-        </div>
+          <div class="image-mode-picker" role="group" :aria-label="tr('imageModeHeading')">
+            <button type="button" class="image-mode-option" :class="imageMode==='generate'?'image-mode-selected':''" @click="setImageMode('generate')" :aria-pressed="imageMode==='generate'">
+              <span class="image-mode-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3 1.9 5.9L20 11l-6.1 2.1L12 19l-1.9-5.9L4 11l6.1-2.1L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span>
+              <span class="image-mode-copy"><span class="image-mode-title" x-text="tr('imageModeGenerate')"></span></span>
+            </button>
+            <button type="button" class="image-mode-option" :class="imageMode==='edit'?'image-mode-selected':''" @click="setImageMode('edit')" :aria-pressed="imageMode==='edit'">
+              <span class="image-mode-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
+              <span class="image-mode-copy"><span class="image-mode-title" x-text="tr('imageModeEdit')"></span></span>
+            </button>
+          </div>
+        </section>
 
         <!-- Strip: mulai dari foto contoh -->
-        <div x-show="showSamples" x-cloak class="panel p-3">
+        <div x-show="imageMode==='edit'&&showSamples" x-cloak class="panel p-3">
           <p class="text-xs muted mb-1.5" x-text="tr('orPickSample')"></p>
           <p x-show="listStatus.testImages==='loading'" role="status" class="text-xs muted" x-text="tr('listLoading')"></p>
           <div x-show="listStatus.testImages==='error'" class="alert-err p-2 text-xs">
@@ -33,26 +48,29 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-3 img-main">
-          <!-- Kolom kiri: kanvas (isi sisa ruang) + job aktif + prompt + riwayat -->
-          <div class="flex flex-col gap-2 min-w-0 min-h-0">
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-3 img-main" :class="imageMode==='generate'?'image-main-generate':''">
+          <!-- Kanvas dan job aktif -->
+          <div class="flex flex-col gap-2 min-w-0 min-h-0 image-workspace-flow">
             <div class="panel p-3 img-canvas-panel">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="label" x-text="imageMode==='generate'||imageOutputVisible?tr('imageResultLabel'):tr('imageSourceLabel')"></span>
+              </div>
               <div class="relative rounded-lg overflow-hidden flex flex-col justify-center img-canvas-wrap"
                    :style="'border:1px solid var(--border);background:var(--panel-2)'+(dragOver?';border:2px dashed var(--accent)':'')"
-                   @dragover.prevent="dragOver=true" @dragleave="dragOver=false" @drop.prevent="handleDrop($event)">
+                   @dragover.prevent="if(imageMode==='edit')dragOver=true" @dragleave="dragOver=false" @drop.prevent="if(imageMode==='edit')handleDrop($event)">
                 <!-- State: kosong -->
-                <div x-show="!canvasSrc" class="empty-state" style="min-height:6rem">
+                <div x-show="!imageCanvasSrc" class="empty-state" style="min-height:6rem">
                   <svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 3 3-3 6 5"/></svg>
-                  <p class="text-xs muted px-4 text-center" x-text="tr('emptyImgDrop')"></p>
+                  <p class="text-xs muted px-4 text-center" x-text="tr(imageMode==='generate'?'zImageEmpty':'emptyImgDrop')"></p>
                 </div>
                 <!-- Sumber / hasil (pratinjau crop/rotasi/flip via CSS transform) -->
-                <img x-show="canvasSrc&&!compareView" :src="canvasSrc" class="w-full object-contain" style="max-height:60vh" :style="geomTransform!=='none'?';transform:'+geomTransform:''" :alt="tr('previewAlt')" @error="imgFail($event,'m'+canvasSrc,'')" decoding="async">
-                <div x-show="canvasSrc&&geom.crop&&!compareView" x-cloak class="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
+                <img x-show="imageCanvasSrc&&!compareView" :src="imageCanvasSrc" class="w-full object-contain" style="max-height:60vh" :style="imageMode==='edit'&&geomTransform!=='none'?';transform:'+geomTransform:''" :alt="tr('previewAlt')" @error="imgFail($event,'m'+imageCanvasSrc,'')" decoding="async">
+                <div x-show="imageMode==='edit'&&imageCanvasSrc&&geom.crop&&!compareView" x-cloak class="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
                   <div class="rounded-sm" :style="`aspect-ratio:${geom.crop.replace(':','/')};max-width:100%;max-height:100%;border:1.5px dashed var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.25)`"></div>
                 </div>
-                <div x-show="canvasSrc&&!compareView&&broken['m'+canvasSrc]" x-cloak class="p-3 text-center text-xs muted" x-text="tr('resultUnavailable')"></div>
+                <div x-show="imageCanvasSrc&&!compareView&&broken['m'+imageCanvasSrc]" x-cloak class="p-3 text-center text-xs muted" x-text="tr('resultUnavailable')"></div>
                 <!-- State: sebelum/sesudah -->
-                <div x-show="compareView&&imgResultView" x-cloak class="p-2">
+                <div x-show="compareView&&imageOutputVisible" x-cloak class="p-2">
                   <div class="relative rounded-lg overflow-hidden" style="border:1px solid var(--border)">
                     <img :src="beforeUrl()" class="img-cmp-img" :alt="tr('before')" decoding="async">
                     <img :src="outputUrl(currentJob.output_path)" class="absolute inset-0 img-cmp-img"
@@ -64,7 +82,7 @@
                   <div class="flex justify-between text-xs muted"><span x-text="tr('before')"></span><span x-text="tr('after')"></span></div>
                 </div>
                 <!-- State: selesai — aksi hasil -->
-                <div x-show="imgResultView&&!compareView" x-cloak class="absolute bottom-0 img-bar flex items-center gap-1.5 p-2" style="background:var(--panel);border-top:1px solid var(--border)">
+                <div x-show="imageOutputVisible&&!compareView" x-cloak class="absolute bottom-0 img-bar flex items-center gap-1.5 p-2" style="background:var(--panel);border-top:1px solid var(--border)">
                   <a :href="outputUrl(currentJob.output_path)" download class="btn btn-primary text-xs px-2 py-1" x-text="tr('download')"></a>
                   <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="rerunAndGo(currentJob)" x-text="tr('rerun')"></button>
                 </div>
@@ -79,15 +97,14 @@
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 mt-2">
-                <span class="text-xs muted truncate" x-text="selectedImageName||tr('noImageYet')"></span>
+                <span class="text-xs muted truncate" x-text="imageMode==='generate'?(imageOutputVisible?tr('imageResultLabel'):tr('noImageYet')):(selectedImageName||tr('noImageYet'))"></span>
                 <span class="chip shrink-0" x-show="imgJobActive" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span>
               </div>
             </div>
 
             <!-- Job aktif (status/error/ulang) -->
-            <div x-show="currentJob.job_id&&['image','adjust'].includes(currentJob.type)" x-cloak class="panel p-3 space-y-1.5">
-              <div class="flex items-center justify-between"><span class="label" x-text="tr('currentJob')"></span>
-                <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
+            <div x-show="currentJob.job_id&&['image','adjust'].includes(currentJob.type)" x-cloak class="panel p-3 space-y-1.5 image-job-panel">
+              <span class="label" x-text="tr('currentJob')"></span>
               <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
               <p x-show="currentJob.status==='queued'" x-cloak class="text-xs muted" x-text="tr('queueWait')+' · '+tr('queuePos',{n:queuePos(currentJob)})"></p>
               <p x-show="currentJob.status==='running'" class="text-xs muted" x-text="tr('runningElapsed',{t:fmtElapsed(currentJob)})+(etaLeftText?' · '+etaLeftText:'')"></p>
@@ -102,68 +119,52 @@
               </div>
             </div>
 
-            <!-- Bar prompt + chips -->
-            <div class="panel p-3">
-              <div class="flex gap-2">
-                <textarea x-model="prompt" x-ref="promptInput" rows="2" class="field px-3 py-2 resize-none flex-1 min-w-0" :placeholder="tr('promptPlaceholder')"></textarea>
-                <button type="button" class="btn btn-primary px-4 shrink-0" @click="startEdit()" :disabled="!canSubmit||isProcessing">
-                  <span x-show="!isProcessing" x-text="tr('generate')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
+          </div>
+          <div class="image-controls">
+            <!-- Prompt dan opsi utama mengikuti alur yang dipilih. -->
+            <div class="panel p-3 image-prompt-panel">
+              <span class="label block mb-1.5" x-text="tr(imageMode==='generate'?'imagePromptGenerateLabel':'imagePromptEditLabel')"></span>
+              <div class="image-prompt-compose">
+                <textarea x-show="imageMode==='edit'" x-cloak x-model="prompt" x-ref="promptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('promptPlaceholder')" :aria-label="tr('imagePromptEditLabel')"></textarea>
+                <textarea x-show="imageMode==='generate'" x-cloak x-model="imageGenPrompt" x-ref="imageGenPromptInput" rows="8" class="field px-3 py-2 resize-none min-w-0 image-prompt-input" :placeholder="tr('zImagePromptPh')" :aria-label="tr('imagePromptGenerateLabel')"></textarea>
+                <button type="button" class="btn btn-primary w-full" @click="imageMode==='generate'?runImageGeneration():startEdit()" :disabled="!canSubmit||isProcessing">
+                  <span x-show="!isProcessing" x-text="tr(imageMode==='generate'?'imageRunGenerate':'imageRunEdit')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
                 </button>
               </div>
-              <p x-show="!canSubmit&&!isProcessing" class="text-xs muted mt-1.5" x-text="tr('needImagePrompt')"></p>
-              <p x-show="canSubmit&&!isProcessing" x-cloak class="text-xs muted mt-1.5" x-text="etaMain"></p>
-              <div class="flex items-center gap-1.5 mt-2 img-chips overflow-x-auto">
-                <button type="button" class="dash-chip" @click="applyChip('chipRemoveObj')" x-text="tr('chipRemoveObj')"></button>
-                <button type="button" class="dash-chip" @click="applyChip('chipChangeBg')" x-text="tr('chipChangeBg')"></button>
-                <button type="button" class="dash-chip" @click="applyChip('chipChangeStyle')" x-text="tr('chipChangeStyle')"></button>
-                <button type="button" class="dash-chip" @click="applyChip('chipFixLight')" x-text="tr('chipFixLight')"></button>
-                <button type="button" class="dash-chip" @click="applyChip('chipWarmTone')" x-text="tr('chipWarmTone')"></button>
-                <span class="img-sep" aria-hidden="true"></span>
-                <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
-                <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
-                <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
-              </div>
-            </div>
-
-            <!-- Riwayat hasil (strip horizontal di bawah kanvas) -->
-            <div class="panel p-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5" :class="histCollapsed?'mb-0':''">
-                <span class="label shrink-0" style="white-space:nowrap" x-text="tr('historyResults')"></span>
-                <div class="flex items-center gap-1">
-                  <select x-model="filterImage" class="field text-xs px-2 py-1" style="width:auto;max-width:10.5rem" :aria-label="tr('filterImageProj')">
-                    <option value="" x-text="tr('allProjects')"></option>
-                    <template x-for="p in projectOptions('image')" :key="p"><option :value="p" x-text="p"></option></template>
-                  </select>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
-                  <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="toggleHist()" :aria-expanded="!histCollapsed" :title="tr(histCollapsed?'histExpand':'histCollapse')" :aria-label="tr(histCollapsed?'histExpand':'histCollapse')" x-text="histCollapsed?(filteredJobs('image').length+' +'):'−'"></button>
+              <p x-show="imageMode==='edit'&&!canSubmit&&!isProcessing" class="text-xs muted mt-1.5" x-text="tr('needImagePrompt')"></p>
+              <p x-show="imageMode==='generate'&&!isProcessing" class="text-xs muted mt-1.5" x-text="tr('zImageHint')"></p>
+              <p x-show="imageMode==='edit'&&canSubmit&&!isProcessing" x-cloak class="text-xs muted mt-1.5" x-text="etaMain"></p>
+              <div x-show="imageMode==='edit'" x-cloak class="mt-2">
+                <span class="text-xs muted block mb-1" x-text="tr('imagePromptExamples')"></span>
+                <div class="flex items-center gap-1.5 img-chips overflow-x-auto">
+                  <button type="button" class="dash-chip" @click="applyChip('chipRemoveObj')" x-text="tr('chipRemoveObj')"></button>
+                  <button type="button" class="dash-chip" @click="applyChip('chipChangeBg')" x-text="tr('chipChangeBg')"></button>
+                  <button type="button" class="dash-chip" @click="applyChip('chipChangeStyle')" x-text="tr('chipChangeStyle')"></button>
+                  <button type="button" class="dash-chip" @click="applyChip('chipFixLight')" x-text="tr('chipFixLight')"></button>
+                  <button type="button" class="dash-chip" @click="applyChip('chipWarmTone')" x-text="tr('chipWarmTone')"></button>
+                </div>
+                <div class="mt-2">
+                  <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')"></span>
+                  <div class="flex items-center gap-1.5 img-chips">
+                    <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
+                    <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                    <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
+                  </div>
                 </div>
               </div>
-              <div x-show="!histCollapsed" x-cloak>
-              <p x-show="listStatus.jobs!=='ready'" role="status" class="text-xs muted py-2" x-text="tr(listStatus.jobs==='error'?'listLoadFailed':'listLoading')"></p>
-              <div x-show="listStatus.jobs==='ready'&&filteredJobs('image').length===0" class="empty-state py-2 text-xs muted text-center" x-text="tr('noImageHistory')"></div>
-              <div class="flex gap-2 overflow-x-auto pb-1" x-show="filteredJobs('image').length">
-                <template x-for="job in visibleImageJobs" :key="job.job_id">
-                  <div class="shrink-0 img-hist-card space-y-1 p-1.5 rounded-lg" style="background:var(--panel-2)">
-                    <button type="button" class="block w-full rounded-lg overflow-hidden" style="border:1px solid var(--border);aspect-ratio:16/10" @click="viewJob(job)" :aria-label="tr('openResult',{name:(job.meta&&job.meta.prompt)||''})">
-                      <img x-show="job.output_path&&!broken['g'+job.job_id]" :src="thumbUrl(job)" @error="imgFail($event,'g'+job.job_id,outputUrl(job.output_path))" class="w-full h-full object-cover" alt="" loading="lazy" decoding="async">
-                      <span x-show="!job.output_path||broken['g'+job.job_id]" class="w-full h-full flex items-center justify-center text-xs muted" style="min-height:4rem">–</span>
-                    </button>
-                    <p class="text-xs img-hist-prompt" x-text="(job.meta&&(job.meta.prompt||job.meta.description))||''"></p>
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="chip" :class="chipClass(job.status)" x-text="statusLabel(job.status)"></span>
-                      <button type="button" class="btn btn-ghost text-xs px-1 py-0.5 shrink-0" @click="rerunAndGo(job)" :title="tr('rerunPrompt')" x-text="tr('rerun')"></button>
-                    </div>
-                  </div>
-                </template>
-              </div>
-              <button type="button" x-show="filteredJobs('image').length>4" class="btn btn-ghost text-xs px-1.5 py-0.5 mt-1" @click="showAllImage=!showAllImage" x-text="showAllImage?tr('showLess'):tr('showAll',{n:filteredJobs('image').length})"></button>
+              <div x-show="imageMode==='generate'" x-cloak class="mt-2">
+                <span class="text-xs muted block mb-1" x-text="tr('imageGenerateOptions')"></span>
+                <div class="flex items-center gap-1.5 img-chips overflow-x-auto">
+                  <button type="button" class="dash-chip" :style="resolution===512?'color:var(--text);border-color:var(--accent)':''" @click="resolution=512;saveSettings()" :aria-pressed="resolution===512" x-text="tr('res512')"></button>
+                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
+                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                </div>
               </div>
             </div>
-          </div>
 
           <!-- Inspector kanan: tab Dasar (crop/rotasi/flip + 3 slider) & Penyesuaian
                (preset + 7 slider) — POST /api/image-adjust, engine Pillow -->
-          <aside class="panel p-2.5 inspector">
+          <aside x-show="imageMode==='edit'&&selectedImage" x-cloak class="panel p-2.5 inspector">
             <span class="label" x-text="tr('adjLbl')"></span>
             <div class="flex gap-1 mt-1.5" role="tablist" :aria-label="tr('adjLbl')">
               <button type="button" role="tab" class="btn text-xs px-2 py-1 flex-1" :class="adjTab==='basic'?'btn-primary':'btn-soft'" @click="adjTab='basic'" :aria-selected="adjTab==='basic'" x-text="tr('tabBasic')"></button>
@@ -217,5 +218,42 @@
               <p class="text-xs muted" x-text="adjHint"></p>
             </div>
           </aside>
+          </div>
         </div>
+
+        <dialog class="image-history-dialog" aria-labelledby="image-history-title" x-ref="imageHistoryDialog" @click.self="$el.close()">
+          <div class="image-history-content">
+            <div class="image-history-header">
+              <h2 id="image-history-title" class="label" x-text="tr('historyResults')"></h2>
+              <div class="image-history-actions">
+                <select x-model="filterImage" class="field text-xs px-2 py-1" style="width:auto;max-width:10.5rem" :aria-label="tr('filterImageProj')">
+                  <option value="" x-text="tr('allProjects')"></option>
+                  <template x-for="p in projectOptions('image')" :key="p"><option :value="p" x-text="p"></option></template>
+                </select>
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="loadHistory()" :title="tr('reloadHistory')" :aria-label="tr('reloadHistory')">↻</button>
+                <button type="button" class="btn btn-soft text-xs px-3 py-1.5" @click="$refs.imageHistoryDialog.close()" x-text="tr('close')"></button>
+              </div>
+            </div>
+            <p x-show="listStatus.jobs!=='ready'" role="status" class="text-xs muted p-3" x-text="tr(listStatus.jobs==='error'?'listLoadFailed':'listLoading')"></p>
+            <div x-show="listStatus.jobs==='ready'&&filteredJobs('image').length===0" class="empty-state p-3 text-xs muted text-center" x-text="tr('noImageHistory')"></div>
+            <div class="image-history-grid" x-show="filteredJobs('image').length">
+              <template x-for="job in visibleImageJobs" :key="job.job_id">
+                <div class="img-hist-card space-y-1 p-1.5 rounded-lg" style="background:var(--panel-2)">
+                  <button type="button" class="block w-full rounded-lg overflow-hidden" style="border:1px solid var(--border);aspect-ratio:16/10" @click="$refs.imageHistoryDialog.close();viewJob(job)" :aria-label="tr('openResult',{name:(job.meta&&job.meta.prompt)||''})">
+                    <img x-show="job.output_path&&!broken['g'+job.job_id]" :src="thumbUrl(job)" @error="imgFail($event,'g'+job.job_id,outputUrl(job.output_path))" class="w-full h-full object-cover" alt="" loading="lazy" decoding="async">
+                    <span x-show="!job.output_path||broken['g'+job.job_id]" class="w-full h-full flex items-center justify-center text-xs muted" style="min-height:4rem">–</span>
+                  </button>
+                  <p class="text-xs img-hist-prompt" x-text="(job.meta&&(job.meta.prompt||job.meta.description))||''"></p>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="chip" :class="chipClass(job.status)" x-text="statusLabel(job.status)"></span>
+                    <button type="button" class="btn btn-ghost text-xs px-1 py-0.5 shrink-0" @click="$refs.imageHistoryDialog.close();rerunAndGo(job)" :title="tr('rerunPrompt')" x-text="tr('rerun')"></button>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <div class="image-history-footer" x-show="filteredJobs('image').length>4">
+              <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="showAllImage=!showAllImage" x-text="showAllImage?tr('showLess'):tr('showAll',{n:filteredJobs('image').length})"></button>
+            </div>
+          </div>
+        </dialog>
       </section>

@@ -1,5 +1,4 @@
-      <!-- ===== DASHBOARD (mockup §2 hal. 1–2: judul layar, 4 kartu fitur besar ber-thumbnail,
-           bar prompt global + chips parameter, grid proyek terbaru ber-thumbnail) ===== -->
+      <!-- ===== BERANDA: ringkasan, pintasan fitur, orkestrator, proyek terbaru ===== -->
       <section x-show="tab==='home'" x-cloak x-transition.opacity class="home-fill">
         <!-- Header layar -->
         <div class="img-head">
@@ -63,14 +62,15 @@
           </button>
         </div>
 
-        <!-- Bar prompt global + chips parameter nyata (resolusi & mode cepat milik job gambar) -->
-        <form class="panel p-2 flex flex-wrap items-center gap-2" @submit.prevent="orchRun()">
-          <input type="text" class="dash-promptinput" x-model="prompt" x-ref="dashPrompt"
-                 :placeholder="tr('dashPromptPlaceholder')" :aria-label="tr('dashPromptPlaceholder')">
-          <button type="button" class="dash-chip" @click="dashUpload()" x-text="tr('chipUploadImg')"></button>
-          <button type="button" class="dash-chip" @click="resolution=resolution===768?1024:768;saveSettings()" :title="tr('dashResHint')" x-text="resolution===768?tr('res768'):tr('res1024')"></button>
-          <button type="button" class="dash-chip" :class="fastMode?'dash-chip-on':null" :aria-pressed="fastMode" @click="fastMode=!fastMode;saveSettings()" x-text="tr('fastChip')"></button>
-          <button type="submit" class="btn btn-primary shrink-0" :disabled="orchBusy" x-text="tr('orchSubmit')"></button>
+        <!-- Prompt ini khusus menyusun rencana lintas fitur; parameter gambar ada di layar Gambar. -->
+        <form class="panel p-3 space-y-2" @submit.prevent="orchRun()">
+          <label class="label" for="orch-prompt" x-text="tr('orchTitle')"></label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="orch-prompt" type="text" class="dash-promptinput" x-model="orchPrompt" x-ref="orchPromptInput"
+                   :placeholder="tr('orchPromptPlaceholder')" :aria-label="tr('orchPromptPlaceholder')">
+            <button type="submit" class="btn btn-primary shrink-0" :disabled="orchBusy" x-text="tr('orchSubmit')"></button>
+          </div>
+          <p class="text-xs muted" x-text="tr('orchPromptHint')"></p>
         </form>
 
         <!-- Adaptive AI Orchestrator: prompt -> analisis intent -> rencana -> validasi -> approval.

@@ -123,7 +123,8 @@ kbd{font-family:inherit;}
   background:var(--panel);border-bottom:1px solid var(--border);}
 .topbar-left,.topbar-right{display:flex;align-items:center;gap:.5rem;min-width:0;}
 .brand-mark{width:1.4rem;height:1.4rem;border-radius:.3rem;background:var(--accent);flex:none;}
-.topbar-brand{font-size:var(--fs-sm);font-weight:600;white-space:nowrap;}
+.topbar-brand{display:flex;align-items:center;height:1.4rem;line-height:1.4rem;
+  font-size:var(--fs-sm);font-weight:600;white-space:nowrap;}
 .topbar-sep{color:var(--muted);font-size:var(--fs-sm);}
 .topbar-screen{font-size:var(--fs-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .topbar-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:var(--ctl-h-sm);padding:0 .6rem;
@@ -138,19 +139,29 @@ kbd{font-family:inherit;}
 .shell{height:100vh;padding-top:3.5rem;display:flex;min-width:0;}
 .maincol{padding-bottom:2.25rem;}
 
-/* --- sidebar: narrow icon rail, active = solid accent square --- */
-.rail{width:5.25rem;flex:none;display:flex;flex-direction:column;gap:.3rem;
-  padding:.625rem .45rem;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;}
-.rail-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;
-  padding:.625rem 0;border-radius:var(--radius-sm);color:var(--muted);
+/* --- sidebar: rail menu, item = ikon kiri + label kanan; mode ikon-saja via .rail-icons --- */
+.rail{width:9rem;flex:none;display:flex;flex-direction:column;gap:.2rem;
+  padding:.5rem .375rem 2.75rem;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;}
+.rail-item{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.5rem;
+  padding:.375rem .5rem;min-height:2.25rem;border-radius:var(--radius-sm);color:var(--muted);
   transition:color .15s,background .15s;}
-.rail-item .ic{width:1.25rem;height:1.25rem;}
-.rail-label{font-size:.6875rem;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rail-item .ic{width:1.25rem;height:1.25rem;display:block;}
+.bottomnav-item .ic{display:block;}
+.rail-label{font-size:var(--fs-xs);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .rail-item:hover{color:var(--text);background:var(--panel-2);}
 .rail-item:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;}
 .rail-active{background:var(--accent);color:var(--on-accent);}
 .rail-active:hover{background:var(--accent);color:var(--on-accent);}
-.rail-foot{margin-top:auto;}
+.rail-toggle{margin-bottom:.15rem;justify-content:flex-end;}
+/* Panah toggle berputar 180° di mode ikon-saja (arah expand vs collapse). */
+.rail-toggle .ic{transition:transform .15s;}
+.rail.rail-icons .rail-toggle .ic{transform:rotate(180deg);}
+/* Mode ikon-saja sidebar: label disembunyikan, rail dipersempit, ikon di tengah.
+   Ditoggle lewat tombol .rail-toggle di atas rail (ikut tersembunyi di <=767px,
+   di mana bottomnav yang dipakai). */
+.rail.rail-icons{width:3.25rem;padding:.5rem .25rem 2.75rem;}
+.rail.rail-icons .rail-label{display:none;}
+.rail.rail-icons .rail-item{justify-content:center;padding:.375rem 0;}
 
 /* --- bottom status bar (desktop) --- */
 .statusbar{position:fixed;bottom:0;left:0;right:0;height:2.25rem;z-index:40;display:flex;align-items:center;
@@ -239,6 +250,7 @@ kbd{font-family:inherit;}
 .max-h-40{max-height:11rem}
 .max-h-56{max-height:15rem}
 .mb-0{margin-bottom:0}
+.mb-1{margin-bottom:0.3125rem}
 .mb-1\.5{margin-bottom:0.4375rem}
 .mb-2{margin-bottom:0.625rem}
 @media(min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -284,6 +296,7 @@ kbd{font-family:inherit;}
 .rounded-lg{border-radius:.625rem}
 .rounded-sm{border-radius:.25rem}
 .shrink-0{flex-shrink:0}
+@media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .space-y-1>*+*{margin-top:0.3125rem}
 .space-y-1\.5>*+*{margin-top:0.4375rem}

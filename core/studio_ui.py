@@ -17,6 +17,7 @@ Fitur yang dilayani:
 import base64
 import html
 import http.server
+import io
 import json
 import math
 import mimetypes
@@ -119,6 +120,10 @@ HF_CHECK_TIMEOUT = 100
 HF_CHECK_BUDGET = "60s"
 
 PY = str(PROJECT_ROOT / "ai" / "venv" / "Scripts" / "python.exe")
+
+# Jangan tampilkan jendela konsol untuk anak proses (server jalan via pythonw
+# tanpa konsol; tanpa flag ini tiap subprocess.run kedip jendela cmd/conhost).
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 CORE = PROJECT_ROOT / "core"
 
 # Job storage (in-memory)
@@ -200,6 +205,26 @@ def load_history():
     return []
 
 
+def _parse_generation_report(stdout, expected_model):
+    decoder = json.JSONDecoder()
+    text = stdout or ""
+    offset = 0
+    while True:
+        start = text.find("{", offset)
+        if start < 0:
+            break
+        try:
+            report, end = decoder.raw_decode(text, start)
+        except json.JSONDecodeError:
+            offset = start + 1
+            continue
+        if (isinstance(report, dict) and report.get("model") == expected_model
+                and isinstance(report.get("output"), str)):
+            return report
+        offset = max(end, start + 1)
+    raise ValueError("Laporan JSON generasi tidak ditemukan di output job")
+
+
 def save_history():
     with _history_lock:
         with _jobs_lock:
@@ -237,7 +262,8 @@ def _kill_tree(pid):
     try:
         if os.name == "nt":
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
-                           capture_output=True, timeout=15)
+                           capture_output=True, timeout=15,
+                           creationflags=_NO_WINDOW)
         else:
             import signal
             os.killpg(os.getpgid(pid), signal.SIGTERM)
@@ -315,7 +341,8 @@ def _spawn_recovery(job_id):
         try:
             r = subprocess.run(
                 [PY, str(CORE / "resource_manager.py"), "recover"],
-                capture_output=True, text=True, timeout=900)
+                capture_output=True, text=True, timeout=900,
+                creationflags=_NO_WINDOW)
             job = jobs.get(job_id)
             if job is not None:
                 job["recovery"] = {
@@ -453,7 +480,8 @@ def _collect_stats():
             ["nvidia-smi",
              "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,fan.speed",
              "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=10)
+            capture_output=True, text=True, timeout=10,
+            creationflags=_NO_WINDOW)
         if out.returncode == 0:
             for line in (out.stdout or "").strip().splitlines():
                 parts = [x.strip() for x in line.split(",")]
@@ -484,7 +512,8 @@ def _collect_stats():
 def _prune_outputs(keep=_RETENTION):
     """Keep the newest N generated/uploaded files; drop older ones."""
     for d, pat in ((OUTPUT_DIR, "ui-*"), (TEST_IMAGES_DIR, "upload_*"),
-                   (UI_OUTPUT_DIR, "adjust-*")):
+                   (UI_OUTPUT_DIR, "adjust-*"), (UI_OUTPUT_DIR, "z-image-*.png"),
+                   (UI_OUTPUT_DIR, "wan-*.webm")):
         try:
             files = sorted(d.glob(pat), key=lambda p: p.stat().st_mtime, reverse=True)
             for f in files[keep:]:
@@ -918,7 +947,8 @@ def _motion_preflight(project, mode="lint"):
     try:
         proc = subprocess.run(
             cmd, capture_output=True, text=True, timeout=timeout,
-            cwd=str(PROJECT_ROOT), encoding="utf-8", errors="replace")
+            cwd=str(PROJECT_ROOT), encoding="utf-8", errors="replace",
+            creationflags=_NO_WINDOW)
     except subprocess.TimeoutExpired:
         msg = f"Pemeriksaan {mode} timeout (>{timeout} dtk)"
         return {"ok": False, "mode": mode, "error": msg, "toolError": msg,
@@ -1059,7 +1089,8 @@ def _hf_catalog_fetch(q, qtype, tag):
     try:
         proc = subprocess.run(
             cmd, capture_output=True, text=True, timeout=HF_CATALOG_TIMEOUT,
-            cwd=str(PROJECT_ROOT), encoding="utf-8", errors="replace")
+            cwd=str(PROJECT_ROOT), encoding="utf-8", errors="replace",
+            creationflags=_NO_WINDOW)
     except subprocess.TimeoutExpired:
         return None, f"Pencarian katalog timeout (>{HF_CATALOG_TIMEOUT} dtk)"
     except Exception as e:
@@ -1203,6 +1234,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/edit-image":
             self.handle_edit_image()
+        elif parsed.path == "/api/generate":
+            self.handle_generate()
         elif parsed.path == "/api/image-adjust":
             self.handle_image_adjust()
         elif parsed.path == "/api/video":
@@ -1303,20 +1336,23 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     # ------------------------------------------------------- job machinery --
 
-    def create_job(self, job_type, cmd, meta=None):
+    def create_job(self, job_type, cmd, meta=None, source_temp=None):
         job_id = str(uuid.uuid4())[:8]
+        job = {
+            "type": job_type,
+            "status": "queued",
+            "cmd": cmd,
+            "meta": meta or {},
+            "started_at": time.time(),
+            "completed_at": None,
+            "result": None,
+            "output_path": None,
+            "error": None,
+        }
+        if source_temp is not None:
+            job["_source_temp"] = str(source_temp)
         with _jobs_lock:
-            jobs[job_id] = {
-                "type": job_type,
-                "status": "queued",
-                "cmd": cmd,
-                "meta": meta or {},
-                "started_at": time.time(),
-                "completed_at": None,
-                "result": None,
-                "output_path": None,
-                "error": None,
-            }
+            jobs[job_id] = job
         threading.Thread(target=self.run_job, args=(job_id, cmd), daemon=True).start()
         save_history()
         return job_id
@@ -1325,13 +1361,19 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         job = jobs[job_id]
         job["status"] = "running"
         job["started_at"] = time.time()
-        img_lock = _image_job_lock if job.get("type") == "image" else None
+        meta = job.get("meta") or {}
+        img_lock = _image_job_lock if job.get("type") == "image" or meta.get("generation") else None
         if img_lock:
             img_lock.acquire()
         try:
+            if job.get("cancelled"):
+                job["status"] = "cancelled"
+                job["completed_at"] = job.get("completed_at") or time.time()
+                return
             proc = subprocess.Popen(
                 cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, cwd=str(PROJECT_ROOT),
+                creationflags=_NO_WINDOW,
             )
             job["proc"] = proc
             try:
@@ -1354,17 +1396,45 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 # melihat "completed" saat output_path/thumb belum terisi (race).
                 ok = True
                 if job["type"] == "image":
-                    # run_workflow prepends its own random tag to the prefix, so
-                    # match the job id anywhere in the filename.
-                    matches = sorted(OUTPUT_DIR.glob(f"*{job_id}*.png"))
-                    if matches:
-                        job["output_path"] = str(matches[-1])
-                        make_thumbnail(matches[-1])
+                    meta = job.get("meta") or {}
+                    if meta.get("generation"):
+                        try:
+                            report = _parse_generation_report(stdout, meta.get("generation"))
+                            generated = Path(report["output"]).resolve()
+                            if (generated.suffix.lower() != ".png"
+                                    or not generated.is_relative_to(UI_OUTPUT_DIR.resolve())
+                                    or not generated.is_file()):
+                                raise ValueError("Lokasi hasil generasi tidak valid")
+                            job["output_path"] = generated.relative_to(
+                                PROJECT_ROOT.resolve()).as_posix()
+                            make_thumbnail(generated)
+                        except (KeyError, TypeError, ValueError, OSError) as exc:
+                            ok = False
+                            job["error"] = f"Hasil generasi gambar tidak ditemukan: {exc}"
+                    else:
+                        # run_workflow prepends its own random tag to the prefix, so
+                        # match the job id anywhere in the filename.
+                        matches = sorted(OUTPUT_DIR.glob(f"*{job_id}*.png"))
+                        if matches:
+                            job["output_path"] = str(matches[-1])
+                            make_thumbnail(matches[-1])
                 if job["type"] == "video":
                     meta = job.get("meta") or {}
+                    if meta.get("generation"):
+                        try:
+                            report = _parse_generation_report(stdout, meta.get("generation"))
+                            generated = Path(report["output"]).resolve()
+                            if (generated.suffix.lower() != ".webm"
+                                    or not generated.is_relative_to(UI_OUTPUT_DIR.resolve())
+                                    or not generated.is_file()):
+                                raise ValueError("Lokasi hasil generasi tidak valid")
+                            meta["out"] = generated.relative_to(PROJECT_ROOT.resolve()).as_posix()
+                        except (KeyError, TypeError, ValueError, OSError) as exc:
+                            ok = False
+                            job["error"] = f"Hasil generasi video tidak ditemukan: {exc}"
                     out_rel = meta.get("out")
                     is_clip = str(meta.get("action", "")).startswith("clip")
-                    if out_rel and (is_clip or meta.get("op")):
+                    if ok and out_rel and (is_clip or meta.get("op")):
                         out_p = PROJECT_ROOT / out_rel
                         # Hasil .srt/.wav sah berukuran kecil; threshold
                         # 1 KB hanya untuk mp4.
@@ -1379,6 +1449,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                             job["output_path"] = out_rel
                 if ok:
                     job["status"] = "completed"
+                else:
+                    job["status"] = "failed"
+                    job["error"] = job.get("error") or "Output job tidak valid."
             else:
                 job["status"] = "failed"
                 job["error"] = ((stderr or "") + (stdout or ""))[-4000:].strip() \
@@ -1390,6 +1463,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             save_history()
             if img_lock:
                 img_lock.release()
+            source_temp = job.pop("_source_temp", None)
+            if source_temp:
+                Path(source_temp).unlink(missing_ok=True)
             _prune_outputs()
 
     def run_adjust_job(self, job_id, src_path, out_path, sliders, geometry=None):
@@ -1476,6 +1552,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             for f in sorted(d.glob("*.mp4")):
                 rel = f.relative_to(PROJECT_ROOT).as_posix()
                 add(f, "results", res_map.get(rel, DEFAULT_PROJECT_ID))
+        if UI_OUTPUT_DIR.is_dir():
+            for f in sorted(UI_OUTPUT_DIR.rglob("*.webm")):
+                add(f, "results", DEFAULT_PROJECT_ID)
         self.send_json(videos)
 
     def handle_projects(self):
@@ -1668,6 +1747,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             result = subprocess.run(
                 [PY, str(CORE / "resource_manager.py"), "status"],
                 capture_output=True, text=True, timeout=90, cwd=str(PROJECT_ROOT),
+                creationflags=_NO_WINDOW,
             )
             text = ((result.stdout or "") + (result.stderr or "")).strip()
             m = re.search(r"proxy=(\S+)\s+engine=(\S+)\s+runtime=(\S+)\s+vram=(\S+)", text)
@@ -2116,6 +2196,99 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             }
         threading.Thread(target=self.run_job, args=(job_id, cmd), daemon=True).start()
         save_history()
+        self.send_json({"job_id": job_id, "status": "queued"})
+
+    def handle_generate(self, params=None):
+        params = params if params is not None else self.read_params()
+        model = str(params.get("model", "")).strip()
+        prompt = str(params.get("prompt", "")).strip()
+        if model not in ("z-image", "wan"):
+            self.send_json({"error": "Model generasi tidak dikenal"}, 400)
+            return
+        if not prompt or len(prompt) > 4000:
+            self.send_json({"error": "Prompt wajib diisi (maksimal 4.000 karakter)"}, 400)
+            return
+
+        try:
+            width, height = int(params.get("width", 768)), int(params.get("height", 768))
+            frames, steps = int(params.get("frames", 41)), int(params.get("steps", 30))
+        except (TypeError, ValueError):
+            self.send_json({"error": "Resolusi, frame, dan langkah harus berupa bilangan bulat"}, 400)
+            return
+
+        image_data = str(params.get("image_data", "") or "")
+        source_temp = None
+        if model == "z-image":
+            if width != height or width not in (512, 768, 1024):
+                self.send_json({"error": "Resolusi Z-Image yang didukung: 512, 768, atau 1024 persegi"}, 400)
+                return
+            if image_data:
+                self.send_json({"error": "Z-Image tidak menerima gambar sumber"}, 400)
+                return
+            job_type = "image"
+            action = "Z-Image-Turbo text-to-image"
+            cmd = [
+                PY, str(CORE / "resource_manager.py"), "run", "--profile", "heavy", "--",
+                PY, str(PROJECT_ROOT / "image" / "generate.py"), "z-image",
+                "--prompt", prompt, "--width", str(width), "--height", str(height),
+                "--output-scope", "ui",
+            ]
+            meta = {"generation": model, "prompt": prompt, "width": width,
+                    "height": height, "action": action}
+        else:
+            if (width, height, frames, steps) not in (
+                    (512, 320, 17, 20), (832, 480, 41, 30)):
+                self.send_json({"error": "Preset Wan yang didukung: 512×320/17 frame/20 langkah atau 832×480/41 frame/30 langkah"}, 400)
+                return
+            image_mode = bool(image_data)
+            if not image_mode and (width, height, frames, steps) != (832, 480, 41, 30):
+                self.send_json({"error": "Mode teks ke video memakai preset 832×480, 41 frame, 30 langkah"}, 400)
+                return
+            if image_mode and len(image_data) > _MAX_UPLOAD_B64 + 128:
+                self.send_json({"error": "Gambar terlalu besar (maksimal sekitar 15 MB)"}, 400)
+                return
+            job_type = "video"
+            action = "Wan 2.2 image-to-video" if image_mode else "Wan 2.2 text-to-video"
+            cmd = [
+                PY, str(CORE / "resource_manager.py"), "run", "--profile", "heavy", "--",
+                PY, str(PROJECT_ROOT / "image" / "generate.py"), "wan",
+                "--prompt", prompt, "--width", str(width), "--height", str(height),
+                "--frames", str(frames), "--steps", str(steps), "--cfg", "5",
+                "--output-scope", "ui",
+            ]
+            if image_mode:
+                match = re.fullmatch(
+                    r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]*={0,2})",
+                    image_data,
+                )
+                if not match:
+                    self.send_json({"error": "Gambar harus PNG, JPEG, atau WebP yang valid"}, 400)
+                    return
+                try:
+                    image_bytes = base64.b64decode(match.group(2), validate=True)
+                    from PIL import Image
+                    with Image.open(io.BytesIO(image_bytes)) as source:
+                        source.verify()
+                except (ValueError, OSError) as exc:
+                    self.send_json({"error": f"Gambar sumber tidak valid: {exc}"}, 400)
+                    return
+                if not image_bytes or len(image_bytes) > 15 * 1024 * 1024:
+                    self.send_json({"error": "Gambar terlalu besar (maksimal sekitar 15 MB)"}, 400)
+                    return
+                ext = {"png": ".png", "jpeg": ".jpg", "webp": ".webp"}[match.group(1)]
+                input_dir = PROJECT_ROOT / "output" / ".work" / "generation-inputs"
+                input_dir.mkdir(parents=True, exist_ok=True)
+                source_temp = input_dir / f"{uuid.uuid4().hex}{ext}"
+                source_temp.write_bytes(image_bytes)
+                cmd += ["--image", str(source_temp)]
+            meta = {
+                "generation": model, "op": "generate", "action": action,
+                "prompt": prompt, "width": width, "height": height,
+                "frames": frames, "steps": steps,
+                "source_image_name": str(params.get("image_name", ""))[:120] if image_mode else "",
+            }
+
+        job_id = self.create_job(job_type, cmd, meta, source_temp=source_temp)
         self.send_json({"job_id": job_id, "status": "queued"})
 
     @staticmethod
