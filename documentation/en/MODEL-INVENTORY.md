@@ -11,8 +11,8 @@ This document summarizes AI models recorded in Creative Studio configuration, do
 | Qwen4-35B-A3B | Main language model for local orchestration through Strata | In use | `core/resource_policy.json`, `core/orchestrator.py`, audit |
 | Qwen-Image-Edit-2511 Q3_K_S | Instruction-based image editing | Integrated and tested | Downloader, workflow, benchmark |
 | Qwen2.5-VL-7B-Instruct Q4_K_M | Text encoder for the Qwen Image Edit workflow | Used as text encoder | Downloader, benchmark logs |
-| Z-Image-Turbo Q4_K_M | Generate PNG images from text | Available through the CLI | `image/workflows/z-image-turbo-gguf.json` |
-| Wan 2.2 TI2V 5B Q4_K_M | Generate WebM video from text or a starting image | Available through the CLI | `image/workflows/wan2.2-ti2v-5b-gguf.json` |
+| Z-Image-Turbo Q4_K_M | Generate PNG images from text | Available in the Web UI and CLI | `ui/src/screens/image.html`, `core/studio_ui.py`, `image/workflows/z-image-turbo-gguf.json` |
+| Wan 2.2 TI2V 5B Q4_K_M | Generate WebM video from text or a starting image | Available in the Web UI and CLI | `ui/src/screens/video.html`, `core/studio_ui.py`, `image/workflows/wan2.2-ti2v-5b-gguf.json` |
 | Whisper large-v3-turbo (faster-whisper) | Audio/video transcription to SRT subtitles | Integrated and tested | Downloader, `core/speech.py`, `core/video_tools.py` |
 | Supertonic 3 | Text-to-speech narration to WAV | Integrated and tested | Downloader, `core/speech.py`, `core/video_tools.py` |
 
@@ -54,7 +54,7 @@ Important: Qwen2.5-VL is currently recorded as a ComfyUI text encoder. The prese
 | Z-Image-Turbo | `z-image-turbo-Q4_K_M.gguf` | `qwen_3_4b_fp4_mixed.safetensors` | `z-image-turbo-ae.safetensors` |
 | Wan 2.2 TI2V 5B | `wan2.2-ti2v-5b-Q4_K_M.gguf` | `umt5-xxl-encoder-Q4_K_M.gguf` | `wan2.2-vae.safetensors` |
 
-Publisher SHA-256 values are pinned in `core/download_models.py`. Run `ai\venv\Scripts\python.exe scripts\fast_download.py` to download these six files using parallel connections. See the [CLI examples](../id/ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-cli).
+Publisher SHA-256 values are pinned in `core/download_models.py`. Run `ai\venv\Scripts\python.exe scripts\fast_download.py` to download these six files using parallel connections. See the [UI and CLI guide](../id/ARSITEKTUR-DAN-OPERASI.md#generasi-gambar-dan-video-lokal-web-ui-dan-cli).
 
 ### Whisper large-v3-turbo — transcription
 

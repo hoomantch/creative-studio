@@ -300,14 +300,24 @@
           <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
           <aside class="panel p-3 vid-inspector">
             <span class="label" x-text="tr('vidInspector')"></span>
-            <div class="vid-tabs mt-2" role="tablist">
-              <button type="button" class="vid-tab" :class="vidTool==='klip'?'vid-tab-on':''" @click="setVidTool('klip')" :aria-pressed="vidTool==='klip'" x-text="tr('toolKlip')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='transisi'?'vid-tab-on':''" @click="setVidTool('transisi')" :aria-pressed="vidTool==='transisi'" x-text="tr('toolTransisi')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
-              <button type="button" class="vid-tab" :class="vidTool==='generate'?'vid-tab-on':''" @click="setVidTool('generate')" :aria-pressed="vidTool==='generate'" x-text="tr('toolGenerate')"></button>
+            <div class="vid-tool-groups mt-2">
+              <div class="vid-tool-group">
+                <span class="label" x-text="tr('toolEditGroup')"></span>
+                <div class="vid-tabs" role="group" :aria-label="tr('toolEditGroup')">
+                  <button type="button" class="vid-tab" :class="vidTool==='klip'?'vid-tab-on':''" @click="setVidTool('klip')" :aria-pressed="vidTool==='klip'" x-text="tr('toolKlip')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='transisi'?'vid-tab-on':''" @click="setVidTool('transisi')" :aria-pressed="vidTool==='transisi'" x-text="tr('toolTransisi')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='warna'?'vid-tab-on':''" @click="setVidTool('warna')" :aria-pressed="vidTool==='warna'" x-text="tr('toolWarna')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='teks'?'vid-tab-on':''" @click="setVidTool('teks')" :aria-pressed="vidTool==='teks'" x-text="tr('toolTeks')"></button>
+                  <button type="button" class="vid-tab" :class="vidTool==='audio'?'vid-tab-on':''" @click="setVidTool('audio')" :aria-pressed="vidTool==='audio'" x-text="tr('toolAudio')"></button>
+                </div>
+              </div>
+              <div class="vid-tool-group">
+                <span class="label" x-text="tr('toolCreateGroup')"></span>
+                <div class="vid-tabs" role="group" :aria-label="tr('toolCreateGroup')">
+                  <button type="button" class="vid-tab" :class="vidTool==='generate'?'vid-tab-on':''" @click="setVidTool('generate')" :aria-pressed="vidTool==='generate'" x-text="tr('toolGenerate')"></button>
+                </div>
+              </div>
             </div>
 
             <div class="mt-2 space-y-2">
@@ -388,7 +398,7 @@
               </div>
 
               <!-- ===== TAB MOMEN: kompilasi, deteksi scene, gabung ===== -->
-              <div x-show="vidTool==='momen'" x-cloak class="space-y-2">
+              <div x-show="vidTool==='momen'" x-cloak class="space-y-2" x-effect="syncSceneEdl()">
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secCompile')"></span>
                   <div class="grid grid-cols-2 gap-1.5" role="group" :aria-label="tr('compileModeAria')">
@@ -432,11 +442,45 @@
                 </div>
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secScenes')"></span>
+                  <p class="text-xs muted" x-text="tr('sceneEdlHint')"></p>
                   <div class="grid grid-cols-2 gap-2">
                     <label class="f"><span class="label" x-text="tr('sceneTarget')"></span><input type="number" min="1" x-model="sceneTarget" class="field px-3 py-2"></label>
                     <label class="f"><span class="label" x-text="tr('sceneThr')"></span><input type="number" step="0.05" min="0" max="1" x-model="sceneThreshold" class="field px-3 py-2"></label>
                   </div>
-                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('scenes')" :disabled="!selectedVideo||isProcessing" x-text="tr('chipMomen')"></button>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('scenes')" :disabled="!selectedVideo||isProcessing" x-text="tr('sceneEdlRun')"></button>
+                  <div x-show="sceneEdlAvailable" x-cloak class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="label" x-text="tr('sceneEdlTitle')"></span>
+                      <span class="chip" :class="sceneEdlWithinTarget?'c-completed':'c-running'" x-text="sceneEdlWithinTarget?tr('sceneEdlTargetOk'):tr('sceneEdlTargetReview')"></span>
+                    </div>
+                    <p class="text-xs muted" x-text="tr('sceneEdlSummary',{n:sceneEdlSelectedCount,duration:sceneEdlTime(sceneEdlSelectedDuration),target:sceneEdlTime((sceneEdlResult||{}).target_duration)})"></p>
+                    <p x-show="!sceneEdlWithinTarget" class="text-xs muted" x-text="tr('sceneEdlTargetWarning')"></p>
+                    <div class="space-y-1.5">
+                      <template x-for="(entry,index) in sceneEdlEntries" :key="sceneEdlJobId+'-'+index">
+                        <div class="rounded-lg p-2 space-y-1" style="background:var(--panel-2);border:1px solid var(--border)" :style="entry.selected?'':'opacity:.55'">
+                          <div class="flex items-center justify-between gap-2">
+                            <label class="flex items-center gap-1.5 min-w-0">
+                              <input type="checkbox" :checked="entry.selected" @change="sceneEdlToggleEntry(index,$event.target.checked)" :aria-label="tr('sceneEdlSegment',{n:index+1})">
+                              <span class="text-xs font-medium truncate" x-text="tr('sceneEdlSegment',{n:index+1})"></span>
+                            </label>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button type="button" class="vid-seqbtn" @click="sceneEdlMoveEntry(index,-1)" :disabled="index===0" :aria-label="tr('sceneEdlMoveUp')" :title="tr('sceneEdlMoveUp')">↑</button>
+                              <button type="button" class="vid-seqbtn" @click="sceneEdlMoveEntry(index,1)" :disabled="index===sceneEdlEntries.length-1" :aria-label="tr('sceneEdlMoveDown')" :title="tr('sceneEdlMoveDown')">↓</button>
+                            </div>
+                          </div>
+                          <div class="flex flex-wrap items-center gap-x-2 text-xs muted">
+                            <span x-text="sceneEdlTime(entry.source_start)+' – '+sceneEdlTime(entry.source_end)"></span>
+                            <span x-text="tr('sceneEdlDuration',{d:sceneEdlTime(entry.duration)})"></span>
+                            <span x-text="tr('sceneEdlScore',{score:Number(entry.score||0).toFixed(2)})"></span>
+                          </div>
+                          <p class="text-xs muted" x-text="entry.reason||''"></p>
+                          <button type="button" class="btn btn-ghost text-xs px-1.5 py-1" @click="seekSceneEdlEntry(entry)" :disabled="!entry.selected" x-text="tr('sceneEdlPreview')"></button>
+                        </div>
+                      </template>
+                    </div>
+                    <p x-show="!sceneEdlSelectedCount" class="text-xs muted" x-text="tr('sceneEdlNeedEntry')"></p>
+                    <button type="button" class="btn btn-soft w-full py-1.5" @click="downloadSceneEdl()" :disabled="!sceneEdlSelectedCount" x-text="tr('sceneEdlSave')"></button>
+                  </div>
                 </div>
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secConcat')"></span>
@@ -611,9 +655,14 @@
               </div>
 
               <!-- ===== TAB GENERASI LOKAL WAN 2.2 ===== -->
-              <div x-show="vidTool==='generate'" x-cloak class="space-y-2">
+              <div x-show="vidTool==='generate'" x-cloak class="space-y-2" x-init="refreshWanModelStatus()">
                 <div class="vid-sec space-y-2">
                   <span class="label" x-text="tr('genTitle')"></span>
+                  <div class="flex items-start gap-2">
+                    <span class="chip shrink-0" :class="videoGenModelStatusClass()" x-text="tr('genModel'+(videoGenModelState==='ready'?'Ready':videoGenModelState==='missing'?'Missing':videoGenModelState==='error'?'CheckFailed':'Checking')+'Short')"></span>
+                    <p class="text-xs muted min-w-0 flex-1" role="status" x-text="videoGenModelStatusText()"></p>
+                    <button type="button" class="btn btn-ghost text-xs px-1.5 py-1 shrink-0" @click="refreshWanModelStatus()" :disabled="videoGenModelState==='checking'" x-text="tr('genModelRefresh')"></button>
+                  </div>
                   <div class="grid grid-cols-2 gap-1" role="group" :aria-label="tr('genTitle')">
                     <button type="button" class="btn text-xs px-2 py-1" :class="videoGenMode==='text'?'btn-primary':'btn-soft'" @click="setVideoGenerationMode('text')" :aria-pressed="videoGenMode==='text'" x-text="tr('genTextMode')"></button>
                     <button type="button" class="btn text-xs px-2 py-1" :class="videoGenMode==='image'?'btn-primary':'btn-soft'" @click="setVideoGenerationMode('image')" :aria-pressed="videoGenMode==='image'" x-text="tr('genImageMode')"></button>
@@ -627,15 +676,16 @@
                       <button type="button" x-show="videoGenImageData" x-cloak class="btn btn-ghost text-xs px-2 py-1" @click="clearVideoGenerationImage()" :aria-label="tr('genImageClear')" x-text="tr('genImageClear')"></button>
                     </div>
                     <img x-show="videoGenImageData" x-cloak :src="videoGenImageData" class="rounded-lg object-contain w-full" style="max-height:10rem;border:1px solid var(--border)" :alt="videoGenImageName">
-                    <span class="label block" x-text="tr('genPresetLbl')"></span>
-                    <div class="space-y-1">
-                      <button type="button" class="btn text-xs px-2 py-1 w-full text-left" :class="videoGenPreset==='short'?'btn-primary':'btn-soft'" @click="videoGenPreset='short'" :aria-pressed="videoGenPreset==='short'" x-text="tr('genPresetShort')"></button>
-                      <button type="button" class="btn text-xs px-2 py-1 w-full text-left" :class="videoGenPreset==='standard'?'btn-primary':'btn-soft'" @click="videoGenPreset='standard'" :aria-pressed="videoGenPreset==='standard'" x-text="tr('genPresetStandard')"></button>
-                    </div>
                   </div>
+                  <span class="label block" x-text="tr('genPresetLbl')"></span>
+                  <div class="space-y-1">
+                    <button type="button" class="btn text-xs px-2 py-1 w-full text-left vid-gen-preset" :class="videoGenPreset==='short'?'btn-primary':'btn-soft'" @click="videoGenPreset='short'" :disabled="videoGenMode==='text'" :title="videoGenMode==='text'?tr('genPresetTextHint'):null" :aria-pressed="videoGenPreset==='short'" x-text="tr('genPresetShort')"></button>
+                    <button type="button" class="btn text-xs px-2 py-1 w-full text-left vid-gen-preset" :class="videoGenPreset==='standard'?'btn-primary':'btn-soft'" @click="videoGenPreset='standard'" :aria-pressed="videoGenPreset==='standard'" x-text="tr('genPresetStandard')"></button>
+                  </div>
+                  <p x-show="videoGenMode==='text'" class="text-xs muted" x-text="tr('genPresetTextHint')"></p>
                   <p class="text-xs muted" x-text="tr('genHint')"></p>
                   <p x-show="!videoGenPrompt.trim()" class="text-xs muted" x-text="tr('genNeedPrompt')"></p>
-                  <button type="button" class="btn btn-primary w-full py-1.5" @click="startVideoGeneration()" :disabled="isProcessing||!videoGenPrompt.trim()||(videoGenMode==='image'&&!videoGenImageData)">
+                  <button type="button" class="btn btn-primary w-full py-1.5" @click="startVideoGeneration()" :disabled="isProcessing||videoGenModelState!=='ready'||!videoGenPrompt.trim()||(videoGenMode==='image'&&!videoGenImageData)">
                     <span x-show="!isProcessing" x-text="tr('toolGenerate')"></span>
                     <span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
                   </button>

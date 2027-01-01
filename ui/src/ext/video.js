@@ -17,10 +17,17 @@ function videoExt(I18N){
     narrHint:'Narasi disintesis jadi .wav (Supertonic 3, CPU). Bisa dicampur ke video lewat panel Audio.',
     narrUseAudio:'Pakai sebagai audio video',needNarrText:'Isi teks narasi terlebih dahulu.',
     narrPickResult:'Pilih hasil narasi',narrDownload:'Unduh WAV',
-    chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
+     chipMomen:'Deteksi scene',chipSaveFrames:'Simpan frame jadi gambar',vCut:'Potong',vMerge:'Gabung',
+     sceneEdlRun:'Buat draft EDL',sceneEdlHint:'Analisis scene dan susun potongan otomatis. Belum merender MP4.',
+     sceneEdlTitle:'Draft EDL',sceneEdlSummary:'{n} segmen dipilih · {duration} / target {target}',
+     sceneEdlTargetOk:'Target sesuai',sceneEdlTargetReview:'Perlu tinjau',
+     sceneEdlTargetWarning:'Total segmen di luar toleransi target; atur pilihan sebelum dirender.',
+      sceneEdlSegment:'Segmen {n}',sceneEdlDuration:'Durasi {d}',sceneEdlScore:'Skor {score}',sceneEdlPreview:'Ke segmen',
+     sceneEdlMoveUp:'Naikkan urutan',sceneEdlMoveDown:'Turunkan urutan',sceneEdlSave:'Unduh EDL JSON',
+     sceneEdlNeedEntry:'Pilih minimal satu segmen sebelum menyimpan.',
      chipCompile:'Kompilasi',hintCompile:'Pilih video (1–20) dan atur durasi akhir; momen terbaik dipilih otomatis dari adegan, gerakan, dan audio (tepuk tangan/teriakan), lalu digabung dengan transisi halus.',
      compileModeAria:'Mode kompilasi',compileModeAuto:'Pilih momen otomatis',compileModeSequence:'Urutan manual',
-     compileSequenceHint:'Memakai urutan klip dan transisi pada trek Urutan di timeline; target mengikuti preset proyek.',
+      compileSequenceHint:'Potongan dipilih otomatis dari video di trek Urutan, lalu diurutkan mengikuti susunan klip.',
      compileSequenceEmpty:'Tambahkan klip melalui tombol Tambah klip di trek Urutan pada timeline.',
      compileSequenceReady:'{n} klip · durasi sumber {t}',tlSeqConfigure:'Atur kompilasi',
     multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal 1 video terlebih dahulu.',compileTarget:'Durasi akhir (detik)',trNone:'Tanpa transisi',
@@ -67,9 +74,9 @@ function videoExt(I18N){
     vidPreview:'Pratinjau',vidSource:'Sumber',vidResult:'Hasil',vidEmptyStage:'Unggah video atau pilih klip di panel Media untuk mulai.',
     vPauseLbl:'Jeda',vidSeekAria:'Posisi pemutaran',vidBack5:'Mundur 5 detik',vidFwd5:'Maju 5 detik',vidFullscreen:'Layar penuh',
     vidSeekHint:'Klik untuk melompat ke posisi',
-    vidInspector:'Alat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
+     vidInspector:'Alat',toolEditGroup:'Edit',toolCreateGroup:'Buat',toolKlip:'Klip',toolMomen:'Momen',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks',toolAudio:'Audio',
      secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Kompilasi',
-    secScenes:'Deteksi scene',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
+     secScenes:'Scene → draft EDL',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
     vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',
     transitionHint:'Centang minimal 2 video di panel Media, lalu atur transisi di sini.',
      vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
@@ -77,7 +84,11 @@ function videoExt(I18N){
      genPromptPh:'Jelaskan video yang ingin dibuat…',genImagePick:'Pilih gambar awal',genImageClear:'Hapus gambar',
      genPresetLbl:'Resolusi & durasi',genPresetShort:'Singkat · 512×320 · 17 frame · 20 langkah',
      genPresetStandard:'Standar · 832×480 · 41 frame · 30 langkah',
-     genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda model lokal sementara.',
+      genHint:'Model Wan 2.2 lokal. Job berat memakai RAM/GPU besar dan menjeda model lokal sementara.',
+      genModelChecking:'Memeriksa tiga berkas model Wan 2.2…',genModelReady:'Model Wan 2.2 siap digunakan.',
+      genModelMissing:'Berkas model belum lengkap: {files}. Periksa layar Sistem.',genModelCheckFailed:'Status model tidak dapat diperiksa.',
+      genModelRefresh:'Periksa ulang',genPresetTextHint:'Mode teks memakai preset standar. Preset singkat memerlukan gambar sumber.',
+      genModelCheckingShort:'Memeriksa',genModelReadyShort:'Siap',genModelMissingShort:'Belum lengkap',genModelCheckFailedShort:'Tak diketahui',
      genNeedPrompt:'Tulis prompt untuk membuat video.',genNeedSource:'Pilih gambar awal untuk mode gambar ke video.',
      genImageTooBig:'Gambar awal terlalu besar (maksimal 15 MB).',
      genImageType:'Gunakan gambar PNG, JPEG, atau WebP.',
@@ -96,10 +107,17 @@ function videoExt(I18N){
     narrHint:'Narration is synthesized to .wav (Supertonic 3, CPU). It can be mixed into a video via the Audio panel.',
     narrUseAudio:'Use as video audio',needNarrText:'Type narration text first.',
     narrPickResult:'Choose a narration result',narrDownload:'Download WAV',
-    chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
+     chipMomen:'Scene detection',chipSaveFrames:'Save frames as images',vCut:'Cut',vMerge:'Merge',
+     sceneEdlRun:'Build EDL draft',sceneEdlHint:'Analyze scenes and assemble suggested segments. Does not render an MP4.',
+     sceneEdlTitle:'EDL draft',sceneEdlSummary:'{n} segments selected · {duration} / target {target}',
+     sceneEdlTargetOk:'Target met',sceneEdlTargetReview:'Review',
+     sceneEdlTargetWarning:'Segment total is outside the target tolerance; review it before rendering.',
+      sceneEdlSegment:'Segment {n}',sceneEdlDuration:'Duration {d}',sceneEdlScore:'Score {score}',sceneEdlPreview:'Go to segment',
+     sceneEdlMoveUp:'Move up',sceneEdlMoveDown:'Move down',sceneEdlSave:'Download EDL JSON',
+     sceneEdlNeedEntry:'Select at least one segment before saving.',
      chipCompile:'Compile',hintCompile:'Pick videos (1–20) and a final duration; the best moments are chosen automatically from scenes, motion, and audio (claps/cheers), then joined with smooth transitions.',
      compileModeAria:'Compile mode',compileModeAuto:'Auto-select highlights',compileModeSequence:'Manual sequence',
-     compileSequenceHint:'Uses clip order and transitions from the Timeline Sequence track; target duration follows the project preset.',
+      compileSequenceHint:'Highlights are selected automatically from the Sequence track, then follow the clips’ order.',
      compileSequenceEmpty:'Add clips with Add clip in the Timeline Sequence track first.',
      compileSequenceReady:'{n} clips · {t} source duration',tlSeqConfigure:'Set up compile',
     multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least 1 video first.',compileTarget:'Final duration (sec)',trNone:'No transition',
@@ -146,9 +164,9 @@ function videoExt(I18N){
     vidPreview:'Preview',vidSource:'Source',vidResult:'Result',vidEmptyStage:'Upload a video or pick a clip in the Media panel to start.',
     vPauseLbl:'Pause',vidSeekAria:'Playback position',vidBack5:'Back 5 seconds',vidFwd5:'Forward 5 seconds',vidFullscreen:'Fullscreen',
     vidSeekHint:'Click to jump to that position',
-    vidInspector:'Tools',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
+     vidInspector:'Tools',toolEditGroup:'Edit',toolCreateGroup:'Create',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text',toolAudio:'Audio',
      secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Compile',
-    secScenes:'Scene detection',secConcat:'Merge videos',usePlayhead:'Use playhead',
+     secScenes:'Scene → EDL draft',secConcat:'Merge videos',usePlayhead:'Use playhead',
     vidPickClip:'Pick a clip in the Media panel to use these tools.',
     transitionHint:'Tick at least 2 videos in the Media panel, then set the transition here.',
      vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
@@ -156,7 +174,11 @@ function videoExt(I18N){
      genPromptPh:'Describe the video to create…',genImagePick:'Choose starting image',genImageClear:'Clear image',
      genPresetLbl:'Resolution & length',genPresetShort:'Short · 512×320 · 17 frames · 20 steps',
      genPresetStandard:'Standard · 832×480 · 41 frames · 30 steps',
-     genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause the local model temporarily.',
+      genHint:'Local Wan 2.2 model. Heavy jobs use substantial RAM/GPU and pause the local model temporarily.',
+      genModelChecking:'Checking the three Wan 2.2 model files…',genModelReady:'Wan 2.2 is ready to use.',
+      genModelMissing:'Model files are missing: {files}. Check the System screen.',genModelCheckFailed:'Could not check model status.',
+      genModelRefresh:'Check again',genPresetTextHint:'Text mode uses the Standard preset. Short requires a starting image.',
+      genModelCheckingShort:'Checking',genModelReadyShort:'Ready',genModelMissingShort:'Incomplete',genModelCheckFailedShort:'Unknown',
      genNeedPrompt:'Write a prompt to generate a video.',genNeedSource:'Choose a starting image for image-to-video.',
      genImageTooBig:'Starting image is too large (maximum 15 MB).',
      genImageType:'Use a PNG, JPEG, or WebP image.',
@@ -164,7 +186,9 @@ function videoExt(I18N){
   return {
     /* ===== state ===== */
     vidTool:'klip', vidPanel:'media', playerView:'source', playerPlaying:false, playerTime:0, playerDur:0,
-    videoGenMode:'text',videoGenPreset:'standard',videoGenPrompt:'',videoGenImageData:'',videoGenImageName:'',
+     videoGenMode:'text',videoGenPreset:'standard',videoGenPrompt:'',videoGenImageData:'',videoGenImageName:'',
+     videoGenModelState:'checking',videoGenMissingFiles:[],
+     sceneEdlJobId:'',sceneEdlResult:null,sceneEdlEntries:[],
     compileMode:'auto',
     videoDur:{}, videoDragOver:false,
     videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
@@ -223,7 +247,19 @@ function videoExt(I18N){
     },
     get vidShowingResult(){ return this.playerView==='result'&&!!this.curVideoResultUrl; },
     get vidPlayerSrc(){ return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl(); },
-    get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
+     get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
+     get sceneEdlAvailable(){
+       return !!(this.sceneEdlJobId&&this.sceneEdlJobId===this.currentJob?.job_id&&this.sceneEdlEntries.length);
+     },
+     get sceneEdlSelectedCount(){ return this.sceneEdlEntries.filter(e=>e.selected).length; },
+     get sceneEdlSelectedDuration(){
+       return this.sceneEdlEntries.reduce((sum,e)=>sum+(e.selected?Math.max(0,(Number(e.source_end)||0)-(Number(e.source_start)||0)):0),0);
+     },
+     get sceneEdlWithinTarget(){
+       const target=Number(this.sceneEdlResult?.target_duration)||0;
+       const tolerance=Number(this.sceneEdlResult?.tolerance)||0.5;
+       return target>0&&Math.abs(this.sceneEdlSelectedDuration-target)<=tolerance;
+     },
     get curVideoResultUrl(){
       const j=this.currentJob;
       if(!j||j.type!=='video'||j.status!=='completed')return '';
@@ -418,10 +454,99 @@ function videoExt(I18N){
                 transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
        const t=m[a]; if(t)this.vidTool=t;
      },
-    setVideoGenerationMode(mode){
+     sceneEdlTime(value){
+       const n=Math.max(0,Number(value)||0);
+       return this.fmtClock(n)+'.'+Math.floor(n*10)%10;
+     },
+     syncSceneEdl(){
+       const job=this.currentJob, action=String(job?.meta?.action||'');
+       if(!job||job.type!=='video'||job.status!=='completed'||!action.startsWith('scenes')||job.job_id===this.sceneEdlJobId)return;
+       let data=job.result;
+       if(typeof data==='string'){ try{data=JSON.parse(data);}catch{return;} }
+       if(!data||!Array.isArray(data.entries))return;
+       this.sceneEdlJobId=job.job_id;
+       this.sceneEdlResult=data;
+       this.sceneEdlEntries=data.entries.map((entry,index)=>({
+         ...entry,
+         source_start:Number(entry.source_start)||0,
+         source_end:Number(entry.source_end)||0,
+         selected:true,
+       }));
+     },
+     sceneEdlMoveEntry(index,delta){
+       const next=[...this.sceneEdlEntries], target=index+delta;
+       if(target<0||target>=next.length)return;
+       const [entry]=next.splice(index,1); next.splice(target,0,entry);
+       this.sceneEdlEntries=next;
+     },
+     sceneEdlToggleEntry(index,selected){
+       this.sceneEdlEntries=this.sceneEdlEntries.map((entry,i)=>i===index?{...entry,selected:!!selected}:entry);
+     },
+     seekSceneEdlEntry(entry){
+       const source=String(this.currentJob?.meta?.video||this.sceneEdlResult?.source||'');
+       const changed=!!source&&source!==this.selectedVideo;
+       if(changed)this.selectVideo(source);
+       this.playerView='source';
+       const start=Math.max(0,Number(entry?.source_start)||0), player=this.$refs&&this.$refs.stagePlayer;
+       this.playerTime=start;
+       if(player){
+         const seek=()=>{try{player.currentTime=start;}catch{} this.playerTime=start;};
+         if(changed||player.readyState<1)player.addEventListener('loadedmetadata',seek,{once:true});
+         else seek();
+       }
+     },
+     downloadSceneEdl(){
+       if(!this.sceneEdlSelectedCount){this.notify('ℹ️',this.tr('needInput'),this.tr('sceneEdlNeedEntry'));return;}
+       const source=String(this.currentJob?.meta?.video||this.sceneEdlResult?.source||'');
+       const entries=this.sceneEdlEntries.filter(e=>e.selected).map((entry,index)=>{
+         const start=Number(entry.source_start)||0, end=Number(entry.source_end)||start;
+         return {index:index+1,order:index+1,source_index:0,source,
+           source_start:start,source_end:end,duration:Number(Math.max(0,end-start).toFixed(3)),
+           score:Number(entry.score)||0,reason:String(entry.reason||'')};
+       });
+       const target=Number(this.sceneEdlResult?.target_duration)||0;
+       const tolerance=Number(this.sceneEdlResult?.tolerance)||0.5;
+       const edl={...this.sceneEdlResult,schema_version:1,source,
+         entries,total_duration:Number(this.sceneEdlSelectedDuration.toFixed(3)),
+         within_tolerance:target>0&&Math.abs(this.sceneEdlSelectedDuration-target)<=tolerance};
+       const blob=new Blob([JSON.stringify(edl,null,2)+'\n'],{type:'application/json'});
+       const url=URL.createObjectURL(blob), link=document.createElement('a');
+       const stem=(this.baseName(source)||'scene-reel').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]+/g,'_');
+       link.href=url; link.download=stem+'.edl.json'; link.click();
+       window.setTimeout(()=>URL.revokeObjectURL(url),0);
+     },
+     setVideoGenerationMode(mode){
       this.videoGenMode=mode;
       if(mode==='text')this.videoGenPreset='standard';
       this.setVidTool('generate');
+    },
+    videoGenModelStatusText(){
+      if(this.videoGenModelState==='ready')return this.tr('genModelReady');
+      if(this.videoGenModelState==='missing')return this.tr('genModelMissing',{files:this.videoGenMissingFiles.join(', ')});
+      if(this.videoGenModelState==='error')return this.tr('genModelCheckFailed');
+      return this.tr('genModelChecking');
+    },
+    videoGenModelStatusClass(){
+      return this.videoGenModelState==='ready'?'c-completed':this.videoGenModelState==='checking'?'c-running':'c-queued';
+    },
+    async refreshWanModelStatus(){
+      this.videoGenModelState='checking';
+      try{
+        const r=await fetch('/api/models');
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        const d=await r.json();
+        if(!Array.isArray(d&&d.catalog))throw new Error('Model catalog unavailable');
+        this.models=d;
+        const required=['wan2.2-ti2v-5b-q4km','wan2.2-umt5-encoder-q4km','wan2.2-vae'];
+        this.videoGenMissingFiles=required.map(name=>{
+          const model=d.catalog.find(item=>item.name===name);
+          return !model||!model.installed?(model&&model.target||name):'';
+        }).filter(Boolean);
+        this.videoGenModelState=this.videoGenMissingFiles.length?'missing':'ready';
+      }catch{
+        this.videoGenMissingFiles=[];
+        this.videoGenModelState='error';
+      }
     },
     handleVideoGenerationImage(event){
       const file=event.target.files&&event.target.files[0];
@@ -444,6 +569,9 @@ function videoExt(I18N){
     },
     async startVideoGeneration(){
       if(this.isProcessing)return;
+      if(this.videoGenModelState!=='ready'){
+        this.notify('⚠️',this.tr('notifyFailed'),this.videoGenModelStatusText());return;
+      }
       if(!this.videoGenPrompt.trim()){
         this.notify('ℹ️',this.tr('needInput'),this.tr('genNeedPrompt'));return;
       }
@@ -565,7 +693,7 @@ function videoExt(I18N){
         vids=this.vidSequence.slice();
         if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('compileSequenceEmpty')); return; }
         const transitions=vids.map(p=>this.vidSeqTrans[p]||this.vidPreset.transition||'fade').join(',');
-        params={target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration,transitions};
+        params={target:this.vidPreset.target||this.opCompile.target,transition:this.vidPreset.transition||this.opCompile.transition,transition_duration:this.opCompile.duration,transitions,order:'source'};
       }else{
         vids=this.compileVideos;
         if(!vids.length){ this.notify('ℹ️',this.tr('needInput'),this.tr('needOneVideo')); return; }

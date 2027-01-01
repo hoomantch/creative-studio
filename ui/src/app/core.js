@@ -471,11 +471,12 @@ function studioApp(){
       if(typeof s.orchPrompt==='string')this.orchPrompt=s.orchPrompt;
       if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
       if(['edit','generate'].includes(s.imageMode)&&typeof this.imageMode==='string')this.imageMode=s.imageMode;
+      if(['auto','1:1','16:9','9:16','4:3','3:4'].includes(s.imageAspect))this.imageAspect=s.imageAspect;
       if(s.lang)this.lang=s.lang;
        if(typeof s.sidebarIcons==='boolean')this.sidebarIcons=s.sidebarIcons;}catch{}
       try{document.documentElement.lang=this.lang;}catch{}
       this.applyTheme(); try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(this.theme==='auto')this.applyTheme();});}catch(e){} },
-     saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
+     saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,imageAspect:this.imageAspect,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
     toggleTheme(){ this.setTheme(this.effectiveTheme==='light'?'dark':'light'); },
     applyTheme(){ const light=this.theme==='light'||(this.theme==='auto'&&window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light',light); },
     tr(key,params){
@@ -606,7 +607,8 @@ function studioApp(){
     runToastAction(t){ const job=t&&t.actionJob; const id=t&&t.id; if(id)this.dismissToast(id); if(job)this.openJob(job); },
 
     async startEdit(){ if(this.imageMode==='generate'){return this.runImageGeneration();} if(!this.canSubmit||this.isProcessing)return; this.isProcessing=true;
-      const params={prompt:this.prompt,width:this.resolution,height:this.resolution,fast_mode:this.fastMode,lora:this.lora};
+      const size=this.editSize||{width:this.resolution,height:this.resolution};
+      const params={prompt:this.prompt,width:size.width,height:size.height,fast_mode:this.fastMode,lora:this.lora,negative:this.imageNegative,seed:this.imageSeed};
       if(this.selectedImageFile){params.image_name=this.selectedImageName;params.image_data=this.selectedImage;}
       else if(this.selectedTestImage){params.test_image_name=this.selectedTestImage;}
       try{const d=await this.post('/api/edit-image',params); if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);}

@@ -1387,14 +1387,32 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 save_history()
                 return
             job["completed_at"] = time.time()
+            scene_edl_job = (
+                job.get("type") == "video"
+                and str((job.get("meta") or {}).get("action", "")).startswith("scenes")
+            )
             if job.get("cancelled"):
                 job["status"] = "cancelled"
-            elif proc.returncode == 0:
-                job["result"] = (stdout or "")[-8000:]
+            elif proc.returncode == 0 or (scene_edl_job and proc.returncode == 2):
+                raw_stdout = stdout or ""
+                result_parse_error = ""
+                if scene_edl_job:
+                    try:
+                        scene_result = json.loads(raw_stdout)
+                        if not isinstance(scene_result, dict) or not isinstance(scene_result.get("entries"), list):
+                            raise ValueError("Format EDL scene tidak valid")
+                        job["result"] = scene_result
+                    except (json.JSONDecodeError, ValueError) as exc:
+                        result_parse_error = f"Hasil EDL scene tidak valid: {exc}"
+                        job["result"] = raw_stdout[-8000:]
+                else:
+                    job["result"] = raw_stdout[-8000:]
                 # Resolve output + thumbnail DULU, status "completed" TERAKHIR:
                 # poller /api/jobs membaca dict memori secara live, jadi tidak boleh
                 # melihat "completed" saat output_path/thumb belum terisi (race).
-                ok = True
+                ok = not result_parse_error
+                if result_parse_error:
+                    job["error"] = result_parse_error
                 if job["type"] == "image":
                     meta = job.get("meta") or {}
                     if meta.get("generation"):
@@ -2180,6 +2198,14 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         lora = params.get("lora", "").strip()
         if lora:
             cmd += ["--lora", lora]
+        negative = str(params.get("negative", "") or "").strip()
+        if negative:
+            cmd += ["--negative", negative[:2000]]
+        seed_raw = str(params.get("seed", "") or "").strip()
+        seed = None
+        if re.fullmatch(r"-?\d{1,10}", seed_raw):
+            seed = int(seed_raw)
+            cmd += ["--seed", str(seed)]
 
         with _jobs_lock:
             jobs[job_id] = {
@@ -2187,7 +2213,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "status": "queued",
                 "cmd": cmd,
                 "meta": {"prompt": prompt, "width": width, "height": height,
-                         "fast_mode": fast_mode, "image": image_path.name},
+                         "fast_mode": fast_mode, "image": image_path.name,
+                         "negative": negative, "seed": seed},
                 "started_at": time.time(),
                 "completed_at": None,
                 "result": None,
@@ -2233,8 +2260,17 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "--prompt", prompt, "--width", str(width), "--height", str(height),
                 "--output-scope", "ui",
             ]
+            negative = str(params.get("negative", "") or "").strip()
+            if negative:
+                cmd += ["--negative", negative[:2000]]
+            seed_raw = str(params.get("seed", "") or "").strip()
+            seed = None
+            if re.fullmatch(r"-?\d{1,10}", seed_raw):
+                seed = int(seed_raw)
+                cmd += ["--seed", str(seed)]
             meta = {"generation": model, "prompt": prompt, "width": width,
-                    "height": height, "action": action}
+                    "height": height, "action": action,
+                    "negative": negative, "seed": seed}
         else:
             if (width, height, frames, steps) not in (
                     (512, 320, 17, 20), (832, 480, 41, 30)):
@@ -2397,6 +2433,10 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                                   "slideup", "slidedown", "none"):
                 self.send_json({"error": f"Transisi tidak dikenal: {transition}"}, 400)
                 return
+            order = str(params.get("order", "score") or "score").strip()
+            if order not in ("score", "source"):
+                self.send_json({"error": f"Urutan compile tidak dikenal: {order}"}, 400)
+                return
             if not (0.05 <= tdur <= 2):
                 self.send_json({"error": "Durasi transisi harus di antara 0.05 dan 2 detik"}, 400)
                 return
@@ -2407,6 +2447,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "--transition", transition,
                 "--transition-duration", f"{tdur:g}", "--output", out,
             ]
+            if order != "score":
+                cmd += ["--order", order]
             trans_raw = str(params.get("transitions", "") or "").strip()
             if trans_raw:
                 cmd += ["--transitions", trans_raw]
@@ -2417,7 +2459,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             meta_params = {"target": target, "threshold": threshold,
                            "segment": segment, "max_share": max_share,
                            "transition": transition,
-                           "transition_duration": tdur}
+                           "transition_duration": tdur, "order": order}
             if trans_raw:
                 meta_params["transitions"] = trans_raw
             if not video:
@@ -3162,8 +3204,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 raise ValueError("proposal image.adjust tidak valid")
             allowed_fields = {
                 "source", "brightness", "contrast", "saturation", "warmth",
-                "sharpness", "shadow", "highlight", "rotate", "flipH",
-                "flipV", "crop", "format",
+                "sharpness", "shadow", "highlight", "clarity", "dehaze",
+                "grain", "vignette", "rotate", "flipH", "flipV", "crop",
+                "format",
             }
             if set(proposed) - allowed_fields:
                 raise ValueError("parameter image.adjust tidak diizinkan")

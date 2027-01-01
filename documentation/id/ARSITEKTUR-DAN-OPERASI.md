@@ -147,9 +147,11 @@ Aturan resolusi di `image\run_workflow.py`: 1024×1024 mempertahankan node `Flux
 
 `scripts\comfyui.cmd` menjalankan ComfyUI dengan `--windows-standalone-build --disable-auto-launch --fast-disk --high-ram --fast` agar tidak membuka browser saat start dan mengoptimalkan performa: `--fast-disk` disk-backed dynamic loading (NVMe), `--high-ram` untuk RAM 32 GB, `--fast` fitur performa (fp16 accumulation, fp8 matrix mult, cuBLAS ops, autotune, diffusion graphs). `run_workflow.py` gagal cepat exit 1 bila ComfyUI tidak terjangkau saat submit atau 5 kali cek `/history` berturut-turut gagal (±8 detik).
 
-Penyesuaian gambar lokal (tanpa ComfyUI/RM): `core\image_adjust.py` + `POST /api/image-adjust` menjalankan 7 slider (-100..100: brightness, contrast, saturation, warmth, sharpness, shadow, highlight) dan geometri (crop rasio terpusat, rotasi 90/180/270° CW, flip H/V) memakai Pillow. Benchmark `image\bench_run.py` melakukan cold-start ComfyUI sendiri per run dengan sampling metrik 1 Hz lalu mematikan ComfyUI sebelum keluar. Hasil lengkap ada di `HASIL-UJI-DAN-BENCHMARK.md` §3-§4.
+Penyesuaian gambar lokal (tanpa ComfyUI/RM): `core\image_adjust.py` + `POST /api/image-adjust` menjalankan 11 slider (-100..100: brightness, contrast, saturation, warmth, sharpness, shadow, highlight, clarity, dehaze, grain, vignette) dan geometri (crop rasio terpusat, rotasi 90/180/270° CW, flip H/V) memakai Pillow. Benchmark `image\bench_run.py` melakukan cold-start ComfyUI sendiri per run dengan sampling metrik 1 Hz lalu mematikan ComfyUI sebelum keluar. Hasil lengkap ada di `HASIL-UJI-DAN-BENCHMARK.md` §3-§4.
 
-### Generasi gambar dan video lokal (CLI)
+### Generasi gambar dan video lokal (Web UI dan CLI)
+
+Di Web UI, generasi gambar tersedia pada layar **Gambar**; generasi video Wan 2.2 ada pada layar **Video** di tab **AI generation**. Wan mendukung teks-ke-video dengan preset standar dan gambar-ke-video dengan preset singkat atau standar. Status berkas model lokal per mesin dapat diperiksa pada layar **Sistem**.
 
 Jalankan dari root proyek setelah [keenam model pendukung diunduh](MODEL-INVENTORY.md#z-image-turbo-dan-wan-22-ti2v-5b--generasi-lokal):
 

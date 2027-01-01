@@ -5,8 +5,8 @@
 function imageExt(I18N){
   Object.assign(I18N.id,{
     adjLbl:'Sempurnakan gambar',adjHint:'Geser slider, atur crop/rotasi/flip, lalu terapkan. Hasil tersimpan sebagai versi baru di riwayat.',adjNeedImg:'Pilih gambar atau foto contoh dulu.',adjFmtLbl:'Format keluaran',adjApply:'Terapkan penyesuaian',
-    adjGrpLight:'Cahaya',adjGrpColor:'Warna',adjGrpDetail:'Detail',adjGrpBasic:'Dasar',
-    slBright:'Kecerahan',slContrast:'Kontras',slSat:'Saturasi',slSharp:'Ketajaman',slWarm:'Kehangatan',slShadow:'Bayangan',slHighlight:'Sorotan',
+    adjGrpLight:'Cahaya',adjGrpColor:'Warna',adjGrpDetail:'Detail',adjGrpBasic:'Dasar',adjGrpAtmos:'Suasana',
+    slBright:'Kecerahan',slContrast:'Kontras',slSat:'Saturasi',slSharp:'Ketajaman',slWarm:'Kehangatan',slShadow:'Bayangan',slHighlight:'Sorotan',slClarity:'Kejelasan',slDehaze:'Dehaze',slGrain:'Grain',slVignette:'Vinyet',
     presetReset:'Reset',presetWarm:'Hangat',presetCine:'Sinematik',presetProduct:'Produk',
     tabBasic:'Dasar',tabAdjust:'Penyesuaian',cropLbl:'Rasio crop',cropFree:'Bebas',
     rotL:'Putar 90\u00b0 kiri',rotR:'Putar 90\u00b0 kanan',flipH:'Balik horizontal',flipV:'Balik vertikal',geomReset:'Reset transform',
@@ -20,14 +20,17 @@ function imageExt(I18N){
        imagePromptExamples:'Contoh instruksi',imageEditOptions:'Opsi edit',imageGenerateOptions:'Ukuran gambar',
        imageFooterTip1:'Hasil beserta detailnya (resolusi, format, ukuran file) muncul di sini setelah proses selesai.',
        imageFooterTip2:'Buka tombol "Riwayat" di kanan atas untuk memakai hasil sebelumnya.',
+       imageAspectLbl:'Rasio keluaran',aspectAuto:'Asli',imageAdvOpts:'Opsi lanjutan',
+       negPromptLbl:'Negative prompt',negPromptPh:'Hal yang dihindari model…',
+       seedLbl:'Seed',seedPh:'Kosong = acak',
        imageSourceLabel:'Foto sumber',imageResultLabel:'Pratinjau hasil',
        zImagePromptPh:'Jelaskan gambar yang ingin dibuat…',res512:'512×512 px',
        zImageHint:'Perkiraan puncak RAM: 26 GB.',zImageEmpty:'Hasil gambar muncul di sini.',
    });
   Object.assign(I18N.en,{
     adjLbl:'Refine image',adjHint:'Move the sliders, set crop/rotate/flip, then apply. The result is saved as a new version in history.',adjNeedImg:'Pick an image or a sample photo first.',adjFmtLbl:'Output format',adjApply:'Apply adjustments',
-    adjGrpLight:'Light',adjGrpColor:'Color',adjGrpDetail:'Detail',adjGrpBasic:'Basic',
-    slBright:'Brightness',slContrast:'Contrast',slSat:'Saturation',slSharp:'Sharpness',slWarm:'Warmth',slShadow:'Shadows',slHighlight:'Highlights',
+    adjGrpLight:'Light',adjGrpColor:'Color',adjGrpDetail:'Detail',adjGrpBasic:'Basic',adjGrpAtmos:'Atmosphere',
+    slBright:'Brightness',slContrast:'Contrast',slSat:'Saturation',slSharp:'Sharpness',slWarm:'Warmth',slShadow:'Shadows',slHighlight:'Highlights',slClarity:'Clarity',slDehaze:'Dehaze',slGrain:'Film grain',slVignette:'Vignette',
     presetReset:'Reset',presetWarm:'Warm',presetCine:'Cinematic',presetProduct:'Product',
     tabBasic:'Basic',tabAdjust:'Adjust',cropLbl:'Crop ratio',cropFree:'Free',
     rotL:'Rotate 90\u00b0 left',rotR:'Rotate 90\u00b0 right',flipH:'Flip horizontal',flipV:'Flip vertical',geomReset:'Reset transform',
@@ -41,15 +44,19 @@ function imageExt(I18N){
        imagePromptExamples:'Prompt ideas',imageEditOptions:'Edit options',imageGenerateOptions:'Image size',
        imageFooterTip1:'Results and their details (resolution, format, file size) appear here once processing completes.',
        imageFooterTip2:'Open the "History" button at the top right to reuse a previous result.',
+       imageAspectLbl:'Output ratio',aspectAuto:'Original',imageAdvOpts:'Advanced options',
+       negPromptLbl:'Negative prompt',negPromptPh:'Things the model should avoid…',
+       seedLbl:'Seed',seedPh:'Blank = random',
        imageSourceLabel:'Source photo',imageResultLabel:'Result preview',
        zImagePromptPh:'Describe the image to create…',res512:'512×512 px',
        zImageHint:'Estimated peak RAM: 26 GB.',zImageEmpty:'Your image appears here.',
   });
-  const ADJ_KEYS=['brightness','contrast','shadow','highlight','saturation','warmth','sharpness'];
+  const ADJ_KEYS=['brightness','contrast','shadow','highlight','saturation','warmth','sharpness','clarity','dehaze','grain','vignette'];
   const ADJ_GROUPS=[
     {titleKey:'adjGrpLight',sliders:[{key:'brightness',labelKey:'slBright'},{key:'contrast',labelKey:'slContrast'},{key:'shadow',labelKey:'slShadow'},{key:'highlight',labelKey:'slHighlight'}]},
     {titleKey:'adjGrpColor',sliders:[{key:'saturation',labelKey:'slSat'},{key:'warmth',labelKey:'slWarm'}]},
     {titleKey:'adjGrpDetail',sliders:[{key:'sharpness',labelKey:'slSharp'}]},
+    {titleKey:'adjGrpAtmos',sliders:[{key:'clarity',labelKey:'slClarity'},{key:'dehaze',labelKey:'slDehaze'},{key:'grain',labelKey:'slGrain'},{key:'vignette',labelKey:'slVignette'}]},
   ];
   /* Tab "Dasar": hanya 3 slider inti; transformasi (crop/rotasi/flip) di atasnya. */
   const ADJ_BASIC=[
@@ -58,14 +65,28 @@ function imageExt(I18N){
   /* Opsi rasio crop; v kosong = Bebas (tanpa crop). */
   const GEOM_RATIOS=[{v:'',k:'cropFree'},{v:'1:1'},{v:'4:3'},{v:'3:2'},{v:'16:9'},{v:'9:16'}];
   const ADJ_PRESETS={
-    reset:{brightness:0,contrast:0,shadow:0,highlight:0,saturation:0,warmth:0,sharpness:0},
-    hangat:{brightness:5,contrast:0,shadow:10,highlight:0,saturation:5,warmth:35,sharpness:0},
-    sinematik:{brightness:0,contrast:25,shadow:-15,highlight:-10,saturation:-20,warmth:10,sharpness:10},
-    produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15},
+    reset:{brightness:0,contrast:0,shadow:0,highlight:0,saturation:0,warmth:0,sharpness:0,clarity:0,dehaze:0,grain:0,vignette:0},
+    hangat:{brightness:5,contrast:0,shadow:10,highlight:0,saturation:5,warmth:35,sharpness:0,clarity:0,dehaze:0,grain:0,vignette:8},
+    sinematik:{brightness:0,contrast:25,shadow:-15,highlight:-10,saturation:-20,warmth:10,sharpness:10,clarity:12,dehaze:8,grain:10,vignette:22},
+    produk:{brightness:8,contrast:10,shadow:5,highlight:-5,saturation:12,warmth:5,sharpness:15,clarity:12,dehaze:8,grain:0,vignette:0},
   };
   return {
     imageMode:'edit', imagePanelTab:'prompt', imageGenPrompt:'', imageZoom:100, imageRefinePreviewPath:'', imageRefinePreviewJobId:'', imageOutputSizeBytes:0, imageOutputSizePath:'', adj:Object.assign({},ADJ_PRESETS.reset), adjFormat:'png', adjGroups:ADJ_GROUPS,
     adjTab:'basic', geom:{rotate:0,flipH:false,flipV:false,crop:''}, geomRatios:GEOM_RATIOS,
+    imageAspect:'auto', imageAspectOptions:['auto','1:1','16:9','9:16','4:3','3:4'], imageNegative:'', imageSeed:'', imageAdvOpen:false,
+    /* Ukuran keluaran mode edit mengikuti rasio terpilih; "auto" memakai dimensi foto sumber
+       (dibulatkan ke kelipatan 16, luas mendekati 1024²). */
+    get editSize(){
+      if(this.imageAspect==='auto'){
+        const img=this.$refs.imageCanvas;
+        const w=Number(img&&img.naturalWidth)||0, h=Number(img&&img.naturalHeight)||0;
+        if(w&&h){ const s=Math.sqrt(1024*1024/(w*h));
+          return {width:Math.max(256,Math.round(w*s/16)*16),height:Math.max(256,Math.round(h*s/16)*16)}; }
+        return {width:1024,height:1024};
+      }
+      const map={'1:1':[1024,1024],'16:9':[1344,756],'9:16':[756,1344],'4:3':[1184,888],'3:4':[888,1184]};
+      const v=map[this.imageAspect]; return v?{width:v[0],height:v[1]}:{width:1024,height:1024};
+    },
     openImageHistory(){
       const dialog=this.$refs.imageHistoryDialog;
       if(!dialog||dialog.open)return;
@@ -168,7 +189,7 @@ function imageExt(I18N){
       this.imageRefinePreviewPath=''; this.imageRefinePreviewJobId='';
       this.isProcessing=true;
       try{
-        const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution});
+        const d=await this.post('/api/generate',{model:'z-image',prompt:this.imageGenPrompt,width:this.resolution,height:this.resolution,negative:this.imageNegative,seed:this.imageSeed});
         if(d.job_id){this.trackJob(d.job_id);this.saveSettings();await this.loadHistory();}
         else if(d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}

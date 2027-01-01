@@ -4,7 +4,8 @@
 Menjalankan:
 1. Uji fungsi murni adjust_image / parse_sliders pada gambar sintetis:
    kecerahan +/- , kontras, saturasi, kehangatan +/-, ketajaman +/-,
-   bayangan (shadow) +/-, sorotan (highlight) +/-, PNG/JPEG,
+   bayangan (shadow) +/-, sorotan (highlight) +/-, clarity +/-, dehaze,
+   grain (+/- no-op), vignette +/-, PNG/JPEG,
    mode RGBA/L, penjepitan slider, semua nol, gambar rusak.
 2. Uji endpoint HTTP lewat server kedua di port bebas (bukan server 8765 yang
    sedang berjalan; HISTORY_FILE ditambal ke file sementara): jalur 400/404,
@@ -280,6 +281,46 @@ def main():
     check("highlight -80: area terang turun",
           region_lum(out_thn, (128, 0, 256, 8)) < base_right - 10,
           f"right {region_lum(out_thn, (128, 0, 256, 8)):.1f} vs {base_right:.1f}")
+
+    # --- clarity / dehaze / grain / vignette (referensi PhotoCraft) ---
+    out_cl, _ = run_adj("adjust clarity +80", "cl.png", clarity=80)
+    check("clarity +80: piksel berubah & kontras lokal naik",
+          out_cl is not None and pixels(out_cl) != pixels(src)
+          and lum_std(out_cl) >= lum_std(src),
+          f"std {lum_std(out_cl):.1f} vs {lum_std(src):.1f}" if out_cl else "")
+    out_clm, _ = run_adj("adjust clarity -80", "clm.png", clarity=-80)
+    check("clarity -80: piksel berubah & gambar lebih halus (std turun)",
+          out_clm is not None and pixels(out_clm) != pixels(src)
+          and lum_std(out_clm) < lum_std(src),
+          f"std {lum_std(out_clm):.1f} vs {lum_std(src):.1f}" if out_clm else "")
+
+    out_dz, _ = run_adj("adjust dehaze +80", "dz.png", dehaze=80)
+    check("dehaze +80: black point turun (rata-rata cahaya turun, std naik)",
+          out_dz is not None and pixels(out_dz) != pixels(src)
+          and mean_lum(out_dz) < mean_lum(src),
+          f"mean {mean_lum(out_dz):.1f} vs {mean_lum(src):.1f}" if out_dz else "")
+
+    out_gr, _ = run_adj("adjust grain +80", "gr.png", grain=80)
+    check("grain +80: piksel berubah (noise ditambahkan)",
+          out_gr is not None and pixels(out_gr) != pixels(src))
+    out_grn, _ = run_adj("adjust grain -50", "grn.png", grain=-50)
+    check("grain -50: no-op (piksel identik dengan sumber)",
+          out_grn is not None and pixels(out_grn) == pixels(src))
+
+    src_corner = region_lum(src, (0, 0, 20, 16))
+    src_center = region_lum(src, (38, 24, 58, 40))
+    out_vg, _ = run_adj("adjust vignette +80", "vg.png", vignette=80)
+    vg_corner = region_lum(out_vg, (0, 0, 20, 16)) if out_vg else src_corner
+    vg_center = region_lum(out_vg, (38, 24, 58, 40)) if out_vg else src_center
+    check("vignette +80: sudut turun jauh lebih gelap dari tengah",
+          out_vg is not None and vg_corner < src_corner - 10
+          and (src_corner - vg_corner) > (src_center - vg_center),
+          f"corner {vg_corner:.1f} (src {src_corner:.1f}) center {vg_center:.1f} (src {src_center:.1f})")
+    out_vgn, _ = run_adj("adjust vignette -60", "vgn.png", vignette=-60)
+    vgn_corner = region_lum(out_vgn, (0, 0, 20, 16)) if out_vgn else src_corner
+    check("vignette -60: sudut lebih terang dari sumber",
+          out_vgn is not None and vgn_corner > src_corner + 5,
+          f"corner {vgn_corner:.1f} vs {src_corner:.1f}")
 
     out_tc = tmp / "tc.png"
     image_adjust.adjust_image(tone_src, out_tc, shadow=60, highlight=60)

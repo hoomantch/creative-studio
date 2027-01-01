@@ -225,8 +225,9 @@ html.light .c-running{color:var(--accent)}
 @media (max-width:639px){.dash-promptinput{flex:1 1 100%;width:100%}}
 @media (min-width:1280px){.side-col>.panel{display:flex;flex-direction:column}.side-col>.panel>button.btn-primary:last-child,.side-col>.panel>button.btn-soft:last-child{margin-top:auto}}
 /* ===== video editor ala CapCut: Media | Pratinjau + Timeline | Inspector bertab ===== */
-/* Skala teks seragam di layar Video: meta/label/chip = --fs-label, isi/tombol/field = --fs-xs. */
-.vid-screen{--vid-fs-meta:var(--fs-label);--vid-fs-body:var(--fs-xs);display:flex;flex-direction:column;gap:.6rem;min-width:0}
+/* Isi/kontrol memakai ukuran normal; metadata tetap satu tingkat lebih kecil. */
+.vid-screen{--vid-fs-meta:var(--fs-xs);--vid-fs-body:var(--fs-sm);display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.vid-screen .label{font-size:var(--vid-fs-meta)}
 .vid-screen .btn,.vid-screen .field,.vid-screen .text-sm{font-size:var(--vid-fs-body)}
 .vid-screen .dash-chip{font-size:var(--vid-fs-meta);padding:.22rem .6rem}
 .vid-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;min-width:0;align-items:start}
@@ -240,6 +241,10 @@ html.light .c-running{color:var(--accent)}
 .vid-main{display:flex;flex-direction:column;gap:.6rem;min-width:0}
 .vid-inspector{display:flex;flex-direction:column}
 .vid-tabs{display:flex;flex-wrap:wrap;gap:.3rem;min-width:0}
+.vid-tool-groups{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.vid-tool-group{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.vid-tool-group+.vid-tool-group{padding-top:.45rem;border-top:1px solid var(--border)}
+.vid-screen .vid-gen-preset{white-space:normal;line-height:1.25;overflow-wrap:anywhere}
 .vid-tab{border:1px solid var(--border);border-radius:var(--radius-pill);background:transparent;color:var(--muted);padding:.22rem .62rem;font-size:var(--vid-fs-meta);line-height:1.35;white-space:nowrap;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
 .vid-tab:hover{color:var(--text);border-color:var(--accent)}
 .vid-tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}

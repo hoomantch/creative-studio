@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Penyesuaian gambar nyata (Pillow) untuk panel "Sempurnakan gambar".
 
-Tujuh slider -100..100 dipetakan ke operasi Pillow:
+Sebelas slider -100..100 dipetakan ke operasi Pillow:
 - brightness : faktor 1 + v/100  -> ImageEnhance.Brightness
 - contrast   : faktor 1 + v/100  -> ImageEnhance.Contrast
 - saturation : faktor 1 + v/100  -> ImageEnhance.Color
@@ -12,6 +12,12 @@ Tujuh slider -100..100 dipetakan ke operasi Pillow:
                negatif menggelapkan area gelap
 - highlight  : tone curve berbasis luma; positif menaikkan area terang,
                negatif menekan area terang
+- clarity    : kontras lokal radius besar; positif unsharp mask,
+               negatif blur lembut (soft focus)
+- dehaze     : kurve black point + sedikit pemulihan saturasi
+               (menghilangkan kesan berkabut; hanya efektif positif)
+- grain      : noise Gauss monokrom dicampur ke gambar (hanya positif)
+- vignette   : masker radial; positif menggelapkan tepi, negatif mencerahkan
 Tone curve menambah delta yang sama ke R/G/B (atau kanal L) sehingga hue
 relatif terjaga dan hasil selalu terjepit 0..255.
 
@@ -27,13 +33,16 @@ ekstensi .png atau .jpg/.jpeg (JPEG kualitas 95).
 import math
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageEnhance, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageEnhance, ImageFilter, UnidentifiedImageError
 
 SLIDERS = ("brightness", "contrast", "saturation", "warmth", "sharpness",
-           "shadow", "highlight")
+           "shadow", "highlight", "clarity", "dehaze", "grain", "vignette")
 WARMTH_GAIN = 0.3
 SHADOW_GAIN = 0.5
 HIGHLIGHT_GAIN = 0.5
+DEHAZE_MAX_BLACKPOINT = 30   # level 0..255 yang diangkat black point pada v=100
+GRAIN_MAX_SIGMA = 28.0       # sigma noise pada v=100
+GRAIN_MAX_BLEND = 0.35       # campuran noise maksimum pada v=100
 JPEG_QUALITY = 95
 _SAVE_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG"}
 _LABELS = {
@@ -44,6 +53,10 @@ _LABELS = {
     "sharpness": "ketajaman",
     "shadow": "bayangan",
     "highlight": "sorotan",
+    "clarity": "kejelasan",
+    "dehaze": "dehaze",
+    "grain": "grain",
+    "vignette": "vinyet",
 }
 
 
@@ -56,7 +69,7 @@ _GEOM_TRANSPOSE = {90: Image.Transpose.ROTATE_270,
 
 
 def _slider_values(params):
-    """Nilai 7 slider (angka/string, kosong = 0), jepit ke -100..100."""
+    """Nilai seluruh slider (angka/string, kosong = 0), jepit ke -100..100."""
     values = {}
     for name in SLIDERS:
         raw = params.get(name, "")
@@ -74,7 +87,8 @@ def _slider_values(params):
 
 
 def parse_sliders(params):
-    """Ambil 7 slider dari dict (angka atau string, kosong = 0), jepit ke -100..100.
+    """Ambil seluruh slider dari dict (angka atau string, kosong = 0),
+    jepit ke -100..100.
 
     Raise ValueError berpesan Indonesia bila ada yang bukan angka atau
     semuanya nol ("Tidak ada perubahan")."""
@@ -208,6 +222,74 @@ def _apply_tone(im, shadow, highlight):
     return Image.merge(im.mode, out)
 
 
+def _apply_clarity(im, value):
+    """Kontras lokal radius besar (gaya PhotoCraft "Clarity").
+
+    Radius mengikuti ukuran gambar (1/50 sisi terpendek) sehingga yang
+    ditonjolkan struktur besar, bukan detail halus. Positif = unsharp
+    mask; negatif = blur lembut (soft focus)."""
+    w, h = im.size
+    radius = max(3.0, min(w, h) / 50.0)
+    if value > 0:
+        return im.filter(ImageFilter.UnsharpMask(
+            radius=radius, percent=int(round(value * 1.5)), threshold=2))
+    return im.filter(ImageFilter.GaussianBlur(
+        radius=max(1.0, -value / 100.0 * radius / 2.0)))
+
+
+def _apply_dehaze(im, value):
+    """Kurangi kesan berkabut: angkat black point + pulihkan saturasi.
+
+    Kabut menaikkan level tergelap dan menurunkan kontras; kurve
+    x' = (x - b)/(255 - b) menurunkan kembali black point b, lalu
+    saturasi dikembalikan sedikit. Nilai <= 0 tidak melakukan apa pun."""
+    if value <= 0:
+        return im
+    s = value / 100.0
+    b = DEHAZE_MAX_BLACKPOINT * s
+    span = 255.0 - b
+    lut = [max(0, min(255, round((x - b) / span * 255.0))) for x in range(256)]
+    out = [band.point(lut) for band in im.split()]
+    im = Image.merge(im.mode, out)
+    if im.mode in ("RGB", "RGBA"):
+        im = ImageEnhance.Color(im).enhance(1.0 + 0.2 * s)
+    return im
+
+
+def _apply_grain(im, value):
+    """Noise Gauss monokrom (gaya film). Positif = grain; <= 0 = apa adanya."""
+    if value <= 0:
+        return im
+    s = value / 100.0
+    sigma = GRAIN_MAX_SIGMA * s
+    noise = Image.effect_noise(im.size, sigma)
+    if im.mode != "L":
+        noise = Image.merge(im.mode, (noise, noise, noise, *im.split()[3:]))
+    return Image.blend(im, noise, GRAIN_MAX_BLEND * s)
+
+
+def _apply_vignette(im, value):
+    """Masker radial: positif menggelapkan tepi, negatif mencerahkan tepi.
+
+    Gradien radial Pillow (0 di tengah, 255 di sudut). Positif = multiply
+    dengan pengali <= 1 (menggelapkan); negatif = screen (mencerahkan
+    proporsional, putih tetap putih). Alpha tidak disentuh."""
+    s = value / 100.0
+    mask = Image.radial_gradient("L").resize(im.size)
+    bands = im.split()
+    if s > 0:
+        lut = [max(0, min(255, round(255.0 * (1.0 - s * x / 255.0))))
+               for x in range(256)]
+        gain = mask.point(lut)
+        out = [ImageChops.multiply(b, gain) for b in bands[:3]]
+    else:
+        lut = [max(0, min(255, round(-s * x))) for x in range(256)]
+        lift = mask.point(lut)
+        out = [ImageChops.screen(b, lift) for b in bands[:3]]
+    out.extend(bands[3:])
+    return Image.merge(im.mode, out)
+
+
 def _apply_geometry(im, geom):
     """Crop (terpusat) -> flip -> rotasi searah jarum jam. Mengembalikan gambar baru."""
     if is_identity(geom):
@@ -237,7 +319,8 @@ def _apply_geometry(im, geom):
 
 
 def adjust_image(src_path, out_path, brightness=0, contrast=0, saturation=0,
-                 warmth=0, sharpness=0, shadow=0, highlight=0, geometry=None):
+                 warmth=0, sharpness=0, shadow=0, highlight=0, clarity=0,
+                 dehaze=0, grain=0, vignette=0, geometry=None):
     """Terapkan geometri (crop/rotasi/flip) + penyesuaian ke src_path, simpan ke out_path.
 
     Urutan: crop terpusat -> flip -> rotasi searah jarum jam -> slider.
@@ -251,7 +334,8 @@ def adjust_image(src_path, out_path, brightness=0, contrast=0, saturation=0,
     values = _slider_values({
         "brightness": brightness, "contrast": contrast,
         "saturation": saturation, "warmth": warmth, "sharpness": sharpness,
-        "shadow": shadow, "highlight": highlight,
+        "shadow": shadow, "highlight": highlight, "clarity": clarity,
+        "dehaze": dehaze, "grain": grain, "vignette": vignette,
     })
     geom = geometry or {}
     if not any(values.values()) and is_identity(geom):
@@ -278,8 +362,16 @@ def adjust_image(src_path, out_path, brightness=0, contrast=0, saturation=0,
         im = _apply_warmth(im, values["warmth"])
     if values["shadow"] or values["highlight"]:
         im = _apply_tone(im, values["shadow"], values["highlight"])
+    if values["dehaze"]:
+        im = _apply_dehaze(im, values["dehaze"])
+    if values["clarity"]:
+        im = _apply_clarity(im, values["clarity"])
     if values["sharpness"]:
         im = ImageEnhance.Sharpness(im).enhance(factor("sharpness"))
+    if values["grain"]:
+        im = _apply_grain(im, values["grain"])
+    if values["vignette"]:
+        im = _apply_vignette(im, values["vignette"])
 
     if fmt == "JPEG" and im.mode not in ("RGB", "L"):
         im = im.convert("RGB")
