@@ -66,7 +66,7 @@
 <div class="panel p-3 space-y-2">
   <div class="flex justify-between gap-2"><span class="label" x-text="tr('tplGallery')"></span><span class="text-xs muted" x-text="motionTplFiltered.length"></span></div>
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
-  <div class="flex flex-wrap gap-1.5"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
+  <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
     <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
@@ -77,7 +77,7 @@
             <div class="panel p-3 space-y-2">
               <span class="label" x-text="tr('projects')"></span>
               <p x-show="listStatus.hfProjects!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.hfProjects==='error'?'listLoadFailed':'listLoading')"></p>
-              <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
+              <select x-model="selectedProject" class="field" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
                 <option value="" x-text="tr('pickProject')"></option>
                 <template x-for="p in hfProjects" :key="p"><option :value="p" x-text="projectLabel(p)"></option></template>
               </select>
@@ -87,14 +87,16 @@
             <!-- Katalog blok -->
             <div class="panel p-3 space-y-2">
               <div class="flex justify-between gap-2"><span class="label" x-text="tr('mvCatalog')"></span><span class="text-xs muted" x-show="hfCatalogTotal" x-text="tr('mvCatalogTotal',{shown:hfCatalogItems.length,total:hfCatalogTotal,catalog:hfCatalogCatalogTotal})"></span></div>
-              <div class="flex gap-1.5">
-                <input type="text" x-model="hfCatalogQuery" @keydown.enter="loadHfCatalog()" class="field px-3 py-1.5 text-xs min-w-0 flex-1" :placeholder="tr('mvCatalogSearchPh')" :aria-label="tr('mvCatalogSearchPh')">
-                <select x-model="hfCatalogType" @change="loadHfCatalog()" class="field text-xs px-2 py-1.5" style="width:auto" :aria-label="tr('mvCatalogType')">
-                  <option value="all" x-text="tr('mvCatalogAll')"></option>
-                  <option value="block" x-text="tr('mvCatalogBlock')"></option>
-                  <option value="component" x-text="tr('mvCatalogComponent')"></option>
-                </select>
-                <button type="button" class="btn btn-soft text-xs px-2 py-1.5" @click="loadHfCatalog()" :disabled="hfCatalogLoading" x-text="hfCatalogLoading?tr('processing'):tr('mvCatalogSearch')"></button>
+              <div class="mv-catalog-row">
+                <input type="text" x-model="hfCatalogQuery" @keydown.enter="loadHfCatalog()" class="field px-3 py-1.5 text-xs" :placeholder="tr('mvCatalogSearchPh')" :aria-label="tr('mvCatalogSearchPh')">
+                <div class="mv-catalog-actions">
+                  <select x-model="hfCatalogType" @change="loadHfCatalog()" class="field text-xs" :aria-label="tr('mvCatalogType')">
+                    <option value="all" x-text="tr('mvCatalogAll')"></option>
+                    <option value="block" x-text="tr('mvCatalogBlock')"></option>
+                    <option value="component" x-text="tr('mvCatalogComponent')"></option>
+                  </select>
+                  <button type="button" class="btn btn-soft text-xs" @click="loadHfCatalog()" :disabled="hfCatalogLoading" x-text="hfCatalogLoading?tr('processing'):tr('mvCatalogSearch')"></button>
+                </div>
               </div>
               <p class="text-xs muted" x-text="tr('mvCatalogHint')"></p>
               <p x-show="hfCatalogErr" class="text-xs alert-err p-2" x-text="tr('mvCatalogErr',{error:hfCatalogErr})"></p>
@@ -131,9 +133,15 @@
             <label class="f"><span class="label" x-text="tr('motionTitleLbl')"></span><input type="text" x-model="motionTitle" class="field px-3 py-1.5" :placeholder="tr('motionTitlePh')"></label>
             <label class="f"><span class="label" x-text="tr('mvSubtitle')"></span><input type="text" x-model="motionSubtitle" class="field px-3 py-1.5" :placeholder="tr('mvSubtitlePh')"></label>
             <label class="f motion-grow"><span class="label" x-text="tr('motionBriefLbl')"></span><textarea x-model="motionBrief" rows="3" class="field px-3 py-2 resize-none" :placeholder="tr('motionBriefPh')"></textarea></label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionDraftBusy" @click="motionAiBrief()" x-text="motionDraftBusy?tr('processing'):'✨ '+tr('mvAiBrief')"></button>
+              <span class="text-xs muted" x-text="tr('mvAiBriefHint')"></span>
+            </div>
+            <p x-show="motionDraftErr" x-cloak class="text-xs alert-err p-2" x-text="motionDraftErr"></p>
             </div>
             <div class="motion-brief-col">
             <span class="label" x-text="tr('mvDur')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in [10,15,20,30]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionDur===o?'btn-primary':'btn-soft'" :aria-pressed="motionDur===o" @click="motionDur=o" x-text="o"></button></template></div>
+            <span class="label" x-text="tr('mvRatio')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in [['', 'auto'],['16:9','yt'],['9:16','vert'],['1:1','sq'],['4:5','feed']]" :key="o[1]"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionRatio===o[0]?'btn-primary':'btn-soft'" :aria-pressed="motionRatio===o[0]" @click="motionRatio=o[0]" x-text="o[0]?o[0]:tr('mvRatioAuto')"></button></template><span class="text-xs muted self-center" x-text="tr('mvRatioHint')"></span></div>
             <span class="label" x-text="tr('mvStyle')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in ['','Collage Explainer','Finance Explainer','Animated Science','3D Brand','3D True Crime']" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionStyle===o?'btn-primary':'btn-soft'" :aria-pressed="motionStyle===o" @click="motionStyle=o" x-text="o||tr('mvFree')"></button></template></div>
             <span class="label" x-text="tr('mvBrand')"></span>
             <div class="flex flex-wrap items-center gap-2">
@@ -154,9 +162,17 @@
 
           <div x-show="motionStep==='direction'" class="space-y-2"><p class="text-sm muted" x-text="tr('mvStoryHint')"></p>
 <div class="panel p-3 space-y-2">
+  <div class="flex flex-wrap items-center gap-1.5">
+    <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionDraftBusy" @click="motionAiTemplate()" x-text="motionDraftBusy?tr('processing'):'✨ '+tr('mvAiTpl')"></button>
+    <span class="text-xs muted" x-text="tr('mvAiReviewTpl')"></span>
+  </div>
+  <p x-show="motionDraftErr" x-cloak class="text-xs alert-err p-2" x-text="motionDraftErr"></p>
+  <p x-show="motionTplReason" x-cloak class="text-xs p-2 rounded-lg" style="background:var(--panel-2);border:1px solid var(--accent)" x-text="'AI: '+motionTplReason"></p>
+</div>
+<div class="panel p-3 space-y-2">
   <div class="flex justify-between gap-2"><span class="label" x-text="tr('tplGallery')"></span><span class="text-xs muted" x-text="motionTplFiltered.length"></span></div>
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
-  <div class="flex flex-wrap gap-1.5"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
+  <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
     <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
@@ -180,11 +196,16 @@
                     <label class="f"><span class="label" x-text="tr('mvSceneTitle')"></span><input class="field px-2 py-1.5" type="text" maxlength="100" x-model="scene.title"></label>
                     <label class="f"><span class="label" x-text="tr('mvSceneDuration')"></span><input class="field px-2 py-1.5" type="number" min="1" max="120" step="1" x-model.number="scene.duration"></label>
                   </div>
-                  <label class="f"><span class="label" x-text="tr('mvSceneVisual')"></span><textarea class="field px-2 py-1.5" rows="2" maxlength="500" x-model="scene.visual"></textarea></label>
+                  <label class="f"><span class="label" x-text="tr('mvSceneVisual')"></span><textarea class="field px-2 py-1.5" rows="3" maxlength="500" x-model="scene.visual"></textarea></label>
                 </div>
               </template>
               </div>
-              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="motionAddScene()" :disabled="motionScenes.length>=12">＋ <span x-text="tr('mvAddScene')"></span></button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionDraftBusy" @click="motionAiScenes()" x-text="motionDraftBusy?tr('processing'):'✨ '+tr('mvAiScenes')"></button>
+                <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="motionAddScene()" :disabled="motionScenes.length>=12">＋ <span x-text="tr('mvAddScene')"></span></button>
+                <span class="text-xs muted" x-text="tr('mvAiReviewScenes')"></span>
+              </div>
+              <p x-show="motionDraftErr" x-cloak class="text-xs alert-err p-2" x-text="motionDraftErr"></p>
             </div>
             <div class="panel p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -195,6 +216,7 @@
               <p><span class="muted" x-text="tr('mvTemplate')+': '"></span><span x-text="tplName(motionSelectedTemplateData)||'-'"></span></p>
               <p><span class="muted" x-text="tr('mvDur')+': '"></span><span x-text="motionDur+' '+tr('sec')"></span></p>
               <p><span class="muted" x-text="tr('mvStyle')+': '"></span><span x-text="motionStyle||tr('mvFree')"></span></p>
+              <p x-show="motionRatio" x-cloak><span class="muted" x-text="tr('mvRatio')+': '"></span><span x-text="motionRatio"></span></p>
               <p><span class="muted" x-text="tr('mvSubtitleShort')+': '"></span><span x-text="motionSubtitle||'-'"></span></p>
               <p><span class="muted" x-text="tr('mvBrand')+': '"></span><span x-text="tr('mvAssetsCount',{n:motionAssets.length})"></span></p>
             </div>
@@ -218,14 +240,16 @@
             <!-- Katalog blok -->
             <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
               <div class="flex justify-between gap-2"><span class="label" x-text="tr('mvCatalog')"></span><span class="text-xs muted" x-show="hfCatalogTotal" x-text="tr('mvCatalogTotal',{shown:hfCatalogItems.length,total:hfCatalogTotal,catalog:hfCatalogCatalogTotal})"></span></div>
-              <div class="flex gap-1.5">
-                <input type="text" x-model="hfCatalogQuery" @keydown.enter="loadHfCatalog()" class="field px-3 py-1.5 text-xs min-w-0 flex-1" :placeholder="tr('mvCatalogSearchPh')" :aria-label="tr('mvCatalogSearchPh')">
-                <select x-model="hfCatalogType" @change="loadHfCatalog()" class="field text-xs px-2 py-1.5" style="width:auto" :aria-label="tr('mvCatalogType')">
-                  <option value="all" x-text="tr('mvCatalogAll')"></option>
-                  <option value="block" x-text="tr('mvCatalogBlock')"></option>
-                  <option value="component" x-text="tr('mvCatalogComponent')"></option>
-                </select>
-                <button type="button" class="btn btn-soft text-xs px-2 py-1.5" @click="loadHfCatalog()" :disabled="hfCatalogLoading" x-text="hfCatalogLoading?tr('processing'):tr('mvCatalogSearch')"></button>
+              <div class="mv-catalog-row">
+                <input type="text" x-model="hfCatalogQuery" @keydown.enter="loadHfCatalog()" class="field px-3 py-1.5 text-xs" :placeholder="tr('mvCatalogSearchPh')" :aria-label="tr('mvCatalogSearchPh')">
+                <div class="mv-catalog-actions">
+                  <select x-model="hfCatalogType" @change="loadHfCatalog()" class="field text-xs" :aria-label="tr('mvCatalogType')">
+                    <option value="all" x-text="tr('mvCatalogAll')"></option>
+                    <option value="block" x-text="tr('mvCatalogBlock')"></option>
+                    <option value="component" x-text="tr('mvCatalogComponent')"></option>
+                  </select>
+                  <button type="button" class="btn btn-soft text-xs" @click="loadHfCatalog()" :disabled="hfCatalogLoading" x-text="hfCatalogLoading?tr('processing'):tr('mvCatalogSearch')"></button>
+                </div>
               </div>
               <p class="text-xs muted" x-text="tr('mvCatalogHint')"></p>
               <p x-show="hfCatalogErr" class="text-xs alert-err p-2" x-text="tr('mvCatalogErr',{error:hfCatalogErr})"></p>
@@ -279,7 +303,7 @@
             <!-- Render proyek yang ada -->
             <div class="panel p-3 space-y-2">
               <span class="label" x-text="tr('projects')"></span>
-              <select x-model="selectedProject" class="field px-3 py-2" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
+              <select x-model="selectedProject" class="field" :aria-label="tr('hfProjectAria')" @change="motionPickProject()">
                 <option value="" x-text="tr('pickProject')"></option>
                 <template x-for="p in hfProjects" :key="p"><option :value="p" x-text="projectLabel(p)"></option></template>
               </select>

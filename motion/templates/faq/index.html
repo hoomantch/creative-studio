@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{TITLE}}</title>
+<style>
+  :root{--ground:#0b0d10;--ink:#f6f7f2;--muted:#c2c8c0;--accent:{{ACCENT}};--accent2:#3d7bfd}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+  .stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(circle at 15% 85%,#141a22 0%,#0b0d10 58%)}
+  h1{position:absolute;left:120px;top:92px;max-width:1200px;font-size:64px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .cards{position:absolute;left:120px;right:120px;top:300px;display:flex;flex-direction:column;gap:34px}
+  .qa{border:1px solid rgba(246,247,242,.13);border-radius:22px;background:linear-gradient(165deg,#151a21,#101318);padding:36px 44px;display:flex;flex-direction:column;gap:14px}
+  .q{display:flex;align-items:center;gap:22px;font-size:36px;font-weight:700;overflow-wrap:anywhere}
+  .q-badge{flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent);color:#0b0d10;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
+  .a{margin-left:86px;font-size:28px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="stage" id="root" data-composition-id="{{COMP_ID}}" data-width="1920" data-height="1080" data-duration="{{DURATION}}" data-style="{{STYLE}}">
+  <h1 id="title">{{TITLE}}</h1>
+  <div class="cards">
+    <div class="qa" id="qa1">
+      <div class="q"><span class="q-badge">Q</span><span>Pertanyaan pertama?</span></div>
+      <div class="a" id="a1">Jawaban singkat — isi lewat Agent.</div>
+    </div>
+    <div class="qa" id="qa2">
+      <div class="q"><span class="q-badge">Q</span><span>Pertanyaan kedua?</span></div>
+      <div class="a" id="a2">Jawaban singkat — isi lewat Agent.</div>
+    </div>
+  </div>
+  {{AUDIO}}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  (function(){
+    var root=document.getElementById('root');
+    var comp=root.getAttribute('data-composition-id');
+    var D=Math.max(4,parseFloat(root.getAttribute('data-duration'))||8);
+    var step=Math.min(2.2,Math.max(1.1,(D-2)/2));
+    window.__timelines=window.__timelines||{};
+    var tl=gsap.timeline({paused:true,defaults:{ease:'power3.out'}});
+    tl.from('#title',{opacity:0,y:36,duration:.7},.15)
+      .from('#qa1',{opacity:0,x:-50,duration:.6},.8)
+      .from('#a1',{opacity:0,y:16,duration:.5},1.3)
+      .from('#qa2',{opacity:0,x:-50,duration:.6},.8+step)
+      .from('#a2',{opacity:0,y:16,duration:.5},1.3+step);
+    window.__timelines[comp]=tl;
+  })();
+</script>
+</body>
+</html>

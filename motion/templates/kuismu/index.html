@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{TITLE}}</title>
+<style>
+  :root{--ground:#0b0d10;--ink:#f6f7f2;--muted:#c2c8c0;--accent:{{ACCENT}};--accent2:#3d7bfd}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+  .stage{position:relative;width:1920px;height:1080px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 25% 75%,#171a24 0%,#0b0d10 58%)}
+  .qmark-bg{position:absolute;right:60px;top:-80px;font-size:640px;line-height:1;font-weight:900;color:rgba(246,247,242,.05);font-family:Georgia,serif}
+  .center{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:40px;padding:0 200px}
+  .badge{padding:12px 38px;border-radius:999px;border:2px solid var(--accent);color:var(--accent);font-size:26px;font-weight:800;letter-spacing:.26em;text-transform:uppercase}
+  h1{font-size:96px;font-weight:900;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+  .hint{font-size:30px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="stage" id="root" data-composition-id="{{COMP_ID}}" data-width="1920" data-height="1080" data-duration="{{DURATION}}" data-style="{{STYLE}}">
+  <div class="qmark-bg" id="qbg">?</div>
+  <div class="center">
+    <div class="badge" id="badge">Pertanyaan</div>
+    <h1 id="title">{{TITLE}}</h1>
+    <div class="hint" id="hint">{{SUBTITLE}}</div>
+  </div>
+  {{AUDIO}}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  (function(){
+    var root=document.getElementById('root');
+    var comp=root.getAttribute('data-composition-id');
+    var D=Math.max(4,parseFloat(root.getAttribute('data-duration'))||5);
+    window.__timelines=window.__timelines||{};
+    var tl=gsap.timeline({paused:true,defaults:{ease:'power3.out'}});
+    tl.from('#qbg',{opacity:0,scale:1.3,duration:1.0},0)
+      .from('#badge',{opacity:0,y:-20,duration:.5},.3)
+      .from('#title',{opacity:0,scale:.85,duration:.7,ease:'back.out(1.5)'},.6)
+      .from('#hint',{opacity:0,y:20,duration:.55},1.25);
+    window.__timelines[comp]=tl;
+  })();
+</script>
+</body>
+</html>

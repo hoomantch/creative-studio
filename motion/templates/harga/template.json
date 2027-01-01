@@ -1,0 +1,12 @@
+{
+  "id": "harga",
+  "name_id": "Daftar Harga",
+  "name_en": "Price List",
+  "category": "promo",
+  "desc_id": "Tiga paket harga dengan paket unggulan — untuk penawaran dan paket.",
+  "desc_en": "Three price tiers with a highlighted plan — for offers and packages.",
+  "duration": 8,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · tiga kolom · paket unggulan"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "tips",
+  "name_id": "Daftar Tips",
+  "name_en": "Tips Checklist",
+  "category": "penjelasan",
+  "desc_id": "Checklis tips dengan centang animasi — untuk nasihat dan kebiasaan.",
+  "desc_en": "Tips checklist with animated checkmarks — for advice and habits.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · daftar centang · reveal bertahap"
+}

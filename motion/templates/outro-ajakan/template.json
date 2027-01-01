@@ -1,0 +1,12 @@
+{
+  "id": "outro-ajakan",
+  "name_id": "Outro / Ajakan",
+  "name_en": "Outro / Call to Action",
+  "category": "judul",
+  "desc_id": "Penutup dengan ajakanfollow dan tautan — untuk closing video.",
+  "desc_en": "Closing card with follow call-to-action and link — for video outros.",
+  "duration": 5,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · tombol CTA · teks penutup"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "filmjadx",
+  "name_id": "Film / Acara TV",
+  "name_en": "Film / TV Show",
+  "category": "hiburan",
+  "desc_id": "Kartu film sinematik dengan jadwal tayang — untuk promo film dan acara.",
+  "desc_en": "Cinematic film card with showtimes — for movie and show promos.",
+  "duration": 6,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · sinematik · jadwal tayang"
+}

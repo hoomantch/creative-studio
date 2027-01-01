@@ -82,6 +82,173 @@ def _probe_media(path, paths=None):
     return dur, has_audio, width, height
 
 
+def validate_manual_edl(edl, project_root=None):
+    """Validate and normalize a manual timeline EDL without starting FFmpeg."""
+    if not isinstance(edl, dict) or edl.get("schema_version") != 1:
+        raise ValueError("EDL harus berupa objek schema_version 1")
+    if edl.get("type") != "manual_timeline":
+        raise ValueError("Jenis EDL tidak didukung")
+    raw_entries = edl.get("entries")
+    if not isinstance(raw_entries, list) or not 1 <= len(raw_entries) <= 100:
+        raise ValueError("EDL harus berisi 1–100 potongan")
+
+    root = Path(project_root or PROJECT_ROOT).resolve()
+    sources = []
+    entries = []
+    total_duration = 0.0
+    for index, item in enumerate(raw_entries, 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Potongan {index}: format tidak valid")
+        raw_source = str(item.get("source") or "").strip()
+        if not raw_source or len(raw_source) > 4096:
+            raise ValueError(f"Potongan {index}: sumber video tidak valid")
+        candidate = Path(raw_source.replace("\\", "/"))
+        candidate = (candidate if candidate.is_absolute() else root / candidate).resolve()
+        try:
+            source = candidate.relative_to(root).as_posix()
+        except ValueError as exc:
+            raise ValueError(f"Potongan {index}: sumber berada di luar proyek") from exc
+        if not candidate.is_file():
+            raise ValueError(f"Potongan {index}: video tidak ditemukan: {source}")
+        if source not in sources:
+            if len(sources) >= 20:
+                raise ValueError("EDL maksimal memakai 20 video sumber")
+            sources.append(source)
+        try:
+            start = float(item.get("source_start"))
+            end = float(item.get("source_end"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Potongan {index}: waktu In/Out harus berupa angka") from exc
+        if not (math.isfinite(start) and math.isfinite(end)) or start < 0 or end <= start:
+            raise ValueError(f"Potongan {index}: waktu In/Out tidak valid")
+        duration = end - start
+        total_duration += duration
+        if duration > 7200 or total_duration > 7200:
+            raise ValueError("Durasi total EDL maksimal 7200 detik")
+        entries.append({
+            "index": index,
+            "order": index,
+            "source_index": sources.index(source),
+            "source": source,
+            "source_start": round(start, 3),
+            "source_end": round(end, 3),
+            "duration": round(duration, 3),
+        })
+
+    project = str(edl.get("project") or "umum").strip()[:100] or "umum"
+    normalized = {
+        "schema_version": 1,
+        "type": "manual_timeline",
+        "project": project,
+        "sources": sources,
+        "entries": entries,
+        "total_duration": round(total_duration, 3),
+    }
+    if len(sources) == 1:
+        normalized["source"] = sources[0]
+    return normalized
+
+
+def build_manual_edl_command(edl, output_path, paths=None, project_root=None):
+    """Build a deterministic FFmpeg command for validated manual EDL cuts."""
+    paths = paths or load_paths()
+    root = Path(project_root or PROJECT_ROOT).resolve()
+    normalized = validate_manual_edl(edl, root)
+    source_paths = [root / source for source in normalized["sources"]]
+    probes = {}
+    for source, path in zip(normalized["sources"], source_paths):
+        duration, has_audio, width, height = _probe_media(path, paths)
+        if width < 2 or height < 2 or not math.isfinite(duration) or duration <= 0:
+            raise ValueError(f"Video sumber tidak memiliki durasi/dimensi valid: {source}")
+        probes[source] = (duration, has_audio, width, height)
+    for entry in normalized["entries"]:
+        duration, _, _, _ = probes[entry["source"]]
+        if entry["source_end"] > duration + 0.05:
+            raise ValueError(
+                f"Potongan {entry['index']}: Out melebihi durasi sumber ({duration:.3f} detik)"
+            )
+
+    width = probes[normalized["entries"][0]["source"]][2] & ~1
+    height = probes[normalized["entries"][0]["source"]][3] & ~1
+    if width < 2 or height < 2:
+        raise ValueError("Resolusi video sumber tidak valid untuk ekspor")
+
+    inputs = []
+    for path in source_paths:
+        inputs.extend(["-i", str(path)])
+    graph = []
+    for index, entry in enumerate(normalized["entries"]):
+        source_index = entry["source_index"]
+        start = f"{entry['source_start']:.3f}".rstrip("0").rstrip(".")
+        end = f"{entry['source_end']:.3f}".rstrip("0").rstrip(".")
+        graph.append(
+            f"[{source_index}:v:0]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
+            f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v{index}]"
+        )
+        if probes[entry["source"]][1]:
+            graph.append(
+                f"[{source_index}:a:0]atrim=start={start}:end={end},"
+                f"asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo[a{index}]"
+            )
+        else:
+            graph.append(
+                f"anullsrc=sample_rate=48000:channel_layout=stereo,"
+                f"atrim=duration={entry['duration']:.3f},asetpts=PTS-STARTPTS[a{index}]"
+            )
+    if len(normalized["entries"]) == 1:
+        video_map, audio_map = "[v0]", "[a0]"
+    else:
+        concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(len(normalized["entries"])))
+        graph.append(
+            f"{concat_inputs}concat=n={len(normalized['entries'])}:v=1:a=1[vout][aout]"
+        )
+        video_map, audio_map = "[vout]", "[aout]"
+
+    output = Path(output_path).resolve()
+    output_root = (root / "output").resolve()
+    try:
+        output.relative_to(output_root)
+    except ValueError as exc:
+        raise ValueError("Output render EDL harus berada di folder output proyek") from exc
+    if output.suffix.lower() != ".mp4":
+        raise ValueError("Output render EDL harus berupa file .mp4")
+    if output in source_paths:
+        raise ValueError("Output render EDL tidak boleh menimpa video sumber")
+    if output.exists():
+        raise ValueError(f"Output render EDL sudah ada: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        get_ffmpeg_path(paths), "-n", *inputs,
+        "-filter_complex", ";".join(graph),
+        "-map", video_map, "-map", audio_map,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        str(output),
+    ]
+    return command
+
+
+def render_manual_edl(manifest_path, output_path, paths=None):
+    """Render one manual timeline EDL to an MP4; callers decide when to run it."""
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        edl = json.load(f)
+    command = build_manual_edl_command(edl, output_path, paths)
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=FFMPEG_TIMEOUT)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"FFmpeg timeout setelah {FFMPEG_TIMEOUT} detik") from exc
+    output = Path(output_path).resolve()
+    if result.returncode != 0 or not output.is_file():
+        tail = "\n".join((result.stderr or "").splitlines()[-12:])
+        raise RuntimeError(f"Render EDL gagal:\n{tail or f'kode keluar {result.returncode}'}")
+    try:
+        duration = _probe_media(output, paths)[0]
+    except Exception:
+        duration = 0.0
+    return {"output": str(output), "duration": duration, "entries": len(edl.get("entries", []))}
+
+
 def _atempo_chain(factor):
     """Chain atempo filters covering [0.5, 100]; split factors below 0.5."""
     filters = []
@@ -916,6 +1083,10 @@ def main():
     run_parser.add_argument("--output", help="Output file (default output/<action>-<hex>.mp4)")
     run_parser.add_argument("--param", action="append", default=[],
                             help="Param as key=value (repeatable)")
+
+    edl_parser = subparsers.add_parser("render-edl", help="Render a manual timeline EDL")
+    edl_parser.add_argument("manifest", help="Validated EDL JSON manifest")
+    edl_parser.add_argument("--output", required=True, help="Output MP4 path")
     
     args = parser.parse_args()
     paths = load_paths()
@@ -956,6 +1127,15 @@ def main():
         try:
             result = run_video_op(args.action, args.inputs, params, args.output, paths)
         except (ValueError, RuntimeError) as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        print(json.dumps(result, indent=2))
+        sys.exit(0)
+
+    elif args.command == "render-edl":
+        try:
+            result = render_manual_edl(args.manifest, args.output, paths)
+        except (ValueError, RuntimeError, OSError, KeyError) as exc:
             print(str(exc), file=sys.stderr)
             sys.exit(1)
         print(json.dumps(result, indent=2))

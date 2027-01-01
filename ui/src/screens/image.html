@@ -61,7 +61,12 @@
                 <!-- Sumber / hasil (pratinjau crop/rotasi/flip via CSS transform) -->
                   <div x-show="imageCanvasSrc&&!compareView" x-cloak x-ref="imagePreviewViewport" class="image-preview-viewport">
                     <div class="image-preview-stage" :style="'width:'+imageZoom+'%;height:'+imageZoom+'%'">
-                      <img x-ref="imageCanvas" :src="imageCanvasSrc" class="image-preview-img" :style="imageMode==='edit'&&geomTransform!=='none'?'transform:'+geomTransform:''" :alt="tr('previewAlt')" @load="onImagePreviewLoad()" @error="imgFail($event,'m'+imageCanvasSrc,'')" decoding="async">
+                      <img x-ref="imageCanvas" :src="imageCanvasSrc" class="image-preview-img" :style="previewImgStyle" :alt="tr('previewAlt')" @load="onImagePreviewLoad()" @error="imgFail($event,'m'+imageCanvasSrc,'')" decoding="async">
+                      <div x-show="fxPreviewOn" x-cloak class="adj-fx" aria-hidden="true">
+                        <div class="adj-fx-tint" :style="fxTintStyle"></div>
+                        <div class="adj-fx-grain" :style="'opacity:'+fxGrainOpacity"></div>
+                        <div class="adj-fx-vig" :style="fxVignetteStyle"></div>
+                      </div>
                     </div>
                   </div>
                 <div x-show="imageMode==='edit'&&imageCanvasSrc&&geom.crop&&!compareView" x-cloak class="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
@@ -83,10 +88,6 @@
               </div>
               <div class="image-canvas-footer mt-2">
                 <span class="text-xs muted truncate" x-show="imageMode==='generate'?imageOutputVisible:!!selectedImageName" x-text="imageMode==='generate'?tr('imageResultLabel'):(selectedImageName||tr('noImageYet'))"></span>
-                <div x-show="imageOutputVisible&&!compareView" x-cloak class="image-result-actions">
-                  <a :href="outputUrl(currentJob.output_path)" download class="btn btn-primary text-xs px-3 py-1.5" x-text="tr('download')"></a>
-                  <button type="button" class="btn btn-soft text-xs px-3 py-1.5" @click="rerunAndGo(currentJob)" x-text="tr('rerun')"></button>
-                </div>
               </div>
               <div x-show="!imageOutputVisible&&!imgJobActive" x-cloak class="panel p-2.5 mt-2 image-tips-panel">
                 <div class="flex items-start gap-2">
@@ -114,6 +115,18 @@
                   <dt class="image-result-meta-label" x-text="tr('imageMetaCompleted')"></dt>
                   <dd class="image-result-meta-value" x-text="imageResultCompleted"></dd>
                 </div>
+                <div class="image-result-meta-item">
+                  <dt class="image-result-meta-label" x-text="tr('imageMetaDuration')"></dt>
+                  <dd class="image-result-meta-value" x-text="imageResultDuration"></dd>
+                </div>
+                <div class="image-result-meta-item">
+                  <dt class="image-result-meta-label" x-text="tr('imageMetaMode')"></dt>
+                  <dd class="image-result-meta-value" x-text="imageResultMode"></dd>
+                </div>
+                <div x-show="imageOutputVisible&&!compareView" x-cloak class="image-result-actions">
+                  <a :href="outputUrl(currentJob.output_path)" download class="btn btn-primary text-xs px-3 py-1.5" x-text="tr('download')"></a>
+                  <button type="button" class="btn btn-soft text-xs px-3 py-1.5" @click="rerunAndGo(currentJob)" x-text="tr('rerun')"></button>
+                </div>
               </dl>
             </div>
 
@@ -138,20 +151,41 @@
             <!-- Prompt dan opsi utama mengikuti alur yang dipilih. -->
             <div id="image-ai-panel" role="tabpanel" aria-labelledby="image-ai-tab" x-show="imagePanelTab==='prompt'" x-cloak class="panel p-3 image-prompt-panel">
               <div x-show="imageMode==='edit'" x-cloak class="mb-2">
-                <span class="text-xs muted block mb-1" x-text="tr('imageEditOptions')+' \u00b7 '+editSize.width+'\u00d7'+editSize.height+' px'"></span>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <template x-for="a in imageAspectOptions" :key="a">
-                    <button type="button" class="dash-chip" :style="imageAspect===a?'color:var(--text);border-color:var(--accent)':''" @click="imageAspect=a;saveSettings()" :aria-pressed="imageAspect===a" :title="a==='auto'?tr('aspectAuto'):a" x-text="a==='auto'?tr('aspectAuto'):a"></button>
-                  </template>
-                  <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="fastMode" x-text="tr('fastChip')"></button>
+                <span class="label block mb-1.5" x-text="tr('imageOptionsTitle')"></span>
+                <div class="image-editopts">
+                  <span class="image-editopts-text" x-text="tr('imageEditOptions')"></span>
+                  <select x-model="imageAspect" @change="saveSettings()" class="field text-xs px-2 py-1 image-aspect-select" :aria-label="tr('imageAspectLbl')">
+                    <template x-for="a in imageAspectOptions" :key="a">
+                      <option :value="a" x-text="a==='auto'?tr('aspectAuto'):a"></option>
+                    </template>
+                  </select>
+                  <span class="text-xs muted image-editopts-size" x-text="editSize.width+'\u00d7'+editSize.height+' px'"></span>
+                </div>
+                <div class="image-editopts mt-1">
+                  <span class="image-editopts-text" x-text="tr('imgQualityLbl')"></span>
+                  <select x-model="imageQuality" @change="saveSettings()" class="field text-xs px-2 py-1 image-aspect-select" :aria-label="tr('imgQualityLbl')">
+                    <option value="low" x-text="tr('qualLow')"></option>
+                    <option value="normal" x-text="tr('qualNormal')"></option>
+                    <option value="high" x-text="tr('qualHigh')"></option>
+                    <option value="veryhigh" x-text="tr('qualVeryHigh')"></option>
+                  </select>
+                  <button type="button" role="switch" class="image-fast-toggle" :class="fastMode?'is-on':''" @click="fastMode=!fastMode;saveSettings()" :aria-checked="fastMode" :title="tr('fastChipTip')">
+                    <span class="image-fast-toggle-track" aria-hidden="true"><span class="image-fast-toggle-knob"></span></span>
+                    <span x-text="tr('fastChip')"></span>
+                  </button>
                 </div>
               </div>
               <div x-show="imageMode==='generate'" x-cloak class="mb-2">
-                <span class="text-xs muted block mb-1" x-text="tr('imageGenerateOptions')"></span>
-                <div class="flex items-center gap-1.5 img-chips overflow-x-auto">
-                  <button type="button" class="dash-chip" :style="resolution===512?'color:var(--text);border-color:var(--accent)':''" @click="resolution=512;saveSettings()" :aria-pressed="resolution===512" x-text="tr('res512')"></button>
-                  <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="resolution===768" x-text="tr('res768')"></button>
-                  <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="resolution===1024" x-text="tr('res1024')"></button>
+                <span class="label block mb-1.5" x-text="tr('imageOptionsTitle')"></span>
+                <div class="image-editopts">
+                  <span class="image-editopts-text" x-text="tr('imageGenerateOptions')"></span>
+                  <select x-model="imageQuality" @change="setQuality(imageQuality)" class="field text-xs px-2 py-1 image-aspect-select" :aria-label="tr('imageGenerateOptions')">
+                    <option value="low" x-text="tr('qualLow')"></option>
+                    <option value="normal" x-text="tr('qualNormal')"></option>
+                    <option value="high" x-text="tr('qualHigh')"></option>
+                    <option value="veryhigh" x-text="tr('qualVeryHigh')"></option>
+                  </select>
+                  <span class="text-xs muted image-editopts-size" x-text="resolution+'×'+resolution+' px'"></span>
                 </div>
               </div>
               <span class="label block mb-1.5" x-text="tr(imageMode==='generate'?'imagePromptGenerateLabel':'imagePromptEditLabel')"></span>
@@ -167,13 +201,14 @@
               <p x-show="imageMode==='edit'&&canSubmit&&!isProcessing" x-cloak class="text-xs muted mt-1.5" x-text="etaMain"></p>
               <div x-show="imageMode==='edit'" x-cloak class="mt-2">
                 <span class="text-xs muted block mb-1" x-text="tr('imagePromptExamples')"></span>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <button type="button" class="dash-chip" @click="applyChip('chipRemoveObj')" x-text="tr('chipRemoveObj')"></button>
-                  <button type="button" class="dash-chip" @click="applyChip('chipChangeBg')" x-text="tr('chipChangeBg')"></button>
-                  <button type="button" class="dash-chip" @click="applyChip('chipChangeStyle')" x-text="tr('chipChangeStyle')"></button>
-                  <button type="button" class="dash-chip" @click="applyChip('chipFixLight')" x-text="tr('chipFixLight')"></button>
-                  <button type="button" class="dash-chip" @click="applyChip('chipWarmTone')" x-text="tr('chipWarmTone')"></button>
-                </div>
+                <select class="field text-xs px-2 py-1.5 w-full" :aria-label="tr('imagePromptExamples')" @change="if($event.target.value){applyChip($event.target.value);$event.target.value='';}">
+                  <option value="" x-text="tr('promptIdeasPh')"></option>
+                  <option value="chipRemoveObj" x-text="tr('chipRemoveObj')"></option>
+                  <option value="chipChangeBg" x-text="tr('chipChangeBg')"></option>
+                  <option value="chipChangeStyle" x-text="tr('chipChangeStyle')"></option>
+                  <option value="chipFixLight" x-text="tr('chipFixLight')"></option>
+                  <option value="chipWarmTone" x-text="tr('chipWarmTone')"></option>
+                </select>
               </div>
               <div class="mt-2" style="border-top:1px solid var(--border);padding-top:.5rem">
                 <button type="button" class="btn btn-ghost text-xs px-2 py-1 w-full flex items-center justify-between" @click="imageAdvOpen=!imageAdvOpen" :aria-expanded="imageAdvOpen">
@@ -228,16 +263,22 @@
             <div class="flex-1 overflow-y-auto min-h-0 pr-1">
               <template x-for="g in adjShownGroups" :key="g.titleKey">
                 <div>
-                  <p class="adj-grp-title" x-text="tr(g.titleKey)"></p>
+                  <button type="button" class="adj-grp-head" @click="toggleAdjGroup(g.titleKey)" :aria-expanded="isAdjOpen(g.titleKey)">
+                    <span x-text="tr(g.titleKey)"></span>
+                    <span aria-hidden="true" x-text="isAdjOpen(g.titleKey)?'\u2212':'+'"></span>
+                  </button>
                   <template x-for="s in g.sliders" :key="s.key">
-                    <div class="adj-row">
-                      <span class="adj-lbl" x-text="tr(s.labelKey)"></span>
+                    <div class="adj-row" x-show="isAdjOpen(g.titleKey)">
+                      <div class="adj-head">
+                        <span class="adj-lbl" x-text="tr(s.labelKey)"></span>
+                        <span class="adj-val" x-text="(adj[s.key]>0?'+':'')+adj[s.key]"></span>
+                      </div>
                       <input type="range" min="-100" max="100" step="1" x-model.number="adj[s.key]" class="adj-range" :aria-label="tr(s.labelKey)">
-                      <span class="adj-val" x-text="(adj[s.key]>0?'+':'')+adj[s.key]"></span>
                     </div>
                   </template>
                 </div>
               </template>
+              <p x-show="fxPreviewOn" x-cloak class="text-xs muted mt-2" x-text="tr('adjPreviewNote')"></p>
             </div>
             <div class="shrink-0 pt-2 space-y-1.5" style="border-top:1px solid var(--border)">
               <div class="flex items-center gap-1.5">
@@ -275,6 +316,7 @@
                     <span x-show="!job.output_path||broken['g'+job.job_id]" class="w-full h-full flex items-center justify-center text-xs muted" style="min-height:4rem">–</span>
                   </button>
                   <p class="text-xs img-hist-prompt" x-text="(job.meta&&(job.meta.prompt||job.meta.description))||''"></p>
+                  <p class="text-xs muted" x-show="jobDurLine(job)" x-text="jobDurLine(job)"></p>
                   <div class="flex items-center justify-between gap-1">
                     <span class="chip" :class="chipClass(job.status)" x-text="statusLabel(job.status)"></span>
                     <button type="button" class="btn btn-ghost text-xs px-1 py-0.5 shrink-0" @click="$refs.imageHistoryDialog.close();rerunAndGo(job)" :title="tr('rerunPrompt')" x-text="tr('rerun')"></button>

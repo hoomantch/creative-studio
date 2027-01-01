@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>{{TITLE}}</title>
+<style>
+  :root{--ground:#0c0a10;--ink:#f6f2f7;--muted:#c5bcc8;--accent:{{ACCENT}};--accent2:#8a4bfd}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+  .stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(circle at 78% 30%,#1c1426 0%,#0c0a10 60%)}
+  .cover{position:absolute;left:170px;top:170px;width:560px;height:560px;border-radius:28px;overflow:hidden;border:2px solid rgba(246,242,247,.2);background:linear-gradient(160deg,#241a30,#141019);display:flex;align-items:center;justify-content:center}
+  .cover .asset-media{width:100%;height:100%;object-fit:cover;display:block}
+  .cover:empty::after{content:"&#9835;";font-size:200px;color:rgba(246,242,247,.18)}
+  .info{position:absolute;left:830px;top:220px;right:170px;display:flex;flex-direction:column;gap:26px}
+  .kicker{font-size:26px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:96px;font-weight:900;line-height:1.02;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+  .artist{font-size:34px;color:var(--muted)}
+  .pill{align-self:flex-start;padding:18px 50px;border-radius:999px;background:var(--accent);color:#0c0a10;font-size:30px;font-weight:800}
+  .eq{position:absolute;left:170px;bottom:120px;display:flex;gap:12px;align-items:flex-end;height:90px}
+  .eq i{width:14px;background:var(--accent2);border-radius:4px;height:30%}
+</style>
+</head>
+<body>
+<div class="stage" id="root" data-composition-id="{{COMP_ID}}" data-width="1920" data-height="1080" data-duration="{{DURATION}}" data-style="{{STYLE}}">
+  <div class="cover" id="cover">{{MEDIA}}</div>
+  <div class="info">
+    <div class="kicker" id="kicker">Rilis Baru</div>
+    <h1 id="title">{{TITLE}}</h1>
+    <div class="artist" id="artist">{{SUBTITLE}}</div>
+    <div class="pill" id="pill">Dengar Sekarang</div>
+  </div>
+  <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  {{AUDIO}}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  (function(){
+    var root=document.getElementById('root');
+    var comp=root.getAttribute('data-composition-id');
+    var D=Math.max(4,parseFloat(root.getAttribute('data-duration'))||6);
+    window.__timelines=window.__timelines||{};
+    var tl=gsap.timeline({paused:true,defaults:{ease:'power3.out'}});
+    tl.from('#cover',{opacity:0,scale:.8,rotate:-4,duration:.8,ease:'back.out(1.4)'},.2)
+      .from('#kicker',{opacity:0,x:40,duration:.5},.6)
+      .from('#title',{opacity:0,x:60,duration:.7},.8)
+      .from('#artist',{opacity:0,x:40,duration:.5},1.2)
+      .from('#pill',{opacity:0,scale:.6,duration:.55,ease:'back.out(2)'},1.5)
+      .from('#eq i',{scaleY:.2,opacity:0,duration:.4,stagger:.06},1.2);
+    tl.to('#eq i',{height:'95%',duration:.35,stagger:{each:.08,yoyo:true,repeat:Math.max(1,Math.round(D*2))},ease:'sine.inOut'},1.7);
+    window.__timelines[comp]=tl;
+  })();
+</script>
+</body>
+</html>

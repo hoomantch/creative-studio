@@ -5,7 +5,7 @@ function studioApp(){
     id:{
       tabHome:'Beranda',tabImage:'Gambar',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'Sistem',
       subHome:'Ringkasan workspace dan pekerjaan terbaru',subImage:'Buat gambar atau edit foto.',
-      subVideo:'Analisis, potong, simpan frame, deteksi scene',subMotion:'Render motion graphics 1080p (HyperFrames)',
+      subVideo:'Buat sorotan otomatis, tambahkan subtitle, lalu rapikan video.',subMotion:'Render motion graphics 1080p (HyperFrames)',
       subSystem:'Status mesin, kontrol model lokal, dan benchmark gambar',
       cardImage:'Buat gambar atau edit foto',cardVideo:'Potong, frame, analisis',cardMotion:'Render 1080p lokal',cardSystem:'Model lokal & benchmark',
       sidebarToggle:'Ganti mode sidebar: penuh atau ikon saja',
@@ -38,6 +38,12 @@ function studioApp(){
       runningElapsed:'Berjalan · {t}',etaLeft:'sisa ~{t}',
       chipRemoveObj:'Hapus objek dari foto',chipChangeBg:'Ganti latar belakang',chipChangeStyle:'Ubah gaya foto',
       chipFixLight:'Perbaiki pencahayaan',chipWarmTone:'Nuansa hangat',
+      promptIdeasPh:'Pilih contoh instruksi…',
+      chipRemoveObjLong:'Hapus objek yang tidak diinginkan dari foto ini dan isi area tersebut secara alami menyatu dengan sekitarnya.',
+      chipChangeBgLong:'Ganti latar belakang foto ini dengan latar yang bersih dan relevan, sambil menjaga subjek utama tetap utuh.',
+      chipChangeStyleLong:'Ubah gaya foto ini menjadi gaya artistik yang menarik tanpa mengubah komposisi utamanya.',
+      chipFixLightLong:'Perbaiki pencahayaan foto ini: seimbangkan eksposur dan kembalikan detail di area gelap maupun terang.',
+      chipWarmToneLong:'Berikan nuansa hangat pada warna foto ini dengan penyesuaian warna yang natural.',
       res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Mode cepat',
       etaTitle:'Estimasi waktu',loraAria:'LoRA',loraDefault:'LoRA default',
       generate:'Generate',processing:'Memproses…',needImagePrompt:'Pilih foto dan tulis instruksi.',
@@ -124,7 +130,7 @@ function studioApp(){
     en:{
       tabHome:'Home',tabImage:'Images',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'System',
       subHome:'Workspace overview and recent work',subImage:'Create an image or edit a photo.',
-      subVideo:'Analyze, clip, extract frames, detect scenes',subMotion:'Render 1080p motion graphics (HyperFrames)',
+      subVideo:'Create automatic highlights, add subtitles, then refine the video.',subMotion:'Render 1080p motion graphics (HyperFrames)',
       subSystem:'Machine status, local model control, and image benchmark',
       cardImage:'Create an image or edit a photo',cardVideo:'Clip, frames, analysis',cardMotion:'Local 1080p render',cardSystem:'Local model & benchmark',
       sidebarToggle:'Switch sidebar mode: full or icons only',
@@ -157,6 +163,12 @@ function studioApp(){
       runningElapsed:'Running · {t}',etaLeft:'~{t} left',
       chipRemoveObj:'Remove an object from the photo',chipChangeBg:'Change the background',chipChangeStyle:'Change the photo style',
       chipFixLight:'Fix the lighting',chipWarmTone:'Warm tone',
+      promptIdeasPh:'Pick a prompt idea…',
+      chipRemoveObjLong:'Remove the unwanted object from this photo and fill the area naturally so it blends with the surroundings.',
+      chipChangeBgLong:'Replace the background of this photo with a clean, relevant one while keeping the main subject intact.',
+      chipChangeStyleLong:'Restyle this photo into an engaging artistic look without changing its main composition.',
+      chipFixLightLong:'Fix the lighting of this photo: balance the exposure and recover detail in the dark and bright areas.',
+      chipWarmToneLong:'Give this photo a warm color tone with natural-looking color adjustments.',
       res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Fast mode',
       etaTitle:'Time estimate',loraAria:'LoRA',loraDefault:'Default LoRA',
       generate:'Generate',processing:'Processing…',needImagePrompt:'Choose a photo and write an instruction.',
@@ -470,13 +482,16 @@ function studioApp(){
       if(typeof s.imageGenPrompt==='string')this.imageGenPrompt=s.imageGenPrompt;
       if(typeof s.orchPrompt==='string')this.orchPrompt=s.orchPrompt;
       if(this.tabs.some(t=>t.id===s.tab))this.tab=s.tab; if(s.theme)this.theme=s.theme;
-      if(['edit','generate'].includes(s.imageMode)&&typeof this.imageMode==='string')this.imageMode=s.imageMode;
-      if(['auto','1:1','16:9','9:16','4:3','3:4'].includes(s.imageAspect))this.imageAspect=s.imageAspect;
+       if(['edit','generate'].includes(s.imageMode)&&typeof this.imageMode==='string')this.imageMode=s.imageMode;
+       if(['auto','1:1','16:9','16:10','9:16','4:3','3:4'].includes(s.imageAspect))this.imageAspect=s.imageAspect;
+       if(['16:9','9:16','1:1'].includes(s.videoGenRatio))this.videoGenRatio=s.videoGenRatio;
+       if(['480p','720p'].includes(s.videoGenResolution))this.videoGenResolution=s.videoGenResolution;
+       if(['low','normal','high','veryhigh'].includes(s.imageQuality))this.imageQuality=s.imageQuality;
       if(s.lang)this.lang=s.lang;
        if(typeof s.sidebarIcons==='boolean')this.sidebarIcons=s.sidebarIcons;}catch{}
       try{document.documentElement.lang=this.lang;}catch{}
       this.applyTheme(); try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(this.theme==='auto')this.applyTheme();});}catch(e){} },
-     saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,imageAspect:this.imageAspect,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
+      saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,imageAspect:this.imageAspect,videoGenRatio:this.videoGenRatio,videoGenResolution:this.videoGenResolution,imageQuality:this.imageQuality,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
     toggleTheme(){ this.setTheme(this.effectiveTheme==='light'?'dark':'light'); },
     applyTheme(){ const light=this.theme==='light'||(this.theme==='auto'&&window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light',light); },
     tr(key,params){
@@ -487,7 +502,7 @@ function studioApp(){
     setLang(l){ this.lang=(l==='en')?'en':'id'; try{document.documentElement.lang=this.lang;}catch{} this.saveSettings(); },
     setTheme(t){ if(['auto','light','dark'].includes(t)){ this.theme=t; this.applyTheme(); this.saveSettings(); } },
     openSettings(){ this.settingsOpen=true; },
-    resetSettings(){ this.theme='auto';this.lang='en';this.sidebarIcons=false;this.resolution=1024;this.fastMode=true;
+     resetSettings(){ this.theme='auto';this.lang='en';this.sidebarIcons=false;this.resolution=1024;this.fastMode=true;this.imageQuality='high';this.videoGenRatio='16:9';this.videoGenResolution='480p';
       this.prompt='';this.imageGenPrompt='';this.orchPrompt='';this.imageMode='edit';
       try{document.documentElement.lang=this.lang;}catch{} this.applyTheme(); this.saveSettings();
       this.settingsOpen=false; this.notify('✓',this.tr('settingsResetDone')); },
@@ -720,6 +735,8 @@ function studioApp(){
       }
       if(job&&job.type==='video'&&job.meta&&job.meta.video)this.selectedVideo=job.meta.video;
       if(job&&job.type==='video'&&String(job.meta&&job.meta.action||'').startsWith('extract'))this.loadFrames();
+      if(job&&job.type==='video'&&typeof this.setVideoMode==='function')
+        this.setVideoMode(job.meta&&job.meta.generation==='wan'?'generate':'edit');
       if(job&&job.type==='video'&&typeof this.setVideoToolForAction==='function'){
         const m=job.meta||{}; this.setVideoToolForAction(m.op||String(m.action||'').split(' ')[0]);
       }
@@ -899,7 +916,9 @@ function studioApp(){
       else this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickImage'));
     },
     applyChip(key){
-      this.prompt=this.tr(key); this.saveSettings();
+      /* Dropdown contoh: label pendek = judul, teks yang diisi = instruksi lengkap (kunci *Long). */
+      const longKey=key+'Long';
+      this.prompt=this.tr(longKey); this.saveSettings();
       this.$nextTick(()=>{ if(this.$refs.promptInput)this.$refs.promptInput.focus(); });
     },
     rerunVideo(job){
@@ -908,6 +927,8 @@ function studioApp(){
         this.setVideoGenerationMode(String(m.action||'').includes('image-to-video')?'image':'text');
         this.videoGenPrompt=m.prompt||'';
         this.videoGenPreset=Number(m.frames)===17?'short':'standard';
+        if(['16:9','9:16','1:1'].includes(m.ratio))this.videoGenRatio=m.ratio;
+        this.videoGenResolution=['480p','720p'].includes(m.resolution)?m.resolution:'480p';
         this.saveSettings();
         return;
       }

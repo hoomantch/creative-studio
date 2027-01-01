@@ -1,0 +1,12 @@
+{
+  "id": "intro-salam",
+  "name_id": "Intro / Salam",
+  "name_en": "Intro / Greeting",
+  "category": "judul",
+  "desc_id": "Pembuka video dengan nama kanal dan sapaan — untuk opening.",
+  "desc_en": "Video opener with channel name and greeting — for intros.",
+  "duration": 5,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · judul besar · logo muncul"
+}

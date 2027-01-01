@@ -1,0 +1,12 @@
+{
+  "id": "faq",
+  "name_id": "Tanya Jawab",
+  "name_en": "FAQ",
+  "category": "info",
+  "desc_id": "Kartu pertanyaan dan jawaban — untuk FAQ dan klarifikasi.",
+  "desc_en": "Question and answer cards — for FAQs and clarifications.",
+  "duration": 8,
+  "width": 1920,
+  "height": 1080,
+  "preview_hint": "16:9 · kartu Q&A · reveal bergantian"
+}
