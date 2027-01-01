@@ -80,6 +80,18 @@
   .side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;align-content:start;align-items:stretch;position:static;max-height:none;overflow-y:visible;padding-right:0}
   .side-col>*{margin:0!important}
 }
+/* ===== motion wizard stepper ===== */
+.motion-stepper{display:flex;align-items:stretch;gap:.35rem;overflow-x:auto;padding:.15rem .1rem .35rem;scrollbar-width:thin}
+.motion-step{position:relative;display:flex;align-items:center;gap:.45rem;flex:1 0 auto;min-width:0;padding:.48rem .65rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel);color:var(--muted);text-align:left;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.motion-step:disabled{opacity:.48;cursor:not-allowed}
+.motion-step:not(:disabled):hover{border-color:var(--accent);color:var(--text)}
+.motion-step:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.motion-step-active{border-color:var(--accent);background:var(--ring);color:var(--text)}
+.motion-step-done{color:var(--text)}
+.motion-step-num{display:flex;align-items:center;justify-content:center;flex:none;width:1.45rem;height:1.45rem;border:1px solid var(--border);border-radius:999px;font-size:var(--fs-xs);font-weight:700;font-variant-numeric:tabular-nums}
+.motion-step-active .motion-step-num,.motion-step-done .motion-step-num{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.motion-step-name{font-size:var(--fs-xs);font-weight:600;white-space:nowrap}
+@media(max-width:639px){.motion-step{padding:.42rem .5rem}.motion-step-name{font-size:11px}}
 /* ===== motion ===== */
 .motion-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:.5rem;max-height:16rem;overflow-y:auto;padding:2px}
 .motion-card{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:4.9rem;padding:.5rem .55rem;text-align:left;font-size:var(--fs-xs);font-weight:700;border:1px solid var(--border);border-radius:var(--radius-md);background:linear-gradient(150deg,var(--panel-2) 45%,var(--ring));transition:border-color .15s,box-shadow .15s,transform .08s}
@@ -1403,12 +1415,12 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <video controls preload="metadata" class="w-full rounded-lg motion-video" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
                 <div class="flex items-center gap-1.5 mt-1.5">
                   <a :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
-                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="motionView='create';motionStep=3" x-text="tr('mvGoPreview')"></button>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="if(motionGoStep(3)) motionView='create'" x-text="tr('mvGoPreview')"></button>
                 </div>
               </div>
               <div x-show="!(motionPreviewUrl&&!broken['mp'+motionPreviewUrl])" x-cloak class="empty-state motion-stage mt-2">
                 <span class="text-xs muted" x-text="selectedProject?(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject')):tr('pickProjectRender')"></span>
-                <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionView='create';motionStep=4" x-text="tr('mvGoRender')"></button>
+                <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="if(motionGoStep(4)) motionView='create'" x-text="tr('mvGoRender')"></button>
               </div>
             </div>
 
@@ -1448,7 +1460,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
               <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
               <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionView='create';motionStep=3" x-text="tr('mvJobDoneLink')"></button>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="if(motionGoStep(3)) motionView='create'" x-text="tr('mvJobDoneLink')"></button>
               <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
@@ -1518,9 +1530,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         </div>
 
         <div x-show="motionView==='create'" x-cloak class="space-y-3">
-          <div class="flex gap-1 overflow-x-auto" role="tablist">
-            <template x-for="(k,i) in ['mvBrief','mvStory','mvCompose','mvPreview','mvRender']" :key="k"><button type="button" role="tab" class="btn text-sm px-3 py-1.5" :class="motionStep===i?'btn-primary':'btn-ghost'" :aria-selected="motionStep===i" @click="motionStep=i" x-text="tr(k)"></button></template>
-          </div>
+          <nav class="motion-stepper" :aria-label="tr('mvProgress')" role="navigation">
+            <template x-for="(k,i) in ['mvBrief','mvStory','mvCompose','mvPreview','mvRender']" :key="k">
+              <button type="button" class="motion-step" :class="motionStep===i?'motion-step-active':(motionStep>i?'motion-step-done':'')" :aria-current="motionStep===i?'step':null" :aria-disabled="!motionStepAllowed(i)" :disabled="!motionStepAllowed(i)" @click="motionGoStep(i)">
+                <span class="motion-step-num" x-text="motionStep>i?'✓':(i+1)"></span>
+                <span class="motion-step-name" x-text="tr(k)"></span>
+              </button>
+            </template>
+          </nav>
 
           <div x-show="motionStep===0" class="panel p-3 motion-brief">
             <div class="motion-brief-col">
@@ -1560,7 +1577,26 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 </div>
           </div>
 
-          <div x-show="motionStep===2" class="panel p-3 space-y-2">
+          <div x-show="motionStep===2" class="space-y-3">
+            <div class="panel p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div><span class="label" x-text="tr('mvStoryboard')"></span><p class="text-xs muted mt-1" x-text="tr('mvStoryboardHint')"></p></div>
+                <span class="chip" x-text="tr('mvSceneTotal',{n:motionSceneDurationTotal()})"></span>
+              <p x-show="motionSceneDurationTotal()!==Number(motionDur)" class="text-xs" style="color:var(--warn)" x-text="tr('mvSceneDurationMismatch')"></p>
+              </div>
+              <template x-for="(scene,i) in motionScenes" :key="i">
+                <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
+                  <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold" x-text="tr('mvScene')+' '+(i+1)"></span><button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="motionRemoveScene(i)" :disabled="motionScenes.length<=1" :aria-label="tr('mvRemoveScene')">✕</button></div>
+                  <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                    <label class="f"><span class="label" x-text="tr('mvSceneTitle')"></span><input class="field px-2 py-1.5" type="text" maxlength="100" x-model="scene.title"></label>
+                    <label class="f"><span class="label" x-text="tr('mvSceneDuration')"></span><input class="field px-2 py-1.5" type="number" min="1" max="120" step="1" x-model.number="scene.duration"></label>
+                  </div>
+                  <label class="f"><span class="label" x-text="tr('mvSceneVisual')"></span><textarea class="field px-2 py-1.5" rows="2" maxlength="500" x-model="scene.visual"></textarea></label>
+                </div>
+              </template>
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="motionAddScene()" :disabled="motionScenes.length>=12">＋ <span x-text="tr('mvAddScene')"></span></button>
+            </div>
+            <div class="panel p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="label" x-text="tr('mvSummary')"></span>
               <span class="text-xs muted truncate" x-show="selectedProject" x-text="tr('mvCurrentProject',{name:baseName(selectedProject)})"></span>
@@ -1573,7 +1609,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <p><span class="muted" x-text="tr('mvBrand')+': '"></span><span x-text="tr('mvAssetsCount',{n:motionAssets.length})"></span></p>
             </div>
             <div x-show="motionConfigDirty" x-cloak class="p-2 rounded-lg text-xs" style="background:var(--panel-2);border:1px solid var(--accent)" x-text="tr('mvConfigChanged')"></div>
-            <button type="button" class="btn btn-primary w-full py-2" @click="createMotionProject()" :disabled="!!(motionBusy||!selectedTemplate||(selectedProject&&motionCreatedProject===selectedProject&&!motionConfigDirty))">
+            <p x-show="motionBriefError()" class="text-xs" style="color:var(--err)" role="status" x-text="motionBriefError()"></p>
+            <button type="button" class="btn btn-primary w-full py-2" @click="createMotionProject()" :disabled="!!(motionBusy||!selectedTemplate||motionBriefError()||(selectedProject&&motionCreatedProject===selectedProject&&!motionConfigDirty))">
               <span x-show="!motionBusy" x-text="!selectedProject?tr('mvMake'):((motionCreatedProject===selectedProject&&!motionConfigDirty)?tr('mvCreatedBtn'):tr('mvMakeNew'))"></span>
               <span x-show="motionBusy" x-cloak x-text="tr('processing')"></span>
             </button>
@@ -1587,6 +1624,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <button type="button" class="btn btn-primary px-4 py-2" @click="copyAgentPrompt()" x-text="tr('mvCopy')"></button>
                 <button type="button" class="btn btn-soft px-4 py-2" @click="tab='agent';saveSettings()" x-text="tr('mvOpenAgent')"></button>
               </div>
+            </div>
             </div>
             <!-- Katalog blok -->
             <div class="p-2 rounded-lg space-y-2" style="background:var(--panel-2)">
@@ -1625,8 +1663,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             <video controls preload="metadata" class="w-full rounded-lg motion-video" x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" style="border:1px solid var(--border)" :src="motionPreviewUrl" @error="broken['mp'+motionPreviewUrl]=true"></video>
             <div x-show="!motionPreviewUrl||broken['mp'+motionPreviewUrl]" class="empty-state motion-stage text-xs" x-text="!selectedProject?tr('mvPickProjectPreview'):(motionPreviewUrl?tr('videoResultUnavailable'):tr('mvNoRenderForProject'))"></div>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" x-show="!selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionStep=2" x-text="tr('mvCompose')"></button>
-              <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionStep=4" x-text="tr('mvGoRender')"></button>
+              <button type="button" x-show="!selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep(2)" x-text="tr('mvCompose')"></button>
+              <button type="button" x-show="selectedProject" class="btn btn-soft text-xs px-2 py-1" @click="motionGoStep(4)" x-text="tr('mvGoRender')"></button>
               <a x-show="motionPreviewUrl&&!broken['mp'+motionPreviewUrl]" :href="motionPreviewUrl" download class="btn btn-soft text-xs px-2 py-1" x-text="tr('download')"></a>
             </div>
           </div>
@@ -1669,7 +1707,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <span x-show="!isProcessing" x-text="tr('render1080')"></span><span x-show="isProcessing" x-cloak x-text="tr('processing')"></span>
               </button>
               <p x-show="!selectedProject&&!isProcessing" class="text-xs muted" x-text="tr('pickProjectFirst')"></p>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionStep=3" x-text="tr('mvGoPreview')"></button>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob" @click="motionGoStep(3)" x-text="tr('mvGoPreview')"></button>
             </div>
             <!-- Job saat ini -->
             <div x-show="currentJob.job_id&&(!currentJob.type||currentJob.type==='render')" x-cloak class="panel p-3 space-y-1.5">
@@ -1677,7 +1715,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <button class="btn btn-ghost text-xs px-1.5 py-0.5" @click="cancelJob()" x-show="['running','queued'].includes(currentJob.status)" x-text="tr('cancel')"></button></div>
               <div class="flex items-center justify-between text-sm"><span class="muted" x-text="tr('statusRow')"></span><span class="chip" :class="chipClass(currentJob.status)" x-text="statusLabel(currentJob.status)"></span></div>
               <div class="flex items-center justify-between text-sm" x-show="currentJob.status==='running'"><span class="muted" x-text="tr('runningRow')"></span><span x-text="fmtElapsed(currentJob)"></span></div>
-              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob&&currentJob.status==='completed'" @click="motionStep=3" x-text="tr('mvJobDoneLink')"></button>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="motionPreviewJob&&currentJob.status==='completed'" @click="motionGoStep(3)" x-text="tr('mvJobDoneLink')"></button>
               <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
@@ -1691,9 +1729,9 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           </div>
 
           <div class="motion-wizard-nav">
-            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===0" @click="motionStep=Math.max(0,motionStep-1)" x-text="'← '+tr('mvPrev')"></button>
+            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===0" @click="motionGoStep(motionStep-1)" x-text="'← '+tr('mvPrev')"></button>
             <span class="text-xs muted" x-text="(motionStep+1)+' / 5'"></span>
-            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===4" @click="motionStep=Math.min(4,motionStep+1)" x-text="tr('mvNext')+' →'"></button>
+            <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionStep===4||!motionStepAllowed(motionStep+1)" @click="motionGoStep(motionStep+1)" x-text="tr('mvNext')+' →'"></button>
           </div>
         </div>
       </section>
@@ -3244,6 +3282,15 @@ function videoExt(I18N){
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function motionExt(I18N){
+  const motionBriefLimit=4000;
+  Object.assign(I18N.id,{
+    mvSceneDurationInvalid:'Isi durasi setiap adegan dengan angka bulat antara 1 dan 120 detik.',
+    mvBriefTooLong:'Ringkas brief dan rencana adegan hingga {limit} karakter. Saat ini {count} karakter.',
+  });
+  Object.assign(I18N.en,{
+    mvSceneDurationInvalid:'Enter a whole number between 1 and 120 seconds for each scene.',
+    mvBriefTooLong:'Shorten the brief and storyboard to {limit} characters. Current length: {count}.',
+  });
   Object.assign(I18N.id,{
     tplGallery:'Galeri template',tplSearchPh:'Cari template…',tplAll:'Semua',tplEmpty:'Template tidak ditemukan.',
     catJudul:'Judul',catKutipan:'Kutipan',catPromo:'Promo',catSosial:'Sosial',catUmum:'Umum',
@@ -3262,8 +3309,8 @@ function motionExt(I18N){
     needTpl:'Pick a template first.',tplCreated:'Project created',tplCreatedMsg:'Project {name} created. Check the composition before rendering.',
     videoResultUnavailable:'Result video unavailable (file was deleted).',
   });
-  Object.assign(I18N.id,{mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Pratinjau',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
-  Object.assign(I18N.en,{mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Preview',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
+  Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneTotal:'Total rencana: {n} detik',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Pratinjau',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
+  Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneTotal:'Planned total: {n} seconds',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Preview',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
   Object.assign(I18N.id,{
     mvSubtitle:'Subjudul / keterangan (opsional)',mvSubtitlePh:'mis. Creative Studio · 2026',
     mvMakeNew:'Buat proyek baru dari konfigurasi ini',mvCreatedBtn:'Proyek sudah dibuat',
@@ -3311,11 +3358,29 @@ function motionExt(I18N){
   return {
     motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
     motionView:'gallery', motionStep:0, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
+    motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
     motionCreatedProject:'', motionProjectSig:'',
     motionPreflight:null, motionPreflightBusy:false, motionRenderErr:'',
     hfCatalogItems:[], hfCatalogQuery:'', hfCatalogType:'all', hfCatalogLoading:false,
     hfCatalogTotal:0, hfCatalogCatalogTotal:0, hfCatalogErr:'',
+    motionStepAllowed(step){
+      const n=Number(step);
+      if(!Number.isInteger(n)||n<0||n>4)return false;
+      if(n<=1)return true;
+      if(n===2)return !!this.selectedTemplate;
+      return !!this.selectedProject;
+    },
+    motionGoStep(step){
+      const n=Number(step);
+      if(!this.motionStepAllowed(n)){
+        if(n===2)this.notify('ℹ️',this.tr('needTpl'),'');
+        else if(n>=3)this.notify('ℹ️',this.tr('mvNoProject'),'');
+        return false;
+      }
+      this.motionStep=n;
+      return true;
+    },
     motionAssetAccept(){ return ASSET_ACCEPT[this.motionAssetKind]||''; },
     fmtAssetSize(n){ n=Number(n)||0; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; },
     async uploadMotionAsset(input){
@@ -3338,7 +3403,7 @@ function motionExt(I18N){
       return JSON.stringify({
         template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
         brief:this.motionBrief,duration:this.motionDur,style:this.motionStyle,
-        accent:this.motionAccent,assets:(this.motionAssets||[]).map(a=>a.kind+':'+a.name),
+        accent:this.motionAccent,scenes:this.motionScenes,assets:(this.motionAssets||[]).map(a=>a.kind+':'+a.name),
       });
     },
     get motionConfigDirty(){
@@ -3348,12 +3413,38 @@ function motionExt(I18N){
     get motionSelectedTemplateData(){
       return (this.motionTemplates||[]).find(t=>t&&t.id===this.selectedTemplate)||null;
     },
+    motionAddScene(){
+      if((this.motionScenes||[]).length>=12)return;
+      this.motionScenes.push({title:'',duration:3,visual:''});
+    },
+    motionRemoveScene(i){
+      if((this.motionScenes||[]).length<=1)return;
+      this.motionScenes.splice(i,1);
+    },
+    motionSceneDurationTotal(){
+      return (this.motionScenes||[]).reduce((sum,s)=>sum+Math.max(0,Number(s.duration)||0),0);
+    },
+    motionStoryboardText(){
+      return this.motionScenes.map((scene,i)=>{
+        const title=scene.title.trim()||this.tr('mvScene')+' '+(i+1);
+        const visual=scene.visual.trim();
+        return `${i+1}. ${title} (${scene.duration} ${this.tr('sec')})`+(visual?': '+visual:'');
+      }).join('\n');
+    },
+    motionBriefError(brief=this.motionFullBrief()){
+      if(this.motionScenes.some(({duration})=>!Number.isInteger(duration)||duration<1||duration>120)){
+        return this.tr('mvSceneDurationInvalid');
+      }
+      const count=Array.from(brief).length;
+      return count>motionBriefLimit?this.tr('mvBriefTooLong',{limit:motionBriefLimit,count}):'';
+    },
     motionFullBrief(){
       return [
         this.motionBrief.trim(),
         'Durasi: '+this.motionDur+' detik',
         this.motionSubtitle.trim()&&'Subjudul: '+this.motionSubtitle.trim(),
         this.motionStyle&&'Gaya: '+this.motionStyle,
+        this.tr('mvStoryboard')+':',this.motionStoryboardText(),
       ].filter(Boolean).join('\n');
     },
     motionAgentPrompt(){
@@ -3486,11 +3577,14 @@ function motionExt(I18N){
         return true;
       }
       if(!this.selectedTemplate){ this.notify('ℹ️',this.tr('needInput'),this.tr('needTpl')); return false; }
+      const brief=this.motionFullBrief();
+      const briefError=this.motionBriefError(brief);
+      if(briefError){ this.notify('⚠️',this.tr('needInput'),briefError); return false; }
       this.motionBusy=true;
       try{
         const d=await this.post('/api/motion-scaffold',{
           template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
-          brief:this.motionBrief.trim(),duration:this.motionDur,style:this.motionStyle,
+          brief,duration:this.motionDur,style:this.motionStyle,
           accent:this.motionAccent,assets:this.motionAssetPayload(),
         });
         if(d&&d.project){
