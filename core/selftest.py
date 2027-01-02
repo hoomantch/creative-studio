@@ -652,7 +652,35 @@ def check_manual_edl_logic():
             except ValueError as exc:
                 require("menimpa video sumber" in str(exc),
                         f"pesan proteksi sumber EDL tidak jelas: {exc}")
-    return "path/rentang, urutan, transisi, audio hening, graph FFmpeg, dan proteksi output lulus"
+
+        text_edl = {**edl, "text_tracks": [
+            {"text": "Halo 100% dunia", "start": 0.5, "end": 2.5}
+        ]}
+        normalized_text = vt.validate_manual_edl(text_edl, root)
+        require(normalized_text["text_tracks"] == [
+            {"text": "Halo 100% dunia", "start": 0.5, "end": 2.5}
+        ], "teks ternormalisasi salah")
+        require("text_tracks" not in vt.validate_manual_edl(edl, root),
+                "key text_tracks kosong harus dihilangkan dari EDL ternormalisasi")
+        over_edl = {**edl, "text_tracks": [{"text": "x", "start": 5.0, "end": 6.0}]}
+        try:
+            vt.validate_manual_edl(over_edl, root)
+            raise CheckFailure("teks di luar durasi timeline diterima")
+        except ValueError as exc:
+            require("melampaui durasi" in str(exc), f"pesan teks tidak jelas: {exc}")
+        with patch.object(vt, "_probe_media", return_value=(20.0, True, 1280, 720)), \
+             patch.object(vt, "get_ffmpeg_path", return_value="ffmpeg-test"):
+            text_command = vt.build_manual_edl_command(
+                text_edl, output_dir / "text.mp4",
+                paths={"core_dir": str(root)}, project_root=root
+            )
+        text_graph = text_command[text_command.index("-filter_complex") + 1]
+        require("drawtext=" in text_graph, "teks tidak dibakar ke graph drawtext")
+        require("enable='between(t,0.500,2.500)'" in text_graph,
+                "rentang drawtext tidak sesuai waktu teks")
+        require(text_command[text_command.index("-map") + 1] == "[vt0]",
+                "map output render bukan hasil terakhir overlay teks")
+    return "path/rentang, urutan, transisi, audio hening, graph FFmpeg, teks overlay, dan proteksi output lulus"
 
 
 def check_hf_gate():

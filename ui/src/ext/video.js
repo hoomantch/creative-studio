@@ -92,7 +92,7 @@ function videoExt(I18N){
      tlTextTrack:'Track teks',tlTextAdd:'＋ Teks',tlTextEmpty:'Belum ada teks. Tekan “＋ Teks” untuk menambah teks di posisi playhead.',
      tlTextEdit:'Teks overlay',tlTextPh:'Isi teks overlay…',tlTextStart:'Mulai (dtk)',tlTextEnd:'Selesai (dtk)',
      tlTextApply:'Terapkan',tlTextRemove:'Hapus teks',tlTextDefault:'Teks',
-     tlTextHint:'Teks tampil sebagai overlay saat pratinjau timeline diputar; belum dibakar ke MP4.',
+     tlTextHint:'Teks tampil sebagai overlay saat pratinjau timeline dan dibakar ke MP4 saat render.',
      tlTextBadRange:'Rentang teks tidak valid. Mulai harus >= 0 dan selesai setelah mulai, di dalam durasi timeline.',
     vidPresetLbl:'Preset ekspor',vidPresetTarget:'Durasi target (detik)',vidPresetSave:'Simpan preset',vidPresetOk:'Preset proyek disimpan',tlStoryAria:'Pratinjau storyboard urutan',tlSeqTrans:'Transisi masuk',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
@@ -231,7 +231,7 @@ function videoExt(I18N){
      tlTextTrack:'Text track',tlTextAdd:'+ Text',tlTextEmpty:'No text yet. Press "+ Text" to add text at the playhead.',
      tlTextEdit:'Overlay text',tlTextPh:'Overlay text…',tlTextStart:'Start (s)',tlTextEnd:'End (s)',
      tlTextApply:'Apply',tlTextRemove:'Remove text',tlTextDefault:'Text',
-     tlTextHint:'Text shows as an overlay while the timeline preview plays; it is not burned into the MP4 yet.',
+     tlTextHint:'Text appears as an overlay during timeline preview and is burned into the MP4 when rendering.',
      tlTextBadRange:'Invalid text range. Start must be >= 0 and end after start, within the timeline duration.',
     vidPresetLbl:'Export preset',vidPresetTarget:'Target duration (sec)',vidPresetSave:'Save preset',vidPresetOk:'Project preset saved',tlStoryAria:'Sequence storyboard preview',tlSeqTrans:'Enter transition',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
@@ -1436,6 +1436,7 @@ function videoExt(I18N){
        const edl={schema_version:1,type:'manual_timeline',project:this.vidProject||'umum',sources,entries,
          total_duration:Number(this.manualEdlDuration.toFixed(3))};
        if(sources.length===1)edl.source=sources[0];
+       if(this.textTracks.length)edl.text_tracks=this.textTracks.map(track=>({text:track.text,start:track.start,end:track.end}));
        return edl;
      },
      downloadManualEdl(){

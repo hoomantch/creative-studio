@@ -117,6 +117,37 @@ def _parse_transition_style(value, index):
     return style
 
 
+def _parse_text_tracks(raw, total_duration):
+    """Normalize the optional 'text_tracks' overlay list: {text,start,end}
+    on the export timeline. Empty list is omitted from the normalized EDL."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or len(raw) > 50:
+        raise ValueError("EDL maksimal berisi 50 teks")
+    tracks = []
+    for index, item in enumerate(raw, 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Teks {index}: format tidak valid")
+        text = str(item.get("text") or "").strip()
+        if not text or len(text) > 500:
+            raise ValueError(f"Teks {index}: teks kosong atau terlalu panjang")
+        try:
+            start = float(item.get("start"))
+            end = float(item.get("end"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Teks {index}: waktu harus berupa angka") from exc
+        if not (math.isfinite(start) and math.isfinite(end)) or start < 0 or end <= start:
+            raise ValueError(f"Teks {index}: rentang waktu tidak valid")
+        if total_duration > 0 and end > total_duration + 0.001:
+            raise ValueError(f"Teks {index}: rentang melampaui durasi timeline")
+        tracks.append({
+            "text": text,
+            "start": round(start, 3),
+            "end": round(min(end, total_duration), 3),
+        })
+    return tracks
+
+
 def _manual_timeline_plan(entries):
     # Each clip keeps at least one frame; a dissolve overlaps at most half of either neighbor.
     fps = MANUAL_TIMELINE_FPS
@@ -192,6 +223,7 @@ def validate_manual_edl(edl, project_root=None):
         })
 
     project = str(edl.get("project") or "umum").strip()[:100] or "umum"
+    text_tracks = _parse_text_tracks(edl.get("text_tracks"), total_duration)
     normalized = {
         "schema_version": 1,
         "type": "manual_timeline",
@@ -200,6 +232,8 @@ def validate_manual_edl(edl, project_root=None):
         "entries": entries,
         "total_duration": round(total_duration, 3),
     }
+    if text_tracks:
+        normalized["text_tracks"] = text_tracks
     if len(sources) == 1:
         normalized["source"] = sources[0]
     return normalized
@@ -325,6 +359,31 @@ def build_manual_edl_command(edl, output_path, paths=None, project_root=None):
     if output.exists():
         raise ValueError(f"Output render EDL sudah ada: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
+
+    # Burn text overlays: one drawtext per track, gated by enable=between().
+    # The render subprocess inherits the caller's cwd (unlike ops which run
+    # in .work), so textfile paths are absolute and escaped.
+    text_tracks = normalized.get("text_tracks") or []
+    if text_tracks:
+        work_dir = output.parent / ".work"
+        work_dir.mkdir(parents=True, exist_ok=True)
+        fontsize = max(24, int(height * 0.05))
+        margin = max(16, int(height * 0.04))
+        prev = video_map
+        for track_index, track in enumerate(text_tracks):
+            txt = work_dir / f"vt-text-{uuid.uuid4().hex[:8]}.txt"
+            txt.write_text(track["text"], encoding="utf-8")
+            graph.append(
+                f"{prev}drawtext=fontfile={_path_escape(DEFAULT_FONTFILE)}:"
+                f"textfile={_path_escape(txt)}:expansion=none:fontsize={fontsize}"
+                f":fontcolor=white:box=1:boxcolor=black@0.5"
+                f":x=(w-text_w)/2:y=h-text_h-{margin}"
+                f":enable='between(t,{track['start']:.3f},{track['end']:.3f})'"
+                f"[vt{track_index}]"
+            )
+            prev = f"[vt{track_index}]"
+        video_map = prev
+
     command = [
         get_ffmpeg_path(paths), "-n", *inputs,
         "-filter_complex", ";".join(graph),
