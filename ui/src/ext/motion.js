@@ -44,8 +44,8 @@ function motionExt(I18N){
     needTpl:'Pick a template first.',tplCreated:'Project created',tplCreatedMsg:'Project {name} created. Check the composition before rendering.',
     videoResultUnavailable:'Result video unavailable (file was deleted).',
   });
-  Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Hasil',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi',dur60:'1 mnt',dur120:'2 mnt',dur180:'3 mnt',dur300:'5 mnt',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
-  Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Results',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration',dur60:'1 min',dur120:'2 min',dur180:'3 min',dur300:'5 min',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
+  Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Hasil',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi',dur60:'1 mnt',dur120:'2 mnt',dur180:'3 mnt',dur300:'5 mnt',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvColorHue:'Rona',mvColorSat:'Saturasi',mvColorLit:'Terang',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
+  Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Results',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration',dur60:'1 min',dur120:'2 min',dur180:'3 min',dur300:'5 min',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvColorHue:'Hue',mvColorSat:'Saturation',mvColorLit:'Lightness',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
   Object.assign(I18N.id,{mvRatio:'Rasio'});
   Object.assign(I18N.id,{
     mvRefs:'Referensi: link atau foto/video (opsional)',
@@ -143,6 +143,7 @@ function motionExt(I18N){
     motionRatio:'16:9',
     motionRatioOpen:false,
     motionColorOpen:false,
+    colorHue:72,colorSat:99,colorLit:54,
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
     motionRefs:[], motionRefDraft:'', motionRefFiles:[], motionRefBusy:false,
@@ -161,11 +162,6 @@ function motionExt(I18N){
       if(this.motionDurCustom)return 'custom';
       const presets=[15,20,30,60,120,180,300];
       return presets.includes(Number(this.motionDur))?String(Number(this.motionDur)):'custom';
-    },
-    get motionRatioPx(){
-      const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
-      const v=m[this.motionRatio];
-      return v?v[0]+'\u00d7'+v[1]+' px':'';
     },
     get colorPresets(){
       return ['#d1fe17','#c4122f','#ff5722','#ff9800','#ffd600','#4caf50',
@@ -403,9 +399,34 @@ function motionExt(I18N){
     catLabel(c){ const k=CAT[c]; return k?this.tr(k):c; },
     tplName(t){ if(!t)return ''; return (this.lang==='en'?(t.name_en||t.name_id):t.name_id)||t.id||''; },
     tplDesc(t){ if(!t)return ''; return (this.lang==='en'?(t.desc_en||t.desc_id):t.desc_id)||''; },
+    hexToHsl(hex){
+      const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim());
+      if(!m)return null;
+      const r=parseInt(m[1],16)/255,g=parseInt(m[2],16)/255,b=parseInt(m[3],16)/255;
+      const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;
+      let h=0,s=0;
+      if(d>0){
+        s=d/(1-Math.abs(2*l-1));
+        if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+        h*=60;if(h<0)h+=360;
+      }
+      return {h:Math.round(h),s:Math.round(s*100),l:Math.round(l*100)};
+    },
+    hslToHex(h,s,l){
+      s/=100;l/=100;
+      const a=s*Math.min(l,1-l);
+      const f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1));};
+      const t=x=>Math.round(255*x).toString(16).padStart(2,'0');
+      return '#'+t(f(0))+t(f(8))+t(f(4));
+    },
+    syncColorSliders(){
+      const v=this.hexToHsl(this.motionAccent);
+      if(v){this.colorHue=v.h;this.colorSat=v.s;this.colorLit=v.l;}
+    },
+    setColorFromSliders(){this.motionAccent=this.hslToHex(this.colorHue,this.colorSat,this.colorLit);},
     motionColorHex(ev){
       const v=ev.target.value.trim();
-      if(/^#[0-9a-fA-F]{6}$/.test(v)){this.motionAccent=v.toLowerCase();}
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){this.motionAccent=v.toLowerCase();this.syncColorSliders();}
       else{ev.target.value=this.motionAccent;}
     },
 
