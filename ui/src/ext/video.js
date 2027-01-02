@@ -89,6 +89,11 @@ function videoExt(I18N){
      tlUndo:'Urungkan',tlRedo:'Ulangi',tlEditHistory:'Riwayat edit timeline',
      tlSplitPreviewHint:'Geser playhead ke tengah potongan, lalu pecah di posisi itu.',
      tlDraftMoveEarlier:'Pindahkan potongan lebih awal',tlDraftMoveLater:'Pindahkan potongan lebih akhir',tlDraftRemove:'Hapus potongan',
+     tlTextTrack:'Track teks',tlTextAdd:'＋ Teks',tlTextEmpty:'Belum ada teks. Tekan “＋ Teks” untuk menambah teks di posisi playhead.',
+     tlTextEdit:'Teks overlay',tlTextPh:'Isi teks overlay…',tlTextStart:'Mulai (dtk)',tlTextEnd:'Selesai (dtk)',
+     tlTextApply:'Terapkan',tlTextRemove:'Hapus teks',tlTextDefault:'Teks',
+     tlTextHint:'Teks tampil sebagai overlay saat pratinjau timeline diputar; belum dibakar ke MP4.',
+     tlTextBadRange:'Rentang teks tidak valid. Mulai harus >= 0 dan selesai setelah mulai, di dalam durasi timeline.',
     vidPresetLbl:'Preset ekspor',vidPresetTarget:'Durasi target (detik)',vidPresetSave:'Simpan preset',vidPresetOk:'Preset proyek disimpan',tlStoryAria:'Pratinjau storyboard urutan',tlSeqTrans:'Transisi masuk',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
     needTwoVideos:'Unggah atau pilih minimal 2 video untuk memakai fitur ini.',
@@ -223,6 +228,11 @@ function videoExt(I18N){
      tlUndo:'Undo',tlRedo:'Redo',tlEditHistory:'Timeline edit history',
      tlSplitPreviewHint:'Move the playhead inside a cut, then split there.',
      tlDraftMoveEarlier:'Move cut earlier',tlDraftMoveLater:'Move cut later',tlDraftRemove:'Remove cut',
+     tlTextTrack:'Text track',tlTextAdd:'+ Text',tlTextEmpty:'No text yet. Press "+ Text" to add text at the playhead.',
+     tlTextEdit:'Overlay text',tlTextPh:'Overlay text…',tlTextStart:'Start (s)',tlTextEnd:'End (s)',
+     tlTextApply:'Apply',tlTextRemove:'Remove text',tlTextDefault:'Text',
+     tlTextHint:'Text shows as an overlay while the timeline preview plays; it is not burned into the MP4 yet.',
+     tlTextBadRange:'Invalid text range. Start must be >= 0 and end after start, within the timeline duration.',
     vidPresetLbl:'Export preset',vidPresetTarget:'Target duration (sec)',vidPresetSave:'Save preset',vidPresetOk:'Project preset saved',tlStoryAria:'Sequence storyboard preview',tlSeqTrans:'Enter transition',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
     needTwoVideos:'Upload or pick at least 2 videos to use this feature.',
@@ -306,6 +316,7 @@ function videoExt(I18N){
      videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
       manualEdlEntries:[],manualEdlNextId:1,manualEdlSelectedId:0,manualEdlDragIdx:-1,manualEdlDragOver:-1,
       manualEdlPast:[],manualEdlFuture:[],
+      textTracks:[],textTrackNextId:1,textTrackSelectedId:0,textTrackDraft:{text:'',start:0,end:0},
       draftPreview:{index:-1,time:0,offset:0,pending:null,playing:false,error:false,revision:0,frame:null,ghostIndex:-1,ghostPending:null,ghostProgress:0},
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
     seqDragIdx:-1, seqDragOver:-1,
@@ -407,6 +418,9 @@ function videoExt(I18N){
       get manualEdlSelectedEntry(){
         return this.manualEdlEntries.find(entry=>entry.id===this.manualEdlSelectedId)||null;
       },
+      get selectedTextTrack(){
+        return this.textTracks.find(track=>track.id===this.textTrackSelectedId)||null;
+      },
       get draftPreviewActive(){ return this.draftPreview.index>=0; },
       get draftPreviewEntry(){ return this.manualEdlEntries[this.draftPreview.index]; },
       get manualEdlSplitTime(){
@@ -471,6 +485,12 @@ function videoExt(I18N){
        if(this.transcriptSourceMismatch||!this.opSub.srtPath)return this.opSub.text.trim();
        return this.srtCues.filter(cue=>cue.start<=this.playerTime&&this.playerTime<cue.end)
          .map(cue=>cue.text.replace(/<\/?(?:i|b|u|font)(?: [^<>]*)?>/gi,'')).join('\n');
+     },
+     get activeTextOverlay(){
+       if(!this.draftPreviewActive)return '';
+       const time=this.draftPreview.time;
+       const hit=this.textTracks.find(item=>item.start<=time&&time<item.end);
+       return hit?hit.text:'';
      },
     get narrationJobs(){
       return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta?.op==='narrate'&&j.meta.out);
@@ -584,6 +604,21 @@ function videoExt(I18N){
       })).filter(entry=>entry.source&&Number.isFinite(entry.source_start)&&Number.isFinite(entry.source_end)&&entry.source_start>=0&&entry.source_end>entry.source_start);
       this.manualEdlNextId=this.manualEdlEntries.reduce((max,entry)=>Math.max(max,entry.id),0)+1;
       this.manualEdlSelectedId=0;
+      let tracks=[];
+      try{
+        const raw=localStorage.getItem(this.textTrackStorageKey());
+        const parsed=raw?JSON.parse(raw):[];
+        if(Array.isArray(parsed))tracks=parsed;
+      }catch{}
+      this.textTracks=tracks.map((track,index)=>({
+        id:Number.isInteger(Number(track?.id))&&Number(track.id)>0?Number(track.id):index+1,
+        text:String(track?.text||''),
+        start:Number(track?.start),
+        end:Number(track?.end),
+      })).filter(track=>track.text&&Number.isFinite(track.start)&&Number.isFinite(track.end)&&track.start>=0&&track.end>track.start);
+      this.textTrackNextId=this.textTracks.reduce((max,track)=>Math.max(max,track.id),0)+1;
+      this.textTrackSelectedId=0;
+      this.syncTextTrackDraft();
     },
       saveManualEdl(){
        try{
@@ -687,6 +722,7 @@ function videoExt(I18N){
           this.vidProjects=(this.vidProjects||[]).filter(x=>x.id!==id);
            this.removeVidMediaReferences(path=>path.startsWith('projects/'+id+'/'));
            try{ localStorage.removeItem('cs-vid-edl:'+id); }catch{}
+           try{ localStorage.removeItem('cs-vid-text:'+id); }catch{}
            if(this.vidProject===id)this.closeVidProject();
           this.notify('🗑️',this.tr('delProjOk'),id);
           await this.loadVidProjects(); await this.loadVideos();
@@ -1262,6 +1298,61 @@ function videoExt(I18N){
         this.commitManualEdl(entries,preview?0:right.id,previewTime);
      },
      clearManualEdlSelection(){ this.manualEdlSelectedId=0; },
+     textTrackStorageKey(){ return 'cs-vid-text:'+(this.vidProject||'umum'); },
+     saveTextTracks(){
+       try{ localStorage.setItem(this.textTrackStorageKey(),JSON.stringify(this.textTracks.map(({id,text,start,end})=>({id,text,start,end})))); }catch{}
+     },
+     syncTextTrackDraft(){
+       const track=this.selectedTextTrack;
+       this.textTrackDraft=track?{text:track.text,start:track.start,end:track.end}:{text:'',start:0,end:0};
+     },
+     selectTextTrack(id){
+       if(this.textTrackSelectedId===id){ this.textTrackSelectedId=0; this.syncTextTrackDraft(); return; }
+       this.textTrackSelectedId=id;
+       this.syncTextTrackDraft();
+     },
+     addTextTrack(){
+       const total=this.manualEdlExportDuration;
+       if(!(total>0))return;
+       const playhead=this.draftPreviewActive?this.draftPreview.time:this.manualEdlSplitTime;
+       let start=playhead!==null&&Number.isFinite(playhead)?playhead:0;
+       start=Math.min(Math.max(0,start),Math.max(0,total-0.1));
+       const track={id:this.textTrackNextId++,text:this.tr('tlTextDefault'),start:Number(start.toFixed(3)),end:Number(Math.min(start+2,total).toFixed(3))};
+       this.textTracks=[...this.textTracks,track];
+       this.textTrackSelectedId=track.id;
+       this.syncTextTrackDraft();
+       this.saveTextTracks();
+     },
+     updateTextTrack(){
+       const track=this.selectedTextTrack;
+       if(!track)return;
+       const text=String(this.textTrackDraft.text||'').trim();
+       const start=typeof this.textTrackDraft.start==='number'?Number(this.textTrackDraft.start.toFixed(3)):NaN;
+       const end=typeof this.textTrackDraft.end==='number'?Number(this.textTrackDraft.end.toFixed(3)):NaN;
+       const total=this.manualEdlExportDuration;
+       if(!text||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||(total>0&&end>total+0.001)){
+         this.notify('ℹ️',this.tr('needInput'),this.tr('tlTextBadRange')); return;
+       }
+       track.text=text;
+       track.start=start;
+       track.end=total>0?Math.min(end,total):end;
+       this.syncTextTrackDraft();
+       this.saveTextTracks();
+     },
+     removeTextTrack(){
+       if(!this.textTrackSelectedId)return;
+       this.textTracks=this.textTracks.filter(track=>track.id!==this.textTrackSelectedId);
+       this.textTrackSelectedId=0;
+       this.syncTextTrackDraft();
+       this.saveTextTracks();
+     },
+     textBlockStyle(track){
+       const total=this.manualEdlExportDuration;
+       if(!(total>0))return 'display:none';
+       const left=Math.max(0,Math.min(100,track.start/total*100));
+       const width=Math.max(0.5,Math.min(100-left,(track.end-track.start)/total*100));
+       return 'left:'+left.toFixed(2)+'%;width:'+width.toFixed(2)+'%';
+     },
      manualEdlRangeText(entry){
        const start=Number(entry?.source_start)||0, end=Number(entry?.source_end)||0;
        return this.tr('tlDraftRange',{start:this.sceneEdlTime(start),end:this.sceneEdlTime(end),duration:this.sceneEdlTime(Math.max(0,end-start))});

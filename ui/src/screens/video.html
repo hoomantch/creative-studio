@@ -174,6 +174,9 @@
                 <div x-ref="draftGhostFade" x-show="draftPreviewActive" x-cloak class="vid-ghost-fade"></div>
                 <video x-ref="draftGhost" x-show="draftPreviewActive" x-cloak muted playsinline preload="auto" class="vid-player vid-ghost"
                        @loadedmetadata="onDraftGhostMeta($event.target)"></video>
+                <div x-show="draftPreviewActive&&activeTextOverlay" x-cloak class="vid-text-overlay">
+                  <span x-text="activeTextOverlay"></span>
+                </div>
                 <div x-show="!vidPlayerSrc&&!draftPreviewActive" x-cloak class="vid-stage-empty">
                   <svg class="ic vid-stage-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
                   <strong x-text="tr(videoMode==='generate'?'vidResult':'vidNoSelectionTitle')"></strong>
@@ -273,6 +276,7 @@
                   <span class="label" x-text="tr('tlDraftTrack')"></span>
                   <span x-show="manualEdlEntries.length" x-cloak class="text-xs muted" x-text="tr('tlDraftTotal',{n:manualEdlEntries.length,duration:sceneEdlTime(manualEdlDuration)})"></span>
                   <span x-show="manualEdlTransitionCount>0" x-cloak class="text-xs muted vid-wrap" x-text="tr('tlTransEstimate',{duration:sceneEdlTime(manualEdlExportDuration),n:manualEdlTransitionCount})"></span>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="manualEdlEntries.length" x-cloak @click="addTextTrack()" :title="tr('tlTextHint')" x-text="tr('tlTextAdd')"></button>
                   <div x-show="manualEdlEntries.length" x-cloak class="vid-draft-output-actions">
                     <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="draftPreviewActive?toggleDraftPreview():playDraftPreview()" x-text="tr(draftPreviewActive&&draftPreview.playing?'vPauseLbl':'tlPreviewPlay')"></button>
                     <button type="button" class="btn btn-primary text-xs px-2 py-1" @click="renderManualEdl()" :disabled="isProcessing" :title="tr('tlDraftRenderHint')" x-text="tr('tlDraftRender')"></button>
@@ -337,6 +341,24 @@
                     </div>
                   </template>
                   <span x-show="!manualEdlEntries.length" class="text-xs muted" x-text="tr('tlDraftEmpty')"></span>
+                </div>
+                <div class="vid-tl-lane vid-tl-textlane" x-show="manualEdlEntries.length" x-cloak :aria-label="tr('tlTextTrack')">
+                  <template x-for="track in textTracks" :key="track.id">
+                    <button type="button" class="vid-tl-textblock" :class="{'vid-tl-textblock-on':textTrackSelectedId===track.id}"
+                            :style="textBlockStyle(track)" @click="selectTextTrack(track.id)" :title="track.text" x-text="track.text"></button>
+                  </template>
+                  <span x-show="!textTracks.length" class="text-xs muted" x-text="tr('tlTextEmpty')"></span>
+                </div>
+                <div x-show="selectedTextTrack" x-cloak class="vid-text-edit">
+                  <span class="vid-draft-selection-copy">
+                    <span class="label" x-text="tr('tlTextTrack')"></span>
+                    <span class="text-xs muted vid-wrap" x-text="tr('tlTextHint')"></span>
+                  </span>
+                  <textarea class="field" rows="2" x-model="textTrackDraft.text" :placeholder="tr('tlTextPh')" :aria-label="tr('tlTextEdit')"></textarea>
+                  <label class="vid-text-time"><span x-text="tr('tlTextStart')"></span><input type="number" class="field" step="0.1" min="0" x-model.number="textTrackDraft.start" :aria-label="tr('tlTextStart')"></label>
+                  <label class="vid-text-time"><span x-text="tr('tlTextEnd')"></span><input type="number" class="field" step="0.1" min="0" x-model.number="textTrackDraft.end" :aria-label="tr('tlTextEnd')"></label>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="updateTextTrack()" x-text="tr('tlTextApply')"></button>
+                  <button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="removeTextTrack()" x-text="tr('tlTextRemove')"></button>
                 </div>
               </div>
               <div class="vid-preset-row flex items-center gap-1 mb-2 flex-wrap" x-show="vidProject">
