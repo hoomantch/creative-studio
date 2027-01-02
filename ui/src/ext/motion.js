@@ -164,7 +164,14 @@ function motionExt(I18N){
     get motionRatioPx(){
       const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
       const v=m[this.motionRatio];
-      return v?v[0]+'\u00d7'+v[1]+' px':'';
+      if(v)return v[0]+'\u00d7'+v[1]+' px';
+      const t=this.motionSelectedTemplateData;
+      if(t&&t.width&&t.height){
+        const g=(a,b)=>b?g(b,a%b):a;
+        const d=g(t.width,t.height)||1;
+        return (t.width/d)+':'+(t.height/d)+' \u00b7 '+t.width+'\u00d7'+t.height+' px';
+      }
+      return '';
     },
     get ratioOptions(){
       return [
