@@ -179,6 +179,10 @@
                   <button type="button" x-show="videoMode==='edit'" class="btn btn-soft px-3 py-1.5" @click="$refs.videoFile.click()" :disabled="uploading" x-text="tr('vidAddMedia')"></button>
                 </div>
                 <span class="vid-stage-badge" x-show="vidShowingResult&&!draftPreviewActive" x-cloak x-text="tr('vidResult')"></span>
+                <div x-show="vidPlayerSrc&&subtitlePreviewText" x-cloak class="vid-subtitle-preview"
+                     :data-position="opSub.position" :style="{'--vid-subtitle-size':(Number(opSub.fontsize)||28)*0.65+'px'}">
+                  <span x-text="subtitlePreviewText"></span>
+                </div>
                 <div class="vid-stage-toggle" x-show="videoMode==='edit'&&curVideoResultUrl&&!draftPreviewActive" x-cloak>
                   <button type="button" class="vid-toggle-btn" :class="!vidShowingResult?'vid-toggle-on':''" @click="showSource()" :aria-pressed="!vidShowingResult" x-text="tr('vidSource')"></button>
                   <button type="button" class="vid-toggle-btn" :class="vidShowingResult?'vid-toggle-on':''" @click="showResult()" :aria-pressed="vidShowingResult" x-text="tr('vidResult')"></button>
@@ -634,7 +638,7 @@
                     <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="lastTrJob?baseName(lastTrJob.meta.out):''"></p>
                     <div class="flex flex-wrap gap-2">
                       <a class="btn btn-ghost px-2 text-xs" :href="lastTrJob?outputUrl(lastTrJob.meta.out):null" download x-text="tr('trDownload')"></a>
-                      <button type="button" class="btn btn-soft px-2 text-xs" @click="useTrSrt().then(loaded => { if(loaded) $nextTick(() => { $refs.srtCorrection.open=true; $refs.srtCorrection.scrollIntoView({block:'nearest'}); }); })" x-text="tr('trUseSrt')"></button>
+                      <button type="button" class="btn btn-soft px-2 text-xs" :disabled="!!auxBusy||srtCueDirty" @click="useTrSrt().then(loaded => { if(loaded) $nextTick(() => { $refs.srtCorrection.open=true; $refs.srtCorrection.scrollIntoView({block:'nearest'}); }); })" x-text="tr('trUseSrt')"></button>
                     </div>
                   </div>
                 </div>
@@ -643,7 +647,7 @@
                   <textarea x-model="opSub.text" rows="2" class="field px-3 py-2 resize-none" :placeholder="tr('subTextPh')"></textarea>
                   <div class="flex items-center gap-2">
                     <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
-                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
+                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="!!auxBusy||srtCueDirty" x-text="tr('subSrtUpload')"></button>
                     <span class="text-xs muted" style="overflow-wrap:anywhere" x-text="(!transcriptSourceMismatch&&opSub.srtName)||tr('subNone')"></span>
                   </div>
                   <p x-show="transcriptSourceMismatch" class="text-xs muted" x-text="tr('trOtherSource')"></p>
@@ -653,9 +657,32 @@
                   <details x-ref="srtCorrection" x-show="opSub.srtText&&!transcriptSourceMismatch" x-cloak class="vid-disclosure">
                     <summary x-text="tr('srtEditorTitle')"></summary>
                     <p class="text-xs muted" x-text="tr('srtEditorHint')"></p>
-                    <textarea x-model="opSub.srtText" @input="opSub.srtDirty=true" rows="8" class="field px-3 py-2 font-mono text-xs" spellcheck="false"></textarea>
+                    <template x-for="cue in selectedSrtCue?[selectedSrtCue]:[]" :key="cue.blockIndex">
+                      <form class="space-y-2" @input="srtCueDirty=true" @submit.prevent="editSrtCue($el)">
+                        <div class="flex items-center justify-between gap-1">
+                          <button type="button" class="vid-iconbtn" :disabled="cue.index===0||srtCueDirty" @click="srtCueIndex=cue.index-1;srtEditorError=''" :aria-label="tr('srtCuePrev')">←</button>
+                          <span class="text-xs muted" x-text="tr('srtCueCount',{n:cue.index+1,total:srtCues.length})"></span>
+                          <button type="button" class="vid-iconbtn" :disabled="cue.index===srtCues.length-1||srtCueDirty" @click="srtCueIndex=cue.index+1;srtEditorError=''" :aria-label="tr('srtCueNext')">→</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                          <label class="f"><span class="label" x-text="tr('srtCueStart')"></span><input class="field px-2 py-1.5 font-mono" name="from" :value="cue.from" :disabled="auxBusy==='srt'" spellcheck="false" required></label>
+                          <label class="f"><span class="label" x-text="tr('srtCueEnd')"></span><input class="field px-2 py-1.5 font-mono" name="to" :value="cue.to" :disabled="auxBusy==='srt'" spellcheck="false" required></label>
+                        </div>
+                        <label class="f"><span class="label" x-text="tr('srtCueText')"></span><textarea class="field px-2 py-1.5" name="text" rows="3" :value="cue.text" :disabled="auxBusy==='srt'" required></textarea></label>
+                        <div class="flex flex-wrap gap-1">
+                          <button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="seekSrtCue(cue)" :disabled="!selectedVideo" x-text="tr('srtCueSeek')"></button>
+                          <button type="submit" class="btn btn-soft text-xs px-2 py-1" :disabled="!srtCueDirty||auxBusy==='srt'" x-text="tr('srtCueApply')"></button>
+                          <button type="button" class="btn btn-ghost text-xs px-2 py-1" x-show="srtCueDirty" @click="resetSrtCue($el.form)" x-text="tr('srtCueReset')"></button>
+                        </div>
+                      </form>
+                    </template>
+                    <p x-show="srtCueDirty" class="text-xs muted" x-text="tr('srtCuePending')"></p>
+                    <details class="vid-disclosure">
+                      <summary x-text="tr('srtRawEditor')"></summary>
+                      <textarea :value="opSub.srtText" @input="editRawSrt($event.target.value)" :aria-label="tr('srtRawEditor')" :disabled="auxBusy==='srt'||srtCueDirty" rows="8" class="field px-3 py-2 font-mono text-xs" spellcheck="false"></textarea>
+                    </details>
                     <p x-show="opSub.srtDirty" class="text-xs muted" x-text="tr('srtDirty')"></p>
-                    <button type="button" class="btn btn-soft w-full py-1.5" @click="saveSubtitleEdits()" :disabled="!opSub.srtDirty||auxBusy==='srt'||isProcessing" x-text="tr('srtSave')"></button>
+                    <button type="button" class="btn btn-soft w-full py-1.5" @click="saveSubtitleEdits()" :disabled="!opSub.srtDirty||srtCueDirty||auxBusy==='srt'||isProcessing" x-text="tr('srtSave')"></button>
                   </details>
                   <div class="grid grid-cols-2 gap-2">
                     <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opSub.fontsize" class="field px-3 py-2"></label>
@@ -667,7 +694,8 @@
                       </select>
                     </label>
                   </div>
-                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing||vidJobActive||auxBusy==='srt'" x-text="tr('subBurnRun')"></button>
+                  <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="subtitlePreview"><span x-text="tr('subPreviewToggle')"></span></label>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing||vidJobActive||auxBusy==='srt'||(srtCueDirty&&!transcriptSourceMismatch)" x-text="tr('subBurnRun')"></button>
                 </div>
                 <details class="vid-disclosure">
                   <summary x-text="tr('inspWatermark')"></summary>

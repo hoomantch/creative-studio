@@ -3,6 +3,9 @@
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function videoExt(I18N){
+  const srtTimestampPattern='\\d{2,}:\\d{2}:\\d{2}[,.]\\d{3}';
+  const srtTimingLine=new RegExp('^\\s*('+srtTimestampPattern+')\\s+-->\\s+('+srtTimestampPattern+')(\\s.*)?$');
+  let srtCache;
   const wanResolutionSpecs={
     '16:9':{
       '480p':{width:832,height:480},
@@ -89,6 +92,11 @@ function videoExt(I18N){
     ratioHint:'Potong atau letterbox video ke rasio platform.',
      subTextPh:'Teks subtitle / overlay…',subSrtUpload:'Unggah .srt',subNone:'Belum ada file .srt',
      srtEditorTitle:'Koreksi subtitle SRT',srtEditorHint:'Edit teks atau timestamp. Perubahan disimpan sebagai file SRT lokal.',
+     srtCueCount:'Baris {n} dari {total}',srtCuePrev:'Baris sebelumnya',srtCueNext:'Baris berikutnya',
+     srtCueStart:'Mulai',srtCueEnd:'Selesai',srtCueText:'Teks subtitle',srtCueApply:'Terapkan koreksi baris',
+     srtCueSeek:'Lompat ke baris',srtCueInvalid:'Isi teks dan waktu HH:MM:SS,mmm. Waktu selesai harus setelah waktu mulai.',
+     srtCueReset:'Batalkan koreksi baris',srtCuePending:'Terapkan atau batalkan koreksi baris sebelum melanjutkan.',
+     srtRawEditor:'Edit SRT mentah',subPreviewToggle:'Tampilkan subtitle di pratinjau',
      srtSave:'Simpan koreksi SRT',srtDirty:'Ada koreksi yang belum disimpan.',srtInvalid:'Format SRT tidak valid atau tidak berisi timestamp.',
      srtLoadFail:'File SRT tidak dapat dibuka atau formatnya tidak valid.',srtSaved:'Koreksi SRT disimpan',
     subFont:'Ukuran font',subPos:'Posisi',posBottom:'Bawah',posTop:'Atas',posCenter:'Tengah',
@@ -212,6 +220,11 @@ function videoExt(I18N){
     ratioHint:'Crop or letterbox the video to a platform ratio.',
      subTextPh:'Subtitle / overlay text…',subSrtUpload:'Upload .srt',subNone:'No .srt file yet',
      srtEditorTitle:'Edit SRT subtitles',srtEditorHint:'Edit the text or timestamps. Changes are saved as a local SRT file.',
+     srtCueCount:'Cue {n} of {total}',srtCuePrev:'Previous cue',srtCueNext:'Next cue',
+     srtCueStart:'Start',srtCueEnd:'End',srtCueText:'Subtitle text',srtCueApply:'Apply cue edit',
+     srtCueSeek:'Jump to cue',srtCueInvalid:'Enter text and HH:MM:SS,mmm timestamps. End must be after start.',
+     srtCueReset:'Discard cue edit',srtCuePending:'Apply or discard the cue edit before continuing.',
+     srtRawEditor:'Edit raw SRT',subPreviewToggle:'Show subtitles in preview',
      srtSave:'Save SRT edits',srtDirty:'There are unsaved subtitle edits.',srtInvalid:'Invalid SRT format or no timestamps found.',
      srtLoadFail:'The SRT file could not be opened or has an invalid format.',srtSaved:'SRT edits saved',
     subFont:'Font size',subPos:'Position',posBottom:'Bottom',posTop:'Top',posCenter:'Center',
@@ -290,7 +303,8 @@ function videoExt(I18N){
     opColor:{brightness:0,contrast:0,saturation:0,warmth:0},
     opRatio:'16:9',
      opSub:{text:'',srtPath:'',srtName:'',srtSource:'',srtText:'',srtDirty:false,fontsize:28,position:'bottom'},
-     srtEditorError:'',
+      srtEditorError:'',
+      srtCueIndex:0,srtCueDirty:false,subtitlePreview:true,
     narrationJobId:'',
     opAudio:{path:'',name:'',mix:false},
     opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
@@ -410,9 +424,18 @@ function videoExt(I18N){
           &&String(m.inputs?.[0]||m.video||'').replace(/\\/g,'/')===source;
       })||null;
     },
-    get transcriptSourceMismatch(){
-      return !!this.opSub.srtSource&&this.opSub.srtSource!==String(this.selectedVideo||'').replace(/\\/g,'/');
-    },
+     get transcriptSourceMismatch(){
+       return !!this.opSub.srtSource&&this.opSub.srtSource!==String(this.selectedVideo||'').replace(/\\/g,'/');
+     },
+     get srtCues(){ return this.parseSrt(this.opSub.srtText).cues; },
+     get selectedSrtCue(){ return this.srtCues[Math.min(this.srtCueIndex,this.srtCues.length-1)]; },
+     get subtitlePreviewText(){
+       if(!this.subtitlePreview||this.videoMode!=='edit'||this.vidTool!=='teks'
+           ||!this.selectedVideo||this.vidShowingResult||this.draftPreviewActive)return '';
+       if(this.transcriptSourceMismatch||!this.opSub.srtPath)return this.opSub.text.trim();
+       return this.srtCues.filter(cue=>cue.start<=this.playerTime&&this.playerTime<cue.end)
+         .map(cue=>cue.text.replace(/<\/?(?:i|b|u|font)(?: [^<>]*)?>/gi,'')).join('\n');
+     },
     get narrationJobs(){
       return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta?.op==='narrate'&&j.meta.out);
     },
@@ -1281,7 +1304,7 @@ function videoExt(I18N){
      async runSubtitle(){
        const source=this.selectedVideo;
        if(!source){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
-       if(this.auxBusy==='srt'||this.vidJobActive)return;
+       if(this.auxBusy==='srt'||this.vidJobActive||(this.srtCueDirty&&!this.transcriptSourceMismatch))return;
       if(this.opSub.srtDirty){
         if(this.transcriptSourceMismatch){this.notify('ℹ️',this.tr('needInput'),this.tr('trOtherSource'));return;}
          if(!await this.saveSubtitleEdits())return;
@@ -1314,29 +1337,105 @@ function videoExt(I18N){
       if(!t){this.notify('ℹ️',this.tr('needInput'),this.tr('needNarrText'));return;}
       this.runVideoOp('narrate',{allowEmpty:true,params:{text:t,voice:this.opNar.voice,lang:this.opNar.lang,speed:this.opNar.speed,steps:this.opNar.steps}});
     },
-    isValidSrtText(text){
-      return /^\d{2}:\d{2}:\d{2}[,.]\d{3}\s+-->\s+\d{2}:\d{2}:\d{2}[,.]\d{3}/m.test(String(text||''));
-    },
+     subtitleTimestamp(value){
+       const match=/^(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(value.trim());
+       if(!match)return NaN;
+       return Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/1000;
+     },
+     parseSrt(value){
+       const text=String(value||'');
+       if(srtCache?.text===text)return srtCache;
+       const blocks=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimStart().split(/(\n(?:[ \t]*\n)+)/);
+       const cues=[];
+       for(let blockIndex=0;blockIndex<blocks.length;blockIndex+=2){
+         const lines=blocks[blockIndex].split('\n');
+         const timingIndex=/^\s*\d+\s*$/.test(lines[0])?1:0;
+         const timing=srtTimingLine.exec(lines[timingIndex]||'');
+         if(!timing)continue;
+         const [,from,to,suffix='']=timing;
+         const start=this.subtitleTimestamp(from),end=this.subtitleTimestamp(to);
+         const cueText=lines.slice(timingIndex+1).join('\n').trim();
+         if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!cueText)continue;
+         cues.push({index:cues.length,blockIndex,header:lines.slice(0,timingIndex),from,to,suffix,start,end,text:cueText});
+       }
+       srtCache={text,blocks,cues};
+       return srtCache;
+     },
+     editSrtCue(form){
+       const cue=this.selectedSrtCue;
+       if(!cue||this.transcriptSourceMismatch||this.auxBusy==='srt')return;
+       const values=new FormData(form);
+       const from=String(values.get('from')||'').trim(),to=String(values.get('to')||'').trim();
+       const text=String(values.get('text')||'').trim();
+       const start=this.subtitleTimestamp(from),end=this.subtitleTimestamp(to);
+       if(!text||/\n[ \t]*\n/.test(text)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start){
+         this.srtEditorError=this.tr('srtCueInvalid');return;
+       }
+       const blocks=[...this.parseSrt(this.opSub.srtText).blocks];
+       blocks[cue.blockIndex]=[...cue.header,from.replace('.',',')+' --> '+to.replace('.',',')+cue.suffix,text].join('\n');
+       this.editRawSrt(blocks.join(''));
+       this.srtCueDirty=false;
+       this.srtEditorError='';
+     },
+     resetSrtCue(form){
+       const cue=this.selectedSrtCue;
+       if(!cue)return;
+       for(const field of ['from','to','text'])form.elements.namedItem(field).value=cue[field];
+       this.srtCueDirty=false;
+       this.srtEditorError='';
+     },
+     editRawSrt(text){
+       if(text===this.opSub.srtText)return;
+       this.opSub.srtText=text;
+       this.opSub.srtDirty=true;
+       this.srtEditorError='';
+     },
+     seekSrtCue(cue){
+       const source=this.selectedVideo,player=this.$refs.stagePlayer;
+       if(!source||!player||!cue||this.transcriptSourceMismatch)return;
+       if(this.vidShowingResult||this.draftPreviewActive)this.showSource();
+       this.subtitlePreview=true;
+       player.pause();
+       this.$nextTick(()=>{
+         const seek=()=>{
+           if(this.selectedVideo!==source||this.vidShowingResult||this.draftPreviewActive)return;
+           const time=Number.isFinite(player.duration)?Math.min(cue.start,player.duration):cue.start;
+           player.currentTime=time;
+           this.playerTime=time;
+         };
+         if(player.readyState>=1)seek();
+         else player.addEventListener('loadedmetadata',seek,{once:true});
+       });
+     },
      async useTrSrt(){
-       const j=this.lastTrJob;
-       if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
-       const source=String(this.selectedVideo).replace(/\\/g,'/');
-       try{
+        if(this.auxBusy||this.srtCueDirty)return false;
+        const j=this.lastTrJob;
+        if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
+        const source=String(this.selectedVideo).replace(/\\/g,'/');
+        const subtitle=this.opSub;
+        this.auxBusy='srt';
+        try{
         const response=await fetch(this.outputUrl(j.meta.out));
         if(!response.ok)throw new Error('HTTP '+response.status);
          const text=await response.text();
-         if(source!==String(this.selectedVideo).replace(/\\/g,'/'))return;
-        if(!this.isValidSrtText(text))throw new Error(this.tr('srtInvalid'));
+          if(this.opSub!==subtitle||source!==String(this.selectedVideo).replace(/\\/g,'/'))return;
+         if(!this.parseSrt(text).cues.length)throw new Error(this.tr('srtInvalid'));
         this.opSub.srtPath=j.meta.out; this.opSub.srtName=this.baseName(j.meta.out);
          this.opSub.srtSource=source;
-         this.opSub.srtText=text; this.opSub.srtDirty=false; this.srtEditorError='';
+          this.opSub.srtText=text; this.opSub.srtDirty=false; this.srtEditorError='';
+          this.srtCueIndex=0;
+          this.srtCueDirty=false;
+          this.subtitlePreview=true;
          this.notify('✅',this.tr('trUseSrt'),this.baseName(j.meta.out));
          return true;
-      }catch(e){this.srtEditorError=e.message||this.tr('srtLoadFail');}
+       }catch(e){this.srtEditorError=e.message||this.tr('srtLoadFail');}
+       finally{this.auxBusy='';}
     },
-    async saveSubtitleEdits(){
-      const text=String(this.opSub.srtText||'').replace(/\r\n?/g,'\n').trim();
-      if(!this.isValidSrtText(text)){this.srtEditorError=this.tr('srtInvalid');return false;}
+     async saveSubtitleEdits(){
+       if(this.auxBusy==='srt'||this.transcriptSourceMismatch||this.srtCueDirty)return false;
+       const subtitle=this.opSub;
+       const text=String(this.opSub.srtText||'').replace(/\r\n?/g,'\n').trim();
+       if(!this.parseSrt(text).cues.length){this.srtEditorError=this.tr('srtInvalid');return false;}
       const safeBase=String(this.opSub.srtName||'subtitles.srt').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_');
       const filename=safeBase.toLowerCase().endsWith('.srt')?safeBase:safeBase+'.srt';
       const file=new File([text+'\n'],filename,{type:'application/x-subrip'});
@@ -1345,8 +1444,9 @@ function videoExt(I18N){
       try{
         const fd=new FormData();fd.append('file',file,file.name);
         const response=await fetch('/api/upload-aux',{method:'POST',body:fd});
-        let data={};try{data=await response.json();}catch{}
-        if(!response.ok||!data.ok)throw new Error(data.error||this.tr('upFailed',{code:response.status}));
+         let data={};try{data=await response.json();}catch{}
+         if(!response.ok||!data.ok)throw new Error(data.error||this.tr('upFailed',{code:response.status}));
+         if(this.opSub!==subtitle)return false;
         this.opSub.srtPath=data.path;this.opSub.srtName=data.name;this.opSub.srtText=text;this.opSub.srtDirty=false;
         this.auxMsg=this.tr('srtSaved')+(data.renamed?this.tr('upRenamed',{name:data.name}):'');
         return true;
@@ -1363,23 +1463,28 @@ function videoExt(I18N){
     },
 
     /* ===== aux upload (.srt / audio) ===== */
-    async uploadAux(e,kind){
-      const file=e.target.files&&e.target.files[0]; if(!file)return;
-      e.target.value='';
+     async uploadAux(e,kind){
+       const file=e.target.files&&e.target.files[0]; if(!file)return;
+       e.target.value='';
+       if(this.auxBusy||(kind==='srt'&&this.srtCueDirty))return;
       this.auxErr=''; this.auxMsg=''; this.auxKind=kind;
       if(file.size>100*1024*1024){this.auxErr=this.tr('auxTooBig');return;}
-      if(!file.size){this.auxErr=this.tr('upEmpty');return;}
+       if(!file.size){this.auxErr=this.tr('upEmpty');return;}
+       const source=String(this.selectedVideo||'').replace(/\\/g,'/');
       this.auxBusy=kind;
       try{
         const srtText=kind==='srt'?await file.text():'';
-        if(kind==='srt'&&!this.isValidSrtText(srtText)){this.auxErr=this.tr('srtInvalid');return;}
+         if(kind==='srt'&&!this.parseSrt(srtText).cues.length){this.auxErr=this.tr('srtInvalid');return;}
         const fd=new FormData();fd.append('file',file,file.name);
         const response=await fetch('/api/upload-aux',{method:'POST',body:fd});
         let data={};try{data=await response.json();}catch{}
         if(response.ok&&data.ok){
           if(kind==='srt'){
-            this.opSub.srtPath=data.path;this.opSub.srtName=data.name;this.opSub.srtSource='';
-            this.opSub.srtText=srtText;this.opSub.srtDirty=false;this.srtEditorError='';
+             this.opSub.srtPath=data.path;this.opSub.srtName=data.name;this.opSub.srtSource=source;
+             this.opSub.srtText=srtText;this.opSub.srtDirty=false;this.srtEditorError='';
+             this.srtCueIndex=0;
+             this.srtCueDirty=false;
+             this.subtitlePreview=true;
           }else{this.opAudio.path=data.path;this.opAudio.name=data.name;}
           this.auxMsg=this.tr('upOk')+(data.renamed?this.tr('upRenamed',{name:data.name}):'')+' · '+Math.round((data.size||0)/1024)+' KB';
         }else this.auxErr=data.error||this.tr('upFailed',{code:response.status});
@@ -1434,9 +1539,10 @@ function videoExt(I18N){
           this.opColor={brightness:Number(p.brightness)||0,contrast:Number(p.contrast)||0,saturation:Number(p.saturation)||0,warmth:Number(p.warmth)||0};
           break;
         case 'ratio': this.vidTool='klip'; this.opRatio=p.ratio||'16:9'; break;
-        case 'subtitle':
-          this.vidTool='teks';
-          this.opSub={text:p.text||'',srtPath:p.srt||'',srtName:p.srt?this.baseName(p.srt):'',srtSource:'',srtText:'',srtDirty:false,fontsize:Number(p.fontsize)||28,position:p.position||'bottom'};
+         case 'subtitle':
+           this.vidTool='teks';
+           this.opSub={text:p.text||'',srtPath:p.srt||'',srtName:p.srt?this.baseName(p.srt):'',srtSource:'',srtText:'',srtDirty:false,fontsize:Number(p.fontsize)||28,position:p.position||'bottom'};
+           this.srtCueIndex=0;this.srtCueDirty=false;
           break;
         case 'audio':
           this.vidTool='audio';

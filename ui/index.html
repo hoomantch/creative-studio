@@ -189,6 +189,7 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 .motion-brief-2p>.motion-brief-col{min-height:16rem}
 .motion-settings-panel{display:flex;flex-direction:column;gap:.45rem}
 .motion-ratio-prev{height:7.5rem;display:flex;align-items:center;justify-content:center;margin:.2rem 0}
+.motion-ratio-px{white-space:nowrap}
 .motion-ratio-prev>div{height:100%;max-width:100%;border:1.5px dashed var(--border);border-radius:var(--radius-sm)}
 .motion-grow{flex:1;display:flex;flex-direction:column}
 .motion-grow textarea{flex:1;min-height:6rem}
@@ -352,6 +353,10 @@ html.light .c-running{color:var(--accent)}
 .vid-player{width:100%;height:100%;max-height:100%;object-fit:contain;cursor:pointer}
 .vid-stage-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem;color:var(--muted);text-align:center;font-size:var(--vid-fs-body)}
 .vid-stage-badge{position:absolute;top:.5rem;left:.5rem;padding:.12rem .45rem;border-radius:var(--radius-pill);background:rgba(0,0,0,.62);color:#F2F4F3;font-size:var(--vid-fs-meta);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.vid-subtitle-preview{position:absolute;inset:7% 5%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;text-align:center}
+.vid-subtitle-preview[data-position=top]{align-items:flex-start}
+.vid-subtitle-preview[data-position=center]{align-items:center}
+.vid-subtitle-preview>span{max-width:100%;padding:.15em .35em;border-radius:.15em;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(.75rem,var(--vid-subtitle-size),2.5rem);line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere}
 .vid-stage-toggle{position:absolute;top:.5rem;right:.5rem;display:flex;gap:2px;padding:2px;border-radius:var(--radius-pill);background:rgba(0,0,0,.62)}
 .vid-toggle-btn{padding:.18rem .55rem;border-radius:var(--radius-pill);color:#C9CED1;font-size:var(--vid-fs-meta);line-height:1.3;white-space:nowrap}
 .vid-toggle-btn:hover{color:#fff}
@@ -1344,6 +1349,10 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <button type="button" x-show="videoMode==='edit'" class="btn btn-soft px-3 py-1.5" @click="$refs.videoFile.click()" :disabled="uploading" x-text="tr('vidAddMedia')"></button>
                 </div>
                 <span class="vid-stage-badge" x-show="vidShowingResult&&!draftPreviewActive" x-cloak x-text="tr('vidResult')"></span>
+                <div x-show="vidPlayerSrc&&subtitlePreviewText" x-cloak class="vid-subtitle-preview"
+                     :data-position="opSub.position" :style="{'--vid-subtitle-size':(Number(opSub.fontsize)||28)*0.65+'px'}">
+                  <span x-text="subtitlePreviewText"></span>
+                </div>
                 <div class="vid-stage-toggle" x-show="videoMode==='edit'&&curVideoResultUrl&&!draftPreviewActive" x-cloak>
                   <button type="button" class="vid-toggle-btn" :class="!vidShowingResult?'vid-toggle-on':''" @click="showSource()" :aria-pressed="!vidShowingResult" x-text="tr('vidSource')"></button>
                   <button type="button" class="vid-toggle-btn" :class="vidShowingResult?'vid-toggle-on':''" @click="showResult()" :aria-pressed="vidShowingResult" x-text="tr('vidResult')"></button>
@@ -1799,7 +1808,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     <p class="text-xs muted" style="overflow-wrap:anywhere" x-text="lastTrJob?baseName(lastTrJob.meta.out):''"></p>
                     <div class="flex flex-wrap gap-2">
                       <a class="btn btn-ghost px-2 text-xs" :href="lastTrJob?outputUrl(lastTrJob.meta.out):null" download x-text="tr('trDownload')"></a>
-                      <button type="button" class="btn btn-soft px-2 text-xs" @click="useTrSrt().then(loaded => { if(loaded) $nextTick(() => { $refs.srtCorrection.open=true; $refs.srtCorrection.scrollIntoView({block:'nearest'}); }); })" x-text="tr('trUseSrt')"></button>
+                      <button type="button" class="btn btn-soft px-2 text-xs" :disabled="!!auxBusy||srtCueDirty" @click="useTrSrt().then(loaded => { if(loaded) $nextTick(() => { $refs.srtCorrection.open=true; $refs.srtCorrection.scrollIntoView({block:'nearest'}); }); })" x-text="tr('trUseSrt')"></button>
                     </div>
                   </div>
                 </div>
@@ -1808,7 +1817,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <textarea x-model="opSub.text" rows="2" class="field px-3 py-2 resize-none" :placeholder="tr('subTextPh')"></textarea>
                   <div class="flex items-center gap-2">
                     <input type="file" x-ref="srtFile" @change="uploadAux($event,'srt')" class="hidden" accept=".srt">
-                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="auxBusy==='srt'" x-text="tr('subSrtUpload')"></button>
+                    <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="$refs.srtFile.click()" :disabled="!!auxBusy||srtCueDirty" x-text="tr('subSrtUpload')"></button>
                     <span class="text-xs muted" style="overflow-wrap:anywhere" x-text="(!transcriptSourceMismatch&&opSub.srtName)||tr('subNone')"></span>
                   </div>
                   <p x-show="transcriptSourceMismatch" class="text-xs muted" x-text="tr('trOtherSource')"></p>
@@ -1818,9 +1827,32 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <details x-ref="srtCorrection" x-show="opSub.srtText&&!transcriptSourceMismatch" x-cloak class="vid-disclosure">
                     <summary x-text="tr('srtEditorTitle')"></summary>
                     <p class="text-xs muted" x-text="tr('srtEditorHint')"></p>
-                    <textarea x-model="opSub.srtText" @input="opSub.srtDirty=true" rows="8" class="field px-3 py-2 font-mono text-xs" spellcheck="false"></textarea>
+                    <template x-for="cue in selectedSrtCue?[selectedSrtCue]:[]" :key="cue.blockIndex">
+                      <form class="space-y-2" @input="srtCueDirty=true" @submit.prevent="editSrtCue($el)">
+                        <div class="flex items-center justify-between gap-1">
+                          <button type="button" class="vid-iconbtn" :disabled="cue.index===0||srtCueDirty" @click="srtCueIndex=cue.index-1;srtEditorError=''" :aria-label="tr('srtCuePrev')">←</button>
+                          <span class="text-xs muted" x-text="tr('srtCueCount',{n:cue.index+1,total:srtCues.length})"></span>
+                          <button type="button" class="vid-iconbtn" :disabled="cue.index===srtCues.length-1||srtCueDirty" @click="srtCueIndex=cue.index+1;srtEditorError=''" :aria-label="tr('srtCueNext')">→</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                          <label class="f"><span class="label" x-text="tr('srtCueStart')"></span><input class="field px-2 py-1.5 font-mono" name="from" :value="cue.from" :disabled="auxBusy==='srt'" spellcheck="false" required></label>
+                          <label class="f"><span class="label" x-text="tr('srtCueEnd')"></span><input class="field px-2 py-1.5 font-mono" name="to" :value="cue.to" :disabled="auxBusy==='srt'" spellcheck="false" required></label>
+                        </div>
+                        <label class="f"><span class="label" x-text="tr('srtCueText')"></span><textarea class="field px-2 py-1.5" name="text" rows="3" :value="cue.text" :disabled="auxBusy==='srt'" required></textarea></label>
+                        <div class="flex flex-wrap gap-1">
+                          <button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="seekSrtCue(cue)" :disabled="!selectedVideo" x-text="tr('srtCueSeek')"></button>
+                          <button type="submit" class="btn btn-soft text-xs px-2 py-1" :disabled="!srtCueDirty||auxBusy==='srt'" x-text="tr('srtCueApply')"></button>
+                          <button type="button" class="btn btn-ghost text-xs px-2 py-1" x-show="srtCueDirty" @click="resetSrtCue($el.form)" x-text="tr('srtCueReset')"></button>
+                        </div>
+                      </form>
+                    </template>
+                    <p x-show="srtCueDirty" class="text-xs muted" x-text="tr('srtCuePending')"></p>
+                    <details class="vid-disclosure">
+                      <summary x-text="tr('srtRawEditor')"></summary>
+                      <textarea :value="opSub.srtText" @input="editRawSrt($event.target.value)" :aria-label="tr('srtRawEditor')" :disabled="auxBusy==='srt'||srtCueDirty" rows="8" class="field px-3 py-2 font-mono text-xs" spellcheck="false"></textarea>
+                    </details>
                     <p x-show="opSub.srtDirty" class="text-xs muted" x-text="tr('srtDirty')"></p>
-                    <button type="button" class="btn btn-soft w-full py-1.5" @click="saveSubtitleEdits()" :disabled="!opSub.srtDirty||auxBusy==='srt'||isProcessing" x-text="tr('srtSave')"></button>
+                    <button type="button" class="btn btn-soft w-full py-1.5" @click="saveSubtitleEdits()" :disabled="!opSub.srtDirty||srtCueDirty||auxBusy==='srt'||isProcessing" x-text="tr('srtSave')"></button>
                   </details>
                   <div class="grid grid-cols-2 gap-2">
                     <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opSub.fontsize" class="field px-3 py-2"></label>
@@ -1832,7 +1864,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       </select>
                     </label>
                   </div>
-                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing||vidJobActive||auxBusy==='srt'" x-text="tr('subBurnRun')"></button>
+                  <label class="flex items-center gap-2 text-xs"><input type="checkbox" x-model="subtitlePreview"><span x-text="tr('subPreviewToggle')"></span></label>
+                  <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing||vidJobActive||auxBusy==='srt'||(srtCueDirty&&!transcriptSourceMismatch)" x-text="tr('subBurnRun')"></button>
                 </div>
                 <details class="vid-disclosure">
                   <summary x-text="tr('inspWatermark')"></summary>
@@ -2157,10 +2190,10 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               <span class="flex items-center gap-1.5">
                 <select class="field text-sm px-2 py-1" :value="motionRatio" @change="motionRatio=$event.target.value" :aria-label="tr('mvRatio')">
                   <option value="" x-text="tr('mvRatioAuto')"></option>
-                  <option value="16:9">16x9</option>
-                  <option value="9:16">9x16</option>
-                  <option value="1:1">1x1</option>
-                  <option value="4:5">4x5</option>
+                  <option value="16:9">Landscape (16:9)</option>
+                  <option value="9:16">Portrait (9:16)</option>
+                  <option value="1:1">Square (1:1)</option>
+                  <option value="4:5">Social (4:5)</option>
                 </select>
                 <span x-show="motionRatio" x-cloak class="text-xs muted motion-ratio-px" x-text="motionRatioPx"></span>
               </span>
@@ -3618,6 +3651,9 @@ function imageExt(I18N){
    and Object.assign(I18N.en, {...}); return the screen's extra state/getters/methods object.
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function videoExt(I18N){
+  const srtTimestampPattern='\\d{2,}:\\d{2}:\\d{2}[,.]\\d{3}';
+  const srtTimingLine=new RegExp('^\\s*('+srtTimestampPattern+')\\s+-->\\s+('+srtTimestampPattern+')(\\s.*)?$');
+  let srtCache;
   const wanResolutionSpecs={
     '16:9':{
       '480p':{width:832,height:480},
@@ -3704,6 +3740,11 @@ function videoExt(I18N){
     ratioHint:'Potong atau letterbox video ke rasio platform.',
      subTextPh:'Teks subtitle / overlay…',subSrtUpload:'Unggah .srt',subNone:'Belum ada file .srt',
      srtEditorTitle:'Koreksi subtitle SRT',srtEditorHint:'Edit teks atau timestamp. Perubahan disimpan sebagai file SRT lokal.',
+     srtCueCount:'Baris {n} dari {total}',srtCuePrev:'Baris sebelumnya',srtCueNext:'Baris berikutnya',
+     srtCueStart:'Mulai',srtCueEnd:'Selesai',srtCueText:'Teks subtitle',srtCueApply:'Terapkan koreksi baris',
+     srtCueSeek:'Lompat ke baris',srtCueInvalid:'Isi teks dan waktu HH:MM:SS,mmm. Waktu selesai harus setelah waktu mulai.',
+     srtCueReset:'Batalkan koreksi baris',srtCuePending:'Terapkan atau batalkan koreksi baris sebelum melanjutkan.',
+     srtRawEditor:'Edit SRT mentah',subPreviewToggle:'Tampilkan subtitle di pratinjau',
      srtSave:'Simpan koreksi SRT',srtDirty:'Ada koreksi yang belum disimpan.',srtInvalid:'Format SRT tidak valid atau tidak berisi timestamp.',
      srtLoadFail:'File SRT tidak dapat dibuka atau formatnya tidak valid.',srtSaved:'Koreksi SRT disimpan',
     subFont:'Ukuran font',subPos:'Posisi',posBottom:'Bawah',posTop:'Atas',posCenter:'Tengah',
@@ -3827,6 +3868,11 @@ function videoExt(I18N){
     ratioHint:'Crop or letterbox the video to a platform ratio.',
      subTextPh:'Subtitle / overlay text…',subSrtUpload:'Upload .srt',subNone:'No .srt file yet',
      srtEditorTitle:'Edit SRT subtitles',srtEditorHint:'Edit the text or timestamps. Changes are saved as a local SRT file.',
+     srtCueCount:'Cue {n} of {total}',srtCuePrev:'Previous cue',srtCueNext:'Next cue',
+     srtCueStart:'Start',srtCueEnd:'End',srtCueText:'Subtitle text',srtCueApply:'Apply cue edit',
+     srtCueSeek:'Jump to cue',srtCueInvalid:'Enter text and HH:MM:SS,mmm timestamps. End must be after start.',
+     srtCueReset:'Discard cue edit',srtCuePending:'Apply or discard the cue edit before continuing.',
+     srtRawEditor:'Edit raw SRT',subPreviewToggle:'Show subtitles in preview',
      srtSave:'Save SRT edits',srtDirty:'There are unsaved subtitle edits.',srtInvalid:'Invalid SRT format or no timestamps found.',
      srtLoadFail:'The SRT file could not be opened or has an invalid format.',srtSaved:'SRT edits saved',
     subFont:'Font size',subPos:'Position',posBottom:'Bottom',posTop:'Top',posCenter:'Center',
@@ -3905,7 +3951,8 @@ function videoExt(I18N){
     opColor:{brightness:0,contrast:0,saturation:0,warmth:0},
     opRatio:'16:9',
      opSub:{text:'',srtPath:'',srtName:'',srtSource:'',srtText:'',srtDirty:false,fontsize:28,position:'bottom'},
-     srtEditorError:'',
+      srtEditorError:'',
+      srtCueIndex:0,srtCueDirty:false,subtitlePreview:true,
     narrationJobId:'',
     opAudio:{path:'',name:'',mix:false},
     opWm:{text:'',fontsize:28,opacity:0.5,position:'bottom-right'},
@@ -4025,9 +4072,18 @@ function videoExt(I18N){
           &&String(m.inputs?.[0]||m.video||'').replace(/\\/g,'/')===source;
       })||null;
     },
-    get transcriptSourceMismatch(){
-      return !!this.opSub.srtSource&&this.opSub.srtSource!==String(this.selectedVideo||'').replace(/\\/g,'/');
-    },
+     get transcriptSourceMismatch(){
+       return !!this.opSub.srtSource&&this.opSub.srtSource!==String(this.selectedVideo||'').replace(/\\/g,'/');
+     },
+     get srtCues(){ return this.parseSrt(this.opSub.srtText).cues; },
+     get selectedSrtCue(){ return this.srtCues[Math.min(this.srtCueIndex,this.srtCues.length-1)]; },
+     get subtitlePreviewText(){
+       if(!this.subtitlePreview||this.videoMode!=='edit'||this.vidTool!=='teks'
+           ||!this.selectedVideo||this.vidShowingResult||this.draftPreviewActive)return '';
+       if(this.transcriptSourceMismatch||!this.opSub.srtPath)return this.opSub.text.trim();
+       return this.srtCues.filter(cue=>cue.start<=this.playerTime&&this.playerTime<cue.end)
+         .map(cue=>cue.text.replace(/<\/?(?:i|b|u|font)(?: [^<>]*)?>/gi,'')).join('\n');
+     },
     get narrationJobs(){
       return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta?.op==='narrate'&&j.meta.out);
     },
@@ -4896,7 +4952,7 @@ function videoExt(I18N){
      async runSubtitle(){
        const source=this.selectedVideo;
        if(!source){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
-       if(this.auxBusy==='srt'||this.vidJobActive)return;
+       if(this.auxBusy==='srt'||this.vidJobActive||(this.srtCueDirty&&!this.transcriptSourceMismatch))return;
       if(this.opSub.srtDirty){
         if(this.transcriptSourceMismatch){this.notify('ℹ️',this.tr('needInput'),this.tr('trOtherSource'));return;}
          if(!await this.saveSubtitleEdits())return;
@@ -4929,29 +4985,105 @@ function videoExt(I18N){
       if(!t){this.notify('ℹ️',this.tr('needInput'),this.tr('needNarrText'));return;}
       this.runVideoOp('narrate',{allowEmpty:true,params:{text:t,voice:this.opNar.voice,lang:this.opNar.lang,speed:this.opNar.speed,steps:this.opNar.steps}});
     },
-    isValidSrtText(text){
-      return /^\d{2}:\d{2}:\d{2}[,.]\d{3}\s+-->\s+\d{2}:\d{2}:\d{2}[,.]\d{3}/m.test(String(text||''));
-    },
+     subtitleTimestamp(value){
+       const match=/^(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(value.trim());
+       if(!match)return NaN;
+       return Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/1000;
+     },
+     parseSrt(value){
+       const text=String(value||'');
+       if(srtCache?.text===text)return srtCache;
+       const blocks=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimStart().split(/(\n(?:[ \t]*\n)+)/);
+       const cues=[];
+       for(let blockIndex=0;blockIndex<blocks.length;blockIndex+=2){
+         const lines=blocks[blockIndex].split('\n');
+         const timingIndex=/^\s*\d+\s*$/.test(lines[0])?1:0;
+         const timing=srtTimingLine.exec(lines[timingIndex]||'');
+         if(!timing)continue;
+         const [,from,to,suffix='']=timing;
+         const start=this.subtitleTimestamp(from),end=this.subtitleTimestamp(to);
+         const cueText=lines.slice(timingIndex+1).join('\n').trim();
+         if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!cueText)continue;
+         cues.push({index:cues.length,blockIndex,header:lines.slice(0,timingIndex),from,to,suffix,start,end,text:cueText});
+       }
+       srtCache={text,blocks,cues};
+       return srtCache;
+     },
+     editSrtCue(form){
+       const cue=this.selectedSrtCue;
+       if(!cue||this.transcriptSourceMismatch||this.auxBusy==='srt')return;
+       const values=new FormData(form);
+       const from=String(values.get('from')||'').trim(),to=String(values.get('to')||'').trim();
+       const text=String(values.get('text')||'').trim();
+       const start=this.subtitleTimestamp(from),end=this.subtitleTimestamp(to);
+       if(!text||/\n[ \t]*\n/.test(text)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start){
+         this.srtEditorError=this.tr('srtCueInvalid');return;
+       }
+       const blocks=[...this.parseSrt(this.opSub.srtText).blocks];
+       blocks[cue.blockIndex]=[...cue.header,from.replace('.',',')+' --> '+to.replace('.',',')+cue.suffix,text].join('\n');
+       this.editRawSrt(blocks.join(''));
+       this.srtCueDirty=false;
+       this.srtEditorError='';
+     },
+     resetSrtCue(form){
+       const cue=this.selectedSrtCue;
+       if(!cue)return;
+       for(const field of ['from','to','text'])form.elements.namedItem(field).value=cue[field];
+       this.srtCueDirty=false;
+       this.srtEditorError='';
+     },
+     editRawSrt(text){
+       if(text===this.opSub.srtText)return;
+       this.opSub.srtText=text;
+       this.opSub.srtDirty=true;
+       this.srtEditorError='';
+     },
+     seekSrtCue(cue){
+       const source=this.selectedVideo,player=this.$refs.stagePlayer;
+       if(!source||!player||!cue||this.transcriptSourceMismatch)return;
+       if(this.vidShowingResult||this.draftPreviewActive)this.showSource();
+       this.subtitlePreview=true;
+       player.pause();
+       this.$nextTick(()=>{
+         const seek=()=>{
+           if(this.selectedVideo!==source||this.vidShowingResult||this.draftPreviewActive)return;
+           const time=Number.isFinite(player.duration)?Math.min(cue.start,player.duration):cue.start;
+           player.currentTime=time;
+           this.playerTime=time;
+         };
+         if(player.readyState>=1)seek();
+         else player.addEventListener('loadedmetadata',seek,{once:true});
+       });
+     },
      async useTrSrt(){
-       const j=this.lastTrJob;
-       if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
-       const source=String(this.selectedVideo).replace(/\\/g,'/');
-       try{
+        if(this.auxBusy||this.srtCueDirty)return false;
+        const j=this.lastTrJob;
+        if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
+        const source=String(this.selectedVideo).replace(/\\/g,'/');
+        const subtitle=this.opSub;
+        this.auxBusy='srt';
+        try{
         const response=await fetch(this.outputUrl(j.meta.out));
         if(!response.ok)throw new Error('HTTP '+response.status);
          const text=await response.text();
-         if(source!==String(this.selectedVideo).replace(/\\/g,'/'))return;
-        if(!this.isValidSrtText(text))throw new Error(this.tr('srtInvalid'));
+          if(this.opSub!==subtitle||source!==String(this.selectedVideo).replace(/\\/g,'/'))return;
+         if(!this.parseSrt(text).cues.length)throw new Error(this.tr('srtInvalid'));
         this.opSub.srtPath=j.meta.out; this.opSub.srtName=this.baseName(j.meta.out);
          this.opSub.srtSource=source;
-         this.opSub.srtText=text; this.opSub.srtDirty=false; this.srtEditorError='';
+          this.opSub.srtText=text; this.opSub.srtDirty=false; this.srtEditorError='';
+          this.srtCueIndex=0;
+          this.srtCueDirty=false;
+          this.subtitlePreview=true;
          this.notify('✅',this.tr('trUseSrt'),this.baseName(j.meta.out));
          return true;
-      }catch(e){this.srtEditorError=e.message||this.tr('srtLoadFail');}
+       }catch(e){this.srtEditorError=e.message||this.tr('srtLoadFail');}
+       finally{this.auxBusy='';}
     },
-    async saveSubtitleEdits(){
-      const text=String(this.opSub.srtText||'').replace(/\r\n?/g,'\n').trim();
-      if(!this.isValidSrtText(text)){this.srtEditorError=this.tr('srtInvalid');return false;}
+     async saveSubtitleEdits(){
+       if(this.auxBusy==='srt'||this.transcriptSourceMismatch||this.srtCueDirty)return false;
+       const subtitle=this.opSub;
+       const text=String(this.opSub.srtText||'').replace(/\r\n?/g,'\n').trim();
+       if(!this.parseSrt(text).cues.length){this.srtEditorError=this.tr('srtInvalid');return false;}
       const safeBase=String(this.opSub.srtName||'subtitles.srt').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_');
       const filename=safeBase.toLowerCase().endsWith('.srt')?safeBase:safeBase+'.srt';
       const file=new File([text+'\n'],filename,{type:'application/x-subrip'});
@@ -4960,8 +5092,9 @@ function videoExt(I18N){
       try{
         const fd=new FormData();fd.append('file',file,file.name);
         const response=await fetch('/api/upload-aux',{method:'POST',body:fd});
-        let data={};try{data=await response.json();}catch{}
-        if(!response.ok||!data.ok)throw new Error(data.error||this.tr('upFailed',{code:response.status}));
+         let data={};try{data=await response.json();}catch{}
+         if(!response.ok||!data.ok)throw new Error(data.error||this.tr('upFailed',{code:response.status}));
+         if(this.opSub!==subtitle)return false;
         this.opSub.srtPath=data.path;this.opSub.srtName=data.name;this.opSub.srtText=text;this.opSub.srtDirty=false;
         this.auxMsg=this.tr('srtSaved')+(data.renamed?this.tr('upRenamed',{name:data.name}):'');
         return true;
@@ -4978,23 +5111,28 @@ function videoExt(I18N){
     },
 
     /* ===== aux upload (.srt / audio) ===== */
-    async uploadAux(e,kind){
-      const file=e.target.files&&e.target.files[0]; if(!file)return;
-      e.target.value='';
+     async uploadAux(e,kind){
+       const file=e.target.files&&e.target.files[0]; if(!file)return;
+       e.target.value='';
+       if(this.auxBusy||(kind==='srt'&&this.srtCueDirty))return;
       this.auxErr=''; this.auxMsg=''; this.auxKind=kind;
       if(file.size>100*1024*1024){this.auxErr=this.tr('auxTooBig');return;}
-      if(!file.size){this.auxErr=this.tr('upEmpty');return;}
+       if(!file.size){this.auxErr=this.tr('upEmpty');return;}
+       const source=String(this.selectedVideo||'').replace(/\\/g,'/');
       this.auxBusy=kind;
       try{
         const srtText=kind==='srt'?await file.text():'';
-        if(kind==='srt'&&!this.isValidSrtText(srtText)){this.auxErr=this.tr('srtInvalid');return;}
+         if(kind==='srt'&&!this.parseSrt(srtText).cues.length){this.auxErr=this.tr('srtInvalid');return;}
         const fd=new FormData();fd.append('file',file,file.name);
         const response=await fetch('/api/upload-aux',{method:'POST',body:fd});
         let data={};try{data=await response.json();}catch{}
         if(response.ok&&data.ok){
           if(kind==='srt'){
-            this.opSub.srtPath=data.path;this.opSub.srtName=data.name;this.opSub.srtSource='';
-            this.opSub.srtText=srtText;this.opSub.srtDirty=false;this.srtEditorError='';
+             this.opSub.srtPath=data.path;this.opSub.srtName=data.name;this.opSub.srtSource=source;
+             this.opSub.srtText=srtText;this.opSub.srtDirty=false;this.srtEditorError='';
+             this.srtCueIndex=0;
+             this.srtCueDirty=false;
+             this.subtitlePreview=true;
           }else{this.opAudio.path=data.path;this.opAudio.name=data.name;}
           this.auxMsg=this.tr('upOk')+(data.renamed?this.tr('upRenamed',{name:data.name}):'')+' · '+Math.round((data.size||0)/1024)+' KB';
         }else this.auxErr=data.error||this.tr('upFailed',{code:response.status});
@@ -5049,9 +5187,10 @@ function videoExt(I18N){
           this.opColor={brightness:Number(p.brightness)||0,contrast:Number(p.contrast)||0,saturation:Number(p.saturation)||0,warmth:Number(p.warmth)||0};
           break;
         case 'ratio': this.vidTool='klip'; this.opRatio=p.ratio||'16:9'; break;
-        case 'subtitle':
-          this.vidTool='teks';
-          this.opSub={text:p.text||'',srtPath:p.srt||'',srtName:p.srt?this.baseName(p.srt):'',srtSource:'',srtText:'',srtDirty:false,fontsize:Number(p.fontsize)||28,position:p.position||'bottom'};
+         case 'subtitle':
+           this.vidTool='teks';
+           this.opSub={text:p.text||'',srtPath:p.srt||'',srtName:p.srt?this.baseName(p.srt):'',srtSource:'',srtText:'',srtDirty:false,fontsize:Number(p.fontsize)||28,position:p.position||'bottom'};
+           this.srtCueIndex=0;this.srtCueDirty=false;
           break;
         case 'audio':
           this.vidTool='audio';
@@ -5154,7 +5293,7 @@ function motionExt(I18N){
   });
   Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Hasil',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi',dur60:'1 mnt',dur120:'2 mnt',dur180:'3 mnt',dur300:'5 mnt',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
   Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Results',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration',dur60:'1 min',dur120:'2 min',dur180:'3 min',dur300:'5 min',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
-  Object.assign(I18N.id,{mvRatio:'Rasio',mvRatioAuto:'Rasio template',mvRatioHint:'Kosong = rasio bawaan template. Rasio lain penskalaan kanvas dengan crop terpusat.'});
+  Object.assign(I18N.id,{mvRatio:'Rasio',mvRatioAuto:'Original',mvRatioHint:'Original = rasio bawaan template. Rasio lain penskalaan kanvas dengan crop terpusat.'});
   Object.assign(I18N.id,{
     mvRefs:'Referensi: link atau foto/video (opsional)',
     mvRefsHint:'Tambah link referensi ATAU unggah foto / video asli. Semuanya tersimpan di brief proyek sebagai arahan AI.',
@@ -5165,10 +5304,10 @@ function motionExt(I18N){
     mvRefsFull:'Maksimal 5 referensi (link + file).',
     mvRefsRemove:'Hapus referensi',
     mvRefsCount:'{n} referensi',
-    mvDurCustomPh:'Custom (3–300)',
+    mvDurCustomPh:'Custom',
     mvDurInvalid:'Durasi harus antara 3 dan 300 detik.',
   });
-  Object.assign(I18N.en,{mvRatio:'Aspect ratio',mvRatioAuto:'Template ratio',mvRatioHint:'Empty = the template default. Other ratios scale the canvas with a centered crop.'});
+  Object.assign(I18N.en,{mvRatio:'Aspect ratio',mvRatioAuto:'Original',mvRatioHint:'Original = the template default. Other ratios scale the canvas with a centered crop.'});
   Object.assign(I18N.en,{
     mvRefs:'References: link or photo/video (optional)',
     mvRefsHint:'Add reference links OR upload real photos / videos. All are saved in the project brief to guide the AI.',
@@ -5179,7 +5318,7 @@ function motionExt(I18N){
     mvRefsFull:'Maximum 5 references (links + files).',
     mvRefsRemove:'Remove reference',
     mvRefsCount:'{n} references',
-    mvDurCustomPh:'Custom (3–300)',
+    mvDurCustomPh:'Custom',
     mvDurInvalid:'Duration must be between 3 and 300 seconds.',
   });
   Object.assign(I18N.id,{
