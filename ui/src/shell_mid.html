@@ -31,7 +31,7 @@
         @cancel.prevent="$el.close(); confirmCancel()" @click.self="$el.close(); confirmCancel()">
   <div class="panel p-4">
     <h2 id="confirm-title" class="text-sm font-semibold" x-text="tr(pendingConfirm.titleKey)"></h2>
-    <p id="confirm-description" class="text-xs muted mt-2" x-text="tr(pendingConfirm.bodyKey)"></p>
+    <p id="confirm-description" class="text-xs muted mt-2 break-words" x-text="tr(pendingConfirm.bodyKey,pendingConfirm.bodyParams)"></p>
     <div class="flex justify-end gap-2 mt-4">
       <button type="button" autofocus class="btn btn-soft text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); confirmCancel()" x-text="tr('btnCancel')"></button>
       <button type="button" class="btn btn-primary text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); confirmOk()" x-text="tr('btnConfirm')"></button>

@@ -183,9 +183,11 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 .motion-card-on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .motion-stage{aspect-ratio:16/9;max-height:calc(100vh - 19rem);width:100%}
 .motion-brief,.motion-brief-col{display:flex;flex-direction:column;gap:.6rem;min-width:0}
-.motion-brief-2p{align-items:start}
+.motion-screen{min-height:100%}
+.motion-screen>div.space-y-3{display:flex;flex-direction:column}
+.motion-brief-2p{flex:1;align-items:stretch}
 .motion-brief-2p>.motion-brief-col{min-height:16rem}
-.motion-settings-panel{align-self:start;display:flex;flex-direction:column;gap:.15rem;position:sticky;top:.75rem}
+.motion-settings-panel{display:flex;flex-direction:column;gap:.15rem}
 .motion-grow{flex:1;display:flex;flex-direction:column}
 .motion-grow textarea{flex:1;min-height:6rem}
 @media (min-width:768px){
@@ -284,7 +286,7 @@ html.light .c-running{color:var(--accent)}
 .vid-library,.vid-main,.vid-inspector{min-width:0}
 .vid-library{display:flex;flex-direction:column}
 /* Pemilih proyek video + formulir proyek baru (header layar Video). */
-.vid-proj-picker{display:flex;align-items:center;gap:.3rem;flex:none;min-width:0}
+.vid-proj-picker{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;min-width:0}
 .vid-proj-select{width:auto;max-width:11rem;min-width:7rem;padding:.3rem .5rem;min-height:1.9rem}
 .vid-proj-form{display:flex;align-items:center;gap:.35rem;flex:none;flex-wrap:wrap}
 .vid-proj-form>.field{flex:1;min-width:9rem}
@@ -323,12 +325,13 @@ html.light .c-running{color:var(--accent)}
 .vid-media-list{display:flex;flex-direction:column;gap:.3rem;overflow-y:auto;max-height:15rem;padding-right:2px}
 .vid-media-item{display:flex;align-items:center;gap:.35rem;min-width:0;padding:.3rem .35rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-2);transition:border-color .15s ease,background-color .15s ease}
 .vid-media-item:hover{border-color:var(--accent)}
+.vid-media-delete{flex:none}
+.vid-media-delete:hover{color:var(--err);border-color:var(--err)}
 .vid-media-on{border-color:var(--accent);background:var(--ring)}
 .vid-media-main{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0;padding:.1rem .05rem;text-align:left}
 .vid-media-main:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
-.vid-media-ic{display:flex;align-items:center;justify-content:center;flex:none;width:1.85rem;height:1.85rem;border-radius:var(--radius-sm);background:rgba(255,255,255,.06);color:var(--muted);font-size:var(--vid-fs-meta)}
 .vid-media-name{font-size:var(--vid-fs-body);font-weight:500;color:var(--text)}
-.vid-media-meta{font-size:var(--vid-fs-meta);color:var(--muted);font-variant-numeric:tabular-nums}
+.vid-media-meta{font-size:var(--vid-fs-meta);color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .vid-hist-list{overflow-y:auto;max-height:18rem;padding-right:2px}
 .vid-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 25rem);min-height:11rem;background:#000;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
 .vid-stage:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border:0;border-radius:0}
@@ -359,9 +362,12 @@ html.light .c-running{color:var(--accent)}
 .vid-stage-empty>span{max-width:36ch}
 .vid-stage-empty .vid-stage-symbol{width:2.8rem;height:2.8rem;padding:.6rem;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-md)}
 .vid-stage-empty .btn{margin-top:.25rem}
-@media (min-width:1024px){
-  .vid-screen>.vid-workspace-start{flex:0 1 clamp(24rem,59vh,42rem)}
-}
+.vid-project-overview{display:grid;gap:.8rem;padding:.5rem 0}
+.vid-project-overview dl{display:grid;gap:.4rem;margin:0}
+.vid-project-overview dl>div{display:flex;justify-content:space-between;gap:.6rem;border-bottom:1px solid var(--border);padding:.35rem 0}
+.vid-project-overview dt,.vid-format-note{color:var(--muted);font-size:var(--vid-fs-meta)}
+.vid-project-overview dd{margin:0;font-variant-numeric:tabular-nums}
+.vid-format-note{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-pill);padding:.3rem .65rem}
 .vid-tl-track{display:grid;grid-template-columns:4.5rem minmax(0,1fr);align-items:center;gap:.5rem;min-width:0}
 .vid-tl-track>.label{overflow-wrap:anywhere}
 .vid-tl-lane{display:flex;align-items:center;gap:.3rem;min-width:0;min-height:2.25rem;padding:.2rem .3rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);overflow-x:auto}
@@ -468,8 +474,8 @@ html.light .c-running{color:var(--accent)}
 @media (min-width:640px) and (max-width:1023px){
   .vid-workspace{
     grid-template-columns:minmax(0,1fr) clamp(13rem,24vw,15rem);
-    grid-template-rows:auto minmax(0,1fr);
-    grid-template-areas:"lib lib" "main insp";
+    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"lib lib" "main insp" "timeline timeline";
   }
   .vid-library{grid-area:lib;overflow:visible;padding:.4rem .55rem}
   .vid-main{grid-area:main}
@@ -486,7 +492,6 @@ html.light .c-running{color:var(--accent)}
   .vid-lib-media>.vid-media-list>.vid-group{flex-direction:row;align-items:center;gap:.3rem;flex:none;min-width:0}
   .vid-lib-media>.vid-media-list .vid-group-head{display:none}
   .vid-lib-media>.vid-media-list .vid-media-item{flex:0 0 auto;width:12.5rem}
-  .vid-lib-media>.vid-media-list .vid-media-ic{display:none}
   .vid-lib-media>.vid-multi-bar{flex:none;white-space:nowrap}
   .vid-lib-media>p{flex:none;max-width:10rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vid-lib-media>p.empty-state{display:flex;align-items:center;gap:.4rem;max-width:none;overflow:visible;padding:.3rem .55rem;white-space:nowrap}
@@ -497,11 +502,23 @@ html.light .c-running{color:var(--accent)}
 }
 @media (min-width:1024px) and (max-width:1279px){
   .vid-workspace{grid-template-columns:minmax(12rem,14rem) minmax(0,1fr) minmax(15rem,16rem)}
-  .vid-media-ic{display:none}
   .vid-hint{display:none!important}
 }
 @media (min-width:1280px){
   .vid-workspace{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(16rem,19rem)}
+}
+@media (min-width:640px){
+  .vid-timeline{grid-area:timeline;max-height:38vh;overflow:auto}
+  .vid-main{overflow:auto}
+}
+@media (min-width:1024px){
+  .vid-workspace:not(.vid-workspace-generate){grid-template-areas:"lib main insp" "timeline timeline timeline";grid-template-rows:minmax(0,1fr) auto}
+  .vid-library{grid-area:lib}
+  .vid-main{grid-area:main}
+  .vid-inspector{grid-area:insp}
+  .vid-workspace-start .vid-library{grid-row:1 / 3}
+  .vid-workspace.vid-workspace-start{grid-template-areas:"lib main insp" "lib timeline timeline"}
+  .vid-workspace-start .vid-library .vid-media-main{min-height:3rem}
 }
 /* Tinggi jendela terbatas (<=840px, mis. 800px): rapatkan baris & kontrol
    agar pratinjau, timeline, dan inspector utama muat tanpa scroll halaman. */
@@ -526,7 +543,6 @@ html.light .c-running{color:var(--accent)}
   .vid-tip{display:none!important}
   .vid-media-list{gap:.25rem}
   .vid-media-item{padding:.2rem .3rem}
-  .vid-media-ic{width:1.6rem;height:1.6rem}
   .vid-drop{padding:.45rem .5rem}
 }
 @media (max-width:639px){
@@ -1150,13 +1166,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </div>
             <div class="image-top-actions">
               <div class="vid-proj-picker" x-show="videoMode==='edit'" x-cloak>
-                <select class="field vid-proj-select" x-model="vidProject" @change="setVidProject($event.target.value)" :aria-label="tr('vidProjectAria')" :title="tr('vidProjectAria')">
+                <select class="field vid-proj-select" x-model="vidProject" @change="$event.target.value?setVidProject($event.target.value):closeVidProject()" :aria-label="tr('vidProjectAria')" :title="tr('vidProjectAria')">
                   <option value="" x-text="tr('allProjects')"></option>
                   <template x-for="p in vidProjects" :key="p.id"><option :value="p.id" x-text="vidProjLabel(p)"></option></template>
                 </select>
                 <button type="button" class="btn btn-soft text-sm px-2 py-1.5" @click="toggleVidNewProj()" :aria-expanded="vidNewProj?'true':'false'" x-text="tr('vidNewProject')" :title="tr('vidNewProject')"></button>
                 <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="startVidRename()" :title="tr('vidRename')" :aria-label="tr('vidRename')">✎</button>
-                <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="askDeleteVidProject()" :title="tr('vidDelete')" :aria-label="tr('vidDelete')">🗑</button>
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1.5" x-show="vidProject" @click="closeVidProject()" x-text="tr('vidCloseProject')"></button>
+                <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject&&vidProject!=='umum'" @click="askDeleteVidProject()" :title="tr('vidDeleteProject')" :aria-label="tr('vidDeleteProject')">🗑</button>
               </div>
               <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshVid()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
               <button type="button" class="btn btn-soft text-sm px-3 py-1.5" x-show="videoMode==='generate'" x-cloak @click="setVideoMode('edit');openVidPanel('results')" x-text="tr('vidResults')"></button>
@@ -1225,12 +1242,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <div class="vid-media-item" :class="selectedVideo===v.path?'vid-media-on':''">
                         <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)" :aria-label="tr('multiPickAdd',{name:v.name||baseName(v.path)})">
                         <button type="button" class="vid-media-main" @click="selectVideo(v.path)" :aria-pressed="selectedVideo===v.path">
-                          <span class="vid-media-ic" aria-hidden="true">▶</span>
-                          <span class="min-w-0 flex-1">
+                           <span class="min-w-0 flex-1">
                             <span class="block vid-media-name truncate" :title="v.name||baseName(v.path)" x-text="v.name||baseName(v.path)"></span>
-                            <span class="block vid-media-meta truncate" :title="vidMediaMeta(v)" x-text="vidMediaMeta(v)"></span>
-                          </span>
-                        </button>
+                             <span class="block vid-media-meta" x-text="vidMediaMeta(v)"></span>
+                           </span>
+                         </button>
+                         <button type="button" class="vid-iconbtn vid-media-delete" x-show="v.kind==='project'" @click="askDeleteVideoMedia(v)" :title="tr('vidDeleteMedia')" :aria-label="tr('vidDeleteMedia')+' · '+(v.name||baseName(v.path))">
+                           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>
+                         </button>
                       </div>
                     </template>
                   </div>
@@ -1285,7 +1304,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             <div class="panel p-3">
               <div class="vid-panel-heading flex items-center justify-between gap-2 mb-2">
                 <span class="label" x-text="tr('vidPreview')"></span>
-                <span class="text-xs muted truncate" x-text="vidShowingResult?(tr('vidResult')+(jobSummary(currentJob)?' · '+jobSummary(currentJob):'')):(selectedVideo?videoLabel(selectedVideo):'')"></span>
+                <span class="text-xs muted truncate" x-text="vidShowingResult?(tr('vidResult')+(jobSummary(currentJob)?' · '+jobSummary(currentJob):'')):(videoMode==='edit'&&selectedVideo?videoLabel(selectedVideo):'')"></span>
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1 shrink-0" x-show="videoMode==='edit'&&vidPlayerSrc" @click="closeVidClip()" x-text="tr('vidCloseClip')"></button>
               </div>
               <div class="vid-stage" :class="{'vid-stage-idle':!vidPlayerSrc}" x-ref="stageWrap">
                 <video x-ref="stagePlayer" x-show="vidPlayerSrc" x-cloak preload="metadata" playsinline class="vid-player"
@@ -1296,10 +1316,11 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <svg class="ic vid-stage-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
                   <strong x-text="tr(videoMode==='generate'?'vidResult':'vidNoSelectionTitle')"></strong>
                   <span x-text="tr(videoMode==='generate'?'videoGenEmptyStage':'vidEmptyStage')"></span>
+                  <span x-show="videoMode==='generate'" class="vid-format-note" x-text="videoGenRatio+' · '+videoGenPresetSummary(videoGenPreset)"></span>
                   <button type="button" x-show="videoMode==='edit'" class="btn btn-soft px-3 py-1.5" @click="$refs.videoFile.click()" :disabled="uploading" x-text="tr('vidAddMedia')"></button>
                 </div>
                 <span class="vid-stage-badge" x-show="vidShowingResult" x-cloak x-text="tr('vidResult')"></span>
-                <div class="vid-stage-toggle" x-show="curVideoResultUrl" x-cloak>
+                <div class="vid-stage-toggle" x-show="videoMode==='edit'&&curVideoResultUrl" x-cloak>
                   <button type="button" class="vid-toggle-btn" :class="!vidShowingResult?'vid-toggle-on':''" @click="showSource()" :aria-pressed="!vidShowingResult" x-text="tr('vidSource')"></button>
                   <button type="button" class="vid-toggle-btn" :class="vidShowingResult?'vid-toggle-on':''" @click="showResult()" :aria-pressed="vidShowingResult" x-text="tr('vidResult')"></button>
                 </div>
@@ -1326,7 +1347,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
               </div>
               <!-- Gagal -->
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2 mt-2">
+              <div x-show="currentJob.error&&(videoMode==='edit'||currentJob.meta?.generation==='wan')" x-cloak class="alert-err space-y-1.5 p-2 mt-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
                 <div class="flex items-center gap-1.5">
@@ -1343,6 +1364,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
               </div>
             </div>
 
+          </div>
             <!-- Timeline (klik trek untuk melompat ke posisi) -->
             <div class="panel p-3 vid-timeline" x-show="videoMode==='edit'" x-cloak>
               <div class="flex items-center justify-between gap-2 mb-2">
@@ -1491,8 +1513,6 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <button type="button" class="btn btn-soft text-xs px-2 py-1 shrink-0" disabled :title="tr('vidPickClip')" x-text="tr('tlSeqAdd')"></button>
               </div>
             </div>
-          </div>
-
           <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
           <aside class="panel p-3 vid-inspector">
             <span class="label vid-inspector-heading" x-text="tr(videoMode==='generate'?'genTitle':'vidInspector')"></span>
@@ -1860,8 +1880,13 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
 
               </div>
               <div x-show="videoMode==='edit'&&!selectedVideo&&!videoMulti.length" x-cloak class="vid-inspector-empty">
-                <div class="vid-selection-empty">
-                  <span class="label" x-text="tr('vidNoSelectionTitle')"></span>
+                <div class="vid-project-overview">
+                  <strong x-text="vidProject?vidProjLabel(vidProjects.find(p=>p.id===vidProject)||{id:vidProject,name:vidProject}):tr('allProjects')"></strong>
+                  <dl>
+                    <div><dt x-text="tr('vidSource')"></dt><dd x-text="vidCounts.project"></dd></div>
+                    <div><dt x-text="tr('vidResults')"></dt><dd x-text="vidCounts.results"></dd></div>
+                    <div><dt x-text="tr('tlDraftTrack')"></dt><dd x-text="manualEdlEntries.length"></dd></div>
+                  </dl>
                   <p class="text-xs muted" x-text="tr('vidPickClip')"></p>
                   <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="openVidPanel('media'); $nextTick(() => ($refs.videoUploadButton.closest('.vid-library').querySelector('.vid-media-main') || $refs.videoUploadButton).focus())" x-text="tr('vidOpenMedia')"></button>
                 </div>
@@ -2355,7 +2380,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
           </template>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
           <div class="space-y-3 min-w-0">
             <!-- Buat task -->
             <div class="panel p-3 space-y-2">
@@ -2587,7 +2612,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </div>
           </div>
         </template>
-        <div class="empty-state py-4 text-xs" x-show="!agentDetail || !agentDetail.task" x-text="tr('agentNoSelection')"></div>
+        <p class="text-xs muted text-center" x-show="!agentDetail || !agentDetail.task" x-cloak x-text="tr('agentNoSelection')"></p>
 
         <!-- Inspector agent -->
         <div class="panel p-3 space-y-2">
@@ -2760,7 +2785,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
         @cancel.prevent="$el.close(); confirmCancel()" @click.self="$el.close(); confirmCancel()">
   <div class="panel p-4">
     <h2 id="confirm-title" class="text-sm font-semibold" x-text="tr(pendingConfirm.titleKey)"></h2>
-    <p id="confirm-description" class="text-xs muted mt-2" x-text="tr(pendingConfirm.bodyKey)"></p>
+    <p id="confirm-description" class="text-xs muted mt-2 break-words" x-text="tr(pendingConfirm.bodyKey,pendingConfirm.bodyParams)"></p>
     <div class="flex justify-end gap-2 mt-4">
       <button type="button" autofocus class="btn btn-soft text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); confirmCancel()" x-text="tr('btnCancel')"></button>
       <button type="button" class="btn btn-primary text-xs px-3 py-1.5" @click="$el.closest('dialog').close(); confirmOk()" x-text="tr('btnConfirm')"></button>
@@ -3558,7 +3583,9 @@ function videoExt(I18N){
     vidNoMatch:'Tidak ada video yang cocok.',vidShowAllMedia:'Tampilkan semua',
     vidProjectDefault:'Umum',vidNewProject:'+ Proyek',vidProjectAria:'Pilih proyek video',vidCreateProject:'Buat proyek',vidProjectNamePh:'Nama proyek, mis. Promo produk',vidProjCreated:'Proyek dibuat',vidProjNameReq:'Nama proyek wajib diisi',
     vidRename:'Ubah nama',vidRenamePh:'Nama proyek baru…',vidRenameSave:'Simpan',vidDelete:'Hapus',vidRenameOk:'Nama proyek diperbarui',vidProjNeed:'Pilih proyek terlebih dahulu.',
-    delProjTitle:'Hapus proyek ini?',delProjBody:'Folder proyek dan media di dalamnya dihapus; hasil render dikembalikan ke proyek Umum.',delProjOk:'Proyek dihapus',
+     delProjTitle:'Hapus proyek ini?',delProjBody:'Folder proyek “{name}” dan media di dalamnya akan dihapus permanen. Hasil render dikembalikan ke proyek Umum.',delProjOk:'Proyek dihapus',
+     vidCloseProject:'Tutup proyek',vidCloseClip:'Tutup klip',vidDeleteProject:'Hapus proyek',vidDeleteMedia:'Hapus media',
+     vidDeleteMediaBody:'“{name}” akan dihapus permanen dari penyimpanan lokal. Referensinya juga dihapus dari urutan dan draft potongan.',vidMediaDeleted:'Media dihapus',
      videoModeHeading:'Pilih alur video',videoModeEdit:'Edit video',videoModeGenerate:'Buat video',
      subVideoGenerate:'Buat video dengan model AI lokal Wan 2.2.',
      vidPreview:'Pratinjau',vidSource:'Sumber',vidResult:'Hasil',vidEmptyStage:'Unggah video atau pilih klip di panel Media untuk mulai.',
@@ -3668,7 +3695,9 @@ function videoExt(I18N){
     vidNoMatch:'No matching videos.',vidShowAllMedia:'Show all',
     vidProjectDefault:'General',vidNewProject:'+ Project',vidProjectAria:'Select video project',vidCreateProject:'Create project',vidProjectNamePh:'Project name, e.g. Product promo',vidProjCreated:'Project created',vidProjNameReq:'Project name is required',
     vidRename:'Rename',vidRenamePh:'New project name…',vidRenameSave:'Save',vidDelete:'Delete',vidRenameOk:'Project name updated',vidProjNeed:'Pick a project first.',
-    delProjTitle:'Delete this project?',delProjBody:'The project folder and its media are deleted; rendered results return to the General project.',delProjOk:'Project deleted',
+     delProjTitle:'Delete this project?',delProjBody:'The “{name}” project folder and its media will be permanently deleted. Rendered results return to the General project.',delProjOk:'Project deleted',
+     vidCloseProject:'Close project',vidCloseClip:'Close clip',vidDeleteProject:'Delete project',vidDeleteMedia:'Delete media',
+     vidDeleteMediaBody:'“{name}” will be permanently deleted from local storage. It will also be removed from the sequence and draft cuts.',vidMediaDeleted:'Media deleted',
      videoModeHeading:'Choose a video workflow',videoModeEdit:'Edit video',videoModeGenerate:'Generate video',
      subVideoGenerate:'Create video with the local Wan 2.2 AI model.',
      vidPreview:'Preview',vidSource:'Source',vidResult:'Result',vidEmptyStage:'Upload a video or pick a clip in the Media panel to start.',
@@ -3762,8 +3791,11 @@ function videoExt(I18N){
       ].map(g=>Object.assign(g,{items:list.filter(v=>this.vidKind(v)===g.key)}))
        .filter(g=>g.items.length);
     },
-    get vidShowingResult(){ return this.playerView==='result'&&!!this.curVideoResultUrl; },
-    get vidPlayerSrc(){ return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl(); },
+    get vidShowingResult(){ return (this.videoMode==='generate'||this.playerView==='result')&&!!this.curVideoResultUrl; },
+    get vidPlayerSrc(){
+      if(this.videoMode==='generate')return this.curVideoResultUrl;
+      return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl();
+    },
      get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
      get sceneEdlAvailable(){
        return !!(this.sceneEdlJobId&&this.sceneEdlJobId===this.currentJob?.job_id&&this.sceneEdlEntries.length);
@@ -3785,17 +3817,19 @@ function videoExt(I18N){
      },
     get curVideoResultUrl(){
       const j=this.currentJob;
-      if(!j||j.type!=='video'||j.status!=='completed')return '';
+       if(!j||j.type!=='video'||j.status!=='completed')return '';
+       if(this.videoMode==='generate'&&j.meta?.generation!=='wan')return '';
       const o=j.meta&&j.meta.out;
       return o?this.videoPathUrl(o):'';
     },
-    get vidJobActive(){ const j=this.currentJob; return !!(j&&j.type==='video'&&['queued','running'].includes(j.status)); },
+    get vidJobActive(){ const j=this.currentJob; return !!(j&&j.type==='video'&&(this.videoMode!=='generate'||j.meta?.generation==='wan')&&['queued','running'].includes(j.status)); },
     get deletableJob(){
       const ok=j=>!!(j&&j.type==='video'&&j.status==='completed'&&((j.meta&&j.meta.out)||j.output_path));
       if(ok(this.currentJob))return this.currentJob;
       return this.jobsOfType('video').find(ok)||null;
     },
     get exportUrl(){
+      if(this.videoMode==='generate')return this.curVideoResultUrl;
       const j=this.jobsOfType('video').find(x=>x.status==='completed'&&x.meta&&x.meta.out);
       const u=j?this.videoPathUrl(j.meta.out):'';
       return u||this.curVideoResultUrl;
@@ -3897,7 +3931,15 @@ function videoExt(I18N){
       if(this.vidProject && !this.vidProjects.some(p=>p.id===this.vidProject)) this.vidProject='';
       if(previous!==this.vidProject)this.loadManualEdl();
     },
-    setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} this.loadVidPreset(); this.loadManualEdl(); },
+     setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} this.loadVidPreset(); this.loadManualEdl(); },
+     closeVidProject(){
+       this.closeVidClip();
+       this.clearVideoMulti();
+       this.vidSearch='';
+       this.vidNewProj=false;
+       this.vidRenameProj=false;
+       this.setVidProject('');
+     },
     manualEdlStorageKey(){ return 'cs-vid-edl:'+(this.vidProject||'umum'); },
     loadManualEdl(){
       let entries=[];
@@ -3979,9 +4021,10 @@ function videoExt(I18N){
         }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
     },
-    askDeleteVidProject(){
-      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
-      this.pendingConfirm={kind:'deleteProject',id:this.vidProject,titleKey:'delProjTitle',bodyKey:'delProjBody'};
+     askDeleteVidProject(){
+       if(!this.vidProject||this.vidProject==='umum')return;
+       const name=this.vidProjects.find(project=>project.id===this.vidProject)?.name||this.vidProject;
+       this.pendingConfirm={kind:'deleteProject',id:this.vidProject,titleKey:'delProjTitle',bodyKey:'delProjBody',bodyParams:{name}};
     },
     async doDeleteVidProject(id){
       if(!id)return;
@@ -3989,9 +4032,9 @@ function videoExt(I18N){
         const d=await this.post('/api/projects',{action:'delete',id});
         if(d&&d.ok){
           this.vidProjects=(this.vidProjects||[]).filter(x=>x.id!==id);
-          if(this.vidProject===id)this.vidProject='';
-          this.vidRenameProj=false;
-          try{ localStorage.setItem('cs-vid-project',this.vidProject); }catch{}
+           this.removeVidMediaReferences(path=>path.startsWith('projects/'+id+'/'));
+           try{ localStorage.removeItem('cs-vid-edl:'+id); }catch{}
+           if(this.vidProject===id)this.closeVidProject();
           this.notify('🗑️',this.tr('delProjOk'),id);
           await this.loadVidProjects(); await this.loadVideos();
         }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
@@ -4165,7 +4208,7 @@ function videoExt(I18N){
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
       finally{this.isProcessing=false;}
     },
-    selectVideo(path){
+     selectVideo(path){
       if(path!==this.selectedVideo)this.manualEdlSelectedId=0;
       this.selectedVideo=path; this.playerView='source'; this.playerTime=0; this.playerDur=this.videoDuration(path); this.vidPanel='media';
     },
@@ -4228,6 +4271,50 @@ function videoExt(I18N){
        const start=Math.max(0,Number(this.clipStart)||0), end=Math.max(0,Number(this.playerTime)||0);
        if(end<=start){ this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return; }
        this.clipDuration=Number((end-start).toFixed(3));
+     },
+     closeVidClip(){
+       this.selectVideo('');
+       this.playerPlaying=false;
+     },
+     askDeleteVideoMedia(media){
+       if(media.kind!=='project')return;
+       this.pendingConfirm={kind:'deleteVideoMedia',path:media.path,titleKey:'vidDeleteMedia',
+         bodyKey:'vidDeleteMediaBody',bodyParams:{name:media.name||this.baseName(media.path)}};
+     },
+     async doDeleteVideoMedia(path){
+       try{
+         const d=await this.post('/api/delete-video-media',{path});
+         if(!d?.ok){ this.notify('⚠️',this.tr('notifyFailed'),d?.error||''); return; }
+         this.removeVidMediaReferences(source=>source===path);
+         this.videos=this.videos.filter(media=>media.path!==path);
+         this.notify('🗑️',this.tr('vidMediaDeleted'),this.baseName(path));
+         await this.loadVidProjects();
+         await this.loadVideos();
+       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
+     },
+     removeVidMediaReferences(matches){
+       if(matches(this.selectedVideo||''))this.closeVidClip();
+       this.videoMulti=this.videoMulti.filter(path=>!matches(path));
+       this.vidSequence=this.vidSequence.filter(path=>!matches(path));
+       for(const path of Object.keys(this.vidSeqTrans)){
+         if(matches(path))delete this.vidSeqTrans[path];
+       }
+       if(this.manualEdlSelectedEntry&&matches(this.manualEdlSelectedEntry.source))this.clearManualEdlSelection();
+       const keptEntries=this.manualEdlEntries.filter(entry=>!matches(entry.source));
+       if(keptEntries.length!==this.manualEdlEntries.length){
+         this.manualEdlEntries=keptEntries;
+         this.saveManualEdl();
+       }
+       try{
+         for(const key of Object.keys(localStorage)){
+           if(!key.startsWith('cs-vid-edl:')||key===this.manualEdlStorageKey())continue;
+           let entries;
+           try{entries=JSON.parse(localStorage.getItem(key));}catch{continue;}
+           if(!Array.isArray(entries))continue;
+           const kept=entries.filter(entry=>!matches(String(entry?.source||'')));
+           if(kept.length!==entries.length)localStorage.setItem(key,JSON.stringify(kept));
+         }
+       }catch{}
      },
      addManualEdlEntry(){
        const source=String(this.selectedVideo||''), start=Number(this.clipStart), duration=Number(this.clipDuration);
@@ -4556,8 +4643,10 @@ function videoExt(I18N){
       if(!path)return;
       try{
         const d=await this.post('/api/delete',{path,job_id:(job&&job.job_id)||''});
-        if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
-        else this.notify('🗑️',this.tr('delOk'),this.baseName(path));
+         if(!d?.ok){this.notify('⚠️',this.tr('notifyFailed'),d?.error||''); return;}
+         this.notify('🗑️',this.tr('delOk'),this.baseName(path));
+         this.removeVidMediaReferences(source=>source===path.replace(/\\/g,'/'));
+         await this.loadVideos();
         if(this.currentJob&&job&&this.currentJob.job_id===job.job_id)
           this.currentJob={job_id:'',status:'',meta:{},result:null,error:null,output_path:null};
         await this.loadHistory();
@@ -6558,7 +6647,8 @@ function studioApp(){
         case 'orch':return this.orchDecide('approve');
         case 'clearcache':return this.doClearCache();
         case 'delete':return this.doDelete(pending.job);
-        case 'deleteProject':return this.doDeleteVidProject(pending.id);
+         case 'deleteProject':return this.doDeleteVidProject(pending.id);
+         case 'deleteVideoMedia':return this.doDeleteVideoMedia(pending.path);
         default:return this.runSystemAction(pending.action);
       }
     },

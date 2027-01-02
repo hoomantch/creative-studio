@@ -676,7 +676,8 @@ function studioApp(){
         case 'orch':return this.orchDecide('approve');
         case 'clearcache':return this.doClearCache();
         case 'delete':return this.doDelete(pending.job);
-        case 'deleteProject':return this.doDeleteVidProject(pending.id);
+         case 'deleteProject':return this.doDeleteVidProject(pending.id);
+         case 'deleteVideoMedia':return this.doDeleteVideoMedia(pending.path);
         default:return this.runSystemAction(pending.action);
       }
     },
