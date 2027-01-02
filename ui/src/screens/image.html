@@ -89,12 +89,20 @@
               <div class="image-canvas-footer mt-2">
                 <span class="text-xs muted truncate" x-show="imageMode==='generate'?imageOutputVisible:!!selectedImageName" x-text="imageMode==='generate'?tr('imageResultLabel'):(selectedImageName||tr('noImageYet'))"></span>
               </div>
-              <div x-show="!imageOutputVisible&&!imgJobActive" x-cloak class="panel p-2.5 mt-2 image-tips-panel">
-                <div class="flex items-start gap-2">
-                  <svg class="ic shrink-0" style="width:15px;height:15px;margin-top:1px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
-                  <div class="min-w-0 space-y-0.5">
-                    <p class="text-xs muted" x-text="tr('imageFooterTip1')"></p>
-                    <p class="text-xs muted" x-text="tr('imageFooterTip2')"></p>
+              <div x-show="!imageOutputVisible&&!imgJobActive" x-cloak class="mt-2 image-tips-panel">
+                <div class="image-quickstart">
+                  <span class="label block mb-1.5" x-text="tr(imageMode==='generate'?'imageGenIdeasTitle':'imagePromptExamples')"></span>
+                  <div class="image-ideas">
+                    <template x-for="k in imageIdeaKeys" :key="k">
+                      <button type="button" class="dash-chip" @click="applyImageIdea(k)" x-text="tr(k)"></button>
+                    </template>
+                  </div>
+                  <div class="flex items-start gap-2 mt-2">
+                    <svg class="ic shrink-0" style="width:15px;height:15px;margin-top:1px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
+                    <div class="min-w-0 space-y-0.5">
+                      <p class="text-xs muted" x-text="tr('imageFooterTip1')"></p>
+                      <p class="text-xs muted" x-text="tr('imageFooterTip2')"></p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -178,8 +186,8 @@
               <div x-show="imageMode==='generate'" x-cloak class="mb-2">
                 <span class="label block mb-1.5" x-text="tr('imageOptionsTitle')"></span>
                 <div class="image-editopts">
-                  <span class="image-editopts-text" x-text="tr('imageGenerateOptions')"></span>
-                  <select x-model="imageQuality" @change="setQuality(imageQuality)" class="field text-xs px-2 py-1 image-aspect-select" :aria-label="tr('imageGenerateOptions')">
+                  <span class="image-editopts-text" x-text="tr('imgQualityLbl')"></span>
+                  <select x-model="imageQuality" @change="setQuality(imageQuality)" class="field text-xs px-2 py-1 image-aspect-select" :aria-label="tr('imgQualityLbl')">
                     <option value="low" x-text="tr('qualLow')"></option>
                     <option value="normal" x-text="tr('qualNormal')"></option>
                     <option value="high" x-text="tr('qualHigh')"></option>

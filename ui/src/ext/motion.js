@@ -139,7 +139,7 @@ function motionExt(I18N){
     ref:'.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.mkv,.avi'};
   return {
     motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
-    motionView:'create', motionStep:'brief', motionSteps:steps, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
+    motionView:'create', motionStep:'brief', motionSteps:steps, motionDur:15, motionDurCustom:false, motionStyle:'', motionAccent:'#d1fe17',
     motionRatio:'',
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
@@ -155,6 +155,16 @@ function motionExt(I18N){
     },
     get motionPreviousStep(){ return steps[steps.findIndex(s=>s.id===this.motionStep)-1]?.id; },
     get motionNextStep(){ return steps[steps.findIndex(s=>s.id===this.motionStep)+1]?.id; },
+    get durSelectValue(){
+      if(this.motionDurCustom)return 'custom';
+      const presets=[15,20,30,60,120,180,300];
+      return presets.includes(Number(this.motionDur))?String(Number(this.motionDur)):'custom';
+    },
+    setDurSelect(v){
+      if(v==='custom'){ this.motionDurCustom=true; return; }
+      this.motionDurCustom=false;
+      this.motionDur=Number(v);
+    },
     motionGoStep(step){
       if(!this.motionStepAllowed(step))return false;
       this.motionStep=step;

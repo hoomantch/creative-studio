@@ -4,7 +4,7 @@
    Build: python scripts\build_ui.py  (then python scripts\gen_ui_css.py if utility tokens changed) */
 function imageExt(I18N){
   Object.assign(I18N.id,{
-    adjLbl:'Sempurnakan gambar',adjHint:'Geser slider, atur crop/rotasi/flip, lalu terapkan. Hasil tersimpan sebagai versi baru di riwayat.',adjNeedImg:'Pilih gambar atau foto contoh dulu.',adjFmtLbl:'Format keluaran',adjApply:'Terapkan penyesuaian',adjPreviewNote:'Pratinjau langsung hanya perkiraan visual; hasil akhir diproses Pillow saat diterapkan.',fastChipTip:'Mode cepat: sampling lebih sedikit sehingga lebih cepat',imgQualityLbl:'Kualitas',qualLow:'Rendah',qualNormal:'Normal',qualHigh:'Tinggi',qualVeryHigh:'Sangat tinggi',imageMetaDuration:'Waktu proses',imageMetaMode:'Mode',modeFast:'Cepat',modeNormal:'Normal',
+    adjLbl:'Peningkatan',adjHint:'Geser slider, atur crop/rotasi/flip, lalu terapkan. Hasil tersimpan sebagai versi baru di riwayat.',adjNeedImg:'Pilih gambar atau foto contoh dulu.',adjFmtLbl:'Format keluaran',adjApply:'Terapkan penyesuaian',adjPreviewNote:'Pratinjau langsung hanya perkiraan visual; hasil akhir diproses Pillow saat diterapkan.',fastChipTip:'Mode cepat: sampling lebih sedikit sehingga lebih cepat',imgQualityLbl:'Kualitas',qualLow:'Rendah',qualNormal:'Normal',qualHigh:'Tinggi',qualVeryHigh:'Sangat tinggi',imageMetaDuration:'Waktu proses',imageMetaMode:'Mode',modeFast:'Cepat',modeNormal:'Normal',
     adjGrpLight:'Cahaya',adjGrpColor:'Warna',adjGrpDetail:'Detail',adjGrpBasic:'Dasar',adjGrpAtmos:'Suasana',
     slBright:'Kecerahan',slContrast:'Kontras',slSat:'Saturasi',slSharp:'Ketajaman',slWarm:'Kehangatan',slShadow:'Bayangan',slHighlight:'Sorotan',slClarity:'Kejelasan',slDehaze:'Dehaze',slGrain:'Grain',slVignette:'Vinyet',
     presetReset:'Reset',presetWarm:'Hangat',presetCine:'Sinematik',presetProduct:'Produk',
@@ -17,7 +17,7 @@ function imageExt(I18N){
         imageMetaResolution:'Resolusi',imageMetaFormat:'Format',imageMetaSize:'Ukuran file',imageMetaCompleted:'Selesai',
         imageZoomLabel:'Zoom',imageZoomOut:'Perkecil',imageZoomIn:'Perbesar',imageZoomFit:'Pas',
         imagePromptEditLabel:'Instruksi edit foto',imagePromptGenerateLabel:'Deskripsikan gambar',
-       imagePromptExamples:'Contoh instruksi',imageEditOptions:'Rasio',imageGenerateOptions:'Ukuran gambar',imageOptionsTitle:'Opsi',
+       imagePromptExamples:'Contoh instruksi',imageEditOptions:'Rasio',imageOptionsTitle:'Opsi',
        imageFooterTip1:'Hasil beserta detailnya (resolusi, format, ukuran file) muncul di sini setelah proses selesai.',
        imageFooterTip2:'Buka tombol "Riwayat" di kanan atas untuk memakai hasil sebelumnya.',
        imageAspectLbl:'Rasio keluaran',aspectAuto:'Asli',imageAdvOpts:'Opsi lanjutan',
@@ -26,9 +26,14 @@ function imageExt(I18N){
        imageSourceLabel:'Foto sumber',imageResultLabel:'Pratinjau hasil',
        zImagePromptPh:'Jelaskan gambar yang ingin dibuat…',
        zImageHint:'Perkiraan puncak RAM: 26 GB.',zImageEmpty:'Hasil gambar muncul di sini.',
+       imageGenIdeasTitle:'Contoh prompt',
+       genIdeaProduct:'Foto produk',genIdeaProductLong:'Foto produk kopi di atas meja kayu, cahaya jendela pagi yang lembut, latar belakang buram, detail tajam.',
+       genIdeaLandscape:'Pemandangan',genIdeaLandscapeLong:'Danau tenang saat matahari terbit dengan pegunungan berkabut dan pantulan warna hangat di air.',
+       genIdeaPortrait:'Potret',genIdeaPortraitLong:'Potret natural seseorang dengan cahaya jendela lembut, latar polos, ekspresi ramah, detail tajam.',
+       genIdeaFood:'Makanan',genIdeaFoodLong:'Hidangan hangat di meja kayu rustic, uap lembut, pencahayaan samping, fotografi makanan yang menggugah selera.',
    });
   Object.assign(I18N.en,{
-    adjLbl:'Refine image',adjHint:'Move the sliders, set crop/rotate/flip, then apply. The result is saved as a new version in history.',adjNeedImg:'Pick an image or a sample photo first.',adjFmtLbl:'Output format',adjApply:'Apply adjustments',adjPreviewNote:'Live preview is an approximation; the final result is processed with Pillow when applied.',fastChipTip:'Fast mode: fewer sampling steps for quicker results',imgQualityLbl:'Quality',qualLow:'Low',qualNormal:'Normal',qualHigh:'High',qualVeryHigh:'Very high',imageMetaDuration:'Processing time',imageMetaMode:'Mode',modeFast:'Fast',modeNormal:'Normal',
+    adjLbl:'Enhance',adjHint:'Move the sliders, set crop/rotate/flip, then apply. The result is saved as a new version in history.',adjNeedImg:'Pick an image or a sample photo first.',adjFmtLbl:'Output format',adjApply:'Apply adjustments',adjPreviewNote:'Live preview is an approximation; the final result is processed with Pillow when applied.',fastChipTip:'Fast mode: fewer sampling steps for quicker results',imgQualityLbl:'Quality',qualLow:'Low',qualNormal:'Normal',qualHigh:'High',qualVeryHigh:'Very high',imageMetaDuration:'Processing time',imageMetaMode:'Mode',modeFast:'Fast',modeNormal:'Normal',
     adjGrpLight:'Light',adjGrpColor:'Color',adjGrpDetail:'Detail',adjGrpBasic:'Basic',adjGrpAtmos:'Atmosphere',
     slBright:'Brightness',slContrast:'Contrast',slSat:'Saturation',slSharp:'Sharpness',slWarm:'Warmth',slShadow:'Shadows',slHighlight:'Highlights',slClarity:'Clarity',slDehaze:'Dehaze',slGrain:'Film grain',slVignette:'Vignette',
     presetReset:'Reset',presetWarm:'Warm',presetCine:'Cinematic',presetProduct:'Product',
@@ -41,7 +46,7 @@ function imageExt(I18N){
         imageMetaResolution:'Resolution',imageMetaFormat:'Format',imageMetaSize:'File size',imageMetaCompleted:'Completed',
         imageZoomLabel:'Zoom',imageZoomOut:'Zoom out',imageZoomIn:'Zoom in',imageZoomFit:'Fit',
         imagePromptEditLabel:'Photo edit instructions',imagePromptGenerateLabel:'Describe the image',
-       imagePromptExamples:'Prompt ideas',imageEditOptions:'Ratio',imageGenerateOptions:'Image size',imageOptionsTitle:'Options',
+       imagePromptExamples:'Prompt ideas',imageEditOptions:'Ratio',imageOptionsTitle:'Options',
        imageFooterTip1:'Results and their details (resolution, format, file size) appear here once processing completes.',
        imageFooterTip2:'Open the "History" button at the top right to reuse a previous result.',
        imageAspectLbl:'Output ratio',aspectAuto:'Original',imageAdvOpts:'Advanced options',
@@ -50,6 +55,11 @@ function imageExt(I18N){
        imageSourceLabel:'Source photo',imageResultLabel:'Result preview',
        zImagePromptPh:'Describe the image to create…',
        zImageHint:'Estimated peak RAM: 26 GB.',zImageEmpty:'Your image appears here.',
+       imageGenIdeasTitle:'Prompt ideas',
+       genIdeaProduct:'Product shot',genIdeaProductLong:'A cup of coffee on a wooden table, soft morning window light, blurred background, sharp detail.',
+       genIdeaLandscape:'Landscape',genIdeaLandscapeLong:'A calm lake at sunrise with misty mountains and warm colors reflecting on the water.',
+       genIdeaPortrait:'Portrait',genIdeaPortraitLong:'A natural portrait lit by soft window light, plain background, friendly expression, sharp detail.',
+       genIdeaFood:'Food',genIdeaFoodLong:'A warm dish on a rustic wooden table, gentle steam, side lighting, appetizing food photography.',
   });
   const ADJ_KEYS=['brightness','contrast','shadow','highlight','saturation','warmth','sharpness','clarity','dehaze','grain','vignette'];
   const ADJ_GROUPS=[
@@ -91,6 +101,21 @@ function imageExt(I18N){
       return {width:Math.max(256,Math.round(v[0]*s/16)*16),height:Math.max(256,Math.round(v[1]*s/16)*16)};
     },
     isAdjOpen(k){ return this.adjOpen[k]!==false; },
+    get imageIdeaKeys(){
+      return this.imageMode==='generate'
+        ? ['genIdeaProduct','genIdeaLandscape','genIdeaPortrait','genIdeaFood']
+        : ['chipRemoveObj','chipChangeBg','chipChangeStyle','chipFixLight','chipWarmTone'];
+    },
+    applyImageIdea(key){
+      const text=this.tr(key+'Long');
+      if(this.imageMode==='generate'){
+        this.imageGenPrompt=text; this.saveSettings();
+        this.$nextTick(()=>{ const el=this.$refs.imageGenPromptInput; if(el)el.focus(); });
+      } else {
+        this.prompt=text; this.saveSettings();
+        this.$nextTick(()=>{ const el=this.$refs.promptInput; if(el)el.focus(); });
+      }
+    },
     toggleAdjGroup(k){ this.adjOpen[k]=!this.isAdjOpen(k); },
     setQuality(q){ const base={low:512,normal:768,high:1024,veryhigh:2048}[q]; if(base)this.resolution=base; this.saveSettings(); },
     openImageHistory(){
