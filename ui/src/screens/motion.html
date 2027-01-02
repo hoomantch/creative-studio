@@ -154,18 +154,26 @@
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvRatio')"></span>
               <span class="flex items-center gap-1.5">
-                <select class="field text-sm px-2 py-1" :value="motionRatio" @change="motionRatio=$event.target.value" :aria-label="tr('mvRatio')">
-                  <option value="" x-text="tr('mvRatioAuto')"></option>
-                  <option value="16:9">Landscape (16:9)</option>
-                  <option value="9:16">Portrait (9:16)</option>
-                  <option value="1:1">Square (1:1)</option>
-                  <option value="4:5">Social (4:5)</option>
-                </select>
+                <span class="ratio-dd" @keydown.escape="motionRatioOpen=false">
+                  <button type="button" class="field ratio-dd-btn" :aria-expanded="motionRatioOpen ? 'true' : 'false'" aria-haspopup="listbox" :aria-label="tr('mvRatio')" @click.stop="motionRatioOpen=!motionRatioOpen">
+                    <span class="ratio-ico" :data-r="motionRatio||'original'"></span>
+                    <span x-text="motionRatioLabel"></span>
+                    <span class="muted ratio-dd-sub" x-show="motionRatio" x-text="'('+motionRatio+')'"></span>
+                    <svg class="ratio-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="ratio-dd-menu" x-show="motionRatioOpen" x-cloak role="listbox" @click.outside="motionRatioOpen=false">
+                    <template x-for="o in ratioOptions" :key="o.v">
+                      <button type="button" role="option" class="ratio-dd-item" :class="{'is-sel':motionRatio===o.v}" :aria-selected="motionRatio===o.v ? 'true' : 'false'" @click="motionRatio=o.v;motionRatioOpen=false">
+                        <span class="ratio-ico" :data-r="o.v||'original'"></span>
+                        <span x-text="o.label"></span>
+                        <span class="muted" x-show="o.r" x-text="o.r"></span>
+                      </button>
+                    </template>
+                  </div>
+                </span>
                 <span x-show="motionRatio" x-cloak class="text-xs muted motion-ratio-px" x-text="motionRatioPx"></span>
               </span>
             </div>
-            <p class="text-xs muted mt-1" x-text="tr('mvRatioHint')"></p>
-            <div class="motion-ratio-prev" aria-hidden="true"><div :style="`aspect-ratio:${(motionRatio||'16:9').replace(':','/')}`"></div></div>
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvStyle')"></span>
               <select class="field text-sm px-2 py-1" :value="motionStyle" @change="motionStyle=$event.target.value" :aria-label="tr('mvStyle')">
