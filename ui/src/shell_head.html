@@ -445,6 +445,17 @@ html.light .c-running{color:var(--accent)}
 .vid-tl-draftclip.vid-draft-current{box-shadow:inset 0 2px var(--accent);background:var(--ring)}
 .vid-tl-draftclip .vid-tl-clipmeta{flex:0 1 auto;overflow-wrap:anywhere}
 .vid-tl-draftclip .vid-tl-cliplbl:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;border-radius:var(--radius-sm)}
+
+.vid-tl-textlane{position:relative;display:block;min-height:2.5rem}
+.vid-tl-textblock{position:absolute;top:.3rem;bottom:.3rem;min-width:2rem;max-width:100%;display:flex;align-items:center;padding:.2rem .5rem;border:1px solid var(--accent);border-radius:var(--radius-sm);background:linear-gradient(150deg,var(--panel) 40%,var(--ring));color:var(--text);font-size:var(--vid-fs-meta);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.vid-tl-textblock:hover{border-color:var(--accent-2)}
+.vid-tl-textblock:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-tl-textblock-on{box-shadow:inset 0 0 0 1px var(--accent-2);background:var(--ring)}
+.vid-text-overlay{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);max-width:80%;padding:.3em .6em;border-radius:.25em;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(.8rem,2.4vh,1.4rem);line-height:1.3;text-align:center;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.vid-text-edit{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;min-width:0;padding-top:.3rem;border-top:1px solid var(--border)}
+.vid-text-edit textarea.field{flex:1 1 12rem;min-width:8rem;resize:vertical}
+.vid-text-time{display:flex;align-items:center;gap:.25rem;flex:none;font-size:var(--vid-fs-meta);color:var(--muted)}
+.vid-text-time .field{width:5.5rem}
 .vid-trans-row{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;flex:0 0 100%;min-width:0;font-size:var(--vid-fs-meta);color:var(--muted)}
 .vid-trans-row>span{overflow-wrap:anywhere}
 .vid-trans-select{flex:1 1 6rem;min-width:0;max-width:100%;min-height:1.5rem;padding:.1rem .3rem;font-size:var(--vid-fs-meta);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel);color:var(--text)}

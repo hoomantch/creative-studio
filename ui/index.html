@@ -445,6 +445,17 @@ html.light .c-running{color:var(--accent)}
 .vid-tl-draftclip.vid-draft-current{box-shadow:inset 0 2px var(--accent);background:var(--ring)}
 .vid-tl-draftclip .vid-tl-clipmeta{flex:0 1 auto;overflow-wrap:anywhere}
 .vid-tl-draftclip .vid-tl-cliplbl:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;border-radius:var(--radius-sm)}
+
+.vid-tl-textlane{position:relative;display:block;min-height:2.5rem}
+.vid-tl-textblock{position:absolute;top:.3rem;bottom:.3rem;min-width:2rem;max-width:100%;display:flex;align-items:center;padding:.2rem .5rem;border:1px solid var(--accent);border-radius:var(--radius-sm);background:linear-gradient(150deg,var(--panel) 40%,var(--ring));color:var(--text);font-size:var(--vid-fs-meta);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.vid-tl-textblock:hover{border-color:var(--accent-2)}
+.vid-tl-textblock:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.vid-tl-textblock-on{box-shadow:inset 0 0 0 1px var(--accent-2);background:var(--ring)}
+.vid-text-overlay{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);max-width:80%;padding:.3em .6em;border-radius:.25em;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(.8rem,2.4vh,1.4rem);line-height:1.3;text-align:center;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.vid-text-edit{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;min-width:0;padding-top:.3rem;border-top:1px solid var(--border)}
+.vid-text-edit textarea.field{flex:1 1 12rem;min-width:8rem;resize:vertical}
+.vid-text-time{display:flex;align-items:center;gap:.25rem;flex:none;font-size:var(--vid-fs-meta);color:var(--muted)}
+.vid-text-time .field{width:5.5rem}
 .vid-trans-row{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;flex:0 0 100%;min-width:0;font-size:var(--vid-fs-meta);color:var(--muted)}
 .vid-trans-row>span{overflow-wrap:anywhere}
 .vid-trans-select{flex:1 1 6rem;min-width:0;max-width:100%;min-height:1.5rem;padding:.1rem .3rem;font-size:var(--vid-fs-meta);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel);color:var(--text)}
@@ -1369,6 +1380,9 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <div x-ref="draftGhostFade" x-show="draftPreviewActive" x-cloak class="vid-ghost-fade"></div>
                 <video x-ref="draftGhost" x-show="draftPreviewActive" x-cloak muted playsinline preload="auto" class="vid-player vid-ghost"
                        @loadedmetadata="onDraftGhostMeta($event.target)"></video>
+                <div x-show="draftPreviewActive&&activeTextOverlay" x-cloak class="vid-text-overlay">
+                  <span x-text="activeTextOverlay"></span>
+                </div>
                 <div x-show="!vidPlayerSrc&&!draftPreviewActive" x-cloak class="vid-stage-empty">
                   <svg class="ic vid-stage-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
                   <strong x-text="tr(videoMode==='generate'?'vidResult':'vidNoSelectionTitle')"></strong>
@@ -1468,6 +1482,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <span class="label" x-text="tr('tlDraftTrack')"></span>
                   <span x-show="manualEdlEntries.length" x-cloak class="text-xs muted" x-text="tr('tlDraftTotal',{n:manualEdlEntries.length,duration:sceneEdlTime(manualEdlDuration)})"></span>
                   <span x-show="manualEdlTransitionCount>0" x-cloak class="text-xs muted vid-wrap" x-text="tr('tlTransEstimate',{duration:sceneEdlTime(manualEdlExportDuration),n:manualEdlTransitionCount})"></span>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="manualEdlEntries.length" x-cloak @click="addTextTrack()" :title="tr('tlTextHint')" x-text="tr('tlTextAdd')"></button>
                   <div x-show="manualEdlEntries.length" x-cloak class="vid-draft-output-actions">
                     <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="draftPreviewActive?toggleDraftPreview():playDraftPreview()" x-text="tr(draftPreviewActive&&draftPreview.playing?'vPauseLbl':'tlPreviewPlay')"></button>
                     <button type="button" class="btn btn-primary text-xs px-2 py-1" @click="renderManualEdl()" :disabled="isProcessing" :title="tr('tlDraftRenderHint')" x-text="tr('tlDraftRender')"></button>
@@ -1532,6 +1547,24 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     </div>
                   </template>
                   <span x-show="!manualEdlEntries.length" class="text-xs muted" x-text="tr('tlDraftEmpty')"></span>
+                </div>
+                <div class="vid-tl-lane vid-tl-textlane" x-show="manualEdlEntries.length" x-cloak :aria-label="tr('tlTextTrack')">
+                  <template x-for="track in textTracks" :key="track.id">
+                    <button type="button" class="vid-tl-textblock" :class="{'vid-tl-textblock-on':textTrackSelectedId===track.id}"
+                            :style="textBlockStyle(track)" @click="selectTextTrack(track.id)" :title="track.text" x-text="track.text"></button>
+                  </template>
+                  <span x-show="!textTracks.length" class="text-xs muted" x-text="tr('tlTextEmpty')"></span>
+                </div>
+                <div x-show="selectedTextTrack" x-cloak class="vid-text-edit">
+                  <span class="vid-draft-selection-copy">
+                    <span class="label" x-text="tr('tlTextTrack')"></span>
+                    <span class="text-xs muted vid-wrap" x-text="tr('tlTextHint')"></span>
+                  </span>
+                  <textarea class="field" rows="2" x-model="textTrackDraft.text" :placeholder="tr('tlTextPh')" :aria-label="tr('tlTextEdit')"></textarea>
+                  <label class="vid-text-time"><span x-text="tr('tlTextStart')"></span><input type="number" class="field" step="0.1" min="0" x-model.number="textTrackDraft.start" :aria-label="tr('tlTextStart')"></label>
+                  <label class="vid-text-time"><span x-text="tr('tlTextEnd')"></span><input type="number" class="field" step="0.1" min="0" x-model.number="textTrackDraft.end" :aria-label="tr('tlTextEnd')"></label>
+                  <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="updateTextTrack()" x-text="tr('tlTextApply')"></button>
+                  <button type="button" class="btn btn-ghost text-xs px-2 py-1" @click="removeTextTrack()" x-text="tr('tlTextRemove')"></button>
                 </div>
               </div>
               <div class="vid-preset-row flex items-center gap-1 mb-2 flex-wrap" x-show="vidProject">
@@ -3802,6 +3835,11 @@ function videoExt(I18N){
      tlUndo:'Urungkan',tlRedo:'Ulangi',tlEditHistory:'Riwayat edit timeline',
      tlSplitPreviewHint:'Geser playhead ke tengah potongan, lalu pecah di posisi itu.',
      tlDraftMoveEarlier:'Pindahkan potongan lebih awal',tlDraftMoveLater:'Pindahkan potongan lebih akhir',tlDraftRemove:'Hapus potongan',
+     tlTextTrack:'Track teks',tlTextAdd:'＋ Teks',tlTextEmpty:'Belum ada teks. Tekan “＋ Teks” untuk menambah teks di posisi playhead.',
+     tlTextEdit:'Teks overlay',tlTextPh:'Isi teks overlay…',tlTextStart:'Mulai (dtk)',tlTextEnd:'Selesai (dtk)',
+     tlTextApply:'Terapkan',tlTextRemove:'Hapus teks',tlTextDefault:'Teks',
+     tlTextHint:'Teks tampil sebagai overlay saat pratinjau timeline diputar; belum dibakar ke MP4.',
+     tlTextBadRange:'Rentang teks tidak valid. Mulai harus >= 0 dan selesai setelah mulai, di dalam durasi timeline.',
     vidPresetLbl:'Preset ekspor',vidPresetTarget:'Durasi target (detik)',vidPresetSave:'Simpan preset',vidPresetOk:'Preset proyek disimpan',tlStoryAria:'Pratinjau storyboard urutan',tlSeqTrans:'Transisi masuk',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
     needTwoVideos:'Unggah atau pilih minimal 2 video untuk memakai fitur ini.',
@@ -3936,6 +3974,11 @@ function videoExt(I18N){
      tlUndo:'Undo',tlRedo:'Redo',tlEditHistory:'Timeline edit history',
      tlSplitPreviewHint:'Move the playhead inside a cut, then split there.',
      tlDraftMoveEarlier:'Move cut earlier',tlDraftMoveLater:'Move cut later',tlDraftRemove:'Remove cut',
+     tlTextTrack:'Text track',tlTextAdd:'+ Text',tlTextEmpty:'No text yet. Press "+ Text" to add text at the playhead.',
+     tlTextEdit:'Overlay text',tlTextPh:'Overlay text…',tlTextStart:'Start (s)',tlTextEnd:'End (s)',
+     tlTextApply:'Apply',tlTextRemove:'Remove text',tlTextDefault:'Text',
+     tlTextHint:'Text shows as an overlay while the timeline preview plays; it is not burned into the MP4 yet.',
+     tlTextBadRange:'Invalid text range. Start must be >= 0 and end after start, within the timeline duration.',
     vidPresetLbl:'Export preset',vidPresetTarget:'Target duration (sec)',vidPresetSave:'Save preset',vidPresetOk:'Project preset saved',tlStoryAria:'Sequence storyboard preview',tlSeqTrans:'Enter transition',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
     needTwoVideos:'Upload or pick at least 2 videos to use this feature.',
@@ -4019,6 +4062,7 @@ function videoExt(I18N){
      videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
       manualEdlEntries:[],manualEdlNextId:1,manualEdlSelectedId:0,manualEdlDragIdx:-1,manualEdlDragOver:-1,
       manualEdlPast:[],manualEdlFuture:[],
+      textTracks:[],textTrackNextId:1,textTrackSelectedId:0,textTrackDraft:{text:'',start:0,end:0},
       draftPreview:{index:-1,time:0,offset:0,pending:null,playing:false,error:false,revision:0,frame:null,ghostIndex:-1,ghostPending:null,ghostProgress:0},
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
     seqDragIdx:-1, seqDragOver:-1,
@@ -4120,6 +4164,9 @@ function videoExt(I18N){
       get manualEdlSelectedEntry(){
         return this.manualEdlEntries.find(entry=>entry.id===this.manualEdlSelectedId)||null;
       },
+      get selectedTextTrack(){
+        return this.textTracks.find(track=>track.id===this.textTrackSelectedId)||null;
+      },
       get draftPreviewActive(){ return this.draftPreview.index>=0; },
       get draftPreviewEntry(){ return this.manualEdlEntries[this.draftPreview.index]; },
       get manualEdlSplitTime(){
@@ -4184,6 +4231,12 @@ function videoExt(I18N){
        if(this.transcriptSourceMismatch||!this.opSub.srtPath)return this.opSub.text.trim();
        return this.srtCues.filter(cue=>cue.start<=this.playerTime&&this.playerTime<cue.end)
          .map(cue=>cue.text.replace(/<\/?(?:i|b|u|font)(?: [^<>]*)?>/gi,'')).join('\n');
+     },
+     get activeTextOverlay(){
+       if(!this.draftPreviewActive)return '';
+       const time=this.draftPreview.time;
+       const hit=this.textTracks.find(item=>item.start<=time&&time<item.end);
+       return hit?hit.text:'';
      },
     get narrationJobs(){
       return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta?.op==='narrate'&&j.meta.out);
@@ -4297,6 +4350,21 @@ function videoExt(I18N){
       })).filter(entry=>entry.source&&Number.isFinite(entry.source_start)&&Number.isFinite(entry.source_end)&&entry.source_start>=0&&entry.source_end>entry.source_start);
       this.manualEdlNextId=this.manualEdlEntries.reduce((max,entry)=>Math.max(max,entry.id),0)+1;
       this.manualEdlSelectedId=0;
+      let tracks=[];
+      try{
+        const raw=localStorage.getItem(this.textTrackStorageKey());
+        const parsed=raw?JSON.parse(raw):[];
+        if(Array.isArray(parsed))tracks=parsed;
+      }catch{}
+      this.textTracks=tracks.map((track,index)=>({
+        id:Number.isInteger(Number(track?.id))&&Number(track.id)>0?Number(track.id):index+1,
+        text:String(track?.text||''),
+        start:Number(track?.start),
+        end:Number(track?.end),
+      })).filter(track=>track.text&&Number.isFinite(track.start)&&Number.isFinite(track.end)&&track.start>=0&&track.end>track.start);
+      this.textTrackNextId=this.textTracks.reduce((max,track)=>Math.max(max,track.id),0)+1;
+      this.textTrackSelectedId=0;
+      this.syncTextTrackDraft();
     },
       saveManualEdl(){
        try{
@@ -4400,6 +4468,7 @@ function videoExt(I18N){
           this.vidProjects=(this.vidProjects||[]).filter(x=>x.id!==id);
            this.removeVidMediaReferences(path=>path.startsWith('projects/'+id+'/'));
            try{ localStorage.removeItem('cs-vid-edl:'+id); }catch{}
+           try{ localStorage.removeItem('cs-vid-text:'+id); }catch{}
            if(this.vidProject===id)this.closeVidProject();
           this.notify('🗑️',this.tr('delProjOk'),id);
           await this.loadVidProjects(); await this.loadVideos();
@@ -4975,6 +5044,64 @@ function videoExt(I18N){
         this.commitManualEdl(entries,preview?0:right.id,previewTime);
      },
      clearManualEdlSelection(){ this.manualEdlSelectedId=0; },
+     textTrackStorageKey(){ return 'cs-vid-text:'+(this.vidProject||'umum'); },
+     saveTextTracks(){
+       try{ localStorage.setItem(this.textTrackStorageKey(),JSON.stringify(this.textTracks.map(({id,text,start,end})=>({id,text,start,end})))); }catch{}
+     },
+     syncTextTrackDraft(){
+       const track=this.selectedTextTrack;
+       this.textTrackDraft=track?{text:track.text,start:track.start,end:track.end}:{text:'',start:0,end:0};
+     },
+     selectTextTrack(id){
+       if(this.textTrackSelectedId===id){ this.textTrackSelectedId=0; this.syncTextTrackDraft(); return; }
+       this.textTrackSelectedId=id;
+       this.syncTextTrackDraft();
+     },
+     addTextTrack(){
+       const total=this.manualEdlExportDuration;
+       if(!(total>0))return;
+       const playhead=this.draftPreviewActive?this.draftPreview.time:this.manualEdlSplitTime;
+       let start=playhead!==null&&Number.isFinite(playhead)?playhead:0;
+       // sisakan >= 0.1 dtk di ujung timeline agar blok tidak pernah berlebar nol
+       start=Math.min(Math.max(0,start),Math.max(0,total-0.1));
+       // durasi default 2 dtk: cukup terbaca saat pratinjau, mudah digeser setelahnya
+       const track={id:this.textTrackNextId++,text:this.tr('tlTextDefault'),start:Number(start.toFixed(3)),end:Number(Math.min(start+2,total).toFixed(3))};
+       this.textTracks=[...this.textTracks,track];
+       this.textTrackSelectedId=track.id;
+       this.syncTextTrackDraft();
+       this.saveTextTracks();
+     },
+     updateTextTrack(){
+       const track=this.selectedTextTrack;
+       if(!track)return;
+       const text=String(this.textTrackDraft.text||'').trim();
+       const start=typeof this.textTrackDraft.start==='number'?Number(this.textTrackDraft.start.toFixed(3)):NaN;
+       const end=typeof this.textTrackDraft.end==='number'?Number(this.textTrackDraft.end.toFixed(3)):NaN;
+       const total=this.manualEdlExportDuration;
+       // epsilon 0.001: toleransi pembulatan float, end yang dibulatkan ke total tidak ditolak
+       if(!text||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||(total>0&&end>total+0.001)){
+         this.notify('ℹ️',this.tr('needInput'),this.tr('tlTextBadRange')); return;
+       }
+       track.text=text;
+       track.start=start;
+       track.end=total>0?Math.min(end,total):end;
+       this.syncTextTrackDraft();
+       this.saveTextTracks();
+     },
+     removeTextTrack(){
+       if(!this.textTrackSelectedId)return;
+       this.textTracks=this.textTracks.filter(track=>track.id!==this.textTrackSelectedId);
+       this.textTrackSelectedId=0;
+       this.syncTextTrackDraft();
+       this.saveTextTracks();
+     },
+     textBlockStyle(track){
+       const total=this.manualEdlExportDuration;
+       if(!(total>0))return 'display:none';
+       const left=Math.max(0,Math.min(100,track.start/total*100));
+       const width=Math.max(0.5,Math.min(100-left,(track.end-track.start)/total*100));
+       return 'left:'+left.toFixed(2)+'%;width:'+width.toFixed(2)+'%';
+     },
      manualEdlRangeText(entry){
        const start=Number(entry?.source_start)||0, end=Number(entry?.source_end)||0;
        return this.tr('tlDraftRange',{start:this.sceneEdlTime(start),end:this.sceneEdlTime(end),duration:this.sceneEdlTime(Math.max(0,end-start))});
