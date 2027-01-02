@@ -5371,7 +5371,7 @@ function motionExt(I18N){
   });
   Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Hasil',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi',dur60:'1 mnt',dur120:'2 mnt',dur180:'3 mnt',dur300:'5 mnt',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
   Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Results',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration',dur60:'1 min',dur120:'2 min',dur180:'3 min',dur300:'5 min',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
-  Object.assign(I18N.id,{mvRatio:'Rasio',mvRatioAuto:'Original'});
+  Object.assign(I18N.id,{mvRatio:'Rasio'});
   Object.assign(I18N.id,{
     mvRefs:'Referensi: link atau foto/video (opsional)',
     mvRefsHint:'Tambah link referensi ATAU unggah foto / video asli. Semuanya tersimpan di brief proyek sebagai arahan AI.',
@@ -5385,7 +5385,7 @@ function motionExt(I18N){
     mvDurCustomPh:'Custom',
     mvDurInvalid:'Durasi harus antara 3 dan 300 detik.',
   });
-  Object.assign(I18N.en,{mvRatio:'Aspect ratio',mvRatioAuto:'Original'});
+  Object.assign(I18N.en,{mvRatio:'Aspect ratio'});
   Object.assign(I18N.en,{
     mvRefs:'References: link or photo/video (optional)',
     mvRefsHint:'Add reference links OR upload real photos / videos. All are saved in the project brief to guide the AI.',
@@ -5465,7 +5465,7 @@ function motionExt(I18N){
   return {
     motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
     motionView:'create', motionStep:'brief', motionSteps:steps, motionDur:15, motionDurCustom:false, motionStyle:'', motionAccent:'#d1fe17',
-    motionRatio:'',
+    motionRatio:'16:9',
     motionRatioOpen:false,
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
@@ -5489,18 +5489,10 @@ function motionExt(I18N){
     get motionRatioPx(){
       const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
       const v=m[this.motionRatio];
-      if(v)return v[0]+'\u00d7'+v[1]+' px';
-      const t=this.motionSelectedTemplateData;
-      if(t&&t.width&&t.height){
-        const g=(a,b)=>b?g(b,a%b):a;
-        const d=g(t.width,t.height)||1;
-        return (t.width/d)+':'+(t.height/d)+' \u00b7 '+t.width+'\u00d7'+t.height+' px';
-      }
-      return '';
+      return v?v[0]+'\u00d7'+v[1]+' px':'';
     },
     get ratioOptions(){
       return [
-        {v:'',label:this.tr('mvRatioAuto'),r:''},
         {v:'16:9',label:'Landscape',r:'(16:9)'},
         {v:'9:16',label:'Portrait',r:'(9:16)'},
         {v:'1:1',label:'Square',r:'(1:1)'},
@@ -5508,7 +5500,7 @@ function motionExt(I18N){
     },
     get motionRatioLabel(){
       const o=this.ratioOptions.find(x=>x.v===this.motionRatio);
-      return o?o.label:this.tr('mvRatioAuto');
+      return o?o.label:'16:9';
     },
     setDurSelect(v){
       if(v==='custom'){ this.motionDurCustom=true; return; }
