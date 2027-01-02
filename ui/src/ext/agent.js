@@ -5,39 +5,46 @@
 function agentExt(I18N){
   const approvalStorageKey='cs-agent-adjust-requests';
   Object.assign(I18N.id,{
-    tabAgent:'Agent',subAgent:'Papan task, pusat persetujuan, dan inspector agent terawasi (lokal)',
+    tabAgent:'Agent',subAgent:'Papan tugas, pusat persetujuan, dan inspektur agent terawasi (lokal)',
     navAgent:'Agent',
     agentRefresh:'Muat ulang',
-    agentCreateTitle:'Buat task agent',
-    agentAgent:'Agent',agentTitle:'Judul task',agentWorkflow:'ID workflow (opsional)',
+    agentCreateTitle:'Buat tugas agent',
+    agentAgent:'Agent',agentTitle:'Judul tugas',agentTitlePh:'Contoh: Perbaiki pencahayaan foto produk',agentWorkflow:'ID workflow (opsional)',agentWorkflowPh:'ID workflow bila ada',
     agentInputRef:'Referensi input (opsional)',agentInputHint:'Contoh gambar: image/test-images/<nama>.png atau output/ui/<file>.png',
-    agentCreate:'Buat task',agentNeedTitle:'Judul task wajib diisi.',
-    agentCreated:'Task dibuat dengan status draft.',
-    agentTasksEmpty:'Belum ada task agent. Buat task pertama dari formulir di atas.',
-    agentNoSelection:'Pilih task di papan untuk melihat detail dan riwayat event.',
-    agentTaskBoard:'Papan task',agentTaskDetail:'Detail task',agentEvents:'Riwayat event',
-    agentNoEvents:'Belum ada event.',agentAddDep:'Tambah dependency',agentDepPlaceholder:'ID task dependency',
-    agentWorkflowId:'Workflow',agentDepends:'Dependency',agentUpdated:'Diperbarui',agentCreatedAt:'Dibuat',
+    agentCreate:'Buat tugas',agentNeedTitle:'Judul tugas wajib diisi.',
+    agentCreated:'Tugas dibuat dengan status draf.',
+    agentTasksEmpty:'Belum ada tugas agent. Buat tugas pertama dari formulir di atas.',
+    agentNoSelection:'Pilih tugas di papan untuk melihat detail dan riwayat aktivitas.',
+    agentNoMatch:'Tidak ada tugas yang cocok dengan filter.',
+    agentFilterAll:'Semua',agentFilterActive:'Aktif',agentFilterStatus:'Filter status',agentSearchPh:'Cari judul atau ID…',
+    agentStatFilterHint:'Klik untuk memfilter papan',
+    agentAuto:'Otomatis',agentAutoHint:'Muat ulang otomatis tiap 5 detik saat tab Agent aktif',
+    agentAdvancedOpts:'Opsi lanjutan',agentNoRefOption:'Tanpa referensi',
+    agentApprHistoryShow:'Tampilkan riwayat ({n})',agentApprHistoryHide:'Sembunyikan riwayat',
+    agentConfirmCancelTitle:'Batalkan tugas ini?',agentConfirmCancelBody:'Tugas "{name}" akan dibatalkan dan tidak bisa dikembalikan ke status sebelumnya.',
+    agentTaskBoard:'Papan tugas',agentTaskDetail:'Detail tugas',agentEvents:'Riwayat aktivitas',
+    agentNoEvents:'Belum ada aktivitas.',agentAddDep:'Tambah dependensi',agentDepPlaceholder:'Pilih tugas dependensi',
+    agentWorkflowId:'Workflow',agentDepends:'Dependensi',agentUpdated:'Diperbarui',agentCreatedAt:'Dibuat',
     agentOutput:'Output',agentInput:'Input',agentRevision:'Revisi',agentAttempts:'Percobaan',
     agentStatusLabel:'Status',agentTransitions:'Aksi status',
     agentActReady:'Tandai siap',agentActBlock:'Blokir',agentActCancel:'Batalkan',
-    agentTransitionDone:'Status task diperbarui: {status}',
+    agentTransitionDone:'Status tugas diperbarui: {status}',
     agentImageTitle:'Jalankan image.adjust (terawasi)',
-    agentImageHint:'Task harus berstatus siap dan berasal dari agent image. Penyesuaian ringan (Pillow) hanya berjalan setelah approval eksplisit; parameter dan target terikat ke approval.',
-    agentAgentLabel:'Agent',agentSource:'Sumber (dari input_ref)',agentNoSource:'Task belum memiliki input_ref gambar.',
+    agentImageHint:'Tugas harus berstatus siap dan berasal dari agent image. Penyesuaian ringan (Pillow) hanya berjalan setelah persetujuan eksplisit; parameter dan target terikat ke persetujuan.',
+    agentAgentLabel:'Agent',agentSource:'Sumber (dari input_ref)',agentNoSource:'Tugas belum memiliki input_ref gambar.',
     agentFormat:'Format',agentRotate:'Rotasi',agentCrop:'Crop rasio',agentFlipH:'Flip horizontal',agentFlipV:'Flip vertikal',
     agentSliderBrightness:'Kecerahan',agentSliderContrast:'Kontras',agentSliderSaturation:'Saturasi',
     agentSliderWarmth:'Kehangatan',agentSliderSharpness:'Ketajaman',agentSliderShadow:'Bayangan',agentSliderHighlight:'Sorotan',
     agentRunAdjust:'Minta persetujuan / jalankan',
     agentNoChange:'Ubah minimal satu slider atau geometri sebelum menjalankan.',
-    agentApprovalNeeded:'Butuh persetujuan: approval {id} dibuat dan berlaku {min} menit. Setujui lalu jalankan untuk mengeksekusi.',
+    agentApprovalNeeded:'Butuh persetujuan: permintaan {id} dibuat dan berlaku {min} menit. Setujui lalu jalankan untuk mengeksekusi.',
     agentAdjustDone:'Penyesuaian selesai. Hasil: {path}',agentAdjustResult:'Hasil penyesuaian',
     agentApprovalTitle:'Pusat persetujuan',agentApprovalEmpty:'Belum ada permintaan persetujuan.',
     agentApprove:'Setujui',agentDeny:'Tolak',agentApproveRun:'Setujui & jalankan',agentRunApproved:'Jalankan tindakan',
     agentApprovalTask:'Tugas: {name}',agentOpenTask:'Buka tugas',agentSavedSettings:'Pengaturan yang diminta',
     agentApprovalUnavailable:'Pengaturan asli tidak tersedia atau tugas sudah berubah. Buka tugas untuk meninjau dan meminta persetujuan baru.',
-    agentApprovalApproved:'Approval disetujui.',agentApprovalDenied:'Approval ditolak.',
-    agentPendingTitle:'Approval tertunda untuk task ini',
+    agentApprovalApproved:'Persetujuan diberikan.',agentApprovalDenied:'Persetujuan ditolak.',
+    agentPendingTitle:'Persetujuan tertunda untuk tugas ini',
     agentApprPending:'Menunggu',agentApprApproved:'Disetujui',agentApprDenied:'Ditolak',
     agentApprExpired:'Kedaluwarsa',agentApprUsed:'Terpakai',
     agentRisk:'Risiko',agentTarget:'Target',agentExpires:'Kedaluwarsa',
@@ -46,28 +53,35 @@ function agentExt(I18N){
     agentIntent_video_extract:'Ambil frame video',agentIntent_video_scenes:'Deteksi scene',
     agentIntent_video_op:'Operasi video',agentIntent_motion_scaffold:'Scaffold motion',
     agentIntent_system_status:'Status sistem',
-    agentProfilesTitle:'Inspector agent',agentProfilesHint:'Profil dari registry lokal (read-only). Semua profil memakai provider Strata lokal; tool dan intent yang diizinkan ditampilkan di sini.',
-    agentAllowedTools:'Tool',agentAllowedIntents:'Intent',agentProvider:'Provider',agentRiskShort:'Risiko',agentDisabled:'Nonaktif',
-    agentTaskCount:'Task',agentActiveCount:'Aktif',agentPendingCount:'Approval tertunda',agentDoneCount:'Selesai',
+    agentProfilesTitle:'Inspektur agent',agentProfilesHint:'Profil dari registri lokal (hanya baca). Semua profil memakai penyedia Strata lokal; tool dan intent yang diizinkan ditampilkan di sini.',
+    agentAllowedTools:'Tool',agentAllowedIntents:'Intent',agentProvider:'Penyedia',agentRiskShort:'Risiko',agentDisabled:'Nonaktif',
+    agentTaskCount:'Tugas',agentActiveCount:'Aktif',agentPendingCount:'Persetujuan tertunda',agentDoneCount:'Selesai',
     agentLoadFailed:'Gagal memuat data agent: {error}',agentActionFailed:'Aksi gagal: {error}',
-    agentSt_draft:'Draft',agentSt_ready:'Siap',agentSt_running:'Berjalan',agentSt_waiting_approval:'Menunggu approval',
+    agentSt_draft:'Draf',agentSt_ready:'Siap',agentSt_running:'Berjalan',agentSt_waiting_approval:'Menunggu persetujuan',
     agentSt_blocked:'Diblokir',agentSt_completed:'Selesai',agentSt_failed:'Gagal',agentSt_cancelled:'Dibatalkan',
     agentSt_needs_revision:'Perlu revisi',agentSt_needs_reconciliation:'Perlu rekonsiliasi',
-    agentNoProfiles:'Registry agent tidak tersedia.',
+    agentNoProfiles:'Registri agent tidak tersedia.',
   });
   Object.assign(I18N.en,{
     tabAgent:'Agent',subAgent:'Task board, approval center, and inspector for supervised local agents',
     navAgent:'Agent',
     agentRefresh:'Reload',
     agentCreateTitle:'Create agent task',
-    agentAgent:'Agent',agentTitle:'Task title',agentWorkflow:'Workflow ID (optional)',
+    agentAgent:'Agent',agentTitle:'Task title',agentTitlePh:'e.g. Fix lighting on a product photo',agentWorkflow:'Workflow ID (optional)',agentWorkflowPh:'Workflow ID if any',
     agentInputRef:'Input reference (optional)',agentInputHint:'Image example: image/test-images/<name>.png or output/ui/<file>.png',
     agentCreate:'Create task',agentNeedTitle:'Task title is required.',
     agentCreated:'Task created with draft status.',
     agentTasksEmpty:'No agent tasks yet. Create the first one from the form above.',
     agentNoSelection:'Select a task on the board to see details and event history.',
+    agentNoMatch:'No tasks match the filter.',
+    agentFilterAll:'All',agentFilterActive:'Active',agentFilterStatus:'Status filter',agentSearchPh:'Search title or ID…',
+    agentStatFilterHint:'Click to filter the board',
+    agentAuto:'Auto',agentAutoHint:'Auto-reload every 5 seconds while the Agent tab is active',
+    agentAdvancedOpts:'Advanced options',agentNoRefOption:'No reference',
+    agentApprHistoryShow:'Show history ({n})',agentApprHistoryHide:'Hide history',
+    agentConfirmCancelTitle:'Cancel this task?',agentConfirmCancelBody:'Task "{name}" will be cancelled and cannot be returned to its previous status.',
     agentTaskBoard:'Task board',agentTaskDetail:'Task detail',agentEvents:'Event history',
-    agentNoEvents:'No events yet.',agentAddDep:'Add dependency',agentDepPlaceholder:'Dependency task ID',
+    agentNoEvents:'No events yet.',agentAddDep:'Add dependency',agentDepPlaceholder:'Choose a dependency task',
     agentWorkflowId:'Workflow',agentDepends:'Dependencies',agentUpdated:'Updated',agentCreatedAt:'Created',
     agentOutput:'Output',agentInput:'Input',agentRevision:'Revision',agentAttempts:'Attempts',
     agentStatusLabel:'Status',agentTransitions:'Status actions',
@@ -124,6 +138,8 @@ function agentExt(I18N){
     agentLoading:false,agentError:'',agentNotice:'',agentBusy:false,
     agentForm:{agent_id:'image',title:'',workflow_id:'',input_ref:''},
     agentDepId:'',agentApprovalRequests:{},agentRequestsRestored:false,agentLoadRequest:0,agentResult:null,
+    agentTaskFilter:'all',agentTaskQuery:'',agentAdvOpen:false,agentApprovalHistoryOpen:false,agentInspectorOpen:false,agentTitleTouched:false,
+    agentAutoRefresh:true,agentAutoRestored:false,agentFetching:false,
     agentAdj:{brightness:0,contrast:0,saturation:0,warmth:0,sharpness:0,shadow:0,highlight:0,
       rotate:0,flipH:false,flipV:false,crop:'',format:'png'},
     agentSliders:AG_SLIDERS.map(key=>({key,labelKey:AG_SLIDER_KEYS[key]})),
@@ -142,9 +158,13 @@ function agentExt(I18N){
         {key:'done',label:this.tr('agentDoneCount'),value:done},
       ];
     },
-    get agentApprovalsView(){
-      const priority=a=>this.agentApprovalRequest(a)?2:this.agentApprovalState(a)==='pending'?1:0;
-      return this.agentApprovals.slice().sort((a,b)=>priority(b)-priority(a)).slice(0,20);
+    get agentApprovalsActive(){
+      const rank=a=>this.agentApprovalRequest(a)?2:this.agentApprovalState(a)==='pending'?1:0;
+      return (this.agentApprovals||[]).filter(a=>['pending','approved'].includes(this.agentApprovalState(a))).slice().sort((a,b)=>rank(b)-rank(a)).slice(0,20);
+    },
+    get agentApprovalsHistory(){
+      return (this.agentApprovals||[]).filter(a=>!['pending','approved'].includes(this.agentApprovalState(a)))
+        .slice().sort((a,b)=>(Number(b.expires_at)||0)-(Number(a.expires_at)||0)).slice(0,30);
     },
     get agentPendingRecord(){
       return this.agentApprovals.find(a=>a.binding?.task_id===this.agentSelTask&&this.agentApprovalRequest(a))||null;
@@ -154,6 +174,66 @@ function agentExt(I18N){
       return !!(task&&task.task_id===this.agentSelTask&&task.agent_id==='image'&&task.status==='ready');
     },
     get agentSampleRefs(){ return (this.testImages||[]).map(i=>'image/test-images/'+(i.name||'')).filter(s=>!s.endsWith('/')); },
+    get agentRefOptions(){
+      const set=new Set(this.agentSampleRefs||[]);
+      for(const j of (this.jobs||[])){
+        if(!j||j.status!=='completed')continue;
+        const p=String(j.output_path||'').replace(/\\/g,'/');
+        if(p.startsWith('output/ui/'))set.add(p);
+      }
+      return [...set];
+    },
+    agentRefLabel(ref){
+      const s=String(ref||'');
+      if(s.startsWith('image/test-images/'))return s.slice('image/test-images/'.length);
+      if(s.startsWith('output/ui/'))return 'ui/'+s.slice('output/ui/'.length);
+      return s;
+    },
+    agentRefThumb(ref){
+      const s=String(ref||'');
+      if(s.startsWith('image/test-images/'))return '/static/'+s.slice('image/test-images/'.length);
+      if(s.startsWith('output/ui/'))return '/ui-output/'+s.slice('output/ui/'.length);
+      if(s.startsWith('output/'))return '/output/'+s.split('/').pop();
+      return '';
+    },
+    get agentTasksView(){
+      const f=this.agentTaskFilter||'all';
+      const ACTIVE=['draft','ready','running','waiting_approval','blocked','needs_revision','needs_reconciliation'];
+      let list=(this.agentTasks||[]).slice().sort((a,b)=>(Date.parse(b.updated_at||'')||0)-(Date.parse(a.updated_at||'')||0));
+      if(f==='active')list=list.filter(t=>ACTIVE.includes(t.status));
+      else if(f==='done')list=list.filter(t=>['completed','failed','cancelled'].includes(t.status));
+      else if(f!=='all')list=list.filter(t=>t.status===f);
+      const q=String(this.agentTaskQuery||'').trim().toLowerCase();
+      if(q)list=list.filter(t=>((t.title||'')+' '+(t.task_id||'')+' '+(t.workflow_id||'')).toLowerCase().includes(q));
+      return list;
+    },
+    get agentDependencyOptions(){
+      const task=this.agentDetail&&this.agentDetail.task; if(!task)return [];
+      const deps=task.depends_on||[];
+      return (this.agentTasks||[]).filter(t=>t.task_id!==task.task_id&&!deps.includes(t.task_id));
+    },
+    agentDependLabels(list){
+      return (list||[]).map(id=>{
+        const t=(this.agentTasks||[]).find(x=>x.task_id===id);
+        return t&&t.title?t.title+' ('+this.agentShortId(id)+')':id;
+      }).join(', ')||'-';
+    },
+    get agentStatFilter(){ return {tasks:'all',active:'active',pending:'waiting_approval',done:'completed'}; },
+    filterAgentByStat(key){
+      const next=this.agentStatFilter[key]; if(!next)return;
+      this.agentTaskFilter=next;
+      const board=document.getElementById('agent-board');
+      if(board&&typeof board.scrollIntoView==='function')board.scrollIntoView({behavior:'smooth',block:'nearest'});
+    },
+    requestAgentTransition(taskId,status){
+      if(!taskId||!status||this.agentBusy)return;
+      if(status==='cancelled'){
+        const task=(this.agentTasks||[]).find(t=>t.task_id===taskId)||{};
+        this.pendingConfirm={kind:'agentTransition',taskId,status,titleKey:'agentConfirmCancelTitle',bodyKey:'agentConfirmCancelBody',bodyParams:{name:task.title||taskId}};
+        return;
+      }
+      this.transitionAgentTask(taskId,status);
+    },
 
     agentStatusLabel(s){ return this.tr('agentSt_'+(s||'draft'))||s||''; },
     agentStatusChip(s){ return AG_STATUS_CHIP[s]||'c-queued'; },
@@ -270,13 +350,31 @@ function agentExt(I18N){
       try{ data=await res.json(); }catch{}
       return {ok:res.ok,status:res.status,data:data||{}};
     },
-    agentSetError(msg){ this.agentError=msg; this.agentNotice=''; },
-    agentSetNotice(msg){ this.agentNotice=msg; this.agentError=''; },
+    agentSetError(msg){
+      this.agentError=msg; this.agentNotice='';
+      if(typeof this.notify==='function')this.notify('⚠️',this.tr('notifyFailed'),msg);
+    },
+    agentSetNotice(msg){
+      this.agentNotice=msg; this.agentError='';
+      if(typeof this.notify==='function')this.notify('ℹ️',this.tr('notifyInfo'),msg);
+    },
 
-    async loadAgentData(){
+    restoreAgentAutoPref(){
+      if(this.agentAutoRestored)return;
+      this.agentAutoRestored=true;
+      try{ if(localStorage.getItem('cs-agent-autorefresh')==='0')this.agentAutoRefresh=false; }catch{}
+    },
+    toggleAgentAutoRefresh(){
+      this.agentAutoRefresh=!this.agentAutoRefresh;
+      try{ localStorage.setItem('cs-agent-autorefresh',this.agentAutoRefresh?'1':'0'); }catch{}
+    },
+    async loadAgentData(options={}){
+      const silent=!!(options&&options.silent);
+      this.restoreAgentAutoPref();
       this.restoreAgentApprovalRequests();
       const request=++this.agentLoadRequest;
-      this.agentLoading=true;
+      this.agentFetching=true;
+      if(!silent)this.agentLoading=true;
       try{
         const [tasksRes,profilesRes,approvalsRes]=await Promise.all([
           fetch('/api/agent/tasks'),fetch('/api/agent/profiles'),fetch('/api/agent/approvals?limit=100'),
@@ -299,8 +397,8 @@ function agentExt(I18N){
           if(this.agentTasks.some(t=>t.task_id===this.agentSelTask))await this.loadAgentTask(this.agentSelTask);
           else { this.agentSelTask=''; this.agentDetail=null; }
         }
-      }catch(e){ if(request===this.agentLoadRequest)this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
-      finally{ if(request===this.agentLoadRequest)this.agentLoading=false; }
+      }catch(e){ if(request===this.agentLoadRequest&&!silent)this.agentSetError(this.tr('agentLoadFailed',{error:(e&&e.message)||String(e)})); }
+      finally{ if(request===this.agentLoadRequest){ this.agentLoading=false; this.agentFetching=false; } }
     },
     async loadAgentTask(taskId){
       if(!taskId)return false;
@@ -333,7 +431,7 @@ function agentExt(I18N){
         const r=await this.agentPost('/api/agent/tasks',body);
         if(!r.ok||!r.data.task)throw new Error(r.data.error||('HTTP '+r.status));
         const created=r.data.task;
-        this.agentForm.title=''; this.agentForm.input_ref='';
+        this.agentForm.title=''; this.agentForm.input_ref=''; this.agentTitleTouched=false;
         this.agentSetNotice(this.tr('agentCreated'));
         await this.loadAgentData();
         await this.selectAgentTask(created.task_id);

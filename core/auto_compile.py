@@ -746,7 +746,7 @@ def render_reel(sources, entries, output_path, transition="fade",
 def compile_reel(inputs, target=30.0, threshold=0.3, segment_size=10.0,
                  min_clip=1.0, max_share=0.6, order="score", ratio="auto",
                  transition="fade", transition_duration=0.4, fades=True,
-                 output=None, edl_path=None, keep_work=False):
+                 output=None, edl_path=None, keep_work=False, plan_only=False):
     if not inputs:
         raise ValueError("butuh minimal satu input video")
     if target <= 0:
@@ -771,6 +771,11 @@ def compile_reel(inputs, target=30.0, threshold=0.3, segment_size=10.0,
         raise ValueError("order harus score atau source")
 
     sources = analyze_sources(inputs, threshold, segment_size)
+    if plan_only:
+        plan = plan_reel(sources, target, transition="none",
+                         max_share=max_share, min_clip=min_clip, order=order)
+        return {**plan, "target_duration": target, "tolerance": TOLERANCE,
+                "source_count": len(sources)}
     plan = plan_reel(sources, target, threshold=threshold, transition=transition,
                      transition_duration=transition_duration, max_share=max_share,
                      min_clip=min_clip, order=order)
@@ -838,6 +843,8 @@ def main():
     parser.add_argument("--no-fades", action="store_true",
                         help="Matikan fade-in di awal dan fade-out di akhir")
     parser.add_argument("--output", help="File hasil (default output/auto-compile-<hex>.mp4)")
+    parser.add_argument("--plan-only", action="store_true",
+                        help="Tulis rancangan potongan ke stdout tanpa merender video")
     parser.add_argument("--edl", help="Simpan laporan EDL JSON ke path ini")
     parser.add_argument("--keep-work", action="store_true",
                         help="Jangan hapus folder kerja output/.work/compile-*")
@@ -852,7 +859,7 @@ def main():
                         if args.transitions else args.transition),
             transition_duration=args.transition_duration,
             fades=not args.no_fades, output=args.output, edl_path=args.edl,
-            keep_work=args.keep_work)
+            keep_work=args.keep_work, plan_only=args.plan_only)
     except (ValueError, FileNotFoundError, RuntimeError) as exc:
         log(str(exc), "ERROR")
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))

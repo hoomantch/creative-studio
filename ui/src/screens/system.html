@@ -6,7 +6,7 @@
             <h2 id="screen-title-system" tabindex="-1" class="img-screen-title" x-text="tr('tabSystem')"></h2>
             <p class="img-screen-sub" x-text="tr('subSystem')"></p>
           </div>
-          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshStatus()" x-text="'↻ '+tr('reload')"></button>
+          <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="reloadSystem()" :disabled="sysReloading" x-text="'↻ '+tr('reload')"></button>
         </div>
 
         <div class="grid grid-cols-2 gap-2 sys-cards">
@@ -54,19 +54,13 @@
               <div class="sys-row"><span x-text="tr('localServices')"></span><span class="muted" x-text="rmSummary.runtimeText"></span></div>
               <div class="sys-row"><span x-text="tr('vramUsed')"></span><span class="muted" x-text="rmSummary.vramText"></span></div>
             </div>
-            <div class="sys-rows" x-show="sysHwRows.length">
-              <p class="sys-grp" x-text="tr('sysGrpHw')"></p>
-              <template x-for="r in sysHwRows" :key="r.k">
-                <div class="sys-row"><span x-text="r.label"></span><span class="truncate" :style="r.hot?'color:var(--warn)':'color:var(--muted)'" :title="r.val" x-text="r.val"></span></div>
-              </template>
-            </div>
             <button type="button" class="btn btn-soft w-full py-2" @click="askClearCache()" :disabled="cacheBusy" x-text="cacheBusy?tr('processing'):tr('clearCacheBtn')"></button>
             <button type="button" class="btn btn-soft w-full py-2" @click="toggleLog()" :aria-expanded="showLog" x-text="showLog?tr('logHide'):tr('logShow')"></button>
             <pre x-show="showLog" x-cloak class="sys-log" x-text="logText"></pre>
           </div>
 
           <div class="panel p-3 sys-panel">
-            <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('benchTitle')"></span><button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="loadBenchmarks()" :title="tr('reload')" :aria-label="tr('reload')">↻</button></div>
+            <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('benchTitle')"></span></div>
             <div class="sys-list">
               <div x-show="!benchBarRows.length" class="empty-state py-3 text-xs" x-text="tr('noBenchResults')"></div>
               <template x-for="(r,i) in benchBarRows" :key="r.tag||i">
@@ -90,25 +84,44 @@
             <button type="button" class="btn btn-primary w-full py-2" @click="startBenchmark()" :disabled="isProcessing" x-text="tr('runBenchmark')"></button>
           </div>
         </div>
-        <!-- Katalog model lokal (GET /api/models -> catalog): status terpasang per file
-             + SHA256 dari logs/model-downloads.json. Sumber daftar: core/download_models.py. -->
-        <div class="panel p-3 sys-panel" x-show="tab==='system'">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="label" x-text="tr('modelCatTitle')"></span>
-            <button type="button" class="btn btn-ghost text-xs px-1.5 py-0.5" @click="refreshStatus()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
+
+        <!-- Detail perangkat + katalog model lokal -->
+        <div class="sys-cols">
+          <div class="panel p-3 sys-panel">
+            <div class="flex items-center justify-between gap-2"><span class="label" x-text="tr('sysGrpHw')"></span></div>
+            <div class="sys-rows" x-show="sysHwRows.length">
+              <template x-for="r in sysHwRows" :key="r.k">
+                <div class="sys-row"><span x-text="r.label"></span><span class="truncate" :style="r.hot?'color:var(--warn)':'color:var(--muted)'" :title="r.val" x-text="r.val"></span></div>
+              </template>
+            </div>
+            <div x-show="!sysHwRows.length" class="empty-state py-3 text-xs" x-text="tr('sysHwEmpty')"></div>
           </div>
-          <p class="text-xs muted" x-text="tr('modelCatHint')"></p>
-          <div class="sys-rows" x-show="modelCatalogRows.length">
-            <template x-for="m in modelCatalogRows" :key="m.name">
-              <div class="sys-row">
-                <span class="truncate" :title="m.tip" x-text="m.label"></span>
-                <span class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-xs muted" x-show="m.sha8" x-text="m.sha8" :title="tr('modelCatHash',{sha:m.shaFull})"></span>
-                  <span class="chip" :class="m.installed?'c-completed':'c-queued'" x-text="m.installed?tr('modelInstalled'):tr('modelMissing')"></span>
-                </span>
-              </div>
-            </template>
+
+          <!-- Katalog model lokal (GET /api/models -> catalog): status terpasang per file
+               + SHA256 dari logs/model-downloads.json. Sumber daftar: core/download_models.py. -->
+          <div class="panel p-3 sys-panel">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="label" x-text="tr('modelCatTitle')"></span>
+              <span class="chip c-completed" x-show="modelCatalogRows.length" x-text="tr('modelCatSummary',{ok:modelCatalogRows.filter(m=>m.installed).length,n:modelCatalogRows.length})"></span>
+            </div>
+            <p class="text-xs muted" x-text="tr('modelCatHint')"></p>
+            <div class="sys-cat-grid" x-show="modelCatalogRows.length">
+              <template x-for="m in modelCatalogRows" :key="m.name">
+                <div class="sys-cat-item" :title="m.tip">
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <span class="truncate text-sm" x-text="m.label"></span>
+                    <span class="sys-cat-dot" :class="m.installed?'sys-cat-ok':'sys-cat-miss'" role="img" :aria-label="m.installed?tr('modelInstalled'):tr('modelMissing')"></span>
+                  </div>
+                  <div class="sys-cat-meta">
+                    <span x-show="m.sizeText" x-text="m.sizeText"></span>
+                    <span x-show="m.sizeText&&m.sha8" aria-hidden="true">·</span>
+                    <span class="sys-cat-sha" x-show="m.sha8" x-text="m.sha8" :title="tr('modelCatHash',{sha:m.shaFull})"></span>
+                    <span class="chip c-queued" x-show="!m.installed" x-text="tr('modelMissing')"></span>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <div x-show="!modelCatalogRows.length" class="empty-state py-3 text-xs" x-text="tr('modelCatEmpty')"></div>
           </div>
-          <div x-show="!modelCatalogRows.length" class="empty-state py-3 text-xs" x-text="tr('modelCatEmpty')"></div>
         </div>
       </section>

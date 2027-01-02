@@ -43,20 +43,29 @@ function videoExt(I18N){
       sceneEdlSegment:'Segmen {n}',sceneEdlDuration:'Durasi {d}',sceneEdlScore:'Skor {score}',sceneEdlPreview:'Ke segmen',
      sceneEdlMoveUp:'Naikkan urutan',sceneEdlMoveDown:'Turunkan urutan',sceneEdlSave:'Unduh EDL JSON',
      sceneEdlNeedEntry:'Pilih minimal satu segmen sebelum menyimpan.',
+     highlightPlanRun:'Cari momen untuk timeline',highlightPlanHint:'Centang beberapa video di Media, atau pilih satu klip. Saran memakai perubahan adegan, gerakan, dan energi audio; tinjau sebelum ditambahkan.',
+     highlightAppend:'Tambahkan pilihan ke timeline',highlightAdded:'{n} potongan ditambahkan',highlightAlreadyAdded:'Potongan terpilih sudah ada di timeline.',
+     highlightAppendFull:'Tambahkan klip utuh ke timeline',highlightNeedDuration:'Durasi “{name}” belum tersedia. Buka klip di pratinjau, lalu coba lagi.',
+     highlightDraftLimit:'Timeline maksimal 100 potongan, 20 video sumber, dan durasi 2 jam.',
+     directVideoTools:'Render sorotan langsung',subtitleOnResult:'Subtitle otomatis untuk hasil ini',
        chipCompile:'Buat video sorotan',hintCompile:'Unggah file rekaman ke Media, lalu pilih 1–20 video. Sistem menilai perubahan scene, gerak, dan level audio, lalu merangkai segmen terbaik sesuai durasi target.',
      compileModeAria:'Mode kompilasi',compileModeAuto:'Sorotan otomatis',compileModeSequence:'Atur urutan video',compileAdvanced:'Pengaturan lanjutan',
-      compileSequenceHint:'Potongan dipilih otomatis dari video di trek Urutan, lalu diurutkan mengikuti susunan klip.',
+       compileSequenceHint:'Susun video di trek Urutan. Tambahkan klip utuh ke timeline untuk digabung sesuai susunan itu.',
      compileSequenceEmpty:'Tambahkan klip melalui tombol Tambah klip di trek Urutan pada timeline.',
       compileSequenceReady:'{n} klip · durasi sumber {t}',tlSeqConfigure:'Atur sorotan',
     multiPickCompile:'Pilih video (1–20)',needOneVideo:'Pilih minimal satu video di panel Media terlebih dahulu.',compileTarget:'Target durasi sorotan (detik)',trNone:'Tanpa transisi',
     compileThr:'Ambang perubahan scene (0–1)',compileSeg:'Panjang segmen maks. (detik)',compileShare:'Batas porsi per video (0–1)',
-    sumCompile:'Video sorotan {t} dtk',
+     sumCompile:'Video sorotan {t} dtk',
+     sumHighlightPlan:'Draft sorotan · target {t} dtk',
     vPlusText:'+ Teks',vPlusAudio:'+ Audio',vActions:'Aksi cepat',hintConcat:'Pilih minimal 2 video untuk digabung (format/codec harus sama).',
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Teks',tlAudio:'Audio',
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoSelection:'Pilih klip di Media untuk menampilkan trek timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
     tlNote:'Track teks/audio mengikuti job terakhir yang memakai op tersebut.',
       tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqEmpty:'Urutan kosong. Pilih klip di Media, lalu tekan “Tambah klip”.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
      tlDraftTrack:'Potongan manual',tlDraftEmpty:'Belum ada potongan. Tandai In/Out pada video lalu tambahkan ke timeline.',
+     tlPreviewPlay:'Putar timeline',tlPreviewClose:'Tutup pratinjau timeline',tlPreviewTitle:'Pratinjau timeline',
+     tlPreviewPosition:'Posisi di timeline',tlPreviewClip:'Potongan {n}/{total} · {name}',
+     tlPreviewLoading:'Memuat potongan…',tlPreviewError:'Pratinjau tidak bisa memutar “{name}”. Periksa file sumber atau pilih potongan lain.',
      tlDraftAdd:'Tambah ke timeline',tlMarkIn:'Tandai In',tlMarkOut:'Tandai Out',
      tlDraftHint:'Tandai In/Out lalu tambah potongan tanpa render. “Potong” membuat file hasil terpisah.',
      tlDraftRange:'{start} – {end} · {duration}',tlDraftTotal:'{n} potongan · {duration}',
@@ -65,6 +74,8 @@ function videoExt(I18N){
      tlDraftBadRange:'Rentang tidak valid. Pastikan In sebelum Out dan keduanya berada dalam durasi video.',
      tlDraftSelection:'Potongan terpilih',tlUpdateCut:'Perbarui potongan',tlSplitAtPlayhead:'Pecah di playhead',
      tlClearSelection:'Lepas pilihan',tlSplitHint:'Pilih potongan di timeline. Atur In/Out lalu perbarui, atau pecah di playhead.',
+     tlUndo:'Urungkan',tlRedo:'Ulangi',tlEditHistory:'Riwayat edit timeline',
+     tlSplitPreviewHint:'Geser playhead ke tengah potongan, lalu pecah di posisi itu.',
      tlDraftMoveEarlier:'Pindahkan potongan lebih awal',tlDraftMoveLater:'Pindahkan potongan lebih akhir',tlDraftRemove:'Hapus potongan',
     vidPresetLbl:'Preset ekspor',vidPresetTarget:'Durasi target (detik)',vidPresetSave:'Simpan preset',vidPresetOk:'Preset proyek disimpan',tlStoryAria:'Pratinjau storyboard urutan',tlSeqTrans:'Transisi masuk',
     multiPick:'Pilih video (2–20)',multiClear:'Kosongkan',multiSel:'{n} video dipilih',needMulti:'Pilih minimal 2 video terlebih dahulu.',
@@ -155,20 +166,29 @@ function videoExt(I18N){
       sceneEdlSegment:'Segment {n}',sceneEdlDuration:'Duration {d}',sceneEdlScore:'Score {score}',sceneEdlPreview:'Go to segment',
      sceneEdlMoveUp:'Move up',sceneEdlMoveDown:'Move down',sceneEdlSave:'Download EDL JSON',
      sceneEdlNeedEntry:'Select at least one segment before saving.',
+     highlightPlanRun:'Find highlights for the timeline',highlightPlanHint:'Check several videos in Media or select one clip. Suggestions use scene changes, motion, and audio energy; review them before adding.',
+     highlightAppend:'Add selection to timeline',highlightAdded:'Added {n} cuts',highlightAlreadyAdded:'The selected cuts are already on the timeline.',
+     highlightAppendFull:'Add full clips to timeline',highlightNeedDuration:'The duration of “{name}” is unavailable. Open the clip in the preview and try again.',
+     highlightDraftLimit:'The timeline supports up to 100 cuts, 20 video sources, and 2 hours.',
+     directVideoTools:'Render highlights directly',subtitleOnResult:'Auto subtitles for this result',
        chipCompile:'Create highlight video',hintCompile:'Import local recording files into Media, then pick 1–20 videos. The system scores scene changes, motion, and audio level, then assembles the best segments to the target duration.',
      compileModeAria:'Compile mode',compileModeAuto:'Automatic highlights',compileModeSequence:'Set clip order',compileAdvanced:'Advanced settings',
-      compileSequenceHint:'Highlights are selected automatically from the Sequence track, then follow the clips’ order.',
+      compileSequenceHint:'Arrange videos in the Sequence track. Add full clips to the timeline to join them in that order.',
      compileSequenceEmpty:'Add clips with Add clip in the Timeline Sequence track first.',
       compileSequenceReady:'{n} clips · {t} source duration',tlSeqConfigure:'Set up highlights',
     multiPickCompile:'Pick videos (1–20)',needOneVideo:'Pick at least one video in the Media panel first.',compileTarget:'Highlight target duration (sec)',trNone:'No transition',
     compileThr:'Scene-change threshold (0–1)',compileSeg:'Max segment length (sec)',compileShare:'Max share per video (0–1)',
-    sumCompile:'Highlight video {t}s',
+     sumCompile:'Highlight video {t}s',
+     sumHighlightPlan:'Highlight draft · {t}s target',
     vPlusText:'+ Text',vPlusAudio:'+ Audio',vActions:'Quick actions',hintConcat:'Pick at least 2 videos to merge (same format/codec).',
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Text',tlAudio:'Audio',
     tlPickFirst:'Pick a video first to see the timeline.',tlNoSelection:'Select a clip in Media to show the timeline tracks.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
     tlNote:'Text/audio tracks follow the latest job that used that op.',
       tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqEmpty:'Sequence is empty. Select a clip in Media, then press “Add clip”.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
      tlDraftTrack:'Manual cuts',tlDraftEmpty:'No cuts yet. Mark In/Out on the video, then add the segment to the timeline.',
+     tlPreviewPlay:'Play timeline',tlPreviewClose:'Close timeline preview',tlPreviewTitle:'Timeline preview',
+     tlPreviewPosition:'Timeline position',tlPreviewClip:'Cut {n}/{total} · {name}',
+     tlPreviewLoading:'Loading cut…',tlPreviewError:'Could not preview “{name}”. Check the source file or seek to another cut.',
      tlDraftAdd:'Add to timeline',tlMarkIn:'Mark In',tlMarkOut:'Mark Out',
      tlDraftHint:'Mark In/Out and add a segment without rendering. “Cut” creates a separate output file.',
      tlDraftRange:'{start} – {end} · {duration}',tlDraftTotal:'{n} cuts · {duration}',
@@ -177,6 +197,8 @@ function videoExt(I18N){
      tlDraftBadRange:'Invalid range. Make sure In is before Out and both points are within the video duration.',
      tlDraftSelection:'Selected cut',tlUpdateCut:'Update cut',tlSplitAtPlayhead:'Split at playhead',
      tlClearSelection:'Clear selection',tlSplitHint:'Select a cut on the timeline. Adjust In/Out and update it, or split at the playhead.',
+     tlUndo:'Undo',tlRedo:'Redo',tlEditHistory:'Timeline edit history',
+     tlSplitPreviewHint:'Move the playhead inside a cut, then split there.',
      tlDraftMoveEarlier:'Move cut earlier',tlDraftMoveLater:'Move cut later',tlDraftRemove:'Remove cut',
     vidPresetLbl:'Export preset',vidPresetTarget:'Target duration (sec)',vidPresetSave:'Save preset',vidPresetOk:'Project preset saved',tlStoryAria:'Sequence storyboard preview',tlSeqTrans:'Enter transition',
     multiPick:'Pick videos (2–20)',multiClear:'Clear',multiSel:'{n} videos selected',needMulti:'Pick at least 2 videos first.',
@@ -254,7 +276,9 @@ function videoExt(I18N){
     compileMode:'auto',
     videoDur:{}, videoDragOver:false,
      videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
-     manualEdlEntries:[],manualEdlNextId:1,manualEdlSelectedId:0,manualEdlDragIdx:-1,manualEdlDragOver:-1,
+      manualEdlEntries:[],manualEdlNextId:1,manualEdlSelectedId:0,manualEdlDragIdx:-1,manualEdlDragOver:-1,
+      manualEdlPast:[],manualEdlFuture:[],
+      draftPreview:{index:-1,time:0,offset:0,pending:null,playing:false,error:false,revision:0,frame:null},
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
     seqDragIdx:-1, seqDragOver:-1,
     vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
@@ -330,16 +354,38 @@ function videoExt(I18N){
      get manualEdlDuration(){
        return this.manualEdlEntries.reduce((sum,entry)=>sum+Math.max(0,(Number(entry.source_end)||0)-(Number(entry.source_start)||0)),0);
      },
-     get manualEdlSelectedEntry(){
-       return this.manualEdlEntries.find(entry=>entry.id===this.manualEdlSelectedId)||null;
+      get manualEdlSelectedEntry(){
+        return this.manualEdlEntries.find(entry=>entry.id===this.manualEdlSelectedId)||null;
+      },
+      get draftPreviewActive(){ return this.draftPreview.index>=0; },
+      get draftPreviewEntry(){ return this.manualEdlEntries[this.draftPreview.index]; },
+      get manualEdlSplitTime(){
+        const preview=this.draftPreview;
+        const entry=this.draftPreviewActive?this.draftPreviewEntry:this.manualEdlSelectedEntry;
+        if(!entry)return null;
+        if(this.draftPreviewActive?(preview.error||preview.pending!==null):(this.vidShowingResult||this.selectedVideo!==entry.source))return null;
+        const time=this.draftPreviewActive?entry.source_start+(preview.time-preview.offset):this.playerTime;
+        const at=Math.round(time*1000)/1000;
+        return at>entry.source_start&&at<entry.source_end?at:null;
+      },
+      get vidPreviewPlaying(){ return this.draftPreviewActive?this.draftPreview.playing:this.playerPlaying; },
+      get vidPreviewTime(){ return this.draftPreviewActive?this.draftPreview.time:this.playerTime; },
+      get vidPreviewDuration(){ return this.draftPreviewActive?this.manualEdlDuration:this.playerDur; },
+     get curVideoResultUrl(){
+       const path=this.videoResultPath(this.currentJob);
+       if(!path||(this.videoMode==='generate'&&this.currentJob.meta?.generation!=='wan'))return '';
+       return this.videoPathUrl(path);
      },
-    get curVideoResultUrl(){
-      const j=this.currentJob;
-       if(!j||j.type!=='video'||j.status!=='completed')return '';
-       if(this.videoMode==='generate'&&j.meta?.generation!=='wan')return '';
-      const o=j.meta&&j.meta.out;
-      return o?this.videoPathUrl(o):'';
-    },
+     videoResultPath(job){
+       const path=job?.meta?.out;
+       return job?.type==='video'&&job.status==='completed'&&/\.(mp4|webm|mov|mkv|avi)$/i.test(path||'')?path:'';
+     },
+     editResultSubtitles(){
+       const path=this.videoResultPath(this.currentJob);
+       if(!path)return;
+       this.selectVideo(path);
+       this.setVidTool('teks');
+     },
     get vidJobActive(){ const j=this.currentJob; return !!(j&&j.type==='video'&&(this.videoMode!=='generate'||j.meta?.generation==='wan')&&['queued','running'].includes(j.status)); },
     get deletableJob(){
       const ok=j=>!!(j&&j.type==='video'&&j.status==='completed'&&((j.meta&&j.meta.out)||j.output_path));
@@ -348,11 +394,11 @@ function videoExt(I18N){
     },
     get exportUrl(){
       if(this.videoMode==='generate')return this.curVideoResultUrl;
-      const j=this.jobsOfType('video').find(x=>x.status==='completed'&&x.meta&&x.meta.out);
+       const j=this.jobsOfType('video').find(x=>this.videoResultPath(x));
       const u=j?this.videoPathUrl(j.meta.out):'';
       return u||this.curVideoResultUrl;
     },
-    get timelineResults(){ return this.jobsOfType('video').filter(j=>j.status==='completed'&&j.meta&&j.meta.out).slice(0,12); },
+     get timelineResults(){ return this.jobsOfType('video').filter(j=>this.videoResultPath(j)).slice(0,12); },
     get timelineText(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='subtitle')||null; },
     get timelineAudio(){ return this.jobsOfType('video').find(j=>j.status==='completed'&&j.meta&&j.meta.op==='audio')||null; },
     get lastTrJob(){
@@ -459,7 +505,10 @@ function videoExt(I18N){
        this.setVidProject('');
      },
     manualEdlStorageKey(){ return 'cs-vid-edl:'+(this.vidProject||'umum'); },
-    loadManualEdl(){
+      loadManualEdl(){
+        this.closeDraftPreview();
+        this.manualEdlPast=[];
+        this.manualEdlFuture=[];
       let entries=[];
       try{
         const raw=localStorage.getItem(this.manualEdlStorageKey());
@@ -475,11 +524,31 @@ function videoExt(I18N){
       this.manualEdlNextId=this.manualEdlEntries.reduce((max,entry)=>Math.max(max,entry.id),0)+1;
       this.manualEdlSelectedId=0;
     },
-    saveManualEdl(){
-      try{
-        localStorage.setItem(this.manualEdlStorageKey(),JSON.stringify(this.manualEdlEntries.map(({id,source,source_start,source_end})=>({id,source,source_start,source_end}))));
-      }catch{}
-    },
+      saveManualEdl(){
+       try{
+         localStorage.setItem(this.manualEdlStorageKey(),JSON.stringify(this.manualEdlEntries.map(({id,source,source_start,source_end})=>({id,source,source_start,source_end}))));
+       }catch{}
+     },
+      applyManualEdl(entries,selectedId,previewTime=null){
+        if(previewTime===null||!entries.length)this.closeDraftPreview();
+        this.manualEdlEntries=entries;
+        this.manualEdlSelectedId=selectedId;
+        this.manualEdlDragEnd();
+        this.saveManualEdl();
+        if(previewTime!==null&&entries.length)this.seekDraftPreview(previewTime,false);
+      },
+      commitManualEdl(entries,selectedId=this.manualEdlSelectedId,previewTime=null){
+        this.manualEdlPast=[...this.manualEdlPast.slice(-49),this.manualEdlEntries];
+        this.manualEdlFuture=[];
+        this.applyManualEdl(entries,selectedId,previewTime);
+      },
+      restoreManualEdl(redo=false){
+        const from=redo?this.manualEdlFuture:this.manualEdlPast;
+        const to=redo?this.manualEdlPast:this.manualEdlFuture;
+        if(!from.length)return;
+        to.push(this.manualEdlEntries);
+        this.applyManualEdl(from.pop(),0,this.draftPreviewActive?this.draftPreview.time:null);
+      },
     loadVidPreset(){
       const p=(this.vidProjects||[]).find(x=>x.id===this.vidProject);
       this.vidPreset=(p&&p.preset)?Object.assign({},p.preset):{ratio:'16:9',target:30,transition:'fade'};
@@ -574,8 +643,8 @@ function videoExt(I18N){
        if(t!=='generate')this.videoEditTool=t;
      },
     setVideoToolForAction(a){
-        const m={analyze:'klip',clip:'klip',extract:'klip',speed:'klip',ratio:'klip',render_edl:'klip',scenes:'momen',concat:'momen',compile:'momen',generate:'generate',
-                transition:'transisi',color:'warna',subtitle:'teks',watermark:'teks',volume:'audio',audio:'audio'};
+        const m={analyze:'klip',clip:'klip',extract:'klip',speed:'klip',ratio:'klip',render_edl:'klip',scenes:'momen',plan_highlights:'momen',concat:'momen',compile:'momen',generate:'generate',
+                 transition:'transisi',color:'warna',subtitle:'teks',transcribe:'teks',watermark:'teks',volume:'audio',audio:'audio'};
        const t=m[a]; if(t){
          this.vidTool=t;
          this.videoMode=t==='generate'?'generate':'edit';
@@ -588,18 +657,21 @@ function videoExt(I18N){
      },
      syncSceneEdl(){
        const job=this.currentJob, action=String(job?.meta?.action||'');
-       if(!job||job.type!=='video'||job.status!=='completed'||!action.startsWith('scenes')||job.job_id===this.sceneEdlJobId)return;
+        const plan=job?.meta?.op==='plan_highlights';
+        if(!job||job.type!=='video'||job.status!=='completed'||(!plan&&!action.startsWith('scenes'))||job.job_id===this.sceneEdlJobId)return;
        let data=job.result;
        if(typeof data==='string'){ try{data=JSON.parse(data);}catch{return;} }
        if(!data||!Array.isArray(data.entries))return;
        this.sceneEdlJobId=job.job_id;
        this.sceneEdlResult=data;
-       this.sceneEdlEntries=data.entries.map((entry,index)=>({
-         ...entry,
-         source_start:Number(entry.source_start)||0,
-         source_end:Number(entry.source_end)||0,
-         selected:true,
-       }));
+        this.sceneEdlEntries=data.entries.map(entry=>({
+          ...entry,
+          source:plan?job.meta.inputs?.[entry.source_index]:job.meta.video||data.source,
+          source_start:Number(entry.source_start),
+          source_end:Number(entry.source_end),
+          selected:true,
+        })).filter(entry=>entry.source&&Number.isFinite(entry.source_start)&&Number.isFinite(entry.source_end)
+          &&entry.source_start>=0&&entry.source_end>entry.source_start);
      },
      sceneEdlMoveEntry(index,delta){
        const next=[...this.sceneEdlEntries], target=index+delta;
@@ -610,9 +682,10 @@ function videoExt(I18N){
      sceneEdlToggleEntry(index,selected){
        this.sceneEdlEntries=this.sceneEdlEntries.map((entry,i)=>i===index?{...entry,selected:!!selected}:entry);
      },
-     seekSceneEdlEntry(entry){
-       const source=String(this.currentJob?.meta?.video||this.sceneEdlResult?.source||'');
-       const changed=!!source&&source!==this.selectedVideo;
+      seekSceneEdlEntry(entry){
+        this.closeDraftPreview();
+        const source=entry.source;
+        const changed=source!==this.selectedVideo||this.vidShowingResult;
        if(changed)this.selectVideo(source);
        this.playerView='source';
        const start=Math.max(0,Number(entry?.source_start)||0), player=this.$refs&&this.$refs.stagePlayer;
@@ -625,24 +698,62 @@ function videoExt(I18N){
      },
      downloadSceneEdl(){
        if(!this.sceneEdlSelectedCount){this.notify('ℹ️',this.tr('needInput'),this.tr('sceneEdlNeedEntry'));return;}
-       const source=String(this.currentJob?.meta?.video||this.sceneEdlResult?.source||'');
-       const entries=this.sceneEdlEntries.filter(e=>e.selected).map((entry,index)=>{
-         const start=Number(entry.source_start)||0, end=Number(entry.source_end)||start;
-         return {index:index+1,order:index+1,source_index:0,source,
+        const selected=this.sceneEdlEntries.filter(e=>e.selected);
+        const sources=[...new Set(selected.map(entry=>entry.source))];
+        const source=sources.length===1?sources[0]:undefined;
+        const entries=selected.map((entry,index)=>{
+          const start=Number(entry.source_start)||0, end=Number(entry.source_end)||start;
+          return {index:index+1,order:index+1,source_index:sources.indexOf(entry.source),source:entry.source,
            source_start:start,source_end:end,duration:Number(Math.max(0,end-start).toFixed(3)),
            score:Number(entry.score)||0,reason:String(entry.reason||'')};
        });
        const target=Number(this.sceneEdlResult?.target_duration)||0;
        const tolerance=Number(this.sceneEdlResult?.tolerance)||0.5;
-       const edl={...this.sceneEdlResult,schema_version:1,source,
+        const edl={...this.sceneEdlResult,schema_version:1,source,sources,
          entries,total_duration:Number(this.sceneEdlSelectedDuration.toFixed(3)),
          within_tolerance:target>0&&Math.abs(this.sceneEdlSelectedDuration-target)<=tolerance};
        const blob=new Blob([JSON.stringify(edl,null,2)+'\n'],{type:'application/json'});
        const url=URL.createObjectURL(blob), link=document.createElement('a');
-       const stem=(this.baseName(source)||'scene-reel').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]+/g,'_');
+        const stem=(source?this.baseName(source):'scene-reel').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]+/g,'_');
        link.href=url; link.download=stem+'.edl.json'; link.click();
-       window.setTimeout(()=>URL.revokeObjectURL(url),0);
-     },
+        window.setTimeout(()=>URL.revokeObjectURL(url),0);
+      },
+      appendSceneEdl(){
+        if(!this.sceneEdlAvailable||!this.sceneEdlSelectedCount)return;
+        this.appendTimelineCuts(this.sceneEdlEntries.filter(entry=>entry.selected));
+      },
+      appendSequenceToTimeline(){
+        const entries=[];
+        for(const source of this.vidSequence){
+          const duration=this.videoDuration(source)||(source===this.selectedVideo&&!this.vidShowingResult?this.playerDur:0);
+          const end=Math.floor(duration*1000)/1000;
+          if(!Number.isFinite(end)||end<=0){
+            this.notify('ℹ️',this.tr('notifyInfo'),this.tr('highlightNeedDuration',{name:this.baseName(source)}));return;
+          }
+          entries.push({source,source_start:0,source_end:end});
+        }
+        if(entries.length)this.appendTimelineCuts(entries);
+      },
+      appendTimelineCuts(cuts){
+        const key=entry=>JSON.stringify([entry.source,entry.source_start,entry.source_end]);
+        const seen=new Set(this.manualEdlEntries.map(key));
+        const entries=[];
+        for(const {source,source_start,source_end} of cuts){
+          const entry={source,source_start,source_end};
+          const id=key(entry);
+          if(seen.has(id))continue;
+          seen.add(id);
+          entries.push(entry);
+        }
+        if(!entries.length){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('highlightAlreadyAdded'));return;}
+        const combined=[...this.manualEdlEntries,...entries];
+        const duration=combined.reduce((sum,entry)=>sum+entry.source_end-entry.source_start,0);
+        if(combined.length>100||new Set(combined.map(entry=>entry.source)).size>20||duration>7200){
+          this.notify('ℹ️',this.tr('notifyInfo'),this.tr('highlightDraftLimit'));return;
+        }
+         this.commitManualEdl([...this.manualEdlEntries,...entries.map(entry=>({...entry,id:this.manualEdlNextId++}))]);
+        this.notify('✅',this.tr('highlightAdded',{n:entries.length}),'');
+      },
       setVideoGenerationMode(mode){
         this.videoGenMode=mode;
         if(mode==='text')this.videoGenPreset='standard';
@@ -726,7 +837,8 @@ function videoExt(I18N){
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
       finally{this.isProcessing=false;}
     },
-     selectVideo(path){
+      selectVideo(path){
+       this.closeDraftPreview();
       if(path!==this.selectedVideo)this.manualEdlSelectedId=0;
       this.selectedVideo=path; this.playerView='source'; this.playerTime=0; this.playerDur=this.videoDuration(path); this.vidPanel='media';
     },
@@ -748,8 +860,115 @@ function videoExt(I18N){
       if(files.length&&typeof this.uploadVideoFiles==='function')this.uploadVideoFiles(files);
     },
 
-    /* ===== player controls ===== */
-    togglePlay(){
+     /* ===== player controls ===== */
+     playDraftPreview(){
+       if(this.videoMode!=='edit'||!this.manualEdlEntries.length)return;
+       this.$refs.stagePlayer?.pause();
+       this.seekDraftPreview(0,true);
+     },
+     seekDraftPreview(time,play=this.draftPreview.playing){
+       const el=this.$refs.draftPlayer, entries=this.manualEdlEntries;
+       if(!el||!entries.length)return;
+       const preview=this.draftPreview;
+       const target=Math.max(0,Math.min(this.manualEdlDuration,Number(time)||0));
+       let offset=0, index=0;
+       while(index<entries.length-1){
+         const duration=entries[index].source_end-entries[index].source_start;
+         if(target<offset+duration)break;
+         offset+=duration;
+         index++;
+       }
+       const entry=entries[index];
+       this.cancelDraftPreviewFrame();
+       Object.assign(preview,{index,time:target,offset,pending:entry.source_start+target-offset,
+         playing:play&&target<this.manualEdlDuration,error:false,revision:preview.revision+1});
+       const src=this.videoPathUrl(entry.source);
+       if(el.getAttribute('src')!==src||el.error){
+         el.pause();
+         el.src=src;
+       }else if(el.readyState>=1){
+         this.onDraftPreviewMeta(el);
+       }
+     },
+     onDraftPreviewMeta(el){
+       const preview=this.draftPreview, entry=this.draftPreviewEntry;
+       if(!entry||preview.pending===null||el.currentSrc!==el.src)return;
+       if(Number.isFinite(el.duration)&&entry.source_start>=el.duration){
+         this.failDraftPreview();
+         return;
+       }
+       el.currentTime=Math.min(preview.pending,Number.isFinite(el.duration)?el.duration:preview.pending);
+       preview.pending=null;
+       if(preview.playing)this.resumeDraftPreview(el);
+       else el.pause();
+     },
+     resumeDraftPreview(el){
+       const revision=this.draftPreview.revision;
+       el.play().then(()=>{
+         if(this.draftPreview.revision===revision)this.watchDraftPreviewFrame(el);
+       }).catch(()=>{
+         if(this.draftPreview.revision===revision&&this.draftPreview.playing)this.failDraftPreview();
+       });
+     },
+     watchDraftPreviewFrame(el){
+       const preview=this.draftPreview;
+       if(!preview.playing||el.paused||preview.frame!==null||!el.requestVideoFrameCallback)return;
+       const revision=preview.revision;
+       preview.frame=el.requestVideoFrameCallback((_,frame)=>{
+         preview.frame=null;
+         if(revision!==preview.revision)return;
+         this.updateDraftPreviewTime(frame.mediaTime);
+         if(revision===preview.revision)this.watchDraftPreviewFrame(el);
+       });
+     },
+     cancelDraftPreviewFrame(){
+       const preview=this.draftPreview;
+       if(preview.frame===null)return;
+       this.$refs.draftPlayer?.cancelVideoFrameCallback(preview.frame);
+       preview.frame=null;
+     },
+     updateDraftPreviewTime(time,ended=false){
+       const preview=this.draftPreview, entry=this.draftPreviewEntry;
+       if(!entry||preview.pending!==null||preview.error)return;
+       const end=preview.offset+(entry.source_end-entry.source_start);
+       if(preview.playing&&(ended||time>=entry.source_end)){
+         if(preview.index+1<this.manualEdlEntries.length){
+           this.seekDraftPreview(end,true);
+         }else{
+           this.seekDraftPreview(this.manualEdlDuration,false);
+         }
+       }else{
+         preview.time=Math.min(end,preview.offset+Math.max(0,time-entry.source_start));
+       }
+     },
+     toggleDraftPreview(){
+       const preview=this.draftPreview;
+       if(preview.playing){
+         preview.playing=false;
+         this.cancelDraftPreviewFrame();
+         this.$refs.draftPlayer.pause();
+       }else{
+         this.seekDraftPreview(preview.time>=this.manualEdlDuration?0:preview.time,true);
+       }
+     },
+     failDraftPreview(){
+       if(!this.draftPreviewActive)return;
+       this.cancelDraftPreviewFrame();
+       Object.assign(this.draftPreview,{playing:false,pending:null,error:true});
+       this.$refs.draftPlayer.pause();
+     },
+     closeDraftPreview(){
+       const preview=this.draftPreview;
+       if(!this.draftPreviewActive)return;
+       this.cancelDraftPreviewFrame();
+       Object.assign(preview,{index:-1,time:0,pending:null,playing:false,error:false,revision:preview.revision+1});
+       const el=this.$refs.draftPlayer;
+       el.pause();
+       el.removeAttribute('src');
+       el.load();
+     },
+     togglePlay(){
+       if(this.draftPreviewActive){ this.toggleDraftPreview(); return; }
       const el=this.$refs&&this.$refs.stagePlayer; if(!el||!this.vidPlayerSrc)return;
       if(el.paused){ el.play().catch(()=>{}); } else el.pause();
     },
@@ -765,14 +984,16 @@ function videoExt(I18N){
       const el=e.target; this.playerTime=Number(el.currentTime)||0;
       if(isFinite(el.duration)&&el.duration>0&&Math.abs(el.duration-this.playerDur)>0.05)this.playerDur=el.duration;
     },
-    seekPlayer(e){
+     seekPlayer(e){
+       if(this.draftPreviewActive){ this.seekDraftPreview(e.target.value); return; }
       const el=this.$refs&&this.$refs.stagePlayer; if(!el)return;
       const max=this.playerDur||Number(el.duration)||0;
       const t=Math.max(0,Math.min(max,Number(e.target.value)||0));
       try{ el.currentTime=t; }catch(err){}
       this.playerTime=t;
     },
-    stepPlayer(delta){
+     stepPlayer(delta){
+       if(this.draftPreviewActive){ this.seekDraftPreview(this.draftPreview.time+delta); return; }
       const el=this.$refs&&this.$refs.stagePlayer; if(!el)return;
       const max=this.playerDur||Number(el.duration)||0;
       const t=Math.max(0,Math.min(max,(Number(el.currentTime)||0)+delta));
@@ -817,11 +1038,14 @@ function videoExt(I18N){
        for(const path of Object.keys(this.vidSeqTrans)){
          if(matches(path))delete this.vidSeqTrans[path];
        }
-       if(this.manualEdlSelectedEntry&&matches(this.manualEdlSelectedEntry.source))this.clearManualEdlSelection();
-       const keptEntries=this.manualEdlEntries.filter(entry=>!matches(entry.source));
-       if(keptEntries.length!==this.manualEdlEntries.length){
-         this.manualEdlEntries=keptEntries;
-         this.saveManualEdl();
+        if([...this.manualEdlPast,...this.manualEdlFuture].some(entries=>entries.some(entry=>matches(entry.source)))){
+          this.manualEdlPast=[];
+          this.manualEdlFuture=[];
+        }
+        const keptEntries=this.manualEdlEntries.filter(entry=>!matches(entry.source));
+        if(keptEntries.length!==this.manualEdlEntries.length){
+          const selectedId=keptEntries.some(entry=>entry.id===this.manualEdlSelectedId)?this.manualEdlSelectedId:0;
+          this.applyManualEdl(keptEntries,selectedId);
        }
        try{
          for(const key of Object.keys(localStorage)){
@@ -842,9 +1066,7 @@ function videoExt(I18N){
          this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return;
        }
        const entry={id:this.manualEdlNextId++,source,source_start:Number(start.toFixed(3)),source_end:Number(end.toFixed(3))};
-       this.manualEdlEntries=[...this.manualEdlEntries,entry];
-       this.manualEdlSelectedId=entry.id;
-       this.saveManualEdl();
+        this.commitManualEdl([...this.manualEdlEntries,entry],entry.id);
      },
      updateManualEdlEntry(){
        const entry=this.manualEdlSelectedEntry;
@@ -854,24 +1076,27 @@ function videoExt(I18N){
        if(!Number.isFinite(start)||!Number.isFinite(duration)||start<0||duration<=0||end<=start||(sourceDuration>0&&end>sourceDuration+0.01)){
          this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return;
        }
-       this.manualEdlEntries=this.manualEdlEntries.map(item=>item.id===entry.id?{
-         ...item,source_start:Number(start.toFixed(3)),source_end:Number(end.toFixed(3))
-       }:item);
-       this.saveManualEdl();
+        const source_start=Number(start.toFixed(3)), source_end=Number(end.toFixed(3));
+        if(source_start===entry.source_start&&source_end===entry.source_end)return;
+        this.commitManualEdl(this.manualEdlEntries.map(item=>item.id===entry.id?{...item,source_start,source_end}:item));
      },
      splitManualEdlEntry(){
-       const entry=this.manualEdlSelectedEntry, at=Number(this.playerTime)||0;
-       if(!entry||this.vidShowingResult||this.selectedVideo!==entry.source)return;
-       if(at<=entry.source_start+0.001||at>=entry.source_end-0.001){
-         this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return;
-       }
-       const right={...entry,id:this.manualEdlNextId++,source_start:Number(at.toFixed(3))};
-       const left={...entry,source_end:right.source_start};
-       const index=this.manualEdlEntries.findIndex(item=>item.id===entry.id);
-       const entries=[...this.manualEdlEntries]; entries.splice(index,1,left,right);
-       this.manualEdlEntries=entries; this.manualEdlSelectedId=right.id;
-       this.clipStart=right.source_start; this.clipDuration=Number((right.source_end-right.source_start).toFixed(3));
-       this.saveManualEdl();
+        const at=this.manualEdlSplitTime, preview=this.draftPreviewActive;
+        if(at===null)return;
+        if(this.manualEdlEntries.length>=100){
+          this.notify('ℹ️',this.tr('notifyInfo'),this.tr('highlightDraftLimit'));return;
+        }
+        const index=preview?this.draftPreview.index:this.manualEdlEntries.findIndex(entry=>entry.id===this.manualEdlSelectedId);
+        const entry=this.manualEdlEntries[index];
+        const right={...entry,id:this.manualEdlNextId++,source_start:at};
+        const left={...entry,source_end:at};
+        const entries=[...this.manualEdlEntries]; entries.splice(index,1,left,right);
+        const previewTime=preview?this.draftPreview.offset+(at-entry.source_start):null;
+        if(!preview){
+          this.clipStart=at;
+          this.clipDuration=Number((right.source_end-at).toFixed(3));
+        }
+        this.commitManualEdl(entries,preview?0:right.id,previewTime);
      },
      clearManualEdlSelection(){ this.manualEdlSelectedId=0; },
      manualEdlRangeText(entry){
@@ -882,14 +1107,14 @@ function videoExt(I18N){
        const target=index+delta;
        if(index<0||target<0||target>=this.manualEdlEntries.length)return;
        const entries=[...this.manualEdlEntries], [entry]=entries.splice(index,1);
-       entries.splice(target,0,entry); this.manualEdlEntries=entries; this.saveManualEdl();
+        entries.splice(target,0,entry); this.commitManualEdl(entries);
      },
      manualEdlRemoveEntry(index){
-       if(this.manualEdlEntries[index]?.id===this.manualEdlSelectedId)this.manualEdlSelectedId=0;
-       this.manualEdlEntries=this.manualEdlEntries.filter((_,i)=>i!==index);
-       this.saveManualEdl();
-     },
-     clearManualEdl(){ this.manualEdlEntries=[]; this.manualEdlSelectedId=0; this.saveManualEdl(); },
+        const entry=this.manualEdlEntries[index];
+        if(!entry)return;
+        this.commitManualEdl(this.manualEdlEntries.filter((_,i)=>i!==index),entry.id===this.manualEdlSelectedId?0:this.manualEdlSelectedId);
+      },
+      clearManualEdl(){ if(this.manualEdlEntries.length)this.commitManualEdl([],0); },
      manualEdlDragStart(e,index){
        this.manualEdlDragIdx=index;
        if(e?.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(index));}
@@ -902,9 +1127,10 @@ function videoExt(I18N){
        if(from<0&&e?.dataTransfer)from=Number(e.dataTransfer.getData('text/plain'));
        if(!Number.isInteger(from)||from<0||from>=this.manualEdlEntries.length||from===index){this.manualEdlDragEnd();return;}
        const entries=[...this.manualEdlEntries], [entry]=entries.splice(from,1);
-       entries.splice(index,0,entry); this.manualEdlEntries=entries; this.manualEdlDragEnd(); this.saveManualEdl();
+        entries.splice(index,0,entry); this.commitManualEdl(entries);
      },
-     seekManualEdlEntry(entry){
+      seekManualEdlEntry(entry){
+        this.closeDraftPreview();
        const source=String(entry?.source||''), changed=!!source&&source!==this.selectedVideo;
        if(changed)this.selectVideo(source);
        this.manualEdlSelectedId=Number(entry?.id)||0;
@@ -947,7 +1173,8 @@ function videoExt(I18N){
        this.videoAction='render_edl';this.setVideoToolForAction('render_edl');
        this.runVideoOp('render_edl',{videos:edl.sources,params:{edl:JSON.stringify(edl)}});
      },
-     seekFromTimeline(e){
+      seekFromTimeline(e){
+       if(this.draftPreviewActive)return;
       const el=this.$refs&&this.$refs.stagePlayer; if(!el||!(this.playerDur>0))return;
       const r=e.currentTarget.getBoundingClientRect();
       const ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)));
@@ -955,8 +1182,8 @@ function videoExt(I18N){
       try{ el.currentTime=t; }catch(err){}
       this.playerTime=t;
     },
-    showSource(){ this.playerView='source'; this.playerTime=0; this.playerDur=0; },
-    showResult(){ this.playerView='result'; this.playerTime=0; this.playerDur=0; },
+     showSource(){ this.closeDraftPreview(); this.playerView='source'; this.playerTime=0; this.playerDur=0; },
+      showResult(){ if(this.curVideoResultUrl){this.closeDraftPreview();this.playerView='result'; this.playerTime=0; this.playerDur=0;} },
 
     /* ===== timeline interaktif: urutan klip ===== */
     get vidSeqTotalText(){ return this.fmtClock(this.vidSequence.reduce((s,p)=>s+(this.videoDuration(p)||0),0)); },
@@ -980,7 +1207,7 @@ function videoExt(I18N){
       this.videoAction=action; this.setVideoToolForAction(action);
       this.runVideo();
     },
-    runCompile(){
+     runCompile(){
       if(this.isProcessing)return;
       let vids,params;
       if(this.compileMode==='sequence'){
@@ -995,7 +1222,13 @@ function videoExt(I18N){
       }
       this.videoAction='compile'; this.setVideoToolForAction('compile');
       this.runVideoOp('compile',{videos:vids,params});
-    },
+     },
+     runHighlightPlan(){
+       const videos=this.compileVideos;
+       if(!videos.length||this.isProcessing||this.vidJobActive)return;
+       const {target,threshold,segment,maxShare}=this.opCompile;
+       this.runVideoOp('plan_highlights',{videos,params:{target,threshold,segment,max_share:maxShare}});
+     },
 
     /* ===== multi-select (concat / transition) ===== */
 
@@ -1008,7 +1241,7 @@ function videoExt(I18N){
         if(!allowEmpty){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
       }
       this.isProcessing=true;
-      const p={action,videos:vids.join(',')};
+       const p={action,videos:vids.join(','),sources:JSON.stringify(vids)};
       const params=(opt&&opt.params)||{};
       for(const k in params){const v=params[k]; if(v!==''&&v!=null)p[k]=v;}
       try{
@@ -1045,18 +1278,20 @@ function videoExt(I18N){
       if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
       this.runVideoOp('ratio',{params:{ratio:this.opRatio}});
     },
-    async runSubtitle(){
-      if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
-      if(this.auxBusy==='srt')return;
+     async runSubtitle(){
+       const source=this.selectedVideo;
+       if(!source){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
+       if(this.auxBusy==='srt'||this.vidJobActive)return;
       if(this.opSub.srtDirty){
         if(this.transcriptSourceMismatch){this.notify('ℹ️',this.tr('needInput'),this.tr('trOtherSource'));return;}
-        if(!await this.saveSubtitleEdits())return;
+         if(!await this.saveSubtitleEdits())return;
+         if(source!==this.selectedVideo)return;
       }
       const p={fontsize:this.opSub.fontsize,position:this.opSub.position};
       if(this.opSub.srtPath&&!this.transcriptSourceMismatch)p.srt=this.opSub.srtPath;
       else if(String(this.opSub.text||'').trim())p.text=String(this.opSub.text).trim();
       else{this.notify('ℹ️',this.tr('needInput'),this.tr('needSubSource'));return;}
-      this.runVideoOp('subtitle',{params:p});
+       this.runVideoOp('subtitle',{videos:[source],params:p});
     },
     runAudio(){
       if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
@@ -1069,8 +1304,9 @@ function videoExt(I18N){
       if(!t){this.notify('ℹ️',this.tr('needInput'),this.tr('needWmText'));return;}
       this.runVideoOp('watermark',{params:{text:t,fontsize:this.opWm.fontsize,opacity:this.opWm.opacity,position:this.opWm.position}});
     },
-    runTranscribe(){
-      if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
+     runTranscribe(){
+       if(this.vidJobActive)return;
+       if(!this.selectedVideo){this.notify('ℹ️',this.tr('needInput'),this.tr('retryPickVideo'));return;}
       this.runVideoOp('transcribe',{params:{language:this.opTr.language,beam:this.opTr.beam}});
     },
     runNarrate(){
@@ -1081,18 +1317,21 @@ function videoExt(I18N){
     isValidSrtText(text){
       return /^\d{2}:\d{2}:\d{2}[,.]\d{3}\s+-->\s+\d{2}:\d{2}:\d{2}[,.]\d{3}/m.test(String(text||''));
     },
-    async useTrSrt(){
-      const j=this.lastTrJob;
-      if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
-      try{
+     async useTrSrt(){
+       const j=this.lastTrJob;
+       if(!j||!(j.meta&&j.meta.out)){this.notify('ℹ️',this.tr('notifyInfo'),this.tr('retryPickVideo'));return;}
+       const source=String(this.selectedVideo).replace(/\\/g,'/');
+       try{
         const response=await fetch(this.outputUrl(j.meta.out));
         if(!response.ok)throw new Error('HTTP '+response.status);
-        const text=await response.text();
+         const text=await response.text();
+         if(source!==String(this.selectedVideo).replace(/\\/g,'/'))return;
         if(!this.isValidSrtText(text))throw new Error(this.tr('srtInvalid'));
         this.opSub.srtPath=j.meta.out; this.opSub.srtName=this.baseName(j.meta.out);
-        this.opSub.srtSource=String(this.selectedVideo).replace(/\\/g,'/');
-        this.opSub.srtText=text; this.opSub.srtDirty=false; this.srtEditorError='';
-        this.notify('✅',this.tr('trUseSrt'),this.baseName(j.meta.out));
+         this.opSub.srtSource=source;
+         this.opSub.srtText=text; this.opSub.srtDirty=false; this.srtEditorError='';
+         this.notify('✅',this.tr('trUseSrt'),this.baseName(j.meta.out));
+         return true;
       }catch(e){this.srtEditorError=e.message||this.tr('srtLoadFail');}
     },
     async saveSubtitleEdits(){
@@ -1210,9 +1449,10 @@ function videoExt(I18N){
         case 'concat':
           this.vidTool='momen'; this.videoAction='concat';
           break;
-        case 'compile':
-          this.vidTool='momen'; this.videoAction='compile';
-          this.compileMode=typeof p.transitions==='string'&&p.transitions.length?'sequence':'auto';
+         case 'plan_highlights':
+         case 'compile':
+           this.vidTool='momen'; this.videoAction=m.op;
+           this.compileMode=m.op==='compile'&&p.transitions?'sequence':'auto';
           if(this.compileMode==='sequence'){
             this.vidSequence=inp.slice();
             const transitions=String(p.transitions).split(',');
@@ -1244,7 +1484,8 @@ function videoExt(I18N){
         case 'transcribe':return this.runTranscribe();
         case 'narrate':return this.runNarrate();
         case 'concat':return this.runVideoAction('concat');
-        case 'compile':return this.runCompile();
+         case 'compile':return this.runCompile();
+         case 'plan_highlights':return this.runHighlightPlan();
       }
     },
   };

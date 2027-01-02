@@ -160,6 +160,11 @@ function motionExt(I18N){
       const presets=[15,20,30,60,120,180,300];
       return presets.includes(Number(this.motionDur))?String(Number(this.motionDur)):'custom';
     },
+    get motionRatioPx(){
+      const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
+      const v=m[this.motionRatio];
+      return v?v[0]+'\u00d7'+v[1]+' px':'';
+    },
     setDurSelect(v){
       if(v==='custom'){ this.motionDurCustom=true; return; }
       this.motionDurCustom=false;

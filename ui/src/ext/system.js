@@ -6,7 +6,7 @@ function systemExt(I18N){
   Object.assign(I18N.id,{
     subSystem:'Status mesin, kontrol model lokal, dan benchmark gambar',
     statCpu:'CPU',statMem:'RAM',statGpu:'GPU',statVram:'VRAM',
-    sysGrpAi:'Layanan AI',sysGrpHw:'Detail perangkat',
+    sysGrpAi:'Layanan AI',sysGrpHw:'Detail perangkat',sysHwEmpty:'Data perangkat belum tersedia.',
     sysCpuModel:'Prosesor',sysGpuModel:'GPU',sysGpuTemp:'Suhu GPU',sysGpuFan:'Kipas GPU',
     sysGpuPower:'Daya GPU',sysPowerLimit:'Batas daya',
     sysDisk:'Disk proyek',sysDiskFree:'{used} / {total} GB ({free} GB kosong)',
@@ -30,9 +30,10 @@ function systemExt(I18N){
     aiModeSave:'Simpan mode',
     aiModeSaved:'Mode AI disimpan: {mode}',
     modelCatTitle:'Katalog model',
-    modelCatHint:'File model yang dikenal download_models.py. Status terpasang dicek langsung di folder models/; SHA256 dicatat saat verifikasi unduhan (logs/model-downloads.json).',
+    modelCatHint:'File model yang dikenali studio. Status dicek langsung di folder models; SHA256 singkat berasal dari verifikasi unduhan.',
     modelInstalled:'Terpasang',
     modelMissing:'Belum diunduh',
+    modelCatSummary:'{ok}/{n} terpasang',
     modelCatEmpty:'Katalog model kosong.',
     modelCatHash:'SHA256: {sha}',
     modelCatFolder:'Folder: {folder} · {target}',
@@ -40,7 +41,7 @@ function systemExt(I18N){
   Object.assign(I18N.en,{
     subSystem:'Machine status, local model control, and image benchmark',
     statCpu:'CPU',statMem:'RAM',statGpu:'GPU',statVram:'VRAM',
-    sysGrpAi:'AI services',sysGrpHw:'Device details',
+    sysGrpAi:'AI services',sysGrpHw:'Device details',sysHwEmpty:'Device details are not available yet.',
     sysCpuModel:'Processor',sysGpuModel:'GPU',sysGpuTemp:'GPU temp',sysGpuFan:'GPU fan',
     sysGpuPower:'GPU power',sysPowerLimit:'Power limit',
     sysDisk:'Project disk',sysDiskFree:'{used} / {total} GB ({free} GB free)',
@@ -64,9 +65,10 @@ function systemExt(I18N){
     aiModeSave:'Save mode',
     aiModeSaved:'AI mode saved: {mode}',
     modelCatTitle:'Model catalog',
-    modelCatHint:'Model files known to download_models.py. Installed status is checked live in the models/ folders; SHA256 is recorded at download verification (logs/model-downloads.json).',
+    modelCatHint:'Model files recognized by the studio. Status is checked live in the models folders; the short SHA256 comes from download verification.',
     modelInstalled:'Installed',
     modelMissing:'Not downloaded',
+    modelCatSummary:'{ok}/{n} installed',
     modelCatEmpty:'Model catalog is empty.',
     modelCatHash:'SHA256: {sha}',
     modelCatFolder:'Folder: {folder} · {target}',
@@ -74,7 +76,7 @@ function systemExt(I18N){
   Object.assign(I18N.id,{logShow:'Lihat log',logHide:'Tutup log',logEmpty:'Belum ada catatan.',benchSettings:'Pengaturan'});
   Object.assign(I18N.en,{logShow:'View log',logHide:'Hide log',logEmpty:'No log entries yet.',benchSettings:'Settings'});
   return {
-    sysStats:null, cacheBusy:false, showLog:false, logText:'',
+    sysStats:null, cacheBusy:false, showLog:false, logText:'', sysReloading:false,
     modelCatalog:null,
     aiMode:'', aiModeDraft:'', aiModes:['local-ai','free','manual'], aiModeBusy:false,
 
@@ -198,6 +200,7 @@ function systemExt(I18N){
         return {
           name:m.name||'', label:m.name||'',
           installed:!!m.installed,
+          sizeText:size,
           sha8:String(m.sha256||'').slice(0,8),
           shaFull:String(m.sha256||''),
           tip:[this.tr('modelCatFolder',{folder,target}),size].filter(Boolean).join(' · '),
@@ -224,6 +227,13 @@ function systemExt(I18N){
       try{this.sysStats=await (await fetch('/api/stats')).json();}catch{this.sysStats=null;}
       try{const d=await (await fetch('/api/models')).json(); this.modelCatalog=(d&&d.catalog)||null;}catch{this.modelCatalog=null;}
       if(!this._aiModeLoaded){ this._aiModeLoaded=true; this.loadAiMode(); }
+    },
+    /* Tombol "Muat ulang" header: status + benchmark + mode AI sekaligus. */
+    async reloadSystem(){
+      if(this.sysReloading)return;
+      this.sysReloading=true;
+      try{ await Promise.all([this.refreshStatus(),this.loadBenchmarks(),this.loadAiMode()]); }
+      finally{ this.sysReloading=false; }
     },
 
     /* Bersihkan cache (sinkron di server, tanpa job). */
