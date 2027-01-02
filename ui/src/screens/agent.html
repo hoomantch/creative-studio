@@ -21,7 +21,7 @@
           </template>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
           <div class="space-y-3 min-w-0">
             <!-- Buat task -->
             <div class="panel p-3 space-y-2">
@@ -253,7 +253,7 @@
             </div>
           </div>
         </template>
-        <div class="empty-state py-4 text-xs" x-show="!agentDetail || !agentDetail.task" x-text="tr('agentNoSelection')"></div>
+        <p class="text-xs muted text-center" x-show="!agentDetail || !agentDetail.task" x-cloak x-text="tr('agentNoSelection')"></p>
 
         <!-- Inspector agent -->
         <div class="panel p-3 space-y-2">

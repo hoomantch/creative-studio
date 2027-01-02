@@ -21,13 +21,14 @@
             </div>
             <div class="image-top-actions">
               <div class="vid-proj-picker" x-show="videoMode==='edit'" x-cloak>
-                <select class="field vid-proj-select" x-model="vidProject" @change="setVidProject($event.target.value)" :aria-label="tr('vidProjectAria')" :title="tr('vidProjectAria')">
+                <select class="field vid-proj-select" x-model="vidProject" @change="$event.target.value?setVidProject($event.target.value):closeVidProject()" :aria-label="tr('vidProjectAria')" :title="tr('vidProjectAria')">
                   <option value="" x-text="tr('allProjects')"></option>
                   <template x-for="p in vidProjects" :key="p.id"><option :value="p.id" x-text="vidProjLabel(p)"></option></template>
                 </select>
                 <button type="button" class="btn btn-soft text-sm px-2 py-1.5" @click="toggleVidNewProj()" :aria-expanded="vidNewProj?'true':'false'" x-text="tr('vidNewProject')" :title="tr('vidNewProject')"></button>
                 <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="startVidRename()" :title="tr('vidRename')" :aria-label="tr('vidRename')">✎</button>
-                <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject" @click="askDeleteVidProject()" :title="tr('vidDelete')" :aria-label="tr('vidDelete')">🗑</button>
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1.5" x-show="vidProject" @click="closeVidProject()" x-text="tr('vidCloseProject')"></button>
+                <button type="button" class="btn btn-ghost text-sm px-2 py-1.5" x-show="vidProject&&vidProject!=='umum'" @click="askDeleteVidProject()" :title="tr('vidDeleteProject')" :aria-label="tr('vidDeleteProject')">🗑</button>
               </div>
               <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="refreshVid()" :title="tr('reload')" :aria-label="tr('reload')">↻</button>
               <button type="button" class="btn btn-soft text-sm px-3 py-1.5" x-show="videoMode==='generate'" x-cloak @click="setVideoMode('edit');openVidPanel('results')" x-text="tr('vidResults')"></button>
@@ -96,12 +97,14 @@
                       <div class="vid-media-item" :class="selectedVideo===v.path?'vid-media-on':''">
                         <input type="checkbox" :checked="videoMulti.includes(v.path)" @change="toggleVideoMulti(v.path)" :aria-label="tr('multiPickAdd',{name:v.name||baseName(v.path)})">
                         <button type="button" class="vid-media-main" @click="selectVideo(v.path)" :aria-pressed="selectedVideo===v.path">
-                          <span class="vid-media-ic" aria-hidden="true">▶</span>
-                          <span class="min-w-0 flex-1">
+                           <span class="min-w-0 flex-1">
                             <span class="block vid-media-name truncate" :title="v.name||baseName(v.path)" x-text="v.name||baseName(v.path)"></span>
-                            <span class="block vid-media-meta truncate" :title="vidMediaMeta(v)" x-text="vidMediaMeta(v)"></span>
-                          </span>
-                        </button>
+                             <span class="block vid-media-meta" x-text="vidMediaMeta(v)"></span>
+                           </span>
+                         </button>
+                         <button type="button" class="vid-iconbtn vid-media-delete" x-show="v.kind==='project'" @click="askDeleteVideoMedia(v)" :title="tr('vidDeleteMedia')" :aria-label="tr('vidDeleteMedia')+' · '+(v.name||baseName(v.path))">
+                           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>
+                         </button>
                       </div>
                     </template>
                   </div>
@@ -156,7 +159,8 @@
             <div class="panel p-3">
               <div class="vid-panel-heading flex items-center justify-between gap-2 mb-2">
                 <span class="label" x-text="tr('vidPreview')"></span>
-                <span class="text-xs muted truncate" x-text="vidShowingResult?(tr('vidResult')+(jobSummary(currentJob)?' · '+jobSummary(currentJob):'')):(selectedVideo?videoLabel(selectedVideo):'')"></span>
+                <span class="text-xs muted truncate" x-text="vidShowingResult?(tr('vidResult')+(jobSummary(currentJob)?' · '+jobSummary(currentJob):'')):(videoMode==='edit'&&selectedVideo?videoLabel(selectedVideo):'')"></span>
+                <button type="button" class="btn btn-ghost text-xs px-2 py-1 shrink-0" x-show="videoMode==='edit'&&vidPlayerSrc" @click="closeVidClip()" x-text="tr('vidCloseClip')"></button>
               </div>
               <div class="vid-stage" :class="{'vid-stage-idle':!vidPlayerSrc}" x-ref="stageWrap">
                 <video x-ref="stagePlayer" x-show="vidPlayerSrc" x-cloak preload="metadata" playsinline class="vid-player"
@@ -167,10 +171,11 @@
                   <svg class="ic vid-stage-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
                   <strong x-text="tr(videoMode==='generate'?'vidResult':'vidNoSelectionTitle')"></strong>
                   <span x-text="tr(videoMode==='generate'?'videoGenEmptyStage':'vidEmptyStage')"></span>
+                  <span x-show="videoMode==='generate'" class="vid-format-note" x-text="videoGenRatio+' · '+videoGenPresetSummary(videoGenPreset)"></span>
                   <button type="button" x-show="videoMode==='edit'" class="btn btn-soft px-3 py-1.5" @click="$refs.videoFile.click()" :disabled="uploading" x-text="tr('vidAddMedia')"></button>
                 </div>
                 <span class="vid-stage-badge" x-show="vidShowingResult" x-cloak x-text="tr('vidResult')"></span>
-                <div class="vid-stage-toggle" x-show="curVideoResultUrl" x-cloak>
+                <div class="vid-stage-toggle" x-show="videoMode==='edit'&&curVideoResultUrl" x-cloak>
                   <button type="button" class="vid-toggle-btn" :class="!vidShowingResult?'vid-toggle-on':''" @click="showSource()" :aria-pressed="!vidShowingResult" x-text="tr('vidSource')"></button>
                   <button type="button" class="vid-toggle-btn" :class="vidShowingResult?'vid-toggle-on':''" @click="showResult()" :aria-pressed="vidShowingResult" x-text="tr('vidResult')"></button>
                 </div>
@@ -197,7 +202,7 @@
                 <div class="img-prog" role="progressbar" :aria-label="tr('processing')"></div>
               </div>
               <!-- Gagal -->
-              <div x-show="currentJob.error" x-cloak class="alert-err space-y-1.5 p-2 mt-2">
+              <div x-show="currentJob.error&&(videoMode==='edit'||currentJob.meta?.generation==='wan')" x-cloak class="alert-err space-y-1.5 p-2 mt-2">
                 <span class="text-xs font-medium" style="color:var(--err)" x-text="tr('jobFailed')"></span>
                 <p class="text-xs muted" x-text="(currentJob.error||'').slice(0,160)"></p>
                 <div class="flex items-center gap-1.5">
@@ -214,6 +219,7 @@
               </div>
             </div>
 
+          </div>
             <!-- Timeline (klik trek untuk melompat ke posisi) -->
             <div class="panel p-3 vid-timeline" x-show="videoMode==='edit'" x-cloak>
               <div class="flex items-center justify-between gap-2 mb-2">
@@ -362,8 +368,6 @@
                 <button type="button" class="btn btn-soft text-xs px-2 py-1 shrink-0" disabled :title="tr('vidPickClip')" x-text="tr('tlSeqAdd')"></button>
               </div>
             </div>
-          </div>
-
           <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
           <aside class="panel p-3 vid-inspector">
             <span class="label vid-inspector-heading" x-text="tr(videoMode==='generate'?'genTitle':'vidInspector')"></span>
@@ -731,8 +735,13 @@
 
               </div>
               <div x-show="videoMode==='edit'&&!selectedVideo&&!videoMulti.length" x-cloak class="vid-inspector-empty">
-                <div class="vid-selection-empty">
-                  <span class="label" x-text="tr('vidNoSelectionTitle')"></span>
+                <div class="vid-project-overview">
+                  <strong x-text="vidProject?vidProjLabel(vidProjects.find(p=>p.id===vidProject)||{id:vidProject,name:vidProject}):tr('allProjects')"></strong>
+                  <dl>
+                    <div><dt x-text="tr('vidSource')"></dt><dd x-text="vidCounts.project"></dd></div>
+                    <div><dt x-text="tr('vidResults')"></dt><dd x-text="vidCounts.results"></dd></div>
+                    <div><dt x-text="tr('tlDraftTrack')"></dt><dd x-text="manualEdlEntries.length"></dd></div>
+                  </dl>
                   <p class="text-xs muted" x-text="tr('vidPickClip')"></p>
                   <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="openVidPanel('media'); $nextTick(() => ($refs.videoUploadButton.closest('.vid-library').querySelector('.vid-media-main') || $refs.videoUploadButton).focus())" x-text="tr('vidOpenMedia')"></button>
                 </div>

@@ -1323,6 +1323,8 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_video()
         elif parsed.path == "/api/upload-video":
             self.handle_upload_video()
+        elif parsed.path == "/api/delete-video-media":
+            self.handle_delete_video_media()
         elif parsed.path == "/api/projects":
             self.handle_project_action()
         elif parsed.path == "/api/upload-aux":
@@ -1658,6 +1660,48 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 add(f, "results", DEFAULT_PROJECT_ID)
         self.send_json(videos)
 
+    def handle_delete_video_media(self):
+        """Delete one uploaded video listed in the project media library."""
+        path = self.read_params().get("path", "")
+        parts = path.split("/")
+        if (len(parts) not in (2, 3) or parts[0] != "projects"
+                or any(part in ("", ".", "..") for part in parts)
+                or any(char in path for char in ("\\", ":", "\0"))
+                or Path(parts[-1]).suffix.lower() != ".mp4"):
+            self.send_json({"error": "Path media proyek tidak valid"}, 400)
+            return
+
+        with _PROJECTS_LOCK:
+            if len(parts) == 3 and not any(
+                p["id"] == parts[1] and p["id"] != DEFAULT_PROJECT_ID
+                for p in _load_projects()["projects"]
+            ):
+                self.send_json({"error": "Proyek media tidak ditemukan"}, 404)
+                return
+            root = PROJECTS_DIR.resolve()
+            target = root.joinpath(*parts[1:])
+            try:
+                if target.resolve() != target or not target.is_file():
+                    self.send_json({"error": "Media proyek tidak ditemukan"}, 404)
+                    return
+                with _jobs_lock:
+                    for job in jobs.values():
+                        if job.get("type") != "video" or job.get("status") not in ("queued", "running"):
+                            continue
+                        meta = job.get("meta") or {}
+                        sources = [meta.get("video") or "", *(meta.get("inputs") or [])]
+                        if any(os.path.normcase(path) == os.path.normcase(source) for source in sources):
+                            self.send_json({"error": "Media sedang dipakai oleh job video"}, 409)
+                            return
+                    target.unlink()
+            except FileNotFoundError:
+                self.send_json({"error": "Media proyek tidak ditemukan"}, 404)
+                return
+            except (OSError, RuntimeError) as exc:
+                self.send_json({"error": f"Gagal menghapus media: {exc}"}, 500)
+                return
+        self.send_json({"ok": True, "deleted": path})
+
     def handle_projects(self):
         """Daftar proyek video + jumlah media (GET /api/projects)."""
         data = _load_projects()
@@ -1731,9 +1775,19 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 if not target:
                     self.send_json({"error": f"Proyek tidak ditemukan: {pid}"}, 404)
                     return
+                root = PROJECTS_DIR.resolve()
+                folder = root / pid
+                try:
+                    if folder.parent != root or folder == root or folder.resolve() != folder:
+                        self.send_json({"error": "Folder proyek tidak valid"}, 400)
+                        return
+                    if folder.exists():
+                        shutil.rmtree(folder)
+                except (OSError, RuntimeError) as exc:
+                    self.send_json({"error": f"Gagal menghapus folder proyek: {exc}"}, 500)
+                    return
                 data["projects"] = [p for p in data["projects"] if p["id"] != pid]
                 _save_projects(data)
-            shutil.rmtree(PROJECTS_DIR / pid, ignore_errors=True)
             self.send_json({"ok": True, "action": "delete", "id": pid})
         elif action == "preset":
             pid = str(params.get("id") or "").strip()

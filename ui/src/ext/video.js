@@ -101,7 +101,9 @@ function videoExt(I18N){
     vidNoMatch:'Tidak ada video yang cocok.',vidShowAllMedia:'Tampilkan semua',
     vidProjectDefault:'Umum',vidNewProject:'+ Proyek',vidProjectAria:'Pilih proyek video',vidCreateProject:'Buat proyek',vidProjectNamePh:'Nama proyek, mis. Promo produk',vidProjCreated:'Proyek dibuat',vidProjNameReq:'Nama proyek wajib diisi',
     vidRename:'Ubah nama',vidRenamePh:'Nama proyek baru…',vidRenameSave:'Simpan',vidDelete:'Hapus',vidRenameOk:'Nama proyek diperbarui',vidProjNeed:'Pilih proyek terlebih dahulu.',
-    delProjTitle:'Hapus proyek ini?',delProjBody:'Folder proyek dan media di dalamnya dihapus; hasil render dikembalikan ke proyek Umum.',delProjOk:'Proyek dihapus',
+     delProjTitle:'Hapus proyek ini?',delProjBody:'Folder proyek “{name}” dan media di dalamnya akan dihapus permanen. Hasil render dikembalikan ke proyek Umum.',delProjOk:'Proyek dihapus',
+     vidCloseProject:'Tutup proyek',vidCloseClip:'Tutup klip',vidDeleteProject:'Hapus proyek',vidDeleteMedia:'Hapus media',
+     vidDeleteMediaBody:'“{name}” akan dihapus permanen dari penyimpanan lokal. Referensinya juga dihapus dari urutan dan draft potongan.',vidMediaDeleted:'Media dihapus',
      videoModeHeading:'Pilih alur video',videoModeEdit:'Edit video',videoModeGenerate:'Buat video',
      subVideoGenerate:'Buat video dengan model AI lokal Wan 2.2.',
      vidPreview:'Pratinjau',vidSource:'Sumber',vidResult:'Hasil',vidEmptyStage:'Unggah video atau pilih klip di panel Media untuk mulai.',
@@ -211,7 +213,9 @@ function videoExt(I18N){
     vidNoMatch:'No matching videos.',vidShowAllMedia:'Show all',
     vidProjectDefault:'General',vidNewProject:'+ Project',vidProjectAria:'Select video project',vidCreateProject:'Create project',vidProjectNamePh:'Project name, e.g. Product promo',vidProjCreated:'Project created',vidProjNameReq:'Project name is required',
     vidRename:'Rename',vidRenamePh:'New project name…',vidRenameSave:'Save',vidDelete:'Delete',vidRenameOk:'Project name updated',vidProjNeed:'Pick a project first.',
-    delProjTitle:'Delete this project?',delProjBody:'The project folder and its media are deleted; rendered results return to the General project.',delProjOk:'Project deleted',
+     delProjTitle:'Delete this project?',delProjBody:'The “{name}” project folder and its media will be permanently deleted. Rendered results return to the General project.',delProjOk:'Project deleted',
+     vidCloseProject:'Close project',vidCloseClip:'Close clip',vidDeleteProject:'Delete project',vidDeleteMedia:'Delete media',
+     vidDeleteMediaBody:'“{name}” will be permanently deleted from local storage. It will also be removed from the sequence and draft cuts.',vidMediaDeleted:'Media deleted',
      videoModeHeading:'Choose a video workflow',videoModeEdit:'Edit video',videoModeGenerate:'Generate video',
      subVideoGenerate:'Create video with the local Wan 2.2 AI model.',
      vidPreview:'Preview',vidSource:'Source',vidResult:'Result',vidEmptyStage:'Upload a video or pick a clip in the Media panel to start.',
@@ -305,8 +309,11 @@ function videoExt(I18N){
       ].map(g=>Object.assign(g,{items:list.filter(v=>this.vidKind(v)===g.key)}))
        .filter(g=>g.items.length);
     },
-    get vidShowingResult(){ return this.playerView==='result'&&!!this.curVideoResultUrl; },
-    get vidPlayerSrc(){ return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl(); },
+    get vidShowingResult(){ return (this.videoMode==='generate'||this.playerView==='result')&&!!this.curVideoResultUrl; },
+    get vidPlayerSrc(){
+      if(this.videoMode==='generate')return this.curVideoResultUrl;
+      return this.vidShowingResult?this.curVideoResultUrl:this.sourceUrl();
+    },
      get compileVideos(){ return (this.videoMulti&&this.videoMulti.length)?this.videoMulti:(this.selectedVideo?[this.selectedVideo]:[]); },
      get sceneEdlAvailable(){
        return !!(this.sceneEdlJobId&&this.sceneEdlJobId===this.currentJob?.job_id&&this.sceneEdlEntries.length);
@@ -328,17 +335,19 @@ function videoExt(I18N){
      },
     get curVideoResultUrl(){
       const j=this.currentJob;
-      if(!j||j.type!=='video'||j.status!=='completed')return '';
+       if(!j||j.type!=='video'||j.status!=='completed')return '';
+       if(this.videoMode==='generate'&&j.meta?.generation!=='wan')return '';
       const o=j.meta&&j.meta.out;
       return o?this.videoPathUrl(o):'';
     },
-    get vidJobActive(){ const j=this.currentJob; return !!(j&&j.type==='video'&&['queued','running'].includes(j.status)); },
+    get vidJobActive(){ const j=this.currentJob; return !!(j&&j.type==='video'&&(this.videoMode!=='generate'||j.meta?.generation==='wan')&&['queued','running'].includes(j.status)); },
     get deletableJob(){
       const ok=j=>!!(j&&j.type==='video'&&j.status==='completed'&&((j.meta&&j.meta.out)||j.output_path));
       if(ok(this.currentJob))return this.currentJob;
       return this.jobsOfType('video').find(ok)||null;
     },
     get exportUrl(){
+      if(this.videoMode==='generate')return this.curVideoResultUrl;
       const j=this.jobsOfType('video').find(x=>x.status==='completed'&&x.meta&&x.meta.out);
       const u=j?this.videoPathUrl(j.meta.out):'';
       return u||this.curVideoResultUrl;
@@ -440,7 +449,15 @@ function videoExt(I18N){
       if(this.vidProject && !this.vidProjects.some(p=>p.id===this.vidProject)) this.vidProject='';
       if(previous!==this.vidProject)this.loadManualEdl();
     },
-    setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} this.loadVidPreset(); this.loadManualEdl(); },
+     setVidProject(id){ this.vidProject=id||''; try{localStorage.setItem('cs-vid-project',this.vidProject);}catch{} this.loadVidPreset(); this.loadManualEdl(); },
+     closeVidProject(){
+       this.closeVidClip();
+       this.clearVideoMulti();
+       this.vidSearch='';
+       this.vidNewProj=false;
+       this.vidRenameProj=false;
+       this.setVidProject('');
+     },
     manualEdlStorageKey(){ return 'cs-vid-edl:'+(this.vidProject||'umum'); },
     loadManualEdl(){
       let entries=[];
@@ -522,9 +539,10 @@ function videoExt(I18N){
         }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
       }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
     },
-    askDeleteVidProject(){
-      if(!this.vidProject){ this.notify('ℹ️',this.tr('notifyInfo'),this.tr('vidProjNeed')); return; }
-      this.pendingConfirm={kind:'deleteProject',id:this.vidProject,titleKey:'delProjTitle',bodyKey:'delProjBody'};
+     askDeleteVidProject(){
+       if(!this.vidProject||this.vidProject==='umum')return;
+       const name=this.vidProjects.find(project=>project.id===this.vidProject)?.name||this.vidProject;
+       this.pendingConfirm={kind:'deleteProject',id:this.vidProject,titleKey:'delProjTitle',bodyKey:'delProjBody',bodyParams:{name}};
     },
     async doDeleteVidProject(id){
       if(!id)return;
@@ -532,9 +550,9 @@ function videoExt(I18N){
         const d=await this.post('/api/projects',{action:'delete',id});
         if(d&&d.ok){
           this.vidProjects=(this.vidProjects||[]).filter(x=>x.id!==id);
-          if(this.vidProject===id)this.vidProject='';
-          this.vidRenameProj=false;
-          try{ localStorage.setItem('cs-vid-project',this.vidProject); }catch{}
+           this.removeVidMediaReferences(path=>path.startsWith('projects/'+id+'/'));
+           try{ localStorage.removeItem('cs-vid-edl:'+id); }catch{}
+           if(this.vidProject===id)this.closeVidProject();
           this.notify('🗑️',this.tr('delProjOk'),id);
           await this.loadVidProjects(); await this.loadVideos();
         }else if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
@@ -708,7 +726,7 @@ function videoExt(I18N){
       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
       finally{this.isProcessing=false;}
     },
-    selectVideo(path){
+     selectVideo(path){
       if(path!==this.selectedVideo)this.manualEdlSelectedId=0;
       this.selectedVideo=path; this.playerView='source'; this.playerTime=0; this.playerDur=this.videoDuration(path); this.vidPanel='media';
     },
@@ -771,6 +789,50 @@ function videoExt(I18N){
        const start=Math.max(0,Number(this.clipStart)||0), end=Math.max(0,Number(this.playerTime)||0);
        if(end<=start){ this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return; }
        this.clipDuration=Number((end-start).toFixed(3));
+     },
+     closeVidClip(){
+       this.selectVideo('');
+       this.playerPlaying=false;
+     },
+     askDeleteVideoMedia(media){
+       if(media.kind!=='project')return;
+       this.pendingConfirm={kind:'deleteVideoMedia',path:media.path,titleKey:'vidDeleteMedia',
+         bodyKey:'vidDeleteMediaBody',bodyParams:{name:media.name||this.baseName(media.path)}};
+     },
+     async doDeleteVideoMedia(path){
+       try{
+         const d=await this.post('/api/delete-video-media',{path});
+         if(!d?.ok){ this.notify('⚠️',this.tr('notifyFailed'),d?.error||''); return; }
+         this.removeVidMediaReferences(source=>source===path);
+         this.videos=this.videos.filter(media=>media.path!==path);
+         this.notify('🗑️',this.tr('vidMediaDeleted'),this.baseName(path));
+         await this.loadVidProjects();
+         await this.loadVideos();
+       }catch(e){this.notify('⚠️',this.tr('notifyFailed'),e.message);}
+     },
+     removeVidMediaReferences(matches){
+       if(matches(this.selectedVideo||''))this.closeVidClip();
+       this.videoMulti=this.videoMulti.filter(path=>!matches(path));
+       this.vidSequence=this.vidSequence.filter(path=>!matches(path));
+       for(const path of Object.keys(this.vidSeqTrans)){
+         if(matches(path))delete this.vidSeqTrans[path];
+       }
+       if(this.manualEdlSelectedEntry&&matches(this.manualEdlSelectedEntry.source))this.clearManualEdlSelection();
+       const keptEntries=this.manualEdlEntries.filter(entry=>!matches(entry.source));
+       if(keptEntries.length!==this.manualEdlEntries.length){
+         this.manualEdlEntries=keptEntries;
+         this.saveManualEdl();
+       }
+       try{
+         for(const key of Object.keys(localStorage)){
+           if(!key.startsWith('cs-vid-edl:')||key===this.manualEdlStorageKey())continue;
+           let entries;
+           try{entries=JSON.parse(localStorage.getItem(key));}catch{continue;}
+           if(!Array.isArray(entries))continue;
+           const kept=entries.filter(entry=>!matches(String(entry?.source||'')));
+           if(kept.length!==entries.length)localStorage.setItem(key,JSON.stringify(kept));
+         }
+       }catch{}
      },
      addManualEdlEntry(){
        const source=String(this.selectedVideo||''), start=Number(this.clipStart), duration=Number(this.clipDuration);
@@ -1099,8 +1161,10 @@ function videoExt(I18N){
       if(!path)return;
       try{
         const d=await this.post('/api/delete',{path,job_id:(job&&job.job_id)||''});
-        if(d&&d.error)this.notify('⚠️',this.tr('notifyFailed'),d.error);
-        else this.notify('🗑️',this.tr('delOk'),this.baseName(path));
+         if(!d?.ok){this.notify('⚠️',this.tr('notifyFailed'),d?.error||''); return;}
+         this.notify('🗑️',this.tr('delOk'),this.baseName(path));
+         this.removeVidMediaReferences(source=>source===path.replace(/\\/g,'/'));
+         await this.loadVideos();
         if(this.currentJob&&job&&this.currentJob.job_id===job.job_id)
           this.currentJob={job_id:'',status:'',meta:{},result:null,error:null,output_path:null};
         await this.loadHistory();
