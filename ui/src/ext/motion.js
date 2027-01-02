@@ -14,7 +14,7 @@ function motionExt(I18N){
     mvCreateBeforePreview:'Buat proyek sebelum memeriksa atau merender komposisi.',
     mvCheckRender:'Cek & render',mvRenderPending:'Hasil siap ditonton setelah render selesai.',
     mvCheckInvalid:'Respons pemeriksaan komposisi tidak valid.',
-    mvSceneDurationInvalid:'Isi durasi setiap adegan dengan angka bulat antara 1 dan 120 detik.',
+    mvSceneDurationInvalid:'Isi durasi setiap adegan dengan angka bulat antara 1 dan 300 detik.',
     mvBriefTooLong:'Ringkas brief dan rencana adegan hingga {limit} karakter. Saat ini {count} karakter.',
   });
   Object.assign(I18N.en,{
@@ -23,7 +23,7 @@ function motionExt(I18N){
     mvCreateBeforePreview:'Create a project before checking or rendering the composition.',
     mvCheckRender:'Check & render',mvRenderPending:'The result will be available when rendering finishes.',
     mvCheckInvalid:'The composition check returned an invalid response.',
-    mvSceneDurationInvalid:'Enter a whole number between 1 and 120 seconds for each scene.',
+    mvSceneDurationInvalid:'Enter a whole number between 1 and 300 seconds for each scene.',
     mvBriefTooLong:'Shorten the brief and storyboard to {limit} characters. Current length: {count}.',
   });
   Object.assign(I18N.id,{
@@ -47,7 +47,33 @@ function motionExt(I18N){
   Object.assign(I18N.id,{mvProgress:'Progres pembuatan video',mvStoryboard:'Rencana adegan',mvStoryboardHint:'Pecah video menjadi beberapa adegan. Rencana ini ikut disimpan ke brief proyek dan menjadi panduan Agent.',mvScene:'Adegan',mvSceneTitle:'Nama adegan',mvSceneVisual:'Visual / aksi',mvSceneDuration:'Detik',mvAddScene:'Tambah adegan',mvRemoveScene:'Hapus adegan',mvSceneDurationMismatch:'Total durasi adegan berbeda dari durasi video. Sesuaikan agar pacing lebih konsisten.',mvCreate:'Buat video',mvBack:'Template dan proyek lama',mvBrief:'Brief',mvStory:'Arah cerita',mvCompose:'Susun',mvPreview:'Hasil',mvRender:'Render',mvPrev:'Sebelumnya',mvNext:'Berikutnya',mvAbout:'Videonya tentang apa?',mvDur:'Durasi (detik)',mvStyle:'Gaya (opsional)',mvFree:'Bebas',mvBrand:'Materi brand (opsional)',mvColor:'Warna',mvLogo:'Logo',mvMedia:'Gambar / footage',mvMusic:'Musik',mvAssetOk:'Materi ditambahkan',mvAssetRemove:'Hapus materi',mvAssetsHint:'Materi dipindah ke folder proyek saat proyek dibuat di langkah Susun.',mvMake:'Buat proyek',mvStoryHint:'Pilih template sebagai dasar. Template pertama dipilih otomatis; proyek dibuat di langkah berikutnya.',mvNoProject:'Buat proyek di langkah Susun dulu.',mvComposeHint:'Proyek starter sudah dibuat. Salin instruksi ini ke Claude atau opencode untuk menyusun adegannya, lalu jalankan Cek komposisi sebelum Render.',mvCopy:'Salin instruksi',mvCopied:'Instruksi disalin'});
   Object.assign(I18N.en,{mvProgress:'Video creation progress',mvStoryboard:'Storyboard',mvStoryboardHint:'Break the video into scenes. This plan is saved with the project brief and guides the Agent.',mvScene:'Scene',mvSceneTitle:'Scene title',mvSceneVisual:'Visual / action',mvSceneDuration:'Seconds',mvAddScene:'Add scene',mvRemoveScene:'Remove scene',mvSceneDurationMismatch:'Scene durations do not match the video duration. Adjust them for more consistent pacing.',mvCreate:'Create video',mvBack:'Templates and projects',mvBrief:'Brief',mvStory:'Direction',mvCompose:'Compose',mvPreview:'Results',mvRender:'Render',mvPrev:'Previous',mvNext:'Next',mvAbout:'What is the video about?',mvDur:'Duration (seconds)',mvStyle:'Style (optional)',mvFree:'Free',mvBrand:'Brand assets (optional)',mvColor:'Color',mvLogo:'Logo',mvMedia:'Images / footage',mvMusic:'Music',mvAssetOk:'Asset added',mvAssetRemove:'Remove asset',mvAssetsHint:'Assets move into the project folder when the project is created in the Compose step.',mvMake:'Create project',mvStoryHint:'Pick a base template. The first template is selected automatically; the project is created in the next step.',mvNoProject:'Create a project in the Compose step first.',mvComposeHint:'Starter project created. Copy these instructions into Claude or opencode to compose the scenes, then run Check composition before Render.',mvCopy:'Copy instructions',mvCopied:'Instructions copied'});
   Object.assign(I18N.id,{mvRatio:'Rasio',mvRatioAuto:'Rasio template',mvRatioHint:'Kosong = rasio bawaan template. Rasio lain penskalaan kanvas dengan crop terpusat.'});
+  Object.assign(I18N.id,{
+    mvRefs:'Referensi: link atau foto/video (opsional)',
+    mvRefsHint:'Tambah link referensi ATAU unggah foto / video asli. Semuanya tersimpan di brief proyek sebagai arahan AI.',
+    mvRefsPh:'https://… (foto, video, atau halaman referensi)',
+    mvRefsAdd:'Tambah',
+    mvRefsUpload:'Unggah foto / video',
+    mvRefsInvalid:'Masukkan URL yang diawali http:// atau https://.',
+    mvRefsFull:'Maksimal 5 referensi (link + file).',
+    mvRefsRemove:'Hapus referensi',
+    mvRefsCount:'{n} referensi',
+    mvDurCustomPh:'Custom (3–300)',
+    mvDurInvalid:'Durasi harus antara 3 dan 300 detik.',
+  });
   Object.assign(I18N.en,{mvRatio:'Aspect ratio',mvRatioAuto:'Template ratio',mvRatioHint:'Empty = the template default. Other ratios scale the canvas with a centered crop.'});
+  Object.assign(I18N.en,{
+    mvRefs:'References: link or photo/video (optional)',
+    mvRefsHint:'Add reference links OR upload real photos / videos. All are saved in the project brief to guide the AI.',
+    mvRefsPh:'https://… (photo, video, or reference page)',
+    mvRefsAdd:'Add',
+    mvRefsUpload:'Upload photo / video',
+    mvRefsInvalid:'Enter a URL starting with http:// or https://.',
+    mvRefsFull:'Maximum 5 references (links + files).',
+    mvRefsRemove:'Remove reference',
+    mvRefsCount:'{n} references',
+    mvDurCustomPh:'Custom (3–300)',
+    mvDurInvalid:'Duration must be between 3 and 300 seconds.',
+  });
   Object.assign(I18N.id,{
     mvSubtitle:'Subjudul / keterangan (opsional)',mvSubtitlePh:'mis. Creative Studio · 2026',
     mvMakeNew:'Buat proyek baru dari konfigurasi ini',mvCreatedBtn:'Proyek sudah dibuat',
@@ -109,13 +135,15 @@ function motionExt(I18N){
   const CAT={judul:'catJudul',kutipan:'catKutipan',promo:'catPromo',sosial:'catSosial',penjelasan:'catPenjelasan',cerita:'catCerita',data:'catData',info:'catInfo',hiburan:'catHiburan',umum:'catUmum'};
   const ASSET_ACCEPT={logo:'.png,.jpg,.jpeg,.webp,.svg,.gif',
     media:'.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.mkv,.avi',
-    music:'.mp3,.wav,.m4a,.aac,.ogg,.flac'};
+    music:'.mp3,.wav,.m4a,.aac,.ogg,.flac',
+    ref:'.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.mkv,.avi'};
   return {
     motionTemplates:[], motionTplQuery:'', motionTplCat:'', selectedTemplate:'', motionTitle:'', motionSubtitle:'', motionBrief:'', motionBusy:false,
     motionView:'create', motionStep:'brief', motionSteps:steps, motionDur:15, motionStyle:'', motionAccent:'#d1fe17',
     motionRatio:'',
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
+    motionRefs:[], motionRefDraft:'', motionRefFiles:[], motionRefBusy:false,
     motionCreatedProject:'', motionProjectSig:'',
     motionPreflight:null, motionPreflightBusy:false, motionRenderErr:'',
     hfCatalogItems:[], hfCatalogQuery:'', hfCatalogType:'all', hfCatalogLoading:false,
@@ -194,12 +222,48 @@ function motionExt(I18N){
       finally{ this.motionAssetBusy=false; }
     },
     removeMotionAsset(i){ this.motionAssets.splice(i,1); },
-    motionAssetPayload(){ return JSON.stringify(this.motionAssets.map(a=>({kind:a.kind,file:a.name}))); },
+    motionAddRef(){
+      const u=(this.motionRefDraft||'').trim();
+      if(!u)return;
+      if(!/^https?:\/\/\S+$/i.test(u)){ this.notify('⚠️',this.tr('needInput'),this.tr('mvRefsInvalid')); return; }
+      if(this.motionRefCount>=5){ this.notify('⚠️',this.tr('needInput'),this.tr('mvRefsFull')); return; }
+      if(this.motionRefs.includes(u))return;
+      this.motionRefs.push(u); this.motionRefDraft='';
+    },
+    motionRemoveRef(i){ this.motionRefs.splice(i,1); },
+    get motionRefCount(){ return (this.motionRefs||[]).length+(this.motionRefFiles||[]).length; },
+    motionRemoveRefFile(i){ this.motionRefFiles.splice(i,1); },
+    async motionUploadRef(input){
+      const f=input&&input.files&&input.files[0];
+      if(input)input.value='';
+      if(!f||this.motionRefBusy)return;
+      if(this.motionRefCount>=5){ this.notify('⚠️',this.tr('needInput'),this.tr('mvRefsFull')); return; }
+      this.motionRefBusy=true;
+      try{
+        const fd=new FormData(); fd.append('file',f);
+        const r=await fetch('/api/upload-motion-asset?kind=ref',{method:'POST',body:fd});
+        const d=await r.json().catch(()=>({}));
+        if(r.ok&&d.ok){ this.motionRefFiles.push({name:d.name,size:d.size}); this.notify('✅',this.tr('mvAssetOk'),d.name); }
+        else this.notify('⚠️',this.tr('notifyFailed'),(d&&d.error)||('HTTP '+r.status));
+      }catch(e){ this.notify('⚠️',this.tr('notifyFailed'),e.message); }
+      finally{ this.motionRefBusy=false; }
+    },
+    motionRefPayload(){
+      const items=(this.motionRefs||[]).map(u=>({kind:'link',url:u}))
+        .concat((this.motionRefFiles||[]).map(f=>({kind:'file',file:f.name})));
+      return JSON.stringify(items);
+    },
+    motionAssetPayload(){
+      const items=this.motionAssets.map(a=>({kind:a.kind,file:a.name}))
+        .concat((this.motionRefFiles||[]).map(f=>({kind:'ref',file:f.name})));
+      return JSON.stringify(items);
+    },
     motionProjectConfig(){
       return JSON.stringify({
         template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
         brief:this.motionBrief,duration:this.motionDur,style:this.motionStyle,ratio:this.motionRatio,
         accent:this.motionAccent,scenes:this.motionScenes,assets:(this.motionAssets||[]).map(a=>a.kind+':'+a.name),
+        refs:(this.motionRefs||[]).concat((this.motionRefFiles||[]).map(f=>f.name)),
       });
     },
     get motionConfigDirty(){
@@ -228,7 +292,7 @@ function motionExt(I18N){
       }).join('\n');
     },
     motionBriefError(brief=this.motionFullBrief()){
-      if(this.motionScenes.some(({duration})=>!Number.isInteger(duration)||duration<1||duration>120)){
+      if(this.motionScenes.some(({duration})=>!Number.isInteger(duration)||duration<1||duration>300)){
         return this.tr('mvSceneDurationInvalid');
       }
       const count=Array.from(brief).length;
@@ -240,6 +304,8 @@ function motionExt(I18N){
         'Durasi: '+this.motionDur+' detik',
         this.motionSubtitle.trim()&&'Subjudul: '+this.motionSubtitle.trim(),
         this.motionStyle&&'Gaya: '+this.motionStyle,
+        (this.motionRefs||[]).length&&'Referensi: '+this.motionRefs.join(', '),
+        (this.motionRefFiles||[]).length&&'File referensi: '+this.motionRefFiles.map(f=>f.name).join(', '),
         this.tr('mvStoryboard')+':',this.motionStoryboardText(),
       ].filter(Boolean).join('\n');
     },
@@ -306,11 +372,6 @@ function motionExt(I18N){
     tplName(t){ if(!t)return ''; return (this.lang==='en'?(t.name_en||t.name_id):t.name_id)||t.id||''; },
     tplDesc(t){ if(!t)return ''; return (this.lang==='en'?(t.desc_en||t.desc_id):t.desc_id)||''; },
     tplBadge(t){ if(!t)return ''; return (t.width||'?')+'×'+(t.height||'?')+' px · '+(t.duration||'?')+' '+this.tr('sec'); },
-    tplRatio(t){
-      if(!t||!t.width||!t.height)return 'HD';
-      if(Number(t.width)===Number(t.height))return '1:1';
-      return Number(t.height)>Number(t.width)?'9:16':'16:9';
-    },
 
     // Override: muat daftar proyek HF, galeri template motion, dan katalog blok.
     async loadHfProjects(){
@@ -394,10 +455,12 @@ function motionExt(I18N){
           template:this.selectedTemplate,title:this.motionTitle,subtitle:this.motionSubtitle,
           brief,duration:this.motionDur,style:this.motionStyle,ratio:this.motionRatio,
           accent:this.motionAccent,assets:this.motionAssetPayload(),
+          refs:JSON.stringify(this.motionRefs||[]),
         });
         if(d&&d.project){
           this.notify('✅',this.tr('tplCreated'),this.tr('tplCreatedMsg',{name:d.slug||this.baseName(d.project)}));
           this.motionAssets=[];
+          this.motionRefs=[]; this.motionRefDraft=''; this.motionRefFiles=[];
           await this.loadHfProjects();
           this.selectedProject=d.project;
           this.renderOutput=d.default_output?this.baseName(d.default_output).replace(/\.mp4$/i,''):'';

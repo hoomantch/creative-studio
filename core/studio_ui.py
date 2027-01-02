@@ -108,9 +108,11 @@ HF_CATALOG_CACHE_TTL = 300.0
 _hf_catalog_lock = threading.Lock()
 _hf_catalog_cache = {}  # (q, type, tag) -> (stored_at, normalized)
 _MOTION_ACCENT_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+# Link referensi motion: hanya URL http/https (tanpa spasi internal).
+_MOTION_REF_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
 _MOTION_PLACEHOLDER_RE = re.compile(r"\{\{([A-Z_]+)\}\}")
 MOTION_DURATION_MIN = 3
-MOTION_DURATION_MAX = 120
+MOTION_DURATION_MAX = 300
 MOTION_STYLE_MAX = 120
 # Rasio video sebagai parameter scaffold (template tetap rasio-netral).
 MOTION_RATIOS = {"16:9": (1920, 1080), "9:16": (1080, 1920),
@@ -172,10 +174,15 @@ MOTION_ASSET_KINDS = {
     "media": {".png", ".jpg", ".jpeg", ".webp", ".gif",
               ".mp4", ".mov", ".webm", ".mkv", ".avi"},
     "music": {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"},
+    # Referensi AI (foto/video acuan): ikut disalin ke assets/ proyek,
+    # tidak disisipkan ke markup template.
+    "ref": {".png", ".jpg", ".jpeg", ".webp", ".gif",
+            ".mp4", ".mov", ".webm", ".mkv", ".avi"},
 }
 MOTION_ASSET_LIMITS = {"logo": 25 * 1024 * 1024,
                        "media": MAX_UPLOAD_BYTES,
-                       "music": MAX_AUX_BYTES}
+                       "music": MAX_AUX_BYTES,
+                       "ref": MAX_UPLOAD_BYTES}
 MOTION_STAGING_TTL_H = 48  # file staging lebih tua dari ini dibersihkan best-effort
 
 # Persistent history (output/ui/history.json)
@@ -916,7 +923,7 @@ def _motion_slug(text):
 
 
 def _motion_normalize_duration(raw, default):
-    """Durasi komposisi (detik): angka 3..120; nilai tak valid -> default template."""
+    """Durasi komposisi (detik): angka 3..300; nilai tak valid -> default template."""
     try:
         val = float(raw)
     except (TypeError, ValueError):
@@ -2775,7 +2782,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         exts = MOTION_ASSET_KINDS.get(kind)
         if not exts:
             self._drain_body()
-            self.send_json({"error": "Jenis materi tidak dikenal. Gunakan: logo, media, music"}, 400)
+            self.send_json({"error": "Jenis materi tidak dikenal. Gunakan: logo, media, music, ref"}, 400)
             return
         self._prune_motion_staging()
         self._stream_upload(MOTION_ASSET_LIMITS[kind],
@@ -2969,6 +2976,32 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                         continue
                     seen.add(f.lower())
                     wanted.append((k, f))
+        # Link referensi (foto/video/motif/halaman) untuk arahan AI.
+        refs = []
+        raw_refs = params.get("refs")
+        if raw_refs:
+            try:
+                arr = json.loads(raw_refs) if isinstance(raw_refs, str) else raw_refs
+            except (json.JSONDecodeError, TypeError, ValueError):
+                arr = None
+            if not isinstance(arr, list):
+                self.send_json({"error": "Referensi harus berupa daftar URL"}, 400)
+                return
+            seen_ref = set()
+            for item in arr:
+                u = " ".join(str(item or "").split())[:2000]
+                if not _MOTION_REF_RE.match(u):
+                    self.send_json(
+                        {"error": "Referensi bukan URL http/https: " + (u[:80] or "(kosong)")}, 400)
+                    return
+                key = u.lower()
+                if key in seen_ref:
+                    continue
+                seen_ref.add(key)
+                refs.append(u)
+            if len(refs) > 5:
+                self.send_json({"error": "Maksimal 5 link referensi"}, 400)
+                return
         src_html = MOTION_TEMPLATES_DIR / tid / "index.html"
         try:
             template_html = src_html.read_text(encoding="utf-8")
@@ -3001,6 +3034,9 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         # Hanya file yang benar-benar masih ada di staging yang ikut.
         moved = [(k, f) for k, f in wanted if (MOTION_STAGING_DIR / f).is_file()]
         brief_assets = [{"kind": k, "path": "assets/" + f} for k, f in moved]
+        # File referensi (foto/video asli) ikut tercatat di brief sebagai
+        # arahan AI, sama seperti link referensi.
+        refs = refs + ["assets/" + f for k, f in moved if k == "ref"]
         by_kind = {}
         for k, f in moved:
             by_kind.setdefault(k, []).append(f)
@@ -3064,6 +3100,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "accent": accent,
                 "composition_id": comp_id,
                 "assets": brief_assets,
+                "references": refs,
                 "created_at": created_at,
             }, ensure_ascii=False, indent=2) + "\n",
         }
@@ -3096,6 +3133,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             "duration": duration,
             "style": style,
             "assets": len(brief_assets),
+            "references": refs,
             "files": list(files.keys()),
         })
 
@@ -3196,7 +3234,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 return
             if step == "compose":
                 try:
-                    dur = max(4, min(120, int(payload.get("dur"))))
+                    dur = max(4, min(300, int(payload.get("dur"))))
                 except (TypeError, ValueError):
                     dur = 15
                 title = str(payload.get("title", "") or "").strip()
@@ -3219,7 +3257,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                     if not isinstance(s, dict):
                         continue
                     try:
-                        d = max(1, min(120, int(s.get("duration"))))
+                        d = max(1, min(300, int(s.get("duration"))))
                     except (TypeError, ValueError):
                         d = 4
                     scenes.append({"title": str(s.get("title", "") or "").strip()[:80],
