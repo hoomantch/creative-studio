@@ -68,7 +68,7 @@
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
   <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
@@ -140,7 +140,7 @@
             <p x-show="motionDraftErr" x-cloak class="text-xs alert-err p-2" x-text="motionDraftErr"></p>
             </div>
             <div class="motion-brief-col">
-            <span class="label" x-text="tr('mvDur')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in [10,15,20,30]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionDur===o?'btn-primary':'btn-soft'" :aria-pressed="motionDur===o" @click="motionDur=o" x-text="o"></button></template></div>
+            <span class="label" x-text="tr('mvDur')"></span><div class="flex flex-wrap items-center gap-1.5"><template x-for="o in [[10,'10'],[15,'15'],[20,'20'],[30,'30'],[60,'1 mnt'],[300,'5 mnt']]" :key="o[0]"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionDur===o[0]?'btn-primary':'btn-soft'" :aria-pressed="motionDur===o[0]" @click="motionDur=o[0]" x-text="o[1]"></button></template><input type="number" min="3" max="300" step="1" x-model.number="motionDur" class="field px-2 py-1.5 text-sm" style="width:110px" :placeholder="tr('mvDurCustomPh')" :aria-label="tr('mvDurCustomPh')" @change="motionDur=Math.max(3,Math.min(300,Math.round(Number(motionDur)||15)))"></div>
             <span class="label" x-text="tr('mvRatio')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in [['', 'auto'],['16:9','yt'],['9:16','vert'],['1:1','sq'],['4:5','feed']]" :key="o[1]"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionRatio===o[0]?'btn-primary':'btn-soft'" :aria-pressed="motionRatio===o[0]" @click="motionRatio=o[0]" x-text="o[0]?o[0]:tr('mvRatioAuto')"></button></template><span class="text-xs muted self-center" x-text="tr('mvRatioHint')"></span></div>
             <span class="label" x-text="tr('mvStyle')"></span><div class="flex flex-wrap gap-1.5"><template x-for="o in ['','Collage Explainer','Finance Explainer','Animated Science','3D Brand','3D True Crime']" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionStyle===o?'btn-primary':'btn-soft'" :aria-pressed="motionStyle===o" @click="motionStyle=o" x-text="o||tr('mvFree')"></button></template></div>
             <span class="label" x-text="tr('mvBrand')"></span>
@@ -156,6 +156,24 @@
               </template>
             </div>
             <p class="text-xs muted" x-text="tr('mvAssetsHint')"></p>
+            <span class="label" x-text="tr('mvRefs')"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="url" x-model="motionRefDraft" class="field px-3 py-1.5 text-sm" style="flex:1;min-width:220px" :placeholder="tr('mvRefsPh')" @keydown.enter.prevent="motionAddRef()" :aria-label="tr('mvRefs')">
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" @click="motionAddRef()" x-text="tr('mvRefsAdd')"></button>
+              <button type="button" class="btn btn-soft text-sm px-3 py-1.5" :disabled="motionRefBusy" @click="$refs.mvRefFile.click()" x-text="motionRefBusy?'…':'📁 '+tr('mvRefsUpload')"></button>
+              <input type="file" x-ref="mvRefFile" class="hidden" accept=".png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.mkv,.avi" :disabled="motionRefBusy" @change="motionUploadRef($event.target)" :aria-label="tr('mvRefsUpload')">
+            </div>
+            <div x-show="(motionRefs||[]).length||(motionRefFiles||[]).length" x-cloak class="flex flex-wrap gap-1.5">
+              <template x-for="(u,i) in motionRefs" :key="'r'+u+i">
+                <span class="chip">🔗<a :href="u" target="_blank" rel="noopener" x-text="u" style="display:inline-block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom"></a>
+                  <button type="button" class="btn btn-ghost text-xs px-1 py-0" @click="motionRemoveRef(i)" :aria-label="tr('mvRefsRemove')" :title="tr('mvRefsRemove')">✕</button></span>
+              </template>
+              <template x-for="(f,i) in motionRefFiles" :key="'f'+f.name+i">
+                <span class="chip">📁<span x-text="f.name+' · '+fmtAssetSize(f.size)"></span>
+                  <button type="button" class="btn btn-ghost text-xs px-1 py-0" @click="motionRemoveRefFile(i)" :aria-label="tr('mvRefsRemove')" :title="tr('mvRefsRemove')">✕</button></span>
+              </template>
+            </div>
+            <p class="text-xs muted" x-text="tr('mvRefsHint')"></p>
             <p class="text-xs muted" x-text="tr('motionScaffoldHint')"></p>
             </div>
           </div>
@@ -174,7 +192,7 @@
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-text="tplRatio(t)"></span><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
   <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
@@ -194,7 +212,7 @@
                   <div class="flex items-center justify-between gap-2"><span class="text-sm font-semibold" x-text="tr('mvScene')+' '+(i+1)"></span><button type="button" class="btn btn-ghost motion-scene-remove" @click="motionRemoveScene(i)" :disabled="motionScenes.length<=1" :aria-label="tr('mvRemoveScene')+' '+(i+1)">✕</button></div>
                   <div class="motion-scene-fields">
                     <label class="f"><span class="label" x-text="tr('mvSceneTitle')"></span><input class="field px-2 py-1.5" type="text" maxlength="100" x-model="scene.title"></label>
-                    <label class="f"><span class="label" x-text="tr('mvSceneDuration')"></span><input class="field px-2 py-1.5" type="number" min="1" max="120" step="1" x-model.number="scene.duration"></label>
+                    <label class="f"><span class="label" x-text="tr('mvSceneDuration')"></span><input class="field px-2 py-1.5" type="number" min="1" max="300" step="1" x-model.number="scene.duration"></label>
                   </div>
                   <label class="f"><span class="label" x-text="tr('mvSceneVisual')"></span><textarea class="field px-2 py-1.5" rows="3" maxlength="500" x-model="scene.visual"></textarea></label>
                 </div>
@@ -219,6 +237,7 @@
               <p x-show="motionRatio" x-cloak><span class="muted" x-text="tr('mvRatio')+': '"></span><span x-text="motionRatio"></span></p>
               <p><span class="muted" x-text="tr('mvSubtitleShort')+': '"></span><span x-text="motionSubtitle||'-'"></span></p>
               <p><span class="muted" x-text="tr('mvBrand')+': '"></span><span x-text="tr('mvAssetsCount',{n:motionAssets.length})"></span></p>
+              <p x-show="motionRefCount" x-cloak style="grid-column:1/-1"><span class="muted" x-text="tr('mvRefs')+': '"></span><span x-text="tr('mvRefsCount',{n:motionRefCount})"></span></p>
             </div>
             <div x-show="motionConfigDirty" x-cloak class="p-2 rounded-lg text-xs" style="background:var(--panel-2);border:1px solid var(--accent)" x-text="tr('mvConfigChanged')"></div>
             <p x-show="motionBriefError()" class="text-xs" style="color:var(--err)" role="status" x-text="motionBriefError()"></p>
