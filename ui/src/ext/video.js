@@ -25,6 +25,8 @@ function videoExt(I18N){
     standard:{frames:41,steps:30},
   };
   const manualTransitionFrames=[0,9,15,24];
+  // xfade names verified against the bundled FFmpeg build; 'fade' is the default.
+  const manualTransitionStyles=['fade','fadeblack','fadewhite','wipeleft','slideleft','circlecrop'];
   Object.assign(I18N.id,{
     vPlay:'Putar',vDeleteResult:'Hapus hasil',
     secTranscribe:'1 · Buat subtitle otomatis',secSubtitleStyle:'2 · Atur & tempel subtitle',trLang:'Bahasa',trBeam:'Beam size',
@@ -75,9 +77,12 @@ function videoExt(I18N){
      tlDraftRange:'{start} – {end} · {duration}',tlDraftTotal:'{n} potongan · {duration}',
      tlDraftExport:'Ekspor EDL JSON',tlDraftClear:'Kosongkan draft',
      tlDraftRender:'Render MP4',tlDraftRenderHint:'Membuat MP4 baru sesuai urutan dan transisi draft; resolusi mengikuti potongan pertama dan sumber tidak ditimpa.',
-     tlTransLabel:'Transisi masuk',tlTransHint:'Dissolve diterapkan saat Render MP4; pratinjau timeline memutar potongan langsung.',
-     tlTransNone:'Potong langsung',tlTransShort:'Dissolve 0,3 dtk',tlTransMedium:'Dissolve 0,5 dtk',tlTransLong:'Dissolve 0,8 dtk',
-     tlTransEstimate:'Perkiraan ekspor {duration} · {n} transisi (pratinjau masih tanpa transisi)',
+     tlTransLabel:'Transisi masuk',tlTransHint:'Transisi diterapkan saat Render MP4; pratinjau timeline memperkirakan bentuknya.',
+     tlTransNone:'Potong langsung',tlTransShort:'Transisi 0,3 dtk',tlTransMedium:'Transisi 0,5 dtk',tlTransLong:'Transisi 0,8 dtk',
+     tlTransStyleLabel:'Jenis transisi',tlTransStyleHint:'Pratinjau hanya memperkirakan bentuk transisi; hasil akhir dibuat saat Render MP4.',
+     tlTransStyleFade:'Luntur',tlTransStyleFadeblack:'Luntur ke hitam',tlTransStyleFadewhite:'Luntur ke putih',
+     tlTransStyleWipeleft:'Lapu',tlTransStyleSlideleft:'Geser',tlTransStyleCirclecrop:'Lingkaran',
+     tlTransEstimate:'Perkiraan ekspor {duration} · {n} transisi',
      tlDraftBadRange:'Rentang tidak valid. Pastikan In sebelum Out dan keduanya berada dalam durasi video.',
      tlDraftSelection:'Potongan terpilih',tlUpdateCut:'Perbarui potongan',tlSplitAtPlayhead:'Pecah di playhead',
      tlClearSelection:'Lepas pilihan',tlSplitHint:'Pilih potongan di timeline. Atur In/Out lalu perbarui, atau pecah di playhead.',
@@ -206,9 +211,12 @@ function videoExt(I18N){
      tlDraftRange:'{start} – {end} · {duration}',tlDraftTotal:'{n} cuts · {duration}',
      tlDraftExport:'Export EDL JSON',tlDraftClear:'Clear draft',
      tlDraftRender:'Render MP4',tlDraftRenderHint:'Creates a new MP4 in draft order with transitions; resolution follows the first cut and source files remain unchanged.',
-     tlTransLabel:'Incoming transition',tlTransHint:'Dissolve is applied in Render MP4; timeline preview plays cuts directly.',
-     tlTransNone:'Hard cut',tlTransShort:'Dissolve 0.3s',tlTransMedium:'Dissolve 0.5s',tlTransLong:'Dissolve 0.8s',
-     tlTransEstimate:'Estimated export {duration} · {n} transitions (preview still skips them)',
+     tlTransLabel:'Incoming transition',tlTransHint:'Transitions are applied in Render MP4; the timeline preview approximates their shape.',
+     tlTransNone:'Hard cut',tlTransShort:'Transition 0.3s',tlTransMedium:'Transition 0.5s',tlTransLong:'Transition 0.8s',
+     tlTransStyleLabel:'Transition style',tlTransStyleHint:'The preview only approximates the transition shape; the final result is produced in Render MP4.',
+     tlTransStyleFade:'Dissolve',tlTransStyleFadeblack:'Fade to black',tlTransStyleFadewhite:'Fade to white',
+     tlTransStyleWipeleft:'Wipe',tlTransStyleSlideleft:'Slide',tlTransStyleCirclecrop:'Circle',
+     tlTransEstimate:'Estimated export {duration} · {n} transitions',
      tlDraftBadRange:'Invalid range. Make sure In is before Out and both points are within the video duration.',
      tlDraftSelection:'Selected cut',tlUpdateCut:'Update cut',tlSplitAtPlayhead:'Split at playhead',
      tlClearSelection:'Clear selection',tlSplitHint:'Select a cut on the timeline. Adjust In/Out and update it, or split at the playhead.',
@@ -298,7 +306,7 @@ function videoExt(I18N){
      videoMulti:[], vidLibKind:'project', vidSearch:'', vidSequence:[],
       manualEdlEntries:[],manualEdlNextId:1,manualEdlSelectedId:0,manualEdlDragIdx:-1,manualEdlDragOver:-1,
       manualEdlPast:[],manualEdlFuture:[],
-      draftPreview:{index:-1,time:0,offset:0,pending:null,playing:false,error:false,revision:0,frame:null},
+      draftPreview:{index:-1,time:0,offset:0,pending:null,playing:false,error:false,revision:0,frame:null,ghostIndex:-1,ghostPending:null,ghostProgress:0},
     vidPreset:{ratio:'16:9',target:30,transition:'fade'}, vidSeqTrans:{},
     seqDragIdx:-1, seqDragOver:-1,
     vidProjects:[], vidProject:'', vidNewProj:false, vidNewProjName:'',
@@ -412,7 +420,7 @@ function videoExt(I18N){
       },
       get vidPreviewPlaying(){ return this.draftPreviewActive?this.draftPreview.playing:this.playerPlaying; },
       get vidPreviewTime(){ return this.draftPreviewActive?this.draftPreview.time:this.playerTime; },
-      get vidPreviewDuration(){ return this.draftPreviewActive?this.manualEdlDuration:this.playerDur; },
+      get vidPreviewDuration(){ return this.draftPreviewActive?this.manualEdlExportDuration:this.playerDur; },
      get curVideoResultUrl(){
        const path=this.videoResultPath(this.currentJob);
        if(!path||(this.videoMode==='generate'&&this.currentJob.meta?.generation!=='wan'))return '';
@@ -572,15 +580,17 @@ function videoExt(I18N){
         source_start:Number(entry?.source_start),
         source_end:Number(entry?.source_end),
         transition_in_frames:manualTransitionFrames.includes(Number(entry?.transition_in_frames))?Number(entry.transition_in_frames):0,
+        transition_in_style:manualTransitionStyles.includes(String(entry?.transition_in_style||'').toLowerCase())?String(entry.transition_in_style).toLowerCase():'fade',
       })).filter(entry=>entry.source&&Number.isFinite(entry.source_start)&&Number.isFinite(entry.source_end)&&entry.source_start>=0&&entry.source_end>entry.source_start);
       this.manualEdlNextId=this.manualEdlEntries.reduce((max,entry)=>Math.max(max,entry.id),0)+1;
       this.manualEdlSelectedId=0;
     },
       saveManualEdl(){
        try{
-         localStorage.setItem(this.manualEdlStorageKey(),JSON.stringify(this.manualEdlEntries.map(({id,source,source_start,source_end,transition_in_frames})=>{
+         localStorage.setItem(this.manualEdlStorageKey(),JSON.stringify(this.manualEdlEntries.map(({id,source,source_start,source_end,transition_in_frames,transition_in_style})=>{
            const saved={id,source,source_start,source_end};
            if(transition_in_frames)saved.transition_in_frames=transition_in_frames;
+           if(transition_in_frames&&transition_in_style&&transition_in_style!=='fade')saved.transition_in_style=transition_in_style;
            return saved;
          })));
        }catch{}
@@ -922,23 +932,40 @@ function videoExt(I18N){
        this.$refs.stagePlayer?.pause();
        this.seekDraftPreview(0,true);
      },
+     draftTimelinePlan(){
+       // Export timeline in seconds: clips overlap by their transition frames.
+       const {frames,overlaps}=this.manualEdlFramePlan;
+       const starts=[],ends=[];
+       for(let i=0;i<frames.length;i++){
+         const start=i===0?0:ends[i-1]-overlaps[i]/30;
+         starts.push(start);
+         ends.push(start+frames[i]/30);
+       }
+       return {starts,ends};
+     },
      seekDraftPreview(time,play=this.draftPreview.playing){
        const el=this.$refs.draftPlayer, entries=this.manualEdlEntries;
        if(!el||!entries.length)return;
        const preview=this.draftPreview;
-       const target=Math.max(0,Math.min(this.manualEdlDuration,Number(time)||0));
-       let offset=0, index=0;
-       while(index<entries.length-1){
-         const duration=entries[index].source_end-entries[index].source_start;
-         if(target<offset+duration)break;
-         offset+=duration;
-         index++;
+       const {starts,ends}=this.draftTimelinePlan();
+       const total=this.manualEdlExportDuration;
+       const target=Math.max(0,Math.min(total,Number(time)||0));
+       let index=0;
+       for(let i=0;i<starts.length;i++){ if(starts[i]<=target+1e-6)index=i; else break; }
+       // Inside an overlap window the outgoing clip stays on the main player.
+       let mainIndex=index, ghostIndex=-1, ghostProgress=0;
+       if(index>0&&target<ends[index-1]-1e-6){
+         mainIndex=index-1; ghostIndex=index;
+         const span=ends[index-1]-starts[index];
+         ghostProgress=span>0?Math.min(1,Math.max(0,(target-starts[index])/span)):1;
        }
-       const entry=entries[index];
        this.cancelDraftPreviewFrame();
-       Object.assign(preview,{index,time:target,offset,pending:entry.source_start+target-offset,
-         playing:play&&target<this.manualEdlDuration,error:false,revision:preview.revision+1});
-       const src=this.videoPathUrl(entry.source);
+       Object.assign(preview,{index:mainIndex,time:target,offset:starts[mainIndex],
+         pending:entries[mainIndex].source_start+(target-starts[mainIndex]),
+         ghostIndex,ghostPending:ghostIndex>=0?entries[ghostIndex].source_start+(target-starts[ghostIndex]):null,
+         ghostProgress,playing:play&&target<total-1e-6,error:false,revision:preview.revision+1});
+       this.applyDraftGhost();
+       const src=this.videoPathUrl(entries[mainIndex].source);
        if(el.getAttribute('src')!==src||el.error){
          el.pause();
          el.src=src;
@@ -947,7 +974,7 @@ function videoExt(I18N){
        }
      },
      onDraftPreviewMeta(el){
-       const preview=this.draftPreview, entry=this.draftPreviewEntry;
+       const preview=this.draftPreview, entry=this.manualEdlEntries[preview.index];
        if(!entry||preview.pending===null||el.currentSrc!==el.src)return;
        if(Number.isFinite(el.duration)&&entry.source_start>=el.duration){
          this.failDraftPreview();
@@ -958,6 +985,52 @@ function videoExt(I18N){
        if(preview.playing)this.resumeDraftPreview(el);
        else el.pause();
      },
+     onDraftGhostMeta(el){
+       const preview=this.draftPreview;
+       if(preview.ghostIndex<0||preview.ghostPending===null)return;
+       try{el.currentTime=preview.ghostPending;}catch{}
+       preview.ghostPending=null;
+       if(preview.playing)el.play().catch(()=>{});
+     },
+     applyDraftGhost(){
+       const ghost=this.$refs.draftGhost, overlay=this.$refs.draftGhostFade;
+       const preview=this.draftPreview;
+       if(!ghost)return;
+       const index=preview.ghostIndex;
+       if(index<0){
+         ghost.style.opacity='0';
+         ghost.style.clipPath='';
+         ghost.style.transform='';
+         if(overlay)overlay.style.opacity='0';
+         return;
+       }
+       const entry=this.manualEdlEntries[index];
+       if(!entry)return;
+       const src=this.videoPathUrl(entry.source);
+       if(ghost.getAttribute('src')!==src){ghost.pause();ghost.src=src;}
+       const progress=Math.min(1,Math.max(0,Number(preview.ghostProgress)||0));
+       const style=String(entry.transition_in_style||'fade');
+       let opacity='1', clipPath='', transform='';
+       if(style==='fade'){
+         opacity=String(progress);
+       }else if(style==='fadeblack'||style==='fadewhite'){
+         opacity=String(Math.max(0,(progress-0.5)*2));
+         if(overlay){
+           overlay.style.background=style==='fadeblack'?'#000':'#fff';
+           overlay.style.opacity=String(progress<0.5?progress*2:(1-progress)*2);
+         }
+       }else if(style==='wipeleft'){
+         clipPath='inset(0 '+((1-progress)*100).toFixed(2)+'% 0 0)';
+       }else if(style==='slideleft'){
+         transform='translateX('+((1-progress)*100).toFixed(2)+'%)';
+       }else if(style==='circlecrop'){
+         clipPath='circle('+(progress*71).toFixed(2)+'% at 50% 50%)';
+       }
+       ghost.style.opacity=opacity;
+       ghost.style.clipPath=clipPath;
+       ghost.style.transform=transform;
+       if(overlay&&style!=='fadeblack'&&style!=='fadewhite')overlay.style.opacity='0';
+     },
      resumeDraftPreview(el){
        const revision=this.draftPreview.revision;
        el.play().then(()=>{
@@ -965,6 +1038,11 @@ function videoExt(I18N){
        }).catch(()=>{
          if(this.draftPreview.revision===revision&&this.draftPreview.playing)this.failDraftPreview();
        });
+       const ghost=this.$refs.draftGhost;
+       if(ghost&&this.draftPreview.ghostIndex>=0&&ghost.readyState>=1){
+         try{ghost.currentTime=this.draftPreview.ghostPending;}catch{}
+         ghost.play().catch(()=>{});
+       }
      },
      watchDraftPreviewFrame(el){
        const preview=this.draftPreview;
@@ -974,8 +1052,23 @@ function videoExt(I18N){
          preview.frame=null;
          if(revision!==preview.revision)return;
          this.updateDraftPreviewTime(frame.mediaTime);
-         if(revision===preview.revision)this.watchDraftPreviewFrame(el);
+         if(this.draftPreview.playing&&this.draftPreview.ghostIndex>=0)this.syncDraftGhostFrame();
+         if(revision===this.draftPreview.revision)this.watchDraftPreviewFrame(el);
        });
+     },
+     syncDraftGhostFrame(){
+       const ghost=this.$refs.draftGhost, preview=this.draftPreview;
+       if(!ghost||preview.ghostIndex<0)return;
+       const {starts,ends}=this.draftTimelinePlan();
+       const span=ends[preview.ghostIndex-1]-starts[preview.ghostIndex];
+       preview.ghostProgress=span>0?Math.min(1,Math.max(0,(preview.time-starts[preview.ghostIndex])/span)):1;
+       this.applyDraftGhost();
+       const entry=this.manualEdlEntries[preview.ghostIndex];
+       if(!entry)return;
+       const want=entry.source_start+(preview.time-starts[preview.ghostIndex]);
+       if(Math.abs((Number(ghost.currentTime)||0)-want)>0.2){
+         try{ghost.currentTime=want;}catch{}
+       }
      },
      cancelDraftPreviewFrame(){
        const preview=this.draftPreview;
@@ -986,15 +1079,16 @@ function videoExt(I18N){
      updateDraftPreviewTime(time,ended=false){
        const preview=this.draftPreview, entry=this.draftPreviewEntry;
        if(!entry||preview.pending!==null||preview.error)return;
-       const end=preview.offset+(entry.source_end-entry.source_start);
+       const end=this.draftTimelinePlan().ends[preview.index];
        if(preview.playing&&(ended||time>=entry.source_end)){
          if(preview.index+1<this.manualEdlEntries.length){
            this.seekDraftPreview(end,true);
          }else{
-           this.seekDraftPreview(this.manualEdlDuration,false);
+           this.seekDraftPreview(this.manualEdlExportDuration,false);
          }
        }else{
          preview.time=Math.min(end,preview.offset+Math.max(0,time-entry.source_start));
+         if(preview.ghostIndex>=0)this.syncDraftGhostFrame();
        }
      },
      toggleDraftPreview(){
@@ -1003,8 +1097,9 @@ function videoExt(I18N){
          preview.playing=false;
          this.cancelDraftPreviewFrame();
          this.$refs.draftPlayer.pause();
+         this.$refs.draftGhost?.pause();
        }else{
-         this.seekDraftPreview(preview.time>=this.manualEdlDuration?0:preview.time,true);
+         this.seekDraftPreview(preview.time>=this.manualEdlExportDuration?0:preview.time,true);
        }
      },
      failDraftPreview(){
@@ -1012,16 +1107,28 @@ function videoExt(I18N){
        this.cancelDraftPreviewFrame();
        Object.assign(this.draftPreview,{playing:false,pending:null,error:true});
        this.$refs.draftPlayer.pause();
+       this.$refs.draftGhost?.pause();
      },
      closeDraftPreview(){
        const preview=this.draftPreview;
        if(!this.draftPreviewActive)return;
        this.cancelDraftPreviewFrame();
-       Object.assign(preview,{index:-1,time:0,pending:null,playing:false,error:false,revision:preview.revision+1});
+       Object.assign(preview,{index:-1,time:0,offset:0,pending:null,ghostIndex:-1,ghostPending:null,ghostProgress:0,playing:false,error:false,revision:preview.revision+1});
        const el=this.$refs.draftPlayer;
        el.pause();
        el.removeAttribute('src');
        el.load();
+       const ghost=this.$refs.draftGhost;
+       if(ghost){
+         ghost.pause();
+         ghost.removeAttribute('src');
+         ghost.load();
+         ghost.style.opacity='0';
+         ghost.style.clipPath='';
+         ghost.style.transform='';
+       }
+       const overlay=this.$refs.draftGhostFade;
+       if(overlay)overlay.style.opacity='0';
      },
      togglePlay(){
        if(this.draftPreviewActive){ this.toggleDraftPreview(); return; }
@@ -1121,7 +1228,7 @@ function videoExt(I18N){
        if(!Number.isFinite(start)||!Number.isFinite(duration)||start<0||duration<=0||end<=start||(sourceDuration>0&&end>sourceDuration+0.01)){
          this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return;
        }
-       const entry={id:this.manualEdlNextId++,source,source_start:Number(start.toFixed(3)),source_end:Number(end.toFixed(3)),transition_in_frames:0};
+       const entry={id:this.manualEdlNextId++,source,source_start:Number(start.toFixed(3)),source_end:Number(end.toFixed(3)),transition_in_frames:0,transition_in_style:'fade'};
         this.commitManualEdl([...this.manualEdlEntries,entry],entry.id);
      },
      updateManualEdlEntry(){
@@ -1144,7 +1251,7 @@ function videoExt(I18N){
         }
         const index=preview?this.draftPreview.index:this.manualEdlEntries.findIndex(entry=>entry.id===this.manualEdlSelectedId);
         const entry=this.manualEdlEntries[index];
-        const right={...entry,id:this.manualEdlNextId++,source_start:at,transition_in_frames:0};
+        const right={...entry,id:this.manualEdlNextId++,source_start:at,transition_in_frames:0,transition_in_style:'fade'};
         const left={...entry,source_end:at};
         const entries=[...this.manualEdlEntries]; entries.splice(index,1,left,right);
         const previewTime=preview?this.draftPreview.offset+(at-entry.source_start):null;
@@ -1178,6 +1285,14 @@ function videoExt(I18N){
         if(!target||(Number(target.transition_in_frames)||0)===frames)return;
         const previewTime=this.draftPreviewActive?this.draftPreview.time:null;
         this.commitManualEdl(this.manualEdlEntries.map(item=>item.id===id?{...item,transition_in_frames:frames}:item),this.manualEdlSelectedId,previewTime);
+      },
+      setManualEdlTransitionStyle(entry,value){
+        const style=String(value||'').toLowerCase(), id=Number(entry?.id)||Number(entry);
+        if(!manualTransitionStyles.includes(style))return;
+        const target=this.manualEdlEntries.find(item=>item.id===id);
+        if(!target||(target.transition_in_style||'fade')===style)return;
+        const previewTime=this.draftPreviewActive?this.draftPreview.time:null;
+        this.commitManualEdl(this.manualEdlEntries.map(item=>item.id===id?{...item,transition_in_style:style}:item),this.manualEdlSelectedId,previewTime);
       },
      manualEdlDragStart(e,index){
        this.manualEdlDragIdx=index;
@@ -1217,7 +1332,11 @@ function videoExt(I18N){
          const out={index:index+1,order:index+1,source_index:sourceIndexes.get(entry.source),source:entry.source,
            source_start:start,source_end:end,duration:Number(Math.max(0,end-start).toFixed(3))};
          const frames=Number(entry.transition_in_frames)||0;
-         if(manualTransitionFrames.includes(frames)&&frames)out.transition_in_frames=frames;
+         if(manualTransitionFrames.includes(frames)&&frames){
+           out.transition_in_frames=frames;
+           const style=String(entry.transition_in_style||'fade').toLowerCase();
+           if(manualTransitionStyles.includes(style))out.transition_in_style=style;
+         }
          return out;
        });
        const edl={schema_version:1,type:'manual_timeline',project:this.vidProject||'umum',sources,entries,

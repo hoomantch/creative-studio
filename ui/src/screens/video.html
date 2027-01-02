@@ -171,6 +171,9 @@
                        @loadedmetadata="onDraftPreviewMeta($event.target)"
                        @timeupdate="updateDraftPreviewTime($event.target.currentTime)"
                        @ended="updateDraftPreviewTime($event.target.currentTime,true)" @error="failDraftPreview()"></video>
+                <div x-ref="draftGhostFade" x-show="draftPreviewActive" x-cloak class="vid-ghost-fade"></div>
+                <video x-ref="draftGhost" x-show="draftPreviewActive" x-cloak muted playsinline preload="auto" class="vid-player vid-ghost"
+                       @loadedmetadata="onDraftGhostMeta($event.target)"></video>
                 <div x-show="!vidPlayerSrc&&!draftPreviewActive" x-cloak class="vid-stage-empty">
                   <svg class="ic vid-stage-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
                   <strong x-text="tr(videoMode==='generate'?'vidResult':'vidNoSelectionTitle')"></strong>
@@ -321,6 +324,14 @@
                           <option value="9" x-text="tr('tlTransShort')"></option>
                           <option value="15" x-text="tr('tlTransMedium')"></option>
                           <option value="24" x-text="tr('tlTransLong')"></option>
+                        </select>
+                        <select class="vid-trans-select" x-show="Number(entry.transition_in_frames)>0" x-cloak :value="entry.transition_in_style||'fade'" @change="setManualEdlTransitionStyle(entry,$event.target.value)" :aria-label="tr('tlTransStyleLabel')" :title="tr('tlTransStyleHint')">
+                          <option value="fade" x-text="tr('tlTransStyleFade')"></option>
+                          <option value="fadeblack" x-text="tr('tlTransStyleFadeblack')"></option>
+                          <option value="fadewhite" x-text="tr('tlTransStyleFadewhite')"></option>
+                          <option value="wipeleft" x-text="tr('tlTransStyleWipeleft')"></option>
+                          <option value="slideleft" x-text="tr('tlTransStyleSlideleft')"></option>
+                          <option value="circlecrop" x-text="tr('tlTransStyleCirclecrop')"></option>
                         </select>
                       </label>
                     </div>
