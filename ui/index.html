@@ -238,6 +238,20 @@ html.light .c-running{color:var(--accent)}
 .confirm-dialog::backdrop{background:rgba(0,0,0,.45)}
 .settings-dialog{overflow-y:auto}
 .settings-section{margin-top:.75rem}
+/* Dialog setelan gaya panel referensi: baris label-kiri, kontrol-kanan. */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.6rem 0;border-bottom:1px solid var(--border);}
+.set-row:last-of-type{border-bottom:0}
+.set-lbl{font-size:var(--fs-sm);color:var(--text);white-space:nowrap}
+.set-row .field{min-width:9.5rem}
+.sw{position:relative;flex:none;width:2.6rem;height:1.4rem;border-radius:var(--radius-pill);
+  border:1px solid var(--border);background:var(--panel-2);cursor:pointer;
+  transition:background .15s ease,border-color .15s ease}
+.sw-knob{position:absolute;top:50%;translate:0 -50%;left:.15rem;width:1.05rem;height:1.05rem;
+  border-radius:50%;background:var(--muted);transition:left .15s ease,background .15s ease}
+.sw.sw-on{background:var(--accent);border-color:var(--accent)}
+.sw.sw-on .sw-knob{left:calc(100% - 1.2rem);background:var(--on-accent)}
+.sw:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
 .settings-section .dash-chip{cursor:pointer}
 .image-history-dialog{position:fixed;inset:0;width:min(72rem,calc(100% - 2rem));max-width:72rem;height:min(82vh,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
 .image-history-dialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
@@ -379,6 +393,8 @@ html.light .c-running{color:var(--accent)}
 .vid-disclosure{display:flex;flex-direction:column;gap:.4rem;min-width:0;padding:.45rem .55rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2)}
 .vid-disclosure>summary{cursor:pointer;font-size:var(--vid-fs-body);font-weight:600;color:var(--text)}
 .vid-disclosure>summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:var(--radius-sm)}
+.vid-selection-empty{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;padding:.8rem;border:1px dashed var(--border);border-radius:var(--radius-md);background:var(--panel-2)}
+.vid-inspector-empty{flex:1;justify-content:center;margin-top:.5rem}
 /* Desktop & jendela setengah layar (>=640px): editor mengisi viewport,
    kolom Media & Alat scroll di dalam panelnya sendiri — halaman tidak ikut scroll. */
 @media (min-width:640px){
@@ -458,7 +474,7 @@ html.light .c-running{color:var(--accent)}
   .vid-hint{display:none!important}
 }
 @media (min-width:1280px){
-  .vid-workspace{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(15rem,18rem)}
+  .vid-workspace{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(16rem,19rem)}
 }
 /* Tinggi jendela terbatas (<=840px, mis. 800px): rapatkan baris & kontrol
    agar pratinjau, timeline, dan inspector utama muat tanpa scroll halaman. */
@@ -1297,6 +1313,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 <span class="label" x-text="tr('tlTitle')"></span>
                 <span class="text-xs muted truncate" x-text="vidSequence.length?tr('tlSeqTotal',{t:vidSeqTotalText}):''"></span>
               </div>
+              <div x-show="selectedVideo||videoMulti.length||vidSequence.length||manualEdlEntries.length" x-cloak>
               <div class="vid-tl-track mb-2">
                 <span class="label" x-text="tr('tlSeqTrack')"></span>
                 <div class="vid-tl-lane vid-tl-seqlane">
@@ -1320,7 +1337,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                 </div>
               </div>
               <div class="flex items-center gap-1 mb-2">
-                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="addSelectedToSequence()" x-text="tr('tlSeqAdd')"></button>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="addSelectedToSequence()" :disabled="!selectedVideo&&!videoMulti.length" :title="!selectedVideo&&!videoMulti.length?tr('vidPickClip'):tr('tlSeqAdd')" x-text="tr('tlSeqAdd')"></button>
                 <button type="button" class="btn btn-soft text-xs px-2 py-1" x-show="vidSequence.length" @click="compileMode='sequence';setVidTool('momen')" x-text="tr('tlSeqConfigure')"></button>
                 <button type="button" class="btn btn-ghost text-xs px-2 py-1" x-show="vidSequence.length" @click="clearSequence()" x-text="tr('multiClear')"></button>
               </div>
@@ -1432,13 +1449,19 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   </div>
                 </div>
               </template>
+              </div>
+            </div>
+            <div x-show="!selectedVideo&&!videoMulti.length&&!vidSequence.length&&!manualEdlEntries.length" x-cloak class="vid-selection-empty">
+              <span class="label" x-text="tr('vidNoSelectionTitle')"></span>
+              <p class="text-xs muted" x-text="tr('vidPickClip')"></p>
+              <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="openVidPanel('media')" x-text="tr('vidOpenMedia')"></button>
             </div>
           </div>
 
           <!-- ===== Kolom kanan: Inspector bertab (hanya alat aktif yang tampil) ===== -->
           <aside class="panel p-3 vid-inspector">
-            <span x-show="videoMode==='edit'" class="label" x-text="tr('vidInspector')"></span>
-            <div x-show="videoMode==='edit'" x-cloak class="vid-tool-groups mt-2">
+            <span x-show="videoMode==='edit'&&(selectedVideo||videoMulti.length)" class="label" x-text="tr('vidInspector')"></span>
+            <div x-show="videoMode==='edit'&&(selectedVideo||videoMulti.length)" x-cloak class="vid-tool-groups mt-2">
               <div class="vid-tool-group">
                 <div class="vid-tabs" role="group" :aria-label="tr('videoModeEdit')">
                   <button type="button" class="vid-tab" :class="vidTool==='momen'?'vid-tab-on':''" @click="setVidTool('momen')" :aria-pressed="vidTool==='momen'" x-text="tr('toolMomen')"></button>
@@ -1452,6 +1475,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </div>
 
             <div class="mt-2 space-y-2">
+              <div x-show="videoMode==='edit'&&(selectedVideo||videoMulti.length)" x-cloak>
               <!-- ===== TAB KLIP ===== -->
               <div x-show="vidTool==='klip'" class="space-y-2">
                 <p x-show="!selectedVideo" class="empty-state py-3 text-xs" x-text="tr('vidPickClip')"></p>
@@ -1486,6 +1510,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <button type="button" class="btn btn-soft w-full py-1.5" @click="runVideoAction('clip')" :disabled="!selectedVideo||isProcessing" x-text="tr('vCut')"></button>
                     </div>
 
+                    <details class="vid-disclosure">
+                      <summary x-text="tr('clipMore')"></summary>
                     <!-- Kecepatan -->
                     <div class="vid-sec">
                       <span class="label" x-text="tr('inspSpeed')"></span>
@@ -1521,6 +1547,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                         <template x-for="f in frames" :key="f"><img :src="f" class="w-full h-20 object-cover rounded-lg" style="border:1px solid var(--border)" :alt="tr('frameAlt')" loading="lazy" decoding="async"></template>
                       </div>
                     </div>
+                    </details>
                   </div>
                 </template>
               </div>
@@ -1571,6 +1598,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <button type="button" class="btn btn-primary w-full py-2" @click="runCompile()" :disabled="isProcessing||(compileMode==='sequence'?!vidSequence.length:!compileVideos.length)" x-text="tr('chipCompile')"></button>
                   <p x-show="compileMode==='auto'&&!compileVideos.length" class="text-xs muted" x-text="tr('needOneVideo')"></p>
                 </div>
+                <details class="vid-disclosure">
+                <summary x-text="tr('sceneAdvanced')"></summary>
                 <div class="vid-sec">
                   <span class="label" x-text="tr('secScenes')"></span>
                   <p class="text-xs muted" x-text="tr('sceneEdlHint')"></p>
@@ -1620,6 +1649,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <p x-show="videoMulti.length<2" class="text-xs muted" x-text="tr('needMulti')"></p>
                   <p class="text-xs muted vid-tip" x-text="tr('hintConcat')"></p>
                 </div>
+                </details>
               </div>
 
               <!-- ===== TAB TRANSISI ===== -->
@@ -1707,8 +1737,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   </div>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runSubtitle()" :disabled="!selectedVideo||isProcessing||auxBusy==='srt'" x-text="tr('subBurnRun')"></button>
                 </div>
-                <div class="vid-sec">
-                  <span class="label" x-text="tr('inspWatermark')"></span>
+                <details class="vid-disclosure">
+                  <summary x-text="tr('inspWatermark')"></summary>
                   <textarea x-model="opWm.text" rows="1" class="field px-3 py-2 resize-none" :placeholder="tr('wmTextPh')"></textarea>
                   <div class="grid grid-cols-2 gap-2">
                     <label class="f"><span class="label" x-text="tr('subFont')"></span><input type="number" min="12" max="96" x-model.number="opWm.fontsize" class="field px-3 py-2"></label>
@@ -1725,7 +1755,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   </label>
                   <p class="text-xs muted" x-text="tr('wmHint')"></p>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runWatermark()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
-                </div>
+                </details>
               </div>
 
               <!-- ===== TAB AUDIO: volume + audio tambahan ===== -->
@@ -1748,8 +1778,8 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                   <p class="text-xs muted" x-text="opAudio.mix?tr('audioMixHint'):tr('audioReplaceHint')"></p>
                   <button type="button" class="btn btn-soft w-full py-1.5" @click="runAudio()" :disabled="!selectedVideo||isProcessing" x-text="tr('applyOp')"></button>
                 </div>
-                <div class="vid-sec">
-                  <span class="label" x-text="tr('secNarrate')"></span>
+                <details class="vid-disclosure">
+                  <summary x-text="tr('secNarrate')"></summary>
                   <p class="text-xs muted" x-text="tr('narrHint')"></p>
                   <textarea x-model="opNar.text" rows="3" class="field px-3 py-2 resize-none" :placeholder="tr('narrTextPh')"></textarea>
                   <div class="grid grid-cols-2 gap-2">
@@ -1790,7 +1820,14 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                       <button type="button" class="btn btn-soft px-2 text-xs" @click="useNarAudio()" x-text="tr('narrUseAudio')"></button>
                     </div>
                   </div>
-                </div>
+                </details>
+              </div>
+
+              </div>
+              <div x-show="videoMode==='edit'&&!selectedVideo&&!videoMulti.length" x-cloak class="vid-selection-empty vid-inspector-empty">
+                <span class="label" x-text="tr('vidNoSelectionTitle')"></span>
+                <p class="text-xs muted" x-text="tr('vidPickClip')"></p>
+                <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="openVidPanel('media')" x-text="tr('vidOpenMedia')"></button>
               </div>
 
               <!-- ===== TAB GENERASI LOKAL WAN 2.2 ===== -->
@@ -2671,37 +2708,39 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <div class="panel p-4">
     <h2 id="settings-title" class="text-sm font-semibold" x-text="tr('settingsTitle')"></h2>
 
-    <div class="settings-section">
-      <div class="text-xs muted" x-text="tr('langName')"></div>
-      <div class="flex gap-2 mt-2">
-        <button type="button" class="dash-chip" :style="lang==='id'?'color:var(--text);border-color:var(--accent)':''" @click="setLang('id')" :aria-pressed="String(lang==='id')" x-text="tr('langId')"></button>
-        <button type="button" class="dash-chip" :style="lang==='en'?'color:var(--text);border-color:var(--accent)':''" @click="setLang('en')" :aria-pressed="String(lang==='en')" x-text="tr('langEn')"></button>
-      </div>
+    <div class="set-row">
+      <span class="set-lbl" x-text="tr('langName')"></span>
+      <select class="field text-sm px-2 py-1" :value="lang" @change="setLang($event.target.value)" :aria-label="tr('langName')">
+        <option value="id" x-text="tr('langId')"></option>
+        <option value="en" x-text="tr('langEn')"></option>
+      </select>
     </div>
 
-    <div class="settings-section">
-      <div class="text-xs muted" x-text="tr('themeLbl')"></div>
-      <div class="flex gap-2 mt-2">
-        <button type="button" class="dash-chip" :style="theme==='auto'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('auto')" :aria-pressed="String(theme==='auto')" x-text="tr('themeTargetAuto')"></button>
-        <button type="button" class="dash-chip" :style="theme==='light'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('light')" :aria-pressed="String(theme==='light')" x-text="tr('themeTargetLight')"></button>
-        <button type="button" class="dash-chip" :style="theme==='dark'?'color:var(--text);border-color:var(--accent)':''" @click="setTheme('dark')" :aria-pressed="String(theme==='dark')" x-text="tr('themeTargetDark')"></button>
-      </div>
+    <div class="set-row">
+      <span class="set-lbl" x-text="tr('themeLbl')"></span>
+      <select class="field text-sm px-2 py-1" :value="theme" @change="setTheme($event.target.value)" :aria-label="tr('themeLbl')">
+        <option value="auto" x-text="tr('themeTargetAuto')"></option>
+        <option value="light" x-text="tr('themeTargetLight')"></option>
+        <option value="dark" x-text="tr('themeTargetDark')"></option>
+      </select>
     </div>
 
-    <div class="settings-section">
-      <div class="text-xs muted" x-text="tr('navMainAria')"></div>
-      <div class="flex gap-2 mt-2">
-        <button type="button" class="dash-chip" :style="sidebarIcons?'color:var(--text);border-color:var(--accent)':''" @click="toggleSidebar()" :aria-pressed="String(sidebarIcons)" x-text="tr('sidebarIconsLbl')"></button>
-      </div>
+    <div class="set-row">
+      <span class="set-lbl" x-text="tr('resLbl')"></span>
+      <select class="field text-sm px-2 py-1" :value="String(resolution)" @change="resolution=Number($event.target.value);saveSettings()" :aria-label="tr('resLbl')">
+        <option value="768" x-text="tr('res768')"></option>
+        <option value="1024" x-text="tr('res1024')"></option>
+      </select>
     </div>
 
-    <div class="settings-section">
-      <div class="text-xs muted" x-text="tr('settingsImageDefaults')"></div>
-      <div class="flex gap-2 mt-2">
-        <button type="button" class="dash-chip" :style="resolution===768?'color:var(--text);border-color:var(--accent)':''" @click="resolution=768;saveSettings()" :aria-pressed="String(resolution===768)" x-text="tr('res768')"></button>
-        <button type="button" class="dash-chip" :style="resolution===1024?'color:var(--text);border-color:var(--accent)':''" @click="resolution=1024;saveSettings()" :aria-pressed="String(resolution===1024)" x-text="tr('res1024')"></button>
-        <button type="button" class="dash-chip" :style="fastMode?'color:var(--text);border-color:var(--accent)':''" @click="fastMode=!fastMode;saveSettings()" :aria-pressed="String(fastMode)" x-text="tr('fastChip')"></button>
-      </div>
+    <div class="set-row">
+      <span class="set-lbl" x-text="tr('sidebarIconsLbl')"></span>
+      <button type="button" class="sw" :class="sidebarIcons?'sw-on':''" role="switch" :aria-checked="String(sidebarIcons)" :aria-label="tr('sidebarIconsLbl')" @click="toggleSidebar()"><span class="sw-knob"></span></button>
+    </div>
+
+    <div class="set-row">
+      <span class="set-lbl" x-text="tr('fastChip')"></span>
+      <button type="button" class="sw" :class="fastMode?'sw-on':''" role="switch" :aria-checked="String(fastMode)" :aria-label="tr('fastChip')" @click="fastMode=!fastMode;saveSettings()"><span class="sw-knob"></span></button>
     </div>
 
     <div class="flex justify-between items-center gap-2 mt-4">
@@ -3380,7 +3419,7 @@ function videoExt(I18N){
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Teks',tlAudio:'Audio',
     tlPickFirst:'Pilih video dulu untuk melihat timeline.',tlNoText:'Belum ada layer teks.',tlNoAudio:'Belum ada layer audio.',
     tlNote:'Track teks/audio mengikuti job terakhir yang memakai op tersebut.',
-      tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqEmpty:'Belum ada urutan — tambah klip dari panel Media.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
+      tlSeqTrack:'Urutan',tlSeqAdd:'+ Tambah klip',tlSeqEmpty:'Urutan kosong. Pilih klip di Media, lalu tekan “Tambah klip”.',tlSeqMoveLeft:'Geser ke awal',tlSeqMoveRight:'Geser ke akhir',tlSeqRemove:'Hapus dari urutan',tlSeqTotal:'Total {t}',
      tlDraftTrack:'Potongan manual',tlDraftEmpty:'Belum ada potongan. Tandai In/Out pada video lalu tambahkan ke timeline.',
      tlDraftAdd:'Tambah ke timeline',tlMarkIn:'Tandai In',tlMarkOut:'Tandai Out',
      tlDraftHint:'Tandai In/Out lalu tambah potongan tanpa render. “Potong” membuat file hasil terpisah.',
@@ -3436,7 +3475,8 @@ function videoExt(I18N){
       vidInspector:'Alat',toolKlip:'Klip',toolMomen:'Sorotan',toolTransisi:'Transisi',toolWarna:'Warna',toolTeks:'Teks & subtitle',toolAudio:'Audio',
       secInfo:'Info & analisis',secCut:'Potong',secFrames:'Simpan frame',secCompile:'Buat sorotan otomatis',
      secScenes:'Scene → draft EDL',secConcat:'Gabung video',usePlayhead:'Pakai playhead',
-    vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',
+     vidPickClip:'Pilih klip di panel Media untuk memakai alat ini.',vidNoSelectionTitle:'Pilih klip untuk mulai',vidOpenMedia:'Buka Media',
+     clipMore:'Kecepatan, rasio & frame',sceneAdvanced:'Deteksi scene & gabung',
     transitionHint:'Centang minimal 2 video di panel Media, lalu atur transisi di sini.',
      vidTrackResults:'Hasil',vidBadgeResult:'hasil',vidBadgeUpload:'unggahan',
       genTitle:'Wan 2.2',genTextMode:'Teks → video',genImageMode:'Gambar → video',genRun:'Buat video',
@@ -3489,7 +3529,7 @@ function videoExt(I18N){
     tlTitle:'Timeline',tlVideo:'Video',tlText:'Text',tlAudio:'Audio',
     tlPickFirst:'Pick a video first to see the timeline.',tlNoText:'No text layer yet.',tlNoAudio:'No audio layer yet.',
     tlNote:'Text/audio tracks follow the latest job that used that op.',
-      tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqEmpty:'No sequence yet — add clips from the Media panel.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
+      tlSeqTrack:'Sequence',tlSeqAdd:'+ Add clip',tlSeqEmpty:'Sequence is empty. Select a clip in Media, then press “Add clip”.',tlSeqMoveLeft:'Move earlier',tlSeqMoveRight:'Move later',tlSeqRemove:'Remove from sequence',tlSeqTotal:'Total {t}',
      tlDraftTrack:'Manual cuts',tlDraftEmpty:'No cuts yet. Mark In/Out on the video, then add the segment to the timeline.',
      tlDraftAdd:'Add to timeline',tlMarkIn:'Mark In',tlMarkOut:'Mark Out',
      tlDraftHint:'Mark In/Out and add a segment without rendering. “Cut” creates a separate output file.',
@@ -3545,7 +3585,8 @@ function videoExt(I18N){
       vidInspector:'Tools',toolKlip:'Clip',toolMomen:'Highlights',toolTransisi:'Transition',toolWarna:'Color',toolTeks:'Text & subtitles',toolAudio:'Audio',
       secInfo:'Info & analysis',secCut:'Cut',secFrames:'Save frames',secCompile:'Create automatic highlights',
      secScenes:'Scene → EDL draft',secConcat:'Merge videos',usePlayhead:'Use playhead',
-    vidPickClip:'Pick a clip in the Media panel to use these tools.',
+     vidPickClip:'Pick a clip in the Media panel to use these tools.',vidNoSelectionTitle:'Pick a clip to start',vidOpenMedia:'Open Media',
+     clipMore:'Speed, ratio & frames',sceneAdvanced:'Scene detection & merge',
     transitionHint:'Tick at least 2 videos in the Media panel, then set the transition here.',
      vidTrackResults:'Results',vidBadgeResult:'result',vidBadgeUpload:'upload',
       genTitle:'Wan 2.2',genTextMode:'Text → video',genImageMode:'Image → video',genRun:'Generate video',
@@ -5782,7 +5823,7 @@ function studioApp(){
       chipChangeStyleLong:'Ubah gaya foto ini menjadi gaya artistik yang menarik tanpa mengubah komposisi utamanya.',
       chipFixLightLong:'Perbaiki pencahayaan foto ini: seimbangkan eksposur dan kembalikan detail di area gelap maupun terang.',
       chipWarmToneLong:'Berikan nuansa hangat pada warna foto ini dengan penyesuaian warna yang natural.',
-      res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Mode cepat',
+      res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Mode cepat',resLbl:'Resolusi default',
       etaTitle:'Estimasi waktu',loraAria:'LoRA',loraDefault:'LoRA default',
       generate:'Generate',processing:'Memproses…',needImagePrompt:'Pilih foto dan tulis instruksi.',
       player:'Player',clipResult:'Hasil clip',pickVideoToStart:'Pilih video di panel Klip terpilih untuk memulai',
@@ -5907,7 +5948,7 @@ function studioApp(){
       chipChangeStyleLong:'Restyle this photo into an engaging artistic look without changing its main composition.',
       chipFixLightLong:'Fix the lighting of this photo: balance the exposure and recover detail in the dark and bright areas.',
       chipWarmToneLong:'Give this photo a warm color tone with natural-looking color adjustments.',
-      res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Fast mode',
+      res768:'768×768 px',res1024:'1024×1024 px',fastChip:'Fast mode',resLbl:'Default resolution',
       etaTitle:'Time estimate',loraAria:'LoRA',loraDefault:'Default LoRA',
       generate:'Generate',processing:'Processing…',needImagePrompt:'Choose a photo and write an instruction.',
       player:'Player',clipResult:'Clip result',pickVideoToStart:'Pick a video in the Selected clip panel to start',
