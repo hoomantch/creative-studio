@@ -124,7 +124,6 @@ function studioApp(){
       themeAria:'Ganti tema',themeTargetAuto:'Auto',themeTargetLight:'Terang',themeTargetDark:'Gelap',
       settingsAria:'Buka setelan',settingsTitle:'Setelan',themeLbl:'Tema',langId:'Indonesia',langEn:'English',
       sidebarIconsLbl:'Sidebar ikon saja',settingsImageDefaults:'Default gambar',
-      layoutLbl:'Tata letak',forceDesktopLbl:'Layout desktop paksa',forceDesktopHint:'Paksa sidebar & layout lebar walau jendela sempit.',
       resetDefaults:'Reset ke default',settingsResetDone:'Setelan dikembalikan ke default',
       navHome:'Beranda',navImage:'Gambar',navVideo:'Video',navMotion:'Motion',navAgent:'Agent',navSystem:'Sistem',navMainAria:'Navigasi utama',
     },
@@ -250,7 +249,6 @@ function studioApp(){
       themeAria:'Change theme',themeTargetAuto:'Auto',themeTargetLight:'Light',themeTargetDark:'Dark',
       settingsAria:'Open settings',settingsTitle:'Settings',themeLbl:'Theme',langId:'Indonesia',langEn:'English',
       sidebarIconsLbl:'Icons-only sidebar',settingsImageDefaults:'Image defaults',
-      layoutLbl:'Layout',forceDesktopLbl:'Force desktop layout',forceDesktopHint:'Force sidebar & wide layout even in a narrow window.',
       resetDefaults:'Reset to defaults',settingsResetDone:'Settings reset to defaults',
       navHome:'Home',navImage:'Image',navVideo:'Video',navMotion:'Motion',navAgent:'Agent',navSystem:'System',navMainAria:'Main navigation',
     },
@@ -264,7 +262,7 @@ function studioApp(){
       {id:'agent',group:'operate',labelKey:'tabAgent',navKey:'navAgent',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v3M8 6h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'},
       {id:'system',group:'operate',labelKey:'tabSystem',navKey:'navSystem',icon:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'},
     ],
-    tab:'home', theme:'auto', lang:'en', sidebarIcons:false, forceDesktop:false, settingsOpen:false, serverStatus:'checking', rmStatus:null,
+    tab:'home', theme:'auto', lang:'en', sidebarIcons:false, settingsOpen:false, serverStatus:'checking', rmStatus:null,
     toasts:[], comparePos:50, filterImage:'',filterVideo:'',filterRender:'', showAllImage:false, showAllVideo:false, showAllRender:false, showSystemDetail:false,
     dashShowAll:false,
     dragOver:false, selectedImage:'', selectedImageName:'', selectedImageFile:null, selectedTestImage:null,
@@ -490,14 +488,10 @@ function studioApp(){
        if(['480p','720p'].includes(s.videoGenResolution))this.videoGenResolution=s.videoGenResolution;
        if(['low','normal','high','veryhigh'].includes(s.imageQuality))this.imageQuality=s.imageQuality;
       if(s.lang)this.lang=s.lang;
-       if(typeof s.sidebarIcons==='boolean')this.sidebarIcons=s.sidebarIcons;
-       if(typeof s.forceDesktop==='boolean')this.forceDesktop=s.forceDesktop;}catch{}
+       if(typeof s.sidebarIcons==='boolean')this.sidebarIcons=s.sidebarIcons;}catch{}
       try{document.documentElement.lang=this.lang;}catch{}
-      this.applyDesktopLayout();
       this.applyTheme(); try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(this.theme==='auto')this.applyTheme();});}catch(e){} },
-      saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,imageAspect:this.imageAspect,videoGenRatio:this.videoGenRatio,videoGenResolution:this.videoGenResolution,imageQuality:this.imageQuality,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons,forceDesktop:this.forceDesktop}));}catch{} },
-      toggleForceDesktop(){ this.forceDesktop=!this.forceDesktop; this.applyDesktopLayout(); this.saveSettings(); },
-      applyDesktopLayout(){ try{document.body.classList.toggle('force-desktop',!!this.forceDesktop);}catch{} },
+      saveSettings(){ try{localStorage.setItem('cs-settings',JSON.stringify({resolution:this.resolution,fastMode:this.fastMode,prompt:this.prompt,imageGenPrompt:this.imageGenPrompt,orchPrompt:this.orchPrompt,imageMode:this.imageMode,imageAspect:this.imageAspect,videoGenRatio:this.videoGenRatio,videoGenResolution:this.videoGenResolution,imageQuality:this.imageQuality,tab:this.tab,theme:this.theme,lang:this.lang,sidebarIcons:this.sidebarIcons}));}catch{} },
     toggleTheme(){ this.setTheme(this.effectiveTheme==='light'?'dark':'light'); },
     applyTheme(){ const light=this.theme==='light'||(this.theme==='auto'&&window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light',light); },
     tr(key,params){
@@ -508,9 +502,9 @@ function studioApp(){
     setLang(l){ this.lang=(l==='en')?'en':'id'; try{document.documentElement.lang=this.lang;}catch{} this.saveSettings(); },
     setTheme(t){ if(['auto','light','dark'].includes(t)){ this.theme=t; this.applyTheme(); this.saveSettings(); } },
     openSettings(){ this.settingsOpen=true; },
-     resetSettings(){ this.theme='auto';this.lang='en';this.sidebarIcons=false;this.forceDesktop=false;this.resolution=1024;this.fastMode=true;this.imageQuality='high';this.videoGenRatio='16:9';this.videoGenResolution='480p';
+     resetSettings(){ this.theme='auto';this.lang='en';this.sidebarIcons=false;this.resolution=1024;this.fastMode=true;this.imageQuality='high';this.videoGenRatio='16:9';this.videoGenResolution='480p';
       this.prompt='';this.imageGenPrompt='';this.orchPrompt='';this.imageMode='edit';
-      try{document.documentElement.lang=this.lang;}catch{} this.applyDesktopLayout(); this.applyTheme(); this.saveSettings();
+      try{document.documentElement.lang=this.lang;}catch{} this.applyTheme(); this.saveSettings();
       this.settingsOpen=false; this.notify('✓',this.tr('settingsResetDone')); },
 
     async checkServer(){ try{const r=await fetch('/api/test-images');this.serverStatus=r.ok?'online':'offline';}catch{this.serverStatus='offline';} },

@@ -68,7 +68,6 @@
       <div class="text-xs muted" x-text="tr('navMainAria')"></div>
       <div class="flex gap-2 mt-2">
         <button type="button" class="dash-chip" :style="sidebarIcons?'color:var(--text);border-color:var(--accent)':''" @click="toggleSidebar()" :aria-pressed="String(sidebarIcons)" x-text="tr('sidebarIconsLbl')"></button>
-        <button type="button" class="dash-chip" :style="forceDesktop?'color:var(--text);border-color:var(--accent)':''" @click="toggleForceDesktop()" :aria-pressed="String(forceDesktop)" :title="tr('forceDesktopHint')" x-text="tr('forceDesktopLbl')"></button>
       </div>
     </div>
 
