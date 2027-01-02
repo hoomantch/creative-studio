@@ -331,6 +331,21 @@ kbd{font-family:inherit;}
   .hamburger{display:none}
   .topbar-sep,.topbar-screen{display:none}
 }
+/* Layout desktop paksa (setelan "layout desktop"): menimpa aturan mobile di atas
+   lewat specificity lebih tinggi, terlepas dari lebar viewport. */
+body.force-desktop .rail{display:flex}
+body.force-desktop .statusbar{display:flex}
+body.force-desktop .bottomnav{display:none}
+body.force-desktop .maincol{padding-bottom:2.25rem}
+body.force-desktop .hamburger{display:flex}
+body.force-desktop .topbar-sep,body.force-desktop .topbar-screen{display:inline}
+body.force-desktop .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.force-desktop .sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.force-desktop .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.force-desktop .md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.force-desktop .md\:grid-cols-\[1fr_300px\]{grid-template-columns:1fr 330px}
+body.force-desktop .lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.force-desktop .agent-sliders{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 /* --- AI orchestrator panel (home) --- */
 .orch-panel{border-left:3px solid var(--accent);}
