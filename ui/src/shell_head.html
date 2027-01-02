@@ -177,9 +177,6 @@
 .motion-card{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:4.9rem;padding:.5rem .55rem;text-align:left;font-size:var(--fs-xs);font-weight:700;border:1px solid var(--border);border-radius:var(--radius-md);background:linear-gradient(150deg,var(--panel-2) 45%,var(--ring));transition:border-color .15s,box-shadow .15s,transform .08s}
 .motion-card:hover{border-color:var(--accent)}
 .motion-card:focus-visible,.img-sample:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
-.motion-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.25rem;color:var(--muted)}
-.motion-card-badge{font-size:10px;font-weight:600;padding:.08rem .35rem;border-radius:999px;background:rgba(0,0,0,.28);color:var(--text);white-space:nowrap}
-html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)}
 .motion-card-on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .motion-stage{aspect-ratio:16/9;max-height:calc(100vh - 19rem);width:100%}
 .motion-brief,.motion-brief-col{display:flex;flex-direction:column;gap:.6rem;min-width:0}
@@ -203,6 +200,14 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 .ratio-dd-item{display:flex;align-items:center;gap:.5rem;padding:.45rem .55rem;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);font-size:var(--fs-sm);text-align:left;cursor:pointer;white-space:nowrap}
 .ratio-dd-item:hover{background:var(--panel-2)}
 .ratio-dd-item.is-sel{background:var(--panel-2);outline:1px solid var(--accent)}
+.color-dd{position:relative;display:inline-flex}
+.color-swatch{width:3rem;height:1.75rem;flex:none;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;padding:.1rem}
+.color-swatch:hover{border-color:var(--accent)}
+.color-dd-menu{position:absolute;right:0;top:calc(100% + .3rem);z-index:60;width:11rem;padding:.4rem;display:flex;flex-direction:column;gap:.4rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
+.color-presets{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem}
+.color-presets button{width:100%;aspect-ratio:1/1;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;padding:0}
+.color-presets button.is-sel{outline:2px solid var(--accent-2);outline-offset:1px}
+.color-dd-menu .field{width:100%;min-width:0}
 .motion-grow{flex:1;display:flex;flex-direction:column}
 .motion-grow textarea{flex:1;min-height:6rem}
 @media (min-width:768px){
