@@ -456,6 +456,11 @@ def _op_subtitle(inputs, params, output_path, paths, work_dir):
     via drawtext (textfile + expansion=none so '%' needs no escaping)."""
     work_dir.mkdir(parents=True, exist_ok=True)
     temp_files = []
+    fontsize = int(params.get("fontsize", 28))
+    pos = params.get("position", "bottom")
+    alignments = {"bottom": 2, "center": 5, "top": 8}
+    if pos not in alignments:
+        raise ValueError(f"position subtitle tidak dikenal: {pos} (pakai bottom/top/center)")
     if "srt" in params and params["srt"]:
         # Copy the .srt next to the output so a bare filename works (the
         # subtitles filter splits option values on ':' and Windows paths
@@ -464,18 +469,14 @@ def _op_subtitle(inputs, params, output_path, paths, work_dir):
         srt_tmp = work_dir / f".vt-{uuid.uuid4().hex[:8]}.srt"
         shutil.copyfile(srt_src, srt_tmp)
         temp_files.append(srt_tmp)
-        vf = f"subtitles={srt_tmp.name}"
+        vf = f"subtitles={srt_tmp.name}:force_style='FontSize={fontsize},Alignment={alignments[pos]}'"
     else:
         txt_src = params.get("text", "")
         txt_tmp = work_dir / f".vt-{uuid.uuid4().hex[:8]}.txt"
         txt_tmp.write_text(str(txt_src), encoding="utf-8")
         temp_files.append(txt_tmp)
         fontfile = params.get("fontfile") or DEFAULT_FONTFILE
-        fontsize = int(params.get("fontsize", 28))
-        pos = params.get("position", "bottom")
-        y_expr = {"bottom": "y=h-th-20", "top": "y=20", "center": "y=(h-th)/2"}.get(pos)
-        if y_expr is None:
-            raise ValueError(f"position subtitle tidak dikenal: {pos} (pakai bottom/top/center)")
+        y_expr = {"bottom": "y=h-th-20", "top": "y=20", "center": "y=(h-th)/2"}[pos]
         vf = (f"drawtext=fontfile={_path_escape(fontfile)}:textfile={txt_tmp.name}"
               f":expansion=none:fontsize={fontsize}:fontcolor=white"
               f":box=1:boxcolor=black@0.5:x=(w-text_w)/2:{y_expr}")
