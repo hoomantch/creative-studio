@@ -238,6 +238,20 @@ html.light .c-running{color:var(--accent)}
 .confirm-dialog::backdrop{background:rgba(0,0,0,.45)}
 .settings-dialog{overflow-y:auto}
 .settings-section{margin-top:.75rem}
+/* Dialog setelan gaya panel referensi: baris label-kiri, kontrol-kanan. */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.6rem 0;border-bottom:1px solid var(--border);}
+.set-row:last-of-type{border-bottom:0}
+.set-lbl{font-size:var(--fs-sm);color:var(--text);white-space:nowrap}
+.set-row .field{min-width:9.5rem}
+.sw{position:relative;flex:none;width:2.6rem;height:1.4rem;border-radius:var(--radius-pill);
+  border:1px solid var(--border);background:var(--panel-2);cursor:pointer;
+  transition:background .15s ease,border-color .15s ease}
+.sw-knob{position:absolute;top:50%;translate:0 -50%;left:.15rem;width:1.05rem;height:1.05rem;
+  border-radius:50%;background:var(--muted);transition:left .15s ease,background .15s ease}
+.sw.sw-on{background:var(--accent);border-color:var(--accent)}
+.sw.sw-on .sw-knob{left:calc(100% - 1.2rem);background:var(--on-accent)}
+.sw:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
 .settings-section .dash-chip{cursor:pointer}
 .image-history-dialog{position:fixed;inset:0;width:min(72rem,calc(100% - 2rem));max-width:72rem;height:min(82vh,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--panel);color:var(--text);box-shadow:var(--shadow-pop);overflow:hidden}
 .image-history-dialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
@@ -379,6 +393,8 @@ html.light .c-running{color:var(--accent)}
 .vid-disclosure{display:flex;flex-direction:column;gap:.4rem;min-width:0;padding:.45rem .55rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2)}
 .vid-disclosure>summary{cursor:pointer;font-size:var(--vid-fs-body);font-weight:600;color:var(--text)}
 .vid-disclosure>summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:var(--radius-sm)}
+.vid-selection-empty{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;padding:.8rem;border:1px dashed var(--border);border-radius:var(--radius-md);background:var(--panel-2)}
+.vid-inspector-empty{flex:1;justify-content:center;margin-top:.5rem}
 /* Desktop & jendela setengah layar (>=640px): editor mengisi viewport,
    kolom Media & Alat scroll di dalam panelnya sendiri — halaman tidak ikut scroll. */
 @media (min-width:640px){
@@ -458,7 +474,7 @@ html.light .c-running{color:var(--accent)}
   .vid-hint{display:none!important}
 }
 @media (min-width:1280px){
-  .vid-workspace{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(15rem,18rem)}
+  .vid-workspace{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(16rem,19rem)}
 }
 /* Tinggi jendela terbatas (<=840px, mis. 800px): rapatkan baris & kontrol
    agar pratinjau, timeline, dan inspector utama muat tanpa scroll halaman. */
