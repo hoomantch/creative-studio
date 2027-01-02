@@ -443,7 +443,7 @@ html.light .c-running{color:var(--accent)}
 .vid-tl-draftclip.vid-draft-current{box-shadow:inset 0 2px var(--accent);background:var(--ring)}
 .vid-tl-draftclip .vid-tl-clipmeta{flex:0 1 auto;overflow-wrap:anywhere}
 .vid-tl-draftclip .vid-tl-cliplbl:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;border-radius:var(--radius-sm)}
-/* Trek teks draft: blok posisi absolut di lane, overlay pratinjau, panel edit. */
+
 .vid-tl-textlane{position:relative;display:block;min-height:2.5rem}
 .vid-tl-textblock{position:absolute;top:.3rem;bottom:.3rem;min-width:2rem;max-width:100%;display:flex;align-items:center;padding:.2rem .5rem;border:1px solid var(--accent);border-radius:var(--radius-sm);background:linear-gradient(150deg,var(--panel) 40%,var(--ring));color:var(--text);font-size:var(--vid-fs-meta);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .vid-tl-textblock:hover{border-color:var(--accent-2)}
@@ -5057,7 +5057,9 @@ function videoExt(I18N){
        if(!(total>0))return;
        const playhead=this.draftPreviewActive?this.draftPreview.time:this.manualEdlSplitTime;
        let start=playhead!==null&&Number.isFinite(playhead)?playhead:0;
+       // sisakan >= 0.1 dtk di ujung timeline agar blok tidak pernah berlebar nol
        start=Math.min(Math.max(0,start),Math.max(0,total-0.1));
+       // durasi default 2 dtk: cukup terbaca saat pratinjau, mudah digeser setelahnya
        const track={id:this.textTrackNextId++,text:this.tr('tlTextDefault'),start:Number(start.toFixed(3)),end:Number(Math.min(start+2,total).toFixed(3))};
        this.textTracks=[...this.textTracks,track];
        this.textTrackSelectedId=track.id;
@@ -5071,6 +5073,7 @@ function videoExt(I18N){
        const start=typeof this.textTrackDraft.start==='number'?Number(this.textTrackDraft.start.toFixed(3)):NaN;
        const end=typeof this.textTrackDraft.end==='number'?Number(this.textTrackDraft.end.toFixed(3)):NaN;
        const total=this.manualEdlExportDuration;
+       // epsilon 0.001: toleransi pembulatan float, end yang dibulatkan ke total tidak ditolak
        if(!text||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||(total>0&&end>total+0.001)){
          this.notify('ℹ️',this.tr('needInput'),this.tr('tlTextBadRange')); return;
        }

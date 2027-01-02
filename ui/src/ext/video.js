@@ -1316,7 +1316,9 @@ function videoExt(I18N){
        if(!(total>0))return;
        const playhead=this.draftPreviewActive?this.draftPreview.time:this.manualEdlSplitTime;
        let start=playhead!==null&&Number.isFinite(playhead)?playhead:0;
+       // sisakan >= 0.1 dtk di ujung timeline agar blok tidak pernah berlebar nol
        start=Math.min(Math.max(0,start),Math.max(0,total-0.1));
+       // durasi default 2 dtk: cukup terbaca saat pratinjau, mudah digeser setelahnya
        const track={id:this.textTrackNextId++,text:this.tr('tlTextDefault'),start:Number(start.toFixed(3)),end:Number(Math.min(start+2,total).toFixed(3))};
        this.textTracks=[...this.textTracks,track];
        this.textTrackSelectedId=track.id;
@@ -1330,6 +1332,7 @@ function videoExt(I18N){
        const start=typeof this.textTrackDraft.start==='number'?Number(this.textTrackDraft.start.toFixed(3)):NaN;
        const end=typeof this.textTrackDraft.end==='number'?Number(this.textTrackDraft.end.toFixed(3)):NaN;
        const total=this.manualEdlExportDuration;
+       // epsilon 0.001: toleransi pembulatan float, end yang dibulatkan ke total tidak ditolak
        if(!text||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||(total>0&&end>total+0.001)){
          this.notify('ℹ️',this.tr('needInput'),this.tr('tlTextBadRange')); return;
        }
