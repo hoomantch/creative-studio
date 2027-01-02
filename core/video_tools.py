@@ -20,6 +20,9 @@ FFMPEG_TIMEOUT = 3600
 MANUAL_TIMELINE_FPS = 30
 # 30 fps: 0 = hard cut; 9/15/24 frames = 0.3/0.5/0.8 s dissolves.
 MANUAL_TRANSITION_FRAMES = (0, 9, 15, 24)
+# xfade transition names verified against the bundled FFmpeg 9.1 build;
+# "fade" is the default when transition_in_style is missing (backward compatible).
+MANUAL_TRANSITION_STYLES = ("fade", "fadeblack", "fadewhite", "wipeleft", "slideleft", "circlecrop")
 
 def load_paths():
     with open(PATHS_FILE, "r", encoding="utf-8") as f:
@@ -103,6 +106,17 @@ def _parse_transition_frames(value, index):
     return frames
 
 
+def _parse_transition_style(value, index):
+    if value is None or value == "":
+        return "fade"
+    if not isinstance(value, str):
+        raise ValueError(f"Potongan {index}: jenis transisi tidak didukung")
+    style = value.strip().lower()
+    if style not in MANUAL_TRANSITION_STYLES:
+        raise ValueError(f"Potongan {index}: jenis transisi tidak didukung")
+    return style
+
+
 def _manual_timeline_plan(entries):
     # Each clip keeps at least one frame; a dissolve overlaps at most half of either neighbor.
     fps = MANUAL_TIMELINE_FPS
@@ -171,6 +185,9 @@ def validate_manual_edl(edl, project_root=None):
             "duration": round(duration, 3),
             "transition_in_frames": _parse_transition_frames(
                 item.get("transition_in_frames"), index
+            ),
+            "transition_in_style": _parse_transition_style(
+                item.get("transition_in_style"), index
             ),
         })
 
@@ -276,8 +293,9 @@ def build_manual_edl_command(edl, output_path, paths=None, project_root=None):
             if overlap:
                 duration = f"{overlap / fps:.6f}"
                 offset = f"{(acc_frames - overlap) / fps:.6f}"
+                style = normalized["entries"][index].get("transition_in_style") or "fade"
                 graph.append(
-                    f"{acc_video}[v{index}]xfade=transition=fade:"
+                    f"{acc_video}[v{index}]xfade=transition={style}:"
                     f"duration={duration}:offset={offset}[vx{index}]"
                 )
                 graph.append(

@@ -595,6 +595,37 @@ def check_manual_edl_logic():
             except ValueError as exc:
                 require("transisi" in str(exc), f"pesan transisi tidak jelas: {exc}")
 
+        style_edl = {**edl, "entries": [
+            {**edl["entries"][0], "transition_in_frames": 0},
+            {**edl["entries"][1], "transition_in_frames": 15, "transition_in_style": "SlideLeft"},
+            {**edl["entries"][2]},
+        ]}
+        with patch.object(vt, "_probe_media", side_effect=lambda path, paths: (
+            20.0, True, 1280, 720
+        )), patch.object(vt, "get_ffmpeg_path", return_value="ffmpeg-test"):
+            style_command = vt.build_manual_edl_command(
+                style_edl, output_dir / "style.mp4",
+                paths={"core_dir": str(root)}, project_root=root
+            )
+        style_graph = style_command[style_command.index("-filter_complex") + 1]
+        require("xfade=transition=slideleft:" in style_graph,
+                "jenis transisi tidak diteruskan ke xfade")
+        normalized_style = vt.validate_manual_edl(style_edl, root)
+        require([e["transition_in_style"] for e in normalized_style["entries"]]
+                == ["fade", "slideleft", "fade"],
+                "jenis transisi tidak ternormalisasi dengan benar")
+        for bad_style in ("slide", "diagonal", 5, True):
+            try:
+                vt.validate_manual_edl(
+                    {**edl, "entries": [
+                        {**edl["entries"][0], "transition_in_frames": 15,
+                         "transition_in_style": bad_style}
+                    ]}, root
+                )
+                raise CheckFailure(f"jenis transisi tidak valid diterima: {bad_style!r}")
+            except ValueError as exc:
+                require("transisi" in str(exc), f"pesan jenis transisi tidak jelas: {exc}")
+
         outside_output = {**edl, "entries": [{**edl["entries"][0]}]}
         with patch.object(vt, "_probe_media", return_value=(20.0, True, 1280, 720)):
             try:
