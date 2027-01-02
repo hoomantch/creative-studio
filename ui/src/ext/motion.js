@@ -142,6 +142,7 @@ function motionExt(I18N){
     motionView:'create', motionStep:'brief', motionSteps:steps, motionDur:15, motionDurCustom:false, motionStyle:'', motionAccent:'#d1fe17',
     motionRatio:'16:9',
     motionRatioOpen:false,
+    motionColorOpen:false,
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
     motionRefs:[], motionRefDraft:'', motionRefFiles:[], motionRefBusy:false,
@@ -165,6 +166,10 @@ function motionExt(I18N){
       const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
       const v=m[this.motionRatio];
       return v?v[0]+'\u00d7'+v[1]+' px':'';
+    },
+    get colorPresets(){
+      return ['#d1fe17','#c4122f','#ff5722','#ff9800','#ffd600','#4caf50',
+              '#00bcd4','#2979ff','#7c4dff','#e91e63','#ffffff','#111111'];
     },
     get ratioOptions(){
       return [
@@ -398,7 +403,11 @@ function motionExt(I18N){
     catLabel(c){ const k=CAT[c]; return k?this.tr(k):c; },
     tplName(t){ if(!t)return ''; return (this.lang==='en'?(t.name_en||t.name_id):t.name_id)||t.id||''; },
     tplDesc(t){ if(!t)return ''; return (this.lang==='en'?(t.desc_en||t.desc_id):t.desc_id)||''; },
-    tplBadge(t){ if(!t)return ''; return (t.width||'?')+'×'+(t.height||'?')+' px · '+(t.duration||'?')+' '+this.tr('sec'); },
+    motionColorHex(ev){
+      const v=ev.target.value.trim();
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){this.motionAccent=v.toLowerCase();}
+      else{ev.target.value=this.motionAccent;}
+    },
 
     // Override: muat daftar proyek HF, galeri template motion, dan katalog blok.
     async loadHfProjects(){

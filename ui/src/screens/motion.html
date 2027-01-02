@@ -68,7 +68,7 @@
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" @click="selectedTemplate=t.id"><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
   <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
@@ -187,7 +187,15 @@
             </div>
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvColor')"></span>
-              <input type="color" x-model="motionAccent" style="width:3rem;height:1.75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);padding:.1rem;cursor:pointer" :aria-label="tr('mvColor')">
+              <span class="color-dd" @keydown.escape="motionColorOpen=false">
+                <button type="button" class="color-swatch" :style="`background:${motionAccent}`" :aria-label="tr('mvColor')" @click.stop="motionColorOpen=!motionColorOpen"></button>
+                <div class="color-dd-menu" x-show="motionColorOpen" x-cloak @click.outside="motionColorOpen=false">
+                  <div class="color-presets">
+                    <template x-for="c in colorPresets" :key="c"><button type="button" :style="`background:${c}`" :class="{'is-sel':motionAccent===c}" :aria-label="c" @click="motionAccent=c;motionColorOpen=false"></button></template>
+                  </div>
+                  <input type="text" maxlength="7" spellcheck="false" class="field px-2 py-1 text-xs" :value="motionAccent" @change="motionColorHex($event)" :aria-label="tr('mvColor')+' (hex)'">
+                </div>
+              </span>
             </div>
             <span class="label mt-2" x-text="tr('mvBrand')"></span>
             <div class="flex flex-wrap items-center gap-2">
@@ -236,7 +244,7 @@
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" @click="selectedTemplate=t.id"><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
   <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>

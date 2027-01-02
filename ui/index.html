@@ -177,9 +177,6 @@
 .motion-card{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:4.9rem;padding:.5rem .55rem;text-align:left;font-size:var(--fs-xs);font-weight:700;border:1px solid var(--border);border-radius:var(--radius-md);background:linear-gradient(150deg,var(--panel-2) 45%,var(--ring));transition:border-color .15s,box-shadow .15s,transform .08s}
 .motion-card:hover{border-color:var(--accent)}
 .motion-card:focus-visible,.img-sample:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
-.motion-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.25rem;color:var(--muted)}
-.motion-card-badge{font-size:10px;font-weight:600;padding:.08rem .35rem;border-radius:999px;background:rgba(0,0,0,.28);color:var(--text);white-space:nowrap}
-html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)}
 .motion-card-on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .motion-stage{aspect-ratio:16/9;max-height:calc(100vh - 19rem);width:100%}
 .motion-brief,.motion-brief-col{display:flex;flex-direction:column;gap:.6rem;min-width:0}
@@ -203,6 +200,14 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 .ratio-dd-item{display:flex;align-items:center;gap:.5rem;padding:.45rem .55rem;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);font-size:var(--fs-sm);text-align:left;cursor:pointer;white-space:nowrap}
 .ratio-dd-item:hover{background:var(--panel-2)}
 .ratio-dd-item.is-sel{background:var(--panel-2);outline:1px solid var(--accent)}
+.color-dd{position:relative;display:inline-flex}
+.color-swatch{width:3rem;height:1.75rem;flex:none;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;padding:.1rem}
+.color-swatch:hover{border-color:var(--accent)}
+.color-dd-menu{position:absolute;right:0;top:calc(100% + .3rem);z-index:60;width:11rem;padding:.4rem;display:flex;flex-direction:column;gap:.4rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
+.color-presets{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem}
+.color-presets button{width:100%;aspect-ratio:1/1;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;padding:0}
+.color-presets button.is-sel{outline:2px solid var(--accent-2);outline-offset:1px}
+.color-dd-menu .field{width:100%;min-width:0}
 .motion-grow{flex:1;display:flex;flex-direction:column}
 .motion-grow textarea{flex:1;min-height:6rem}
 @media (min-width:768px){
@@ -2128,7 +2133,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" @click="selectedTemplate=t.id"><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
   <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
@@ -2247,7 +2252,15 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
             </div>
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvColor')"></span>
-              <input type="color" x-model="motionAccent" style="width:3rem;height:1.75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel-2);padding:.1rem;cursor:pointer" :aria-label="tr('mvColor')">
+              <span class="color-dd" @keydown.escape="motionColorOpen=false">
+                <button type="button" class="color-swatch" :style="`background:${motionAccent}`" :aria-label="tr('mvColor')" @click.stop="motionColorOpen=!motionColorOpen"></button>
+                <div class="color-dd-menu" x-show="motionColorOpen" x-cloak @click.outside="motionColorOpen=false">
+                  <div class="color-presets">
+                    <template x-for="c in colorPresets" :key="c"><button type="button" :style="`background:${c}`" :class="{'is-sel':motionAccent===c}" :aria-label="c" @click="motionAccent=c;motionColorOpen=false"></button></template>
+                  </div>
+                  <input type="text" maxlength="7" spellcheck="false" class="field px-2 py-1 text-xs" :value="motionAccent" @change="motionColorHex($event)" :aria-label="tr('mvColor')+' (hex)'">
+                </div>
+              </span>
             </div>
             <span class="label mt-2" x-text="tr('mvBrand')"></span>
             <div class="flex flex-wrap items-center gap-2">
@@ -2296,7 +2309,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
   <input type="text" x-model="motionTplQuery" class="field px-3 py-1.5 text-xs" :placeholder="tr('tplSearchPh')" :aria-label="tr('tplSearchPh')">
   <div class="motion-cat-row"><template x-for="o in ['',...motionTplCats]" :key="o"><button type="button" class="btn text-sm px-3 py-1.5" :class="motionTplCat===o?'btn-primary':'btn-soft'" :aria-pressed="motionTplCat===o" @click="motionTplCat=o" x-text="o?catLabel(o):tr('tplAll')"></button></template></div>
   <div class="motion-cards">
-    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" :title="tplBadge(t)" @click="selectedTemplate=t.id"><span class="motion-card-top"><span class="motion-card-badge" x-show="t.duration" x-text="t.duration+'s'"></span></span><span x-text="tplName(t)"></span></button></template>
+    <template x-for="t in motionTplFiltered" :key="t.id"><button type="button" class="motion-card" :class="selectedTemplate===t.id?'motion-card-on':''" :aria-pressed="selectedTemplate===t.id" @click="selectedTemplate=t.id"><span x-text="tplName(t)"></span></button></template>
   </div>
   <p x-show="listStatus.motionTemplates!=='ready'" role="status" class="text-xs muted" x-text="tr(listStatus.motionTemplates==='error'?'listLoadFailed':'listLoading')"></p>
   <p x-show="listStatus.motionTemplates==='ready'&&!motionTplFiltered.length" class="empty-state py-3 text-xs" x-text="tr('tplEmpty')"></p>
@@ -5467,6 +5480,7 @@ function motionExt(I18N){
     motionView:'create', motionStep:'brief', motionSteps:steps, motionDur:15, motionDurCustom:false, motionStyle:'', motionAccent:'#d1fe17',
     motionRatio:'16:9',
     motionRatioOpen:false,
+    motionColorOpen:false,
     motionScenes:[{title:'',duration:4,visual:''},{title:'',duration:7,visual:''},{title:'',duration:4,visual:''}],
     motionAssets:[], motionAssetBusy:false, motionAssetKind:'logo',
     motionRefs:[], motionRefDraft:'', motionRefFiles:[], motionRefBusy:false,
@@ -5490,6 +5504,10 @@ function motionExt(I18N){
       const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
       const v=m[this.motionRatio];
       return v?v[0]+'\u00d7'+v[1]+' px':'';
+    },
+    get colorPresets(){
+      return ['#d1fe17','#c4122f','#ff5722','#ff9800','#ffd600','#4caf50',
+              '#00bcd4','#2979ff','#7c4dff','#e91e63','#ffffff','#111111'];
     },
     get ratioOptions(){
       return [
@@ -5723,7 +5741,11 @@ function motionExt(I18N){
     catLabel(c){ const k=CAT[c]; return k?this.tr(k):c; },
     tplName(t){ if(!t)return ''; return (this.lang==='en'?(t.name_en||t.name_id):t.name_id)||t.id||''; },
     tplDesc(t){ if(!t)return ''; return (this.lang==='en'?(t.desc_en||t.desc_id):t.desc_id)||''; },
-    tplBadge(t){ if(!t)return ''; return (t.width||'?')+'×'+(t.height||'?')+' px · '+(t.duration||'?')+' '+this.tr('sec'); },
+    motionColorHex(ev){
+      const v=ev.target.value.trim();
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){this.motionAccent=v.toLowerCase();}
+      else{ev.target.value=this.motionAccent;}
+    },
 
     // Override: muat daftar proyek HF, galeri template motion, dan katalog blok.
     async loadHfProjects(){
