@@ -189,6 +189,7 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 .motion-brief-2p>.motion-brief-col{min-height:16rem}
 .motion-settings-panel{display:flex;flex-direction:column;gap:.45rem}
 .motion-ratio-px{white-space:nowrap}
+@media (max-width:640px){.motion-ratio-px{white-space:normal}}
 .ratio-dd{position:relative;display:inline-flex}
 .ratio-dd-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .6rem;font-size:var(--fs-sm);cursor:pointer;white-space:nowrap}
 .ratio-dd-btn .ratio-dd-chev{flex:none;opacity:.7}
@@ -198,7 +199,6 @@ html.light .motion-card-badge{background:rgba(255,255,255,.78);color:var(--text)
 .ratio-ico[data-r="9:16"]{width:.7rem;height:1.05rem}
 .ratio-ico[data-r="4:5"]{width:.85rem;height:1.05rem}
 .ratio-ico[data-r="1:1"]{width:.9rem;height:.9rem}
-.ratio-ico[data-r="original"]{border-radius:9999px}
 .ratio-dd-menu{position:absolute;left:0;top:calc(100% + .3rem);z-index:60;min-width:13rem;padding:.3rem;display:flex;flex-direction:column;gap:.15rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
 .ratio-dd-item{display:flex;align-items:center;gap:.5rem;padding:.45rem .55rem;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);font-size:var(--fs-sm);text-align:left;cursor:pointer;white-space:nowrap}
 .ratio-dd-item:hover{background:var(--panel-2)}
@@ -2217,7 +2217,7 @@ main>section{animation:csScreenIn .2s cubic-bezier(.22,1,.36,1)}
                     </template>
                   </div>
                 </span>
-                <span x-show="motionRatio" x-cloak class="text-xs muted motion-ratio-px" x-text="motionRatioPx"></span>
+                <span x-show="motionRatioPx" x-cloak class="text-xs muted motion-ratio-px" x-text="motionRatioPx"></span>
               </span>
             </div>
             <div class="set-row">
@@ -5431,7 +5431,14 @@ function motionExt(I18N){
     get motionRatioPx(){
       const m={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[864,1080]};
       const v=m[this.motionRatio];
-      return v?v[0]+'\u00d7'+v[1]+' px':'';
+      if(v)return v[0]+'\u00d7'+v[1]+' px';
+      const t=this.motionSelectedTemplateData;
+      if(t&&t.width&&t.height){
+        const g=(a,b)=>b?g(b,a%b):a;
+        const d=g(t.width,t.height)||1;
+        return (t.width/d)+':'+(t.height/d)+' \u00b7 '+t.width+'\u00d7'+t.height+' px';
+      }
+      return '';
     },
     get ratioOptions(){
       return [
