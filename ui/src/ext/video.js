@@ -24,6 +24,7 @@ function videoExt(I18N){
     short:{frames:17,steps:20},
     standard:{frames:41,steps:30},
   };
+  const manualTransitionFrames=[0,9,15,24];
   Object.assign(I18N.id,{
     vPlay:'Putar',vDeleteResult:'Hapus hasil',
     secTranscribe:'1 · Buat subtitle otomatis',secSubtitleStyle:'2 · Atur & tempel subtitle',trLang:'Bahasa',trBeam:'Beam size',
@@ -73,7 +74,10 @@ function videoExt(I18N){
      tlDraftHint:'Tandai In/Out lalu tambah potongan tanpa render. “Potong” membuat file hasil terpisah.',
      tlDraftRange:'{start} – {end} · {duration}',tlDraftTotal:'{n} potongan · {duration}',
      tlDraftExport:'Ekspor EDL JSON',tlDraftClear:'Kosongkan draft',
-     tlDraftRender:'Render MP4',tlDraftRenderHint:'Membuat MP4 baru sesuai urutan draft; resolusi mengikuti potongan pertama dan sumber tidak ditimpa.',
+     tlDraftRender:'Render MP4',tlDraftRenderHint:'Membuat MP4 baru sesuai urutan dan transisi draft; resolusi mengikuti potongan pertama dan sumber tidak ditimpa.',
+     tlTransLabel:'Transisi masuk',tlTransHint:'Dissolve diterapkan saat Render MP4; pratinjau timeline memutar potongan langsung.',
+     tlTransNone:'Potong langsung',tlTransShort:'Dissolve 0,3 dtk',tlTransMedium:'Dissolve 0,5 dtk',tlTransLong:'Dissolve 0,8 dtk',
+     tlTransEstimate:'Perkiraan ekspor {duration} · {n} transisi (pratinjau masih tanpa transisi)',
      tlDraftBadRange:'Rentang tidak valid. Pastikan In sebelum Out dan keduanya berada dalam durasi video.',
      tlDraftSelection:'Potongan terpilih',tlUpdateCut:'Perbarui potongan',tlSplitAtPlayhead:'Pecah di playhead',
      tlClearSelection:'Lepas pilihan',tlSplitHint:'Pilih potongan di timeline. Atur In/Out lalu perbarui, atau pecah di playhead.',
@@ -201,7 +205,10 @@ function videoExt(I18N){
      tlDraftHint:'Mark In/Out and add a segment without rendering. “Cut” creates a separate output file.',
      tlDraftRange:'{start} – {end} · {duration}',tlDraftTotal:'{n} cuts · {duration}',
      tlDraftExport:'Export EDL JSON',tlDraftClear:'Clear draft',
-     tlDraftRender:'Render MP4',tlDraftRenderHint:'Creates a new MP4 in draft order; resolution follows the first cut and source files remain unchanged.',
+     tlDraftRender:'Render MP4',tlDraftRenderHint:'Creates a new MP4 in draft order with transitions; resolution follows the first cut and source files remain unchanged.',
+     tlTransLabel:'Incoming transition',tlTransHint:'Dissolve is applied in Render MP4; timeline preview plays cuts directly.',
+     tlTransNone:'Hard cut',tlTransShort:'Dissolve 0.3s',tlTransMedium:'Dissolve 0.5s',tlTransLong:'Dissolve 0.8s',
+     tlTransEstimate:'Estimated export {duration} · {n} transitions (preview still skips them)',
      tlDraftBadRange:'Invalid range. Make sure In is before Out and both points are within the video duration.',
      tlDraftSelection:'Selected cut',tlUpdateCut:'Update cut',tlSplitAtPlayhead:'Split at playhead',
      tlClearSelection:'Clear selection',tlSplitHint:'Select a cut on the timeline. Adjust In/Out and update it, or split at the playhead.',
@@ -367,6 +374,27 @@ function videoExt(I18N){
       },
      get manualEdlDuration(){
        return this.manualEdlEntries.reduce((sum,entry)=>sum+Math.max(0,(Number(entry.source_end)||0)-(Number(entry.source_start)||0)),0);
+     },
+     get manualEdlFramePlan(){
+       // mirror of video_tools._manual_timeline_plan (30 fps, round to frames, half-length overlap cap)
+       const frames=this.manualEdlEntries.map(entry=>{
+         const duration=Math.max(0,Math.round((Number(entry.source_end)-Number(entry.source_start))*1000)/1000);
+         return Math.max(1,Math.round(duration*30));
+       });
+       const overlaps=[0];
+       for(let i=1;i<this.manualEdlEntries.length;i++){
+         const requested=Number(this.manualEdlEntries[i].transition_in_frames)||0;
+         overlaps.push(requested?Math.min(requested,Math.floor(Math.min(frames[i-1],frames[i])/2)):0);
+       }
+       return {frames,overlaps};
+     },
+     get manualEdlTransitionCount(){
+       return this.manualEdlFramePlan.overlaps.reduce((count,value)=>count+(value>0?1:0),0);
+     },
+     get manualEdlExportDuration(){
+       const {frames,overlaps}=this.manualEdlFramePlan;
+       const total=frames.reduce((sum,value)=>sum+value,0)-overlaps.reduce((sum,value)=>sum+value,0);
+       return Math.max(0,total/30);
      },
       get manualEdlSelectedEntry(){
         return this.manualEdlEntries.find(entry=>entry.id===this.manualEdlSelectedId)||null;
@@ -543,13 +571,18 @@ function videoExt(I18N){
         source:String(entry?.source||''),
         source_start:Number(entry?.source_start),
         source_end:Number(entry?.source_end),
+        transition_in_frames:manualTransitionFrames.includes(Number(entry?.transition_in_frames))?Number(entry.transition_in_frames):0,
       })).filter(entry=>entry.source&&Number.isFinite(entry.source_start)&&Number.isFinite(entry.source_end)&&entry.source_start>=0&&entry.source_end>entry.source_start);
       this.manualEdlNextId=this.manualEdlEntries.reduce((max,entry)=>Math.max(max,entry.id),0)+1;
       this.manualEdlSelectedId=0;
     },
       saveManualEdl(){
        try{
-         localStorage.setItem(this.manualEdlStorageKey(),JSON.stringify(this.manualEdlEntries.map(({id,source,source_start,source_end})=>({id,source,source_start,source_end}))));
+         localStorage.setItem(this.manualEdlStorageKey(),JSON.stringify(this.manualEdlEntries.map(({id,source,source_start,source_end,transition_in_frames})=>{
+           const saved={id,source,source_start,source_end};
+           if(transition_in_frames)saved.transition_in_frames=transition_in_frames;
+           return saved;
+         })));
        }catch{}
      },
       applyManualEdl(entries,selectedId,previewTime=null){
@@ -1088,7 +1121,7 @@ function videoExt(I18N){
        if(!Number.isFinite(start)||!Number.isFinite(duration)||start<0||duration<=0||end<=start||(sourceDuration>0&&end>sourceDuration+0.01)){
          this.notify('ℹ️',this.tr('needInput'),this.tr('tlDraftBadRange')); return;
        }
-       const entry={id:this.manualEdlNextId++,source,source_start:Number(start.toFixed(3)),source_end:Number(end.toFixed(3))};
+       const entry={id:this.manualEdlNextId++,source,source_start:Number(start.toFixed(3)),source_end:Number(end.toFixed(3)),transition_in_frames:0};
         this.commitManualEdl([...this.manualEdlEntries,entry],entry.id);
      },
      updateManualEdlEntry(){
@@ -1111,7 +1144,7 @@ function videoExt(I18N){
         }
         const index=preview?this.draftPreview.index:this.manualEdlEntries.findIndex(entry=>entry.id===this.manualEdlSelectedId);
         const entry=this.manualEdlEntries[index];
-        const right={...entry,id:this.manualEdlNextId++,source_start:at};
+        const right={...entry,id:this.manualEdlNextId++,source_start:at,transition_in_frames:0};
         const left={...entry,source_end:at};
         const entries=[...this.manualEdlEntries]; entries.splice(index,1,left,right);
         const previewTime=preview?this.draftPreview.offset+(at-entry.source_start):null;
@@ -1138,6 +1171,14 @@ function videoExt(I18N){
         this.commitManualEdl(this.manualEdlEntries.filter((_,i)=>i!==index),entry.id===this.manualEdlSelectedId?0:this.manualEdlSelectedId);
       },
       clearManualEdl(){ if(this.manualEdlEntries.length)this.commitManualEdl([],0); },
+      setManualEdlTransition(entry,value){
+        const frames=Number(value), id=Number(entry?.id)||Number(entry);
+        if(!manualTransitionFrames.includes(frames))return;
+        const target=this.manualEdlEntries.find(item=>item.id===id);
+        if(!target||(Number(target.transition_in_frames)||0)===frames)return;
+        const previewTime=this.draftPreviewActive?this.draftPreview.time:null;
+        this.commitManualEdl(this.manualEdlEntries.map(item=>item.id===id?{...item,transition_in_frames:frames}:item),this.manualEdlSelectedId,previewTime);
+      },
      manualEdlDragStart(e,index){
        this.manualEdlDragIdx=index;
        if(e?.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(index));}
@@ -1173,8 +1214,11 @@ function videoExt(I18N){
        const sourceIndexes=new Map(sources.map((source,index)=>[source,index]));
        const entries=this.manualEdlEntries.map((entry,index)=>{
          const start=Number(entry.source_start)||0, end=Number(entry.source_end)||start;
-         return {index:index+1,order:index+1,source_index:sourceIndexes.get(entry.source),source:entry.source,
+         const out={index:index+1,order:index+1,source_index:sourceIndexes.get(entry.source),source:entry.source,
            source_start:start,source_end:end,duration:Number(Math.max(0,end-start).toFixed(3))};
+         const frames=Number(entry.transition_in_frames)||0;
+         if(manualTransitionFrames.includes(frames)&&frames)out.transition_in_frames=frames;
+         return out;
        });
        const edl={schema_version:1,type:'manual_timeline',project:this.vidProject||'umum',sources,entries,
          total_duration:Number(this.manualEdlDuration.toFixed(3))};
