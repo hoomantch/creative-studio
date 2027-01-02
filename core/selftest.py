@@ -543,6 +543,58 @@ def check_manual_edl_logic():
         require(command[-1] == str((output_dir / "rendered.mp4").resolve()),
                 "path output render tidak sesuai")
 
+        transition_edl = {**edl, "entries": [
+            {**edl["entries"][0], "transition_in_frames": 0},
+            {**edl["entries"][1], "transition_in_frames": 15},
+            {**edl["entries"][2]},
+        ]}
+        with patch.object(vt, "_probe_media", side_effect=lambda path, paths: (
+            20.0, True, 1280, 720
+        )), patch.object(vt, "get_ffmpeg_path", return_value="ffmpeg-test"):
+            transition_command = vt.build_manual_edl_command(
+                transition_edl, output_dir / "transition.mp4",
+                paths={"core_dir": str(root)}, project_root=root
+            )
+        transition_graph = transition_command[transition_command.index("-filter_complex") + 1]
+        require("xfade=transition=fade:duration=0.500000:offset=1.500000" in transition_graph,
+                "offset xfade tidak sesuai durasi tumpang tindih")
+        require("acrossfade=d=0.500000" in transition_graph, "audio transisi tidak disilangkan")
+        require("concat=n=2:v=1:a=0" in transition_graph, "potong langsung setelah dissolve hilang")
+        normalized_transition = vt.validate_manual_edl(transition_edl, root)
+        transition_frames, transition_overlaps = vt._manual_timeline_plan(
+            normalized_transition["entries"]
+        )
+        require(transition_frames == [60, 60, 36], "jumlah frame EDL tidak dibulatkan ke 30 fps")
+        require(transition_overlaps == [0, 15, 0], "tumpang tindih transisi salah")
+        require([e["transition_in_frames"] for e in normalized_transition["entries"]] == [0, 15, 0],
+                "nilai transisi EDL berubah")
+
+        ignored_first = {**edl, "entries": [
+            {**edl["entries"][0], "transition_in_frames": 24},
+            {**edl["entries"][1]},
+            {**edl["entries"][2]},
+        ]}
+        with patch.object(vt, "_probe_media", side_effect=lambda path, paths: (
+            20.0, True, 1280, 720
+        )), patch.object(vt, "get_ffmpeg_path", return_value="ffmpeg-test"):
+            plain_command = vt.build_manual_edl_command(
+                ignored_first, output_dir / "plain.mp4",
+                paths={"core_dir": str(root)}, project_root=root
+            )
+        plain_graph = plain_command[plain_command.index("-filter_complex") + 1]
+        require("xfade" not in plain_graph and "concat=n=3:v=1:a=1" in plain_graph,
+                "transisi potongan pertama tidak diabaikan")
+        for bad_transition in (12, 9.5, True, "x"):
+            try:
+                vt.validate_manual_edl(
+                    {**edl, "entries": [
+                        {**edl["entries"][0], "transition_in_frames": bad_transition}
+                    ]}, root
+                )
+                raise CheckFailure(f"nilai transisi tidak valid diterima: {bad_transition!r}")
+            except ValueError as exc:
+                require("transisi" in str(exc), f"pesan transisi tidak jelas: {exc}")
+
         outside_output = {**edl, "entries": [{**edl["entries"][0]}]}
         with patch.object(vt, "_probe_media", return_value=(20.0, True, 1280, 720)):
             try:
@@ -569,7 +621,7 @@ def check_manual_edl_logic():
             except ValueError as exc:
                 require("menimpa video sumber" in str(exc),
                         f"pesan proteksi sumber EDL tidak jelas: {exc}")
-    return "path/rentang, urutan, audio hening, graph FFmpeg, dan proteksi output lulus"
+    return "path/rentang, urutan, transisi, audio hening, graph FFmpeg, dan proteksi output lulus"
 
 
 def check_hf_gate():

@@ -269,6 +269,7 @@
                 <div class="vid-draft-head">
                   <span class="label" x-text="tr('tlDraftTrack')"></span>
                   <span x-show="manualEdlEntries.length" x-cloak class="text-xs muted" x-text="tr('tlDraftTotal',{n:manualEdlEntries.length,duration:sceneEdlTime(manualEdlDuration)})"></span>
+                  <span x-show="manualEdlTransitionCount>0" x-cloak class="text-xs muted vid-wrap" x-text="tr('tlTransEstimate',{duration:sceneEdlTime(manualEdlExportDuration),n:manualEdlTransitionCount})"></span>
                   <div x-show="manualEdlEntries.length" x-cloak class="vid-draft-output-actions">
                     <button type="button" class="btn btn-soft text-xs px-2 py-1" @click="draftPreviewActive?toggleDraftPreview():playDraftPreview()" x-text="tr(draftPreviewActive&&draftPreview.playing?'vPauseLbl':'tlPreviewPlay')"></button>
                     <button type="button" class="btn btn-primary text-xs px-2 py-1" @click="renderManualEdl()" :disabled="isProcessing" :title="tr('tlDraftRenderHint')" x-text="tr('tlDraftRender')"></button>
@@ -313,6 +314,15 @@
                         <button type="button" class="vid-seqbtn" @click="manualEdlMoveEntry(i,1)" :disabled="i===manualEdlEntries.length-1" :aria-label="tr('tlDraftMoveLater')" :title="tr('tlDraftMoveLater')">→</button>
                         <button type="button" class="vid-seqbtn" @click="manualEdlRemoveEntry(i)" :aria-label="tr('tlDraftRemove')" :title="tr('tlDraftRemove')">✕</button>
                       </span>
+                      <label class="vid-trans-row" x-show="i>0" draggable="false" @dragstart.stop.prevent>
+                        <span x-text="tr('tlTransLabel')"></span>
+                        <select class="vid-trans-select" :value="Number(entry.transition_in_frames)||0" @change="setManualEdlTransition(entry,$event.target.value)" :aria-label="tr('tlTransLabel')" :title="tr('tlTransHint')">
+                          <option value="0" x-text="tr('tlTransNone')"></option>
+                          <option value="9" x-text="tr('tlTransShort')"></option>
+                          <option value="15" x-text="tr('tlTransMedium')"></option>
+                          <option value="24" x-text="tr('tlTransLong')"></option>
+                        </select>
+                      </label>
                     </div>
                   </template>
                   <span x-show="!manualEdlEntries.length" class="text-xs muted" x-text="tr('tlDraftEmpty')"></span>

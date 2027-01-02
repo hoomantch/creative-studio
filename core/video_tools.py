@@ -17,6 +17,9 @@ PATHS_FILE = PROJECT_ROOT / "core" / "paths.json"
 LOG_FILE = PROJECT_ROOT / "logs" / "video_tools.log"
 FFPROBE_TIMEOUT = 60
 FFMPEG_TIMEOUT = 3600
+MANUAL_TIMELINE_FPS = 30
+# 30 fps: 0 = hard cut; 9/15/24 frames = 0.3/0.5/0.8 s dissolves.
+MANUAL_TRANSITION_FRAMES = (0, 9, 15, 24)
 
 def load_paths():
     with open(PATHS_FILE, "r", encoding="utf-8") as f:
@@ -82,6 +85,39 @@ def _probe_media(path, paths=None):
     return dur, has_audio, width, height
 
 
+def _parse_transition_frames(value, index):
+    if value is None or value == "":
+        return 0
+    if isinstance(value, bool):
+        raise ValueError(f"Potongan {index}: transisi tidak didukung")
+    if isinstance(value, int):
+        frames = value
+    elif isinstance(value, float) and value.is_integer():
+        frames = int(value)
+    elif isinstance(value, str) and value.strip().lstrip("-").isdigit():
+        frames = int(value.strip())
+    else:
+        raise ValueError(f"Potongan {index}: transisi tidak didukung")
+    if frames not in MANUAL_TRANSITION_FRAMES:
+        raise ValueError(f"Potongan {index}: transisi tidak didukung")
+    return frames
+
+
+def _manual_timeline_plan(entries):
+    # Each clip keeps at least one frame; a dissolve overlaps at most half of either neighbor.
+    fps = MANUAL_TIMELINE_FPS
+    frames = [
+        max(1, int(math.floor(float(entry["duration"]) * fps + 0.5)))
+        for entry in entries
+    ]
+    overlaps = [0]
+    for index in range(1, len(entries)):
+        requested = int(entries[index].get("transition_in_frames") or 0)
+        overlap = min(requested, min(frames[index - 1], frames[index]) // 2)
+        overlaps.append(overlap if requested else 0)
+    return frames, overlaps
+
+
 def validate_manual_edl(edl, project_root=None):
     """Validate and normalize a manual timeline EDL without starting FFmpeg."""
     if not isinstance(edl, dict) or edl.get("schema_version") != 1:
@@ -133,6 +169,9 @@ def validate_manual_edl(edl, project_root=None):
             "source_start": round(start, 3),
             "source_end": round(end, 3),
             "duration": round(duration, 3),
+            "transition_in_frames": _parse_transition_frames(
+                item.get("transition_in_frames"), index
+            ),
         })
 
     project = str(edl.get("project") or "umum").strip()[:100] or "umum"
@@ -177,33 +216,83 @@ def build_manual_edl_command(edl, output_path, paths=None, project_root=None):
     for path in source_paths:
         inputs.extend(["-i", str(path)])
     graph = []
+    frames, overlaps = _manual_timeline_plan(normalized["entries"])
+    has_transitions = any(overlaps[1:])
+    fps = MANUAL_TIMELINE_FPS
     for index, entry in enumerate(normalized["entries"]):
         source_index = entry["source_index"]
         start = f"{entry['source_start']:.3f}".rstrip("0").rstrip(".")
         end = f"{entry['source_end']:.3f}".rstrip("0").rstrip(".")
+        if not has_transitions:
+            graph.append(
+                f"[{source_index}:v:0]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
+                f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+                f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v{index}]"
+            )
+            if probes[entry["source"]][1]:
+                graph.append(
+                    f"[{source_index}:a:0]atrim=start={start}:end={end},"
+                    f"asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo[a{index}]"
+                )
+            else:
+                graph.append(
+                    f"anullsrc=sample_rate=48000:channel_layout=stereo,"
+                    f"atrim=duration={entry['duration']:.3f},asetpts=PTS-STARTPTS[a{index}]"
+                )
+            continue
+        # xfade needs equal frame rate and timebase, so each clip is fixed at 30 fps
+        # with a 1/30 timebase; tpad guarantees the requested frame count.
+        sample_count = 48000 * frames[index] // fps
         graph.append(
             f"[{source_index}:v:0]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
             f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
-            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v{index}]"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps},settb=1/{fps},"
+            f"tpad=stop_mode=clone:stop_duration=2,trim=end_frame={frames[index]},"
+            f"setpts=PTS-STARTPTS,format=yuv420p[v{index}]"
         )
         if probes[entry["source"]][1]:
             graph.append(
                 f"[{source_index}:a:0]atrim=start={start}:end={end},"
-                f"asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo[a{index}]"
+                f"asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"apad,atrim=end_sample={sample_count},asetpts=PTS-STARTPTS[a{index}]"
             )
         else:
             graph.append(
                 f"anullsrc=sample_rate=48000:channel_layout=stereo,"
-                f"atrim=duration={entry['duration']:.3f},asetpts=PTS-STARTPTS[a{index}]"
+                f"atrim=end_sample={sample_count},asetpts=PTS-STARTPTS[a{index}]"
             )
     if len(normalized["entries"]) == 1:
         video_map, audio_map = "[v0]", "[a0]"
-    else:
+    elif not has_transitions:
         concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(len(normalized["entries"])))
         graph.append(
             f"{concat_inputs}concat=n={len(normalized['entries'])}:v=1:a=1[vout][aout]"
         )
         video_map, audio_map = "[vout]", "[aout]"
+    else:
+        acc_video, acc_audio, acc_frames = "[v0]", "[a0]", frames[0]
+        for index in range(1, len(normalized["entries"])):
+            overlap = overlaps[index]
+            if overlap:
+                duration = f"{overlap / fps:.6f}"
+                offset = f"{(acc_frames - overlap) / fps:.6f}"
+                graph.append(
+                    f"{acc_video}[v{index}]xfade=transition=fade:"
+                    f"duration={duration}:offset={offset}[vx{index}]"
+                )
+                graph.append(
+                    f"{acc_audio}[a{index}]acrossfade=d={duration}[ax{index}]"
+                )
+                acc_frames += frames[index] - overlap
+            else:
+                graph.append(f"{acc_video}[v{index}]concat=n=2:v=1:a=0[vx{index}]")
+                graph.append(f"{acc_audio}[a{index}]concat=n=2:v=0:a=1[ax{index}]")
+                acc_frames += frames[index]
+            graph.append(
+                f"[vx{index}]fps={fps},settb=1/{fps},setpts=PTS-STARTPTS[vn{index}]"
+            )
+            acc_video, acc_audio = f"[vn{index}]", f"[ax{index}]"
+        video_map, audio_map = acc_video, acc_audio
 
     output = Path(output_path).resolve()
     output_root = (root / "output").resolve()
