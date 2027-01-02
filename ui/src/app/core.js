@@ -4,7 +4,7 @@ function studioApp(){
   const I18N={
     id:{
       tabHome:'Beranda',tabImage:'Gambar',tabVideo:'Video',tabMotion:'Motion Graphics',tabAgent:'Agent',tabSystem:'Sistem',
-      subHome:'Ringkasan workspace dan pekerjaan terbaru',subImage:'Buat gambar atau edit foto.',
+      subHome:'Ringkasan ruang kerja dan pekerjaan terbaru',subImage:'Buat gambar atau edit foto.',
       subVideo:'Buat sorotan otomatis, tambahkan subtitle, lalu rapikan video.',subMotion:'Render motion graphics 1080p (HyperFrames)',
       subSystem:'Status mesin, kontrol model lokal, dan benchmark gambar',
       cardImage:'Buat gambar atau edit foto',cardVideo:'Potong, frame, analisis',cardMotion:'Render 1080p lokal',cardSystem:'Model lokal & benchmark',
@@ -415,6 +415,10 @@ function studioApp(){
       await Promise.all([this.loadTestImages(),this.loadVideos(),this.loadHfProjects(),this.loadHistory(),this.refreshStatus(),this.loadBenchmarks(),this.loadModels(),agentLoad]);
       setInterval(()=>{if(!document.hidden)this.tick++;},1000);
       this.statusPoll=setInterval(()=>{if(!document.hidden)this.refreshStatus();},10000);
+      this.agentPoll=setInterval(()=>{
+        if(document.hidden||this.tab!=='agent'||this.agentBusy||this.agentFetching||this.agentAutoRefresh===false)return;
+        if(typeof this.loadAgentData==='function')this.loadAgentData({silent:true});
+      },5000);
     },
     handleVideoFile(e){
       const files=Array.from((e.target&&e.target.files)||[]);
@@ -583,10 +587,11 @@ function studioApp(){
           const mm=a.match(/extract\s+([\d.]+)\s+fps/);
           return mm?this.tr('sumExtract',{f:mm[1]}):this.tr('sumExtractGeneric');
         }
-        if(a.startsWith('scenes')){
+         if(a.startsWith('scenes')){
           const t=a.match(/target=([^\s]+)/), th=a.match(/thr=([^\s]+)/);
-          return this.tr('sumScenes',{t:t?t[1]:'?',th:th?th[1]:'?'});
-        }
+           return this.tr('sumScenes',{t:t?t[1]:'?',th:th?th[1]:'?'});
+         }
+         if(m.op==='plan_highlights')return this.tr('sumHighlightPlan',{t:m.params?.target??'?'});
         if(a.startsWith('compile')){
           const t=a.match(/compile\s+([\d.]+)s/);
           return this.tr('sumCompile',{t:t?t[1]:'?'});
@@ -678,6 +683,7 @@ function studioApp(){
         case 'delete':return this.doDelete(pending.job);
          case 'deleteProject':return this.doDeleteVidProject(pending.id);
          case 'deleteVideoMedia':return this.doDeleteVideoMedia(pending.path);
+         case 'agentTransition':return this.transitionAgentTask(pending.taskId,pending.status);
         default:return this.runSystemAction(pending.action);
       }
     },
@@ -705,7 +711,7 @@ function studioApp(){
           if(!['running','queued'].includes(j.status)){
             clearInterval(this.pollInterval);this.pollInterval=null;
             if(['image','adjust'].includes(j.type)&&j.status==='completed'&&j.output_path)this.viewingResult=true;
-            if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.out&&this.tab==='video'&&typeof this.showResult==='function')this.showResult();
+             if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.out&&this.tab==='video'&&!this.draftPreviewActive&&typeof this.showResult==='function')this.showResult();
             if(j.type==='video'&&j.status==='completed'&&j.meta&&j.meta.generation==='wan')await this.loadVideos();
             await this.loadHistory(); this.refreshStatus(); if(j.type==='system')this.loadBenchmarks();
             if(!this.dockJobs.length)this.stopDockPoll();

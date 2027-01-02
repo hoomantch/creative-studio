@@ -1476,12 +1476,13 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 job.get("type") == "video"
                 and str((job.get("meta") or {}).get("action", "")).startswith("scenes")
             )
+            highlight_plan_job = (job.get("meta") or {}).get("op") == "plan_highlights"
             if job.get("cancelled"):
                 job["status"] = "cancelled"
             elif proc.returncode == 0 or (scene_edl_job and proc.returncode == 2):
                 raw_stdout = stdout or ""
                 result_parse_error = ""
-                if scene_edl_job:
+                if scene_edl_job or highlight_plan_job:
                     try:
                         scene_result = json.loads(raw_stdout)
                         if not isinstance(scene_result, dict) or not isinstance(scene_result.get("entries"), list):
@@ -2510,8 +2511,18 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         action = params.get("action", "analyze")
         video = params.get("video", "")
         is_op = action in vt_ops.VIDEO_OPS
-        is_compile = action == "compile"
+        is_highlight_plan = action == "plan_highlights"
+        is_compile = action == "compile" or is_highlight_plan
         is_edl = action == "render_edl"
+        sources = None
+        if (is_compile or is_op) and "sources" in params:
+            try:
+                sources = json.loads(params["sources"])
+                if not isinstance(sources, list) or not all(isinstance(v, str) and v.strip() for v in sources):
+                    raise ValueError("Daftar sumber tidak valid")
+            except (TypeError, ValueError):
+                self.send_json({"error": "Daftar sumber tidak valid"}, 400)
+                return
         if not is_op and not is_compile and not is_edl and not video:
             self.send_json({"error": "Video belum dipilih"}, 400)
             return
@@ -2553,7 +2564,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                            "duration": normalized["total_duration"]}
         elif is_compile:
             vids_raw = params.get("videos", "").strip() or video
-            vids = [v.strip() for v in vids_raw.split(",") if v.strip()]
+            vids = sources if sources is not None else [v.strip() for v in vids_raw.split(",") if v.strip()]
             if not vids:
                 self.send_json({"error": "Pilih minimal satu video"}, 400)
                 return
@@ -2607,21 +2618,23 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             if not (0.05 <= tdur <= 2):
                 self.send_json({"error": "Durasi transisi harus di antara 0.05 dan 2 detik"}, 400)
                 return
-            out = f"output/ui/compile-{uuid.uuid4().hex[:6]}.mp4"
             cmd = [PY, str(CORE / "auto_compile.py")] + inputs_rel + [
                 "--target", f"{target:g}", "--threshold", f"{threshold:g}",
                 "--segment", f"{segment:g}", "--max-share", f"{max_share:g}",
-                "--transition", transition,
-                "--transition-duration", f"{tdur:g}", "--output", out,
             ]
+            if is_highlight_plan:
+                cmd += ["--plan-only"]
+            else:
+                meta_out = f"output/ui/compile-{uuid.uuid4().hex[:6]}.mp4"
+                cmd += ["--transition", transition, "--transition-duration", f"{tdur:g}",
+                        "--output", meta_out]
             if order != "score":
                 cmd += ["--order", order]
             trans_raw = str(params.get("transitions", "") or "").strip()
-            if trans_raw:
+            if trans_raw and not is_highlight_plan:
                 cmd += ["--transitions", trans_raw]
-            meta_action = f"compile {target:g}s"
-            meta_out = out
-            meta_op = "compile"
+            meta_op = action
+            meta_action = f"{action} {target:g}s"
             meta_inputs = inputs_rel
             meta_params = {"target": target, "threshold": threshold,
                            "segment": segment, "max_share": max_share,
@@ -2673,7 +2686,7 @@ class StudioHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             # untuk input buruk); subprocess memvalidasi ulang.
             spec = vt_ops.VIDEO_OPS[action]
             vids_raw = params.get("videos", "").strip() or video
-            vids = [v.strip() for v in vids_raw.split(",") if v.strip()]
+            vids = sources if sources is not None else [v.strip() for v in vids_raw.split(",") if v.strip()]
             if not vids and spec["min_inputs"] > 0:
                 self.send_json({"error": "Input video belum dipilih"}, 400)
                 return

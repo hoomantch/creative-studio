@@ -144,7 +144,7 @@
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvDur')"></span>
               <span class="flex items-center gap-1.5">
-                <select class="field text-sm px-2 py-1" :value="durSelectValue" @change="setDurSelect($event.target.value)" :aria-label="tr('mvDur')">
+                <select class="field text-sm px-2 py-1" :value="durSelectValue" x-init="$nextTick(()=>{ $el.value = durSelectValue })" @change="setDurSelect($event.target.value)" :aria-label="tr('mvDur')">
                   <template x-for="o in [[15],[20],[30],[60,'dur60'],[120,'dur120'],[180,'dur180'],[300,'dur300']]" :key="o[0]"><option :value="String(o[0])" x-text="o[1]?tr(o[1]):String(o[0])"></option></template>
                   <option value="custom" x-text="tr('mvDurCustomPh')"></option>
                 </select>
@@ -153,15 +153,19 @@
             </div>
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvRatio')"></span>
-              <select class="field text-sm px-2 py-1" :value="motionRatio" @change="motionRatio=$event.target.value" :aria-label="tr('mvRatio')">
-                <option value="" x-text="tr('mvRatioAuto')"></option>
-                <option value="16:9">16x9</option>
-                <option value="9:16">9x16</option>
-                <option value="1:1">1x1</option>
-                <option value="4:5">4x5</option>
-              </select>
+              <span class="flex items-center gap-1.5">
+                <select class="field text-sm px-2 py-1" :value="motionRatio" @change="motionRatio=$event.target.value" :aria-label="tr('mvRatio')">
+                  <option value="" x-text="tr('mvRatioAuto')"></option>
+                  <option value="16:9">16x9</option>
+                  <option value="9:16">9x16</option>
+                  <option value="1:1">1x1</option>
+                  <option value="4:5">4x5</option>
+                </select>
+                <span x-show="motionRatio" x-cloak class="text-xs muted motion-ratio-px" x-text="motionRatioPx"></span>
+              </span>
             </div>
             <p class="text-xs muted mt-1" x-text="tr('mvRatioHint')"></p>
+            <div class="motion-ratio-prev" aria-hidden="true"><div :style="`aspect-ratio:${(motionRatio||'16:9').replace(':','/')}`"></div></div>
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvStyle')"></span>
               <select class="field text-sm px-2 py-1" :value="motionStyle" @change="motionStyle=$event.target.value" :aria-label="tr('mvStyle')">

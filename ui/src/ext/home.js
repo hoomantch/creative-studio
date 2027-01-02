@@ -63,9 +63,9 @@ function homeExt(I18N){
     orchStepRun:'Siap dijalankan setelah Anda menekan Jalankan.',
     /* Ringkasan agregat dashboard */
     aggAria:'Ringkasan studio',
-    aggProjects:'Proyek aktif',
+    aggProjects:'Proyek',
     aggJobs:'Job berjalan',
-    aggAssets:'Aset media',
+    aggAssets:'Pustaka video',
     aggExports:'Ekspor selesai',
   });
   Object.assign(I18N.en,{
@@ -128,9 +128,9 @@ function homeExt(I18N){
     orchStepRun:'Ready to run after you press Run.',
     /* Dashboard aggregate summary */
     aggAria:'Studio summary',
-    aggProjects:'Active projects',
+    aggProjects:'Projects',
     aggJobs:'Running jobs',
-    aggAssets:'Media assets',
+    aggAssets:'Video library',
     aggExports:'Exports',
   });
   return {
