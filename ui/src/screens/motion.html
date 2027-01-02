@@ -171,8 +171,6 @@
                     </template>
                   </div>
                 </span>
-                <span x-show="motionRatioPx" x-cloak class="text-xs muted motion-ratio-px" x-text="motionRatioPx"></span>
-              </span>
             </div>
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvStyle')"></span>
@@ -188,10 +186,15 @@
             <div class="set-row">
               <span class="set-lbl" x-text="tr('mvColor')"></span>
               <span class="color-dd" @keydown.escape="motionColorOpen=false">
-                <button type="button" class="color-swatch" :style="`background:${motionAccent}`" :aria-label="tr('mvColor')" @click.stop="motionColorOpen=!motionColorOpen"></button>
+                <button type="button" class="color-swatch" :style="`background:${motionAccent}`" :aria-label="tr('mvColor')" @click.stop="motionColorOpen=!motionColorOpen;if(motionColorOpen)syncColorSliders()"></button>
                 <div class="color-dd-menu" x-show="motionColorOpen" x-cloak @click.outside="motionColorOpen=false">
                   <div class="color-presets">
                     <template x-for="c in colorPresets" :key="c"><button type="button" :style="`background:${c}`" :class="{'is-sel':motionAccent===c}" :aria-label="c" @click="motionAccent=c;motionColorOpen=false"></button></template>
+                  </div>
+                  <div class="color-sliders">
+                    <input type="range" min="0" max="360" x-model.number="colorHue" @input="setColorFromSliders()" style="background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" :aria-label="tr('mvColorHue')">
+                    <input type="range" min="0" max="100" x-model.number="colorSat" @input="setColorFromSliders()" :style="`background:linear-gradient(to right,hsl(${colorHue} 0% ${colorLit}%),hsl(${colorHue} 100% ${colorLit}%))`" :aria-label="tr('mvColorSat')">
+                    <input type="range" min="0" max="100" x-model.number="colorLit" @input="setColorFromSliders()" :style="`background:linear-gradient(to right,#000,hsl(${colorHue} ${colorSat}% 50%),#fff)`" :aria-label="tr('mvColorLit')">
                   </div>
                   <input type="text" maxlength="7" spellcheck="false" class="field px-2 py-1 text-xs" :value="motionAccent" @change="motionColorHex($event)" :aria-label="tr('mvColor')+' (hex)'">
                 </div>
