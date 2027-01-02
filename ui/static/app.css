@@ -187,6 +187,21 @@ kbd{font-family:inherit;}
   .hamburger{display:none}
   .topbar-sep,.topbar-screen{display:none}
 }
+/* Layout desktop paksa (setelan "layout desktop"): menimpa aturan mobile di atas
+   lewat specificity lebih tinggi, terlepas dari lebar viewport. */
+body.force-desktop .rail{display:flex}
+body.force-desktop .statusbar{display:flex}
+body.force-desktop .bottomnav{display:none}
+body.force-desktop .maincol{padding-bottom:2.25rem}
+body.force-desktop .hamburger{display:flex}
+body.force-desktop .topbar-sep,body.force-desktop .topbar-screen{display:inline}
+body.force-desktop .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.force-desktop .sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.force-desktop .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.force-desktop .md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.force-desktop .md\:grid-cols-\[1fr_300px\]{grid-template-columns:1fr 330px}
+body.force-desktop .lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.force-desktop .agent-sliders{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 /* --- AI orchestrator panel (home) --- */
 .orch-panel{border-left:3px solid var(--accent);}
@@ -230,6 +245,7 @@ kbd{font-family:inherit;}
 .gap-1\.5{gap:0.4375rem}
 .gap-2{gap:0.625rem}
 .gap-3{gap:0.875rem}
+.gap-x-2{column-gap:0.625rem}
 .gap-x-3{column-gap:0.875rem}
 .gap-y-2{row-gap:0.625rem}
 .grid{display:grid}
@@ -249,7 +265,6 @@ kbd{font-family:inherit;}
 @media(min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .max-h-40{max-height:11rem}
 .max-h-56{max-height:15rem}
-.mb-0{margin-bottom:0}
 .mb-1{margin-bottom:0.3125rem}
 .mb-1\.5{margin-bottom:0.4375rem}
 .mb-2{margin-bottom:0.625rem}
@@ -275,7 +290,6 @@ kbd{font-family:inherit;}
 .p-2\.5{padding:0.75rem}
 .p-3{padding:0.875rem}
 .p-4{padding:1.125rem}
-.pb-1{padding-bottom:0.3125rem}
 .pointer-events-none{pointer-events:none}
 .pr-1{padding-right:0.3125rem}
 .pt-2{padding-top:0.625rem}
@@ -298,6 +312,7 @@ kbd{font-family:inherit;}
 .shrink-0{flex-shrink:0}
 @media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.space-y-0\.5>*+*{margin-top:0.15rem}
 .space-y-1>*+*{margin-top:0.3125rem}
 .space-y-1\.5>*+*{margin-top:0.4375rem}
 .space-y-2>*+*{margin-top:0.625rem}
